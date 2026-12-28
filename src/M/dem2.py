@@ -14,4 +14,4 @@ def get(zm,lo0,lo1,la0,la1,f):
         miss.append((q,str(er)))
     with ThreadPoolExecutor(12) as ex:list(ex.map(g,[(x,y) for x in range(x0,x1+1) for y in range(y0,y1+1)]))
     print(A.shape,A.min(),A.max(),miss[:3]);np.savez_compressed(f,a=A,x0=x0,y0=y0,n=n)
-get(14,120.52,120.90,22.14,22.44,'dem14.npz');get(12,119.95,121.25,21.95,22.6,'dem12b.npz')
+get(14,120.52,121.22,22.14,22.87,'dem14.npz');get(12,119.95,121.62,21.90,23.10,'dem12b.npz')
