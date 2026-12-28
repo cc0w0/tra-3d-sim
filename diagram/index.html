@@ -104,13 +104,14 @@ const BIG=new Set('彰化 員林 斗六 嘉義 新營 臺南 岡山 新左營 �
 const EV=['交會','待避','追越'],TR=['雙線','單線','單雙線未確認'];
 const kindOf=k=>/專開|商務/.test(k)?5:/EMU3000/.test(k)?0:/自強|太魯閣|普悠瑪/.test(k)?1:/莒光/.test(k)?2:/區間快/.test(k)?3:/區間/.test(k)?4:5;
 const cv=$('c'),g=cv.getContext('2d'),wrap=$('wrap'),tip=$('tip');
-let KN={},AX=[],ST=[],NM={},T=[],TL=[],E=[],EL=[],line=0,day=0,W=0,H=0,L=74,TOP=26,v={t:7*3600,sx:0,u:0,sy:0},offK=new Set,onE=new Set(EV),sel=null,selEv=null,C={},dirty=0,cache={};
+let KN={},AX=[],ST=[],NM={},T=[],TL=[],E=[],EL=[],line=0,day=0,W=0,H=0,L=92,TOP=26,v={t:7*3600,sx:0,u:0,sy:0},offK=new Set,onE=new Set(EV),sel=null,selEv=null,C={},dirty=0,cache={};
 const p2=n=>String(n).padStart(2,'0'),hm=t=>{const x=Math.round(t)%86400;return p2(x/3600|0)+':'+p2((x/60|0)%60)+(x%60?':'+p2(x%60):'')};
 const rng=()=>LINES[line],U=k=>{const r=rng();return r[3]?r[2]-k:k-r[1]},Y=k=>TOP+(U(k)-v.u)*v.sy,X=t=>L+(t-v.t)*v.sx;
 const T0=0,T1=27*3600;
 const probe=document.createElement('span');probe.hidden=true;document.body.append(probe);
 function colours(){for(const n of['bg','ink','sub','grid','grid2','side','c0','c1','c2','c3','c4','c5','now']){probe.style.color='var(--'+n+')';C[n]=getComputedStyle(probe).color}draw()}
-function clamp(){const r=rng(),h=r[2]-r[1],ph=H-TOP-8,pw=W-L;v.sy=Math.max(ph/(h+1),Math.min(v.sy,60));v.sx=Math.max(pw/(T1-T0),Math.min(v.sx,.6));v.u=Math.max(-.5,Math.min(v.u,h+.5-ph/v.sy));v.t=Math.max(T0,Math.min(v.t,T1-pw/v.sx))}
+const PAD=16;
+function clamp(){const r=rng(),h=r[2]-r[1],ph=H-TOP,pw=W-L;v.sy=Math.max((ph-2*PAD)/h,Math.min(v.sy,60));v.sx=Math.max(pw/(T1-T0),Math.min(v.sx,.6));v.u=Math.max(-PAD/v.sy,Math.min(v.u,h+(PAD-ph)/v.sy));v.t=Math.max(T0,Math.min(v.t,T1-pw/v.sx))}
 function draw(){if(!dirty)dirty=requestAnimationFrame(()=>{dirty=0;paint()})}
 function path(q){g.beginPath();let on=0;for(const s of q.s){if(on)g.lineTo(X(s[1]),Y(s[3]));else g.moveTo(X(s[1]),Y(s[3]));if(s[2]!==s[1])g.lineTo(X(s[2]),Y(s[3]));on=1}}
 const shown=t=>!offK.has(t.k);
@@ -141,7 +142,13 @@ function paint(){
  // 軸
  g.fillStyle=C.side;g.fillRect(0,0,W,TOP);g.fillRect(0,0,L,H);g.font='13px '+f;g.fillStyle=C.ink;g.textBaseline='middle';
  for(let t=Math.ceil(v.t/step)*step;X(t)<=W;t+=step)if(X(t)>L+16&&X(t)<W-18)g.fillText(p2((t/3600|0)%24)+':'+p2(t/60%60),X(t),TOP/2);
- g.textAlign='right';const ys=[];for(const pass of[1,0])for(const s of st){if(BIG.has(s[1])!=pass)continue;const y=Y(s[2]);if(y<TOP-2||y>H+2)continue;const yy=Math.max(TOP+8,Math.min(H-8,y));if(ys.some(q=>Math.abs(q-yy)<15))continue;ys.push(yy);g.font=(pass?'500 ':'')+'13px '+f;g.fillStyle=pass?C.ink:C.sub;g.fillText(s[1],L-6,yy)}
+ g.textAlign='right';const vs=st.map(s=>[s,Y(s[2])]).filter(q=>q[1]>=TOP-2&&q[1]<=H+2);
+ g.strokeStyle=C.sub;g.lineWidth=1;g.beginPath();for(const[s,y]of vs){const yy=Math.round(y)+.5;g.moveTo(L-5,yy);g.lineTo(L,yy)}g.stroke();
+ // 站名：近軸一欄放不下就放外側第二欄，兩欄都放不下才省略（放大就會出現）
+ const A=[],B=[];for(const pass of[1,0])for(const[s,y]of vs){if(BIG.has(s[1])!=pass)continue;const yy=Math.max(TOP+8,Math.min(H-8,y));g.font=(pass?'500 13px ':'12px ')+f;const w=g.measureText(s[1]).width;
+  let x=L-8,col=A;const hitA=A.filter(q=>Math.abs(q[0]-yy)<14);
+  if(hitA.length){if(B.some(q=>Math.abs(q[0]-yy)<14))continue;x=Math.min(...hitA.map(q=>q[1]))-6;col=B;if(x-w<2)continue}
+  col.push([yy,x-w]);g.fillStyle=pass?C.ink:C.sub;g.fillText(s[1],x,yy)}
  g.strokeStyle=C.grid2;g.lineWidth=1;g.beginPath();g.moveTo(L+.5,0);g.lineTo(L+.5,H);g.moveTo(0,TOP+.5);g.lineTo(W,TOP+.5);g.stroke();
  if(nw!==null)for(const tn of[nw]){const x=X(tn);if(x>L+16&&x<W-20){g.fillStyle=C.now;g.fillRect(x-20,2,40,TOP-4);g.fillStyle='#fff';g.textAlign='center';g.font='500 12px '+f;g.fillText('現在',x,TOP/2)}}
 }
@@ -173,7 +180,7 @@ function find(){const q=$('q').value.trim().replace(/次$/,'');$('msg').textCont
  if(i!==undefined){if(i!==line)setLine(i);const s=ST.find(s=>s[1]===nm);sel=selEv=null;showSt(s);v.sy=Math.max(v.sy,(H-TOP)/40);v.u=U(s[2])-(H-TOP)/v.sy/2;return draw()}
  const t=T.find(t=>t.n===q);if(!t){$('msg').textContent=`${DAYS[day][1]} 沒有「${q}」這個車次或車站。`;return}if(!via(t).length){$('msg').textContent=`${q} 次走的路段不在圖上。`;return}
  if(!TL.some(z=>z.t===t))setLine(via(t)[0][1]);showTrain(t,1)}
-function setLine(i,keep){line=i;$('line').value=i;v.u=0;v.sy=0;relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
+function setLine(i,keep){line=i;$('line').value=i;v.u=-1e9;v.sy=(H-TOP)/(W<760?70:120);relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
 function save(){try{localStorage.setItem('diagram',JSON.stringify([LINES[line][6]]))}catch{}}
 async function get(n){if(cache[n])return cache[n];const r=await fetch('data/'+n+'.json?v='+VER);if(!r.ok)throw Error(n);return cache[n]=await r.json()}
 let VER='';const WK='日一二三四五六';
