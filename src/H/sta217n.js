@@ -51,9 +51,9 @@ function*foot217(t,K){const m=(K.s0+K.s1)/2;if(m<t.s[0]||m>=t.s[1])return;const 
   for(const o of K.tw||[])lbox(t,'conc',s0-1.2,s1+.4,o-1.45,o+1.45,PY-.6,10.6,[.5,.5,.48]);
   for(const[a,b,o,col]of K.st||[])roofStair(t,a,b,o,1.7,y0,K.sw||[.5,.5,.47],col);yield}
 // 三貂嶺棚洞：左邊實牆、右邊每 2.8 m 一根柱，頂是平的水泥板
-function*shed217(t){const a=654155,b=654255;if(b<t.s[0]||a>=t.s[1])return;const c=[.36,.355,.33],dk=[.2,.2,.19];
+function*shed217(t){const a=654155,b=654255;if(b<t.s[0]||a>=t.s[1])return;const c=[.2,.195,.18],dk=[.07,.07,.066];
   for(let s=a;s<b-.05;s+=10){const e=Math.min(b,s+10),r=nOff(s)+6.2;lbox(t,'conc',s,e,-7.4,r+.7,6.1,6.9,dk);lbox(t,'conc',s,e,-7.4,-6.9,-.6,6.1,c);lbox(t,'conc',s,e,r-.2,r+.5,5.3,6.1,c);yield}
-  for(let s=a;s<b;s+=2.8){const r=nOff(s)+6.2;lbox(t,'conc',s,s+.55,r-.2,r+.45,-.6,5.4,c);lbox(t,'conc',s,s+.45,-6.9,r-.2,5.55,6.1,[.3,.295,.275]);lbox(t,'conc',s,s+.5,-6.9,-6.55,-.6,5.6,[.42,.41,.38])}
+  for(let s=a;s<b;s+=2.8){const r=nOff(s)+6.2;lbox(t,'conc',s,s+.55,r-.2,r+.45,-.6,5.4,c);lbox(t,'conc',s,s+.45,-6.9,r-.2,5.55,6.1,[.11,.108,.1]);lbox(t,'conc',s,s+.5,-6.9,-6.55,-.6,5.6,[.42,.41,.38])}
   lbox(t,'conc',a-.6,a,-8,nOff(a)+7.4,5.6,7.8,[.45,.44,.41]);lbox(t,'conc',b,b+.6,-8,nOff(b)+7.4,5.6,7.8,[.45,.44,.41]);yield}
 // 大里—石城：濱海公路橋底下的箱形通道（左實牆、右柱）
 function*box217n(t){const a=631543,b=631597;if(b<t.s[0]||a>=t.s[1])return;const c=[.4,.39,.36];for(let s=a;s<b-.05;s+=9){const e=Math.min(b,s+9),r=nOff(s)+3.9;lbox(t,'conc',s,e,-4.6,r+.8,6.2,7.3,[.33,.325,.3]);lbox(t,'conc',s,e,-4.6,-3.9,-.6,6.2,c)}
@@ -70,8 +70,8 @@ function*qidu217(t){const a=672402,b=672567;if(b>=t.s[0]&&a<t.s[1]){const l=-13,
 function*hsr217(t){const a=703900,b=705430;if(b<t.s[0]||a>=t.s[1])return;for(let s=Math.max(a,t.s[0]);s<Math.min(b,t.s[1])-.1;s+=12){const e=Math.min(b,t.s[1],s+12),f=(s-a)/(b-a),H=1.6+7.2*Math.min(1,f*1.15),g=H>5.4,o=-4.7-(g?1.4:0),v=.9+.15*rand217(s);
   lbox(t,'conc',s,e,o-11,o,g?H-2.1:-4.5,H,[.3*v,.295*v,.275*v]);lbox(t,'conc',s,e,o-.25,o,H,H+1.1,[.33*v,.325*v,.3*v]);for(const y of[1.7,2.3])bar('col',PT_(t,s,o-.1,H+y),PT_(t,e,o-.1,H+y),.06,[.45,.47,.47]);for(let x=s;x<e;x+=3)bar('col',PT_(t,x,o-.1,H+1.1),PT_(t,x,o-.1,H+2.4),.07,[.45,.47,.47]);
   if(g&&Math.floor(s/12)%3===0)lbox(t,'conc',s,s+2.2,o-7.5,o-3.5,-1,H-2.1,[.36,.355,.33]);yield}}
-// 月台地面：八堵磚紅、汐止磚橘
-function floor217(t){for(const c of t.can){const n=LI.st[c.st]?.n,k={八堵:[.42,.24,.17],汐止:[.5,.32,.2]}[n];if(!k)continue;const a=c.c;for(let i=0;i<a.length-1;i++){const p=a[i],q=a[i+1],P=(r,o)=>[r[0]+r[2]*o,PY+.018,r[1]+r[3]*o];quad(bl('conc',p[0],p[1]),P(p,p[4]+.95),P(p,p[5]-.95),P(q,q[5]-.95),P(q,q[4]+.95),[0,0,1.5,0,1.5,1.2,0,1.2],[0,1,0],k)}}}
+// 月台地面：八堵磚紅、汐止磚橘，其他站是灰色水泥
+function floor217(t){for(const c of t.can){const n=LI.st[c.st]?.n,k={八堵:[.42,.24,.17],汐止:[.5,.32,.2]}[n]||(LI.st[c.st]?.S[0]>617000?[.37,.36,.335]:null);if(!k||c.h<-5)continue;const a=c.c;for(let i=0;i<a.length-1;i++){const p=a[i],q=a[i+1],P=(r,o)=>[r[0]+r[2]*o,PY+.018,r[1]+r[3]*o];quad(bl('conc',p[0],p[1]),P(p,p[4]+.95),P(p,p[5]-.95),P(q,q[5]-.95),P(q,q[4]+.95),[0,0,1.5,0,1.5,1.2,0,1.2],[0,1,0],k)}}}
 // 地下五站月台（217 次 2:03～2:31）：方柱、平頂、沿月台邊的燈帶。萬華是米色磚加兩道褐色橫紋
 const US217={南港:{p:[.86,.87,.9],f:[.6,.6,.62]},松山:{p:[.8,.81,.82],f:[.5,.5,.51]},臺北:{p:[.7,.69,.66],f:[.5,.49,.47]},萬華:{p:[.78,.7,.58],f:[.52,.5,.48],b:[.4,.22,.15]},板橋:{p:[.74,.71,.67],f:[.52,.51,.5]}};
 function*ugsta217(t){for(const c of t.can25||[]){const n=LI.st[c.st].n,U=US217[n],a=c.c;if(!U||a.length<4)continue;const P=(r,o,y)=>[r[0]+r[2]*o,y,r[1]+r[3]*o],Q=(m,A,B,C,D,N,k)=>quad(bl(m,A[0],A[2]),A,B,C,D,[0,0,2,0,2,1.4,0,1.4],N,k);
