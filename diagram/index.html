@@ -23,7 +23,7 @@ select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:6p
 input{width:9.5em}
 button{cursor:pointer}
 header button{background:transparent;color:#fff;border-color:#ffffff80}header button:hover{background:#ffffff1f}
-#q{width:10.5em}#clr{min-height:36px;width:36px;padding:0;border:0;background:transparent;color:var(--sub);display:none}#clr.on{display:block}
+#q{width:10em}#q::-webkit-calendar-picker-indicator{display:none!important}#q::-webkit-search-cancel-button{display:none}#clr{min-height:36px;width:36px;padding:0;border:0;background:transparent;color:var(--sub);display:none}#clr.on{display:block}
 #go{background:#f47230;border-color:#f47230;color:#fff;margin:2px;min-height:40px;display:flex;align-items:center;gap:4px}
 :focus-visible{outline:3px solid #f47230;outline-offset:1px}
 form{margin:0}
@@ -41,7 +41,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
 #zoom .grp{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--grid2);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0002}
 #zoom button{padding:0;width:46px;min-height:44px;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;gap:1px}#zoom button+button{border-top:1px solid var(--grid)}#zoom button:hover{background:var(--side)}#zoom svg{width:20px;height:20px}
-#hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px 8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px #0004;max-width:calc(100% - 24px)}#hint[hidden]{display:none}#hint button{min-height:32px;background:var(--bg);color:var(--ink);font-size:14px;padding:0 10px}
+#hint{position:absolute;left:50%;top:40px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px 8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px #0004;max-width:calc(100% - 24px)}#hint[hidden]{display:none}#hint button{min-height:32px;background:var(--bg);color:var(--ink);font-size:14px;padding:0 10px}
 aside{width:380px;overflow:auto;border-left:1px solid var(--grid2);background:var(--side);padding:14px 16px 24px}
 aside[hidden]{display:none}
 aside h2{font-size:22px;line-height:1.25;margin:0 48px 2px 0}aside h3{font-size:16px;margin:18px 0 4px}
@@ -63,13 +63,13 @@ footer{font-size:13px;color:var(--sub);padding:5px 16px;border-top:1px solid var
 @media(max-width:560px){
  h1{flex:1 0 auto;font-size:18px}header{padding:6px 10px 8px;gap:6px}.fld.s{flex:1 1 40%;order:1}.fld.s select{flex:1;width:100%;padding:0 4px}form{flex:1 1 100%;order:2}form .fld{width:100%}form input{flex:1;width:auto!important}#msg{order:3}header .tb{order:0}
 }
-body.has-side #zoom{display:none}
+@media(max-width:760px){body.has-side #zoom{display:none}}
 </style></head><body>
 <header>
 <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2 0M8 17l-2 4M16 17l2 4M9 14h.01M15 14h.01"/></svg>臺鐵運行圖<span id="upd"></span></h1>
 <label class="fld s" title="路線"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3 4 21M17 3l3 18M5.5 8h13M5 14h14"/></svg><select id="line" aria-label="路線"></select></label>
 <label class="fld s" title="日期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><select id="day" aria-label="日期"></select></label>
-<form id="find"><div class="fld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" inputmode="search" placeholder="車次或站名，例：152、花蓮" aria-label="搜尋車次或站名" autocomplete="off" list="sug"><button type="button" id="clr" aria-label="清除">✕</button><button id="go">找</button></div><datalist id="sug"></datalist></form>
+<form id="find"><div class="fld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="車次或站名，例：152、花蓮" aria-label="搜尋車次或站名" autocomplete="off" list="sug"><button type="button" id="clr" aria-label="清除">✕</button><button id="go">找</button></div><datalist id="sug"></datalist></form>
 <button id="now" type="button" class="tb" title="跳到現在時間"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t">現在</span></button>
 <button id="list" type="button" class="tb" title="畫面上的交會、待避、追越"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><rect x="3" y="10.5" width="3" height="3"/><path d="M4.5 16.5l1.8 3h-3.6z"/></svg><span class="t">會車清單</span></button>
 <button id="info" type="button" class="tb" title="怎麼看、怎麼操作"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg><span class="t">說明</span></button>
@@ -104,7 +104,7 @@ const BIG=new Set('彰化 員林 斗六 嘉義 新營 臺南 岡山 新左營 �
 const EV=['交會','待避','追越'],TR=['雙線','單線','單雙線未確認'];
 const kindOf=k=>/專開|商務/.test(k)?5:/EMU3000/.test(k)?0:/自強|太魯閣|普悠瑪/.test(k)?1:/莒光/.test(k)?2:/區間快/.test(k)?3:/區間/.test(k)?4:5;
 const cv=$('c'),g=cv.getContext('2d'),wrap=$('wrap'),tip=$('tip');
-let AX=[],ST=[],NM={},T=[],TL=[],E=[],EL=[],line=0,day=0,W=0,H=0,L=74,TOP=26,v={t:7*3600,sx:0,u:0,sy:0},offK=new Set,onE=new Set(EV),sel=null,selEv=null,C={},dirty=0,cache={};
+let KN={},AX=[],ST=[],NM={},T=[],TL=[],E=[],EL=[],line=0,day=0,W=0,H=0,L=74,TOP=26,v={t:7*3600,sx:0,u:0,sy:0},offK=new Set,onE=new Set(EV),sel=null,selEv=null,C={},dirty=0,cache={};
 const p2=n=>String(n).padStart(2,'0'),hm=t=>{const x=Math.round(t)%86400;return p2(x/3600|0)+':'+p2((x/60|0)%60)+(x%60?':'+p2(x%60):'')};
 const rng=()=>LINES[line],U=k=>{const r=rng();return r[3]?r[2]-k:k-r[1]},Y=k=>TOP+(U(k)-v.u)*v.sy,X=t=>L+(t-v.t)*v.sx;
 const T0=0,T1=27*3600;
@@ -117,7 +117,7 @@ const shown=t=>!offK.has(t.k);
 const inView=q=>q.s[q.s.length-1][2]>=v.t&&q.s[0][1]<=v.t+(W-L)/v.sx;
 // 換線或換日期時，先挑出這張圖用得到的車和會車
 function relist(){const r=rng();if(!r)return;ST=AX[r[4]].filter(s=>s[3]&&s[2]>=r[1]-1e-6&&s[2]<=r[2]+1e-6);TL=[];for(const t of T)for(const q of t.g)if(q.x===r[4]&&q.hi>r[1]&&q.lo<r[2])TL.push({t,s:q.s});EL=E.filter(e=>e[13]===r[4]&&e[12]>=r[1]-1e-6&&e[12]<=r[2]+1e-6)}
-const evs=()=>EL.filter(e=>onE.has(e[0])||sel&&(e[2]===sel.n||e[5]===sel.n));
+const evs=()=>EL.filter(e=>(onE.has(e[0])||sel&&(e[2]===sel.n||e[5]===sel.n))&&!offK.has(KN[e[2]])&&!offK.has(KN[e[5]]));
 function mark(e,x,y,r){g.beginPath();if(e[0]==='交會')g.arc(x,y,r,0,7);else if(e[0]==='待避')g.rect(x-r,y-r,2*r,2*r);else{g.moveTo(x,y-r-1);g.lineTo(x+r+1,y+r);g.lineTo(x-r-1,y+r);g.closePath()}g.fillStyle=e[7]?C.ink:C.bg;g.strokeStyle=C.ink;g.lineWidth=1.5;g.fill();g.stroke()}
 function paint(){
  if(!W||!C.bg||!LINES.length)return;clamp();const d=devicePixelRatio||1;g.setTransform(d,0,0,d,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);
@@ -186,7 +186,7 @@ async function load(){const d=DAYS[day][0],keep=sel&&sel.n;$('msg').textContent=
  try{const[s,t,e]=await Promise.all([get('stations'),get('t'+d),get('e'+d)]);if(d!==DAYS[day][0])return;AX=s.axes;for(const a of AX)for(const q of a)NM[q[0]]=q[1];
   const tr=$('sug');if(!tr.children.length){const ns=[...new Set(AX.flat().filter(q=>q[3]).map(q=>q[1]))];tr.innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join('')}
   if(!LINES.length){LINES=s.lines.map(l=>[l[0]+'（'+l[1]+'）',l[3],l[4],FLIP.has(l[0])?1:0,l[2],0,l[0]]);LINES.push(['環島一圈（彰化往南繞回彰化）',210.9,1086.8,0,0,1,'環島一圈']);$('line').innerHTML=LINES.map((l,i)=>`<option value="${i}">${esc(l[0])}</option>`).join('');line=Math.max(0,LINES.findIndex(l=>l[6]===want))}
-  T=t.map(q=>({n:q[0],kn:q[1],k:kindOf(q[1]),d:q[2],a:q[3],b:q[4],all:q[5],g:q[6].map(([x,p])=>{const z=p.map(w=>w[0]<0?[null,w[2],w[2],w[1]]:[q[5][w[0]][0],q[5][w[0]][1],q[5][w[0]][2],w[1]]),k=z.map(w=>w[3]);return{x,s:z,lo:Math.min(...k),hi:Math.max(...k)}})}));E=e;$('msg').textContent='';sel=null;if(first){first=0;setLine(line)}else relist();
+  T=t.map(q=>({n:q[0],kn:q[1],k:kindOf(q[1]),d:q[2],a:q[3],b:q[4],all:q[5],g:q[6].map(([x,p])=>{const z=p.map(w=>w[0]<0?[null,w[2],w[2],w[1]]:[q[5][w[0]][0],q[5][w[0]][1],q[5][w[0]][2],w[1]]),k=z.map(w=>w[3]);return{x,s:z,lo:Math.min(...k),hi:Math.max(...k)}})}));E=e;KN={};for(const q of T)KN[q.n]=q.k;$('msg').textContent='';sel=null;if(first){first=0;setLine(line)}else relist();
 sel=selEv=null;if(keep){const n=T.find(q=>q.n===keep);if(n)showTrain(n);else{$('side').hidden=true;size()}}draw()}
  catch(x){console.error(x);$('msg').textContent='時刻資料讀不到，請重新整理一次。'}}
 function size(){const b=wrap.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;if(!v.sx)v.sx=(W-L)/((W<600?3:6)*3600);draw()}
