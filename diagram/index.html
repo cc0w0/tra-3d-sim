@@ -161,7 +161,7 @@ const via=t=>LINES.map((l,i)=>[l,i]).filter(([l])=>!l[5]&&t.g.some(q=>q.x===l[4]
 const btn=n=>`<button class="no" data-no="${esc(n)}">${esc(n)}</button>`,dir=d=>d===1?'順行':'逆行';
 function open(h){$('body').innerHTML=h;$('side').hidden=false;document.body.classList.add('has-side');$('side').scrollTop=0;size()}
 function evText(e,n){const stop=e[3]?`${e[3].slice(0,8)} 到、${e[4]} 開`:'';const o=n===e[2]?e[5]:e[2];
- let w=e[0]==='交會'?`跟 ${btn(o)} 交會`:e[0]==='待避'?(n===e[2]?`待避 ${btn(o)} 追越`:`追越 ${btn(o)}`):(n===e[2]?`被 ${btn(o)} 追越`:`追越 ${btn(o)}`);
+ let w=e[0]==='交會'?`跟 ${btn(o)} 交會`:e[0]==='待避'?(n===e[2]?`待避 ${btn(o)}`:`追越 ${btn(o)}`):(n===e[2]?`被 ${btn(o)} 追越`:`追越 ${btn(o)}`);
  return w+`<br><span class="sub">${e[7]?'資料檔有寫':'推算，大概差 '+e[8]+' 秒'}${e[10]?'，可能在'+esc(e[10]):''}</span>`}
 function showTrain(t,move){sel=t;selEv=null;if(offK.has(t.k)){offK.delete(t.k);keys()}
  if(move){const r=rng(),a=[];for(const q of t.g)if(q.x===r[4])for(const s of q.s)if(s[3]>=r[1]&&s[3]<=r[2])a.push(s[1]);if(a.length){v.sx=Math.max(v.sx,(W-L)/(5*3600));v.t=Math.min(...a)-1200}}
