@@ -89,7 +89,7 @@ footer{font-size:13px;color:var(--sub);padding:5px 16px;border-top:1px solid var
 <p>橫的是時間，直的是車站，照里程排。線越陡車越快，水平的一小段是停車。紅色直線是現在時間（只有選今天才有）。</p>
 <h3>操作</h3><p>拖曳：移動畫面<br>滾輪、兩指開合、右下角 ＋／－：縮放<br>右下角「時間」「車站」：只拉開或壓縮一個方向<br>右下角四角框：看整天、整條線<br>點一條線：看那班車的停靠時刻和會車<br>點左邊站名：看這站所有停靠的車<br>上面的車種按鈕：點一下隱藏，再點一下顯示</p>
 <h3>顏色</h3><p><b style="color:var(--c0)">紅</b> 新自強（EMU3000）、<b style="color:var(--c1)">橘</b> 自強（推拉式、柴聯、普悠瑪、太魯閣）、<b style="color:var(--c2)">黃</b> 莒光、<b style="color:var(--c3)">綠</b> 區間快、<b style="color:var(--c4)">藍</b> 區間車、<b style="color:var(--c5)">紫</b> 其他（專開、普快等）。</p>
-<h3>記號</h3><p>圓形是交會（反方向錯車），方形是待避（停著讓後車先走），三角形是追越。實心＝兩台車在那站的時刻資料檔都有寫；空心＝用時刻和里程推算的，旁邊會寫大概差幾秒。</p>
+<h3>記號</h3><p>圓形是交會（反方向錯車），方形是待避（在站內待避，讓後車追越），三角形是追越（站間行駛中追越）。實心＝兩台車在那站的時刻資料檔都有寫；空心＝用時刻和里程推算的，旁邊會寫大概差幾秒。</p>
 <h3>日期</h3><p>每天自動從臺鐵開放資料抓今天起 7 天的時刻，那一天實際有開的車都會畫出來，包括加開和專列。</p>
 <h3>限制</h3><p>資料檔只有停靠站的時刻，沒有通過時刻，也沒有寫在哪裡會車。貨車、迴送車、臨時調度都不在裡面。通過站之間當成等速，所以推算的位置會有誤差，班次少停的車誤差最大。</p>
 <p>三民－瑞穗、潮州－枋寮、蘇澳新－蘇澳是單線還是雙線，查到的資料不夠或對不起來，清單上寫「未確認」。</p><h3>路線</h3><p>全臺 18 段都有，包括支線。「環島一圈」從彰化往南，經高雄、臺東、花蓮、臺北，走山線回到彰化。走海線的車在竹南到彰化之間要看「海線」那張。點一班車會列出它走哪幾條線，點線名可以跳過去。</p>
@@ -161,13 +161,13 @@ const via=t=>LINES.map((l,i)=>[l,i]).filter(([l])=>!l[5]&&t.g.some(q=>q.x===l[4]
 const btn=n=>`<button class="no" data-no="${esc(n)}">${esc(n)}</button>`,dir=d=>d===1?'順行':'逆行';
 function open(h){$('body').innerHTML=h;$('side').hidden=false;document.body.classList.add('has-side');$('side').scrollTop=0;size()}
 function evText(e,n){const stop=e[3]?`${e[3].slice(0,8)} 到、${e[4]} 開`:'';const o=n===e[2]?e[5]:e[2];
- let w=e[0]==='交會'?`跟 ${btn(o)} 交會`:e[0]==='待避'?(n===e[2]?`停著讓 ${btn(o)} 先走`:`超過停著的 ${btn(o)}`):(n===e[2]?`被 ${btn(o)} 超過`:`超過 ${btn(o)}`);
+ let w=e[0]==='交會'?`跟 ${btn(o)} 交會`:e[0]==='待避'?(n===e[2]?`待避 ${btn(o)} 追越`:`追越 ${btn(o)}`):(n===e[2]?`被 ${btn(o)} 追越`:`追越 ${btn(o)}`);
  return w+`<br><span class="sub">${e[7]?'資料檔有寫':'推算，大概差 '+e[8]+' 秒'}${e[10]?'，可能在'+esc(e[10]):''}</span>`}
 function showTrain(t,move){sel=t;selEv=null;if(offK.has(t.k)){offK.delete(t.k);keys()}
  if(move){const r=rng(),a=[];for(const q of t.g)if(q.x===r[4])for(const s of q.s)if(s[3]>=r[1]&&s[3]<=r[2])a.push(s[1]);if(a.length){v.sx=Math.max(v.sx,(W-L)/(5*3600));v.t=Math.min(...a)-1200}}
  const my=E.filter(e=>e[2]===t.n||e[5]===t.n).sort((a,b)=>a[11]-b[11]);
  open(`<h2><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c${t.k});margin-right:8px"></span>${esc(t.n)} 次　${dir(t.d)}</h2><p>${esc(t.kn)}<br>${esc(t.a)} → ${esc(t.b)}</p><p>走的線：${via(t).map(([l,i])=>`<button class="no" data-line="${i}">${esc(l[6])}</button>`).join("、")}</p><h3>停靠時刻</h3><table><tr><th>站</th><th>到</th><th>開</th></tr>${t.all.map(s=>`<tr><td>${esc(NM[s[0]]||s[0])}</td><td>${hm(s[1])}</td><td>${hm(s[2])}</td></tr>`).join('')}</table><h3>交會、待避、追越 ${my.length} 次</h3><table><tr><th>時間</th><th>地點</th><th>情況</th></tr>${my.map(e=>`<tr><td>${hm(e[11])}</td><td>${esc(e[1])}</td><td>${evText(e,t.n)}</td></tr>`).join('')}</table>`);draw()}
-function showEv(e){selEv=e;sel=null;open(`<h2>${e[0]}　${esc(e[1])}</h2><p>${hm(e[11])}，${TR[e[9]]}</p><table><tr><th>${e[3]?'停等的車':'車次'}</th><td>${btn(e[2])}${e[3]?`<br>${esc(e[3])} 到<br>${esc(e[4])} 開`:'<br>在跑，沒有寫停等'}</td></tr><tr><th>對方</th><td>${btn(e[5])}<br>${esc(e[6])} ${e[7]?'到站':'經過（推算）'}</td></tr><tr><th>來源</th><td>${e[7]?'兩台車的時刻資料檔都有寫':'用時刻推算的，大概差 '+e[8]+' 秒'}</td></tr>${e[10]?`<tr><th>可能在</th><td>${esc(e[10])}（用時刻湊的，不確定）</td></tr>`:''}</table>`);draw()}
+function showEv(e){selEv=e;sel=null;open(`<h2>${e[0]}　${esc(e[1])}</h2><p>${hm(e[11])}，${TR[e[9]]}</p><table><tr><th>${e[0]==='交會'?'車次':e[3]?'待避車':'被追越'}</th><td>${btn(e[2])}${e[3]?`<br>${esc(e[3])} 到<br>${esc(e[4])} 開`:'<br>行駛中，沒有停站'}</td></tr><tr><th>${e[0]==='交會'?'對方':'追越車'}</th><td>${btn(e[5])}<br>${esc(e[6])} ${e[7]?'到站':'經過（推算）'}</td></tr><tr><th>來源</th><td>${e[7]?'兩台車的時刻資料檔都有寫':'用時刻推算的，大概差 '+e[8]+' 秒'}</td></tr>${e[10]?`<tr><th>可能在</th><td>${esc(e[10])}（用時刻湊的，不確定）</td></tr>`:''}</table>`);draw()}
 function showSt(s){const a=[];for(const t of T)for(const q of t.all)if(q[0]===s[0])a.push([q[1],q[2],t]);a.sort((x,y)=>x[1]-y[1]);
  open(`<h2>${esc(s[1])}</h2><p class="sub">${DAYS[day][1]}，停靠 ${a.length} 班</p><table><tr><th>到</th><th>開</th><th>車次</th><th>往</th></tr>${a.map(q=>`<tr><td>${hm(q[0])}</td><td>${hm(q[1])}</td><td>${btn(q[2].n)}</td><td>${dir(q[2].d)} ${esc(q[2].b)}</td></tr>`).join('')}</table>`)}
 function showList(){const a=v.t,b=v.t+(W-L)/v.sx,l=evs().filter(e=>e[11]>=a&&e[11]<=b),m=l.slice(0,300);
