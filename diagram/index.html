@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="build" content="20261228093553">
+<meta name="build" content="20261228093746">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="臺鐵運行圖">
@@ -187,7 +187,7 @@ function find(){const q=$('q').value.trim().replace(/次$/,'');$('msg').textCont
 function setLine(i,keep){line=i;$('line').value=i;v.u=-1e9;v.sy=(H-TOP)/(W<760?70:120);relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
 function save(){try{localStorage.setItem('diagram',JSON.stringify([LINES[line][6]]))}catch{}}
 async function get(n){if(cache[n])return cache[n];const r=await fetch('data/'+n+'.json?v='+VER);if(!r.ok)throw Error(n);return cache[n]=await r.json()}
-let VER='';const BUILD='20261228093553';const WK='日一二三四五六';
+let VER='';const BUILD='20261228093746';const WK='日一二三四五六';
 const todayStr=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())};
 function nowSec(){if(!DAYS[day]||DAYS[day][0]!==todayStr())return null;const d=new Date(Date.now()+8*3600e3);return d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()}
 function dayLabel(d){const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6),w=new Date(Date.UTC(y,m-1,dd)).getUTCDay(),t=todayStr(),tm=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6))+864e5),tt=tm.getUTCFullYear()+p2(tm.getUTCMonth()+1)+p2(tm.getUTCDate());return `${m}/${dd}（${WK[w]}）`+(d===t?' 今天':d===tt?' 明天':'')}
