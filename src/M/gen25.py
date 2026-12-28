@@ -80,21 +80,27 @@ for (t,i),e in W.items():
     tg=T(e)
     if t!='way' or i in main or tg.get('railway')!='rail' or tg.get('gauge')!='1067' or 'geometry' not in e:continue
     q=geo(e);ln=LineString(q);dm=min(l.distance(Point(z)) for z in q)
-    if dm>300 or ln.length<8:continue
+    if dm>300 or ln.length<1.5:continue   # 小涵洞上的短軌（9 公尺左右）也要留，不然側線會斷
     if tg.get('usage')!='main' and not isT(tg) and dm>40:continue   # 這種 line.py 會自己留
     k=max(2,int(ln.length//9)+1);S=[so((z.x,z.y)) for z in(ln.interpolate(v,normalized=True) for v in np.linspace(0,1,k))]
     if S[0][0]>S[-1][0]:S=S[::-1]
     if S[0][0]<CUT[0] or S[-1][0]>END-8:continue
     r=[S[0]]
     for s,o in S[1:]:
-        if s>r[-1][0]+2 and abs(o)<60:r.append((s,o))
-    if len(r)<2 or r[-1][0]-r[0][0]<10 or abs(r[0][1])>60:continue
+        if s>r[-1][0]+1 and abs(o)<60:r.append((s,o))
+    if len(r)<2 or r[-1][0]-r[0][0]<1.5 or abs(r[0][1])>60:continue
     a,b=r[0],r[-1];na,nb=NO(a[0]),NO(b[0])
     if ln.length<140 and ((abs(a[1])<1 and abs(b[1]-nb)<1.2) or (abs(b[1])<1 and abs(a[1]-na)<1.2)):
         X.append((round(a[0]),round(b[0])) if abs(b[1])<1 else (round(b[0]),round(a[0])));continue
     f=[abs(o)<1.4 or abs(o-NO(s))<1.4 for s,o in r]
     if np.mean(f)>.8:continue   # 跟正線重疊
     L.append([(round(s,1),round(o,2)) for s,o in r])
+# 小涵洞上的短軌太短會被後面略過，併進端點相同的鄰段
+for r in [r for r in L if r[-1][0]-r[0][0]<12]:
+    for q in L:
+        if q is r:continue
+        if abs(q[-1][0]-r[0][0])<.2 and abs(q[-1][1]-r[0][1])<.2:q+=r[1:];L.remove(r);break
+        if abs(q[0][0]-r[-1][0])<.2 and abs(q[0][1]-r[-1][1])<.2:q[:0]=r[:-1];L.remove(r);break
 L.sort(key=lambda r:r[0][0])
 # 車站、月台
 NM=['雙溪','牡丹','三貂嶺','猴硐','瑞芳','四腳亭','暖暖','八堵','七堵','百福','五堵','汐止','汐科','南港','松山','臺北','萬華','板橋','浮洲','樹林','南樹林'];ST={}
@@ -141,6 +147,9 @@ for n_,j,a,b,w in(('暖暖',0,668331,668564,None),('暖暖',1,668399,668623,None
     l,r=cut(l),cut(r)
     if w:l=[p for p in l if p[0]<654312]+[(b-3,6.45)];r=[p for p in r if p[0]<654300]+[(654326,6.45+w),(b-3,6.45+w)]
     PL[n_][j]=(float(a),float(b),l,r)
+# 圖資月台在彎道上畫太直、離軌道 3～6 公尺的：靠軌道那側補到 1.6 公尺（站、第幾座、哪一側、橫距；順行股旁的會被股道淨空切齊）
+for n_,j,e_,o_ in(('汐止',0,2,1.6),('板橋',1,3,-1.6),('五堵',0,2,1.6),('樹林',1,2,None)):
+    q=list(PL[n_][j]);q[e_]=[(p[0],o_ if o_ is not None else round(float(NO(p[0]))+1.64,2)) for p in q[e_]];PL[n_][j]=tuple(q)
 for k in NM:print(k,ST.get(k,(0,0))[1],PL.get(k))
 PF=[]
 for k,q in PL.items():

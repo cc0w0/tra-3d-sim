@@ -23,6 +23,7 @@ def gap(s):q=[np.interp(s,cS,PS[:,j]) for j in(0,1)];d,i=kN.query(q);return floa
 # 影片量到的月台起迄（逆行股、順行股，都用逆行里程寫）：圖資原本太短的四站
 for n_,(a0,b0),(a1,b1) in(('暖暖',(668301,668530),(668369,668590)),('三貂嶺',(654046,654276),(654143,654340)),('八堵',(670041,670340),(669997,670341)),('牡丹',(650504,650720),(650508,650770))):
     s_=next(q for q in new['st'] if q['n']==n_);s_['S']=[float(a0),float(b0)];s_['N']=[round(gap(a1)[1],1),round(gap(b1)[1],1)]
+next(q for q in new['st'] if q['n']=='宜蘭').update(S=[598889.,598928.1+310.],N=[598780.,599074.1])  # 南端照影片補齊，圖磚另由 plat249.py 改
 def runs(a,b,w):
     g=np.arange(a,b,5.);f=[gap(s)[0]>w for s in g];o=[]
     for s,k in zip(g,f):
@@ -54,5 +55,6 @@ shutil.copy(R3D+'/M/t/far3.json',T+'far3.json')
 s=json.load(open(SK));d=new['L'][1]-b['L'][1]
 for k in s:
     if k.split('|')[0].endswith('r'):s[k][0]=int(round(s[k][0]+d))
+s.update(json.load(open(R3D+'/M/side217.json')))  # 樹林最左股（217 次停的 1A）
 json.dump(s,open(R3D+'/H/ref/side.json','w'),ensure_ascii=False,separators=(',',':'));print('順行側線平移',round(d,1))
 print([(q['n'],q['S'],q['N']) for q in new['st'][-30:]][::6])

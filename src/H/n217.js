@@ -50,8 +50,10 @@ const FX217={
 function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){if(s<t.s[0]||s>=t.s[1])continue;const[q,on]=place217(t,s,o),b=on?PY:GY,m=kind.match(/^(銀箱|灰箱|箱)(\d)$/),big=/^(箱|屋|桿箱|銀箱|灰箱)/.test(kind);if(on&&big)continue;if(mtT(s)&&![30,31].includes(mtT(s)[4])&&!/^(菱背|圓背)/.test(kind))continue;
   if(m&&m[1]!=='箱')FX217[m[1]](t,s,q,b,+m[2]);else if(FX217[kind])FX217[kind](t,s,q,b);else fixture217(t,[s,q,kind,tag||'']);if(++n%5===0)yield}}
 // 路旁欄杆、擋牆、隔音牆。[起,迄,側,樣式,高,迄高,顏色,上面加的,再往外多少]
+// 樹林站內影片走最左股，左邊的柵欄從那股往外算
+const SD217=s=>{const q=(window.R3SIDE||{})['Tf|樹林'],k=q?(s-q[0])/4:-1;if(k<0||k>=q[1].length-1)return 0;const i=Math.floor(k);return(q[1][i]+(q[1][i+1]-q[1][i])*(k-i))/100};
 const ED217={牆:3.7,板:3.6,板座:3.5,板座高:3.7,板高:3.65,罩:3.7,斜:4.1,柵:3.9,網:3.9,橫:3.5,護:3.9,樁:3.8,座欄:3.7,花欄:3.6,引道:3.6};
-function*edge217n(t){for(const[a,b,sd,ty,h0,h1,c,up,far]of N217.edges){const A=Math.max(a,t.s[0]),B=Math.min(b,t.s[1]);if(A>=B)continue;const g=sd==='L'?-1:1,b0=ED217[ty]+far,base=s=>onBr217(s)&&ty!=='斜'?2.8:b0,O=s=>g<0?-base(s):nOff(s)+base(s),n=Math.max(1,Math.round((B-A)/8)),st=(B-A)/n,lat=[],skip=[];
+function*edge217n(t){for(const[a,b,sd,ty,h0,h1,c,up,far]of N217.edges){const A=Math.max(a,t.s[0]),B=Math.min(b,t.s[1]);if(A>=B)continue;const g=sd==='L'?-1:1,b0=ED217[ty]+far,base=s=>onBr217(s)&&ty!=='斜'?2.8:b0,O=s=>g<0?SD217(s)-base(s):nOff(s)+base(s),n=Math.max(1,Math.round((B-A)/8)),st=(B-A)/n,lat=[],skip=[];
   for(let i=0;i<=n;i++){const s=A+st*i;let o=O(s);for(let k=0;k<26;k++){const p=LF(t,s,o);if(t.TD(p[0],p[2])>=2.35)break;o+=g*.45}lat.push(o)}
   // 相鄰格取靠外的，再放緩，牆才不會鋸齒
   for(let k=0;k<3;k++){const w=lat.slice();for(let i=0;i<=n;i++){const m=Math.max(Math.abs(w[i]),Math.abs(w[i-1]??0)-.8,Math.abs(w[i+1]??0)-.8);lat[i]=g*m}}

@@ -59,12 +59,19 @@ function yardSigns217(t,n,station){
       });
     },false);
   }
-  for(const [,s,o,k,road] of station.lamps||[]){
-    if(!inside(s))continue;
-    const f=k==='S'?1:-1,pt=LF(t,s,o),head=1.95;
+  for(const lamp of station.lamps||[])lampPost217(t,n,lamp);
+}
+function lampPost217(t,n,[,s,o,k,road,H,hung]){
+    if(s<t.s[0]||s>=t.s[1])return;
+    const ink=[.045,.05,.055];
+    const f=k==='S'?1:-1,pt=LF(t,s,o),head=H||1.95,plat=t.plat.some(r=>inside(r.p,pt[0],pt[2]));
     const p=(u,y,z)=>PT_(t,s-z*f,o+u,y+head);
-    cylz('col',pt[0],pt[2],GY-.05,head,.062,.048,ink,8);
-    lbox(t,'conc',s-.16,s+.16,o-.16,o+.16,GY-.3,GY+.22,[.44,.45,.43]);
+    // 雨棚下、地下站是從上面吊下來的，其他立在地上或月台上
+    if(hung)cylz('col',pt[0],pt[2],head,head+.75,.03,.03,ink,6);
+    else{
+      cylz('col',pt[0],pt[2],plat?PY-.05:GY-.05,head,.062,.048,ink,8);
+      if(!plat)lbox(t,'conc',s-.16,s+.16,o-.16,o+.16,GY-.3,GY+.22,[.44,.45,.43]);
+    }
     // 單燈筒、斜遮簷及後蓋。未開放時不畫發光面。
     const hub=p(0,0,-.14);
     for(let i=0;i<14;i++){
@@ -87,7 +94,6 @@ function yardSigns217(t,n,station){
     green.visible=light.visible=false;
     (CTX.departures??=[]).push({n,s,o,k,road,green,light});
   }
-}
 function updateDepartures217(o){
   for(const t of TILES.values())if(t.departures)for(const a of t.departures){
     const active=!brOn&&a.k===st.k&&a.road!=='外股'&&st.s<T_of(a.k,a.s)

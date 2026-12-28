@@ -185,6 +185,7 @@ function*signBoards(t){const A=new Atlas,b=new Bl,dkp=[.13,.13,.14],wp=[.85,.86,
   if(++n%10==0)yield}
  // 曲線標 S.C / R=
  for(const c of W3.curves()){const T=W3.p2t(c.pos),S=S_of(k,T);if(S<t.s[0]||S>=t.s[1])continue;const L=loc(k,T,-2.5);[[c.tag,-1],['R='+c.R,1]].forEach(([s,f])=>{const y=L.yaw+f*.6;plate(A.get('v'+s,40,120,DR.curve(s)),L.x+Math.sin(y)*.06,L.y+.05,L.z+Math.cos(y)*.06,.17,.52,y,0)})}
+ if(t.s[1]>580134)signs25(t,A,b);
  if(b.k){const tx=new THREE.CanvasTexture(A.c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=an;const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));g.setIndex(b.i);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx,alphaTest:.4,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.06}));m.material.onBeforeCompile=q=>{q.uniforms.uHL=uHL;q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform float uHL;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat rD=length(vViewPosition);totalEmissiveRadiance*=1.+uHL*(6.*exp(-rD*.012)+1.2);')};m.userData.tx=1;add(m)}}
 
 // ============= 站名牌：照內惟站實物（左上局徽、右側行政區框、綠帶公里數、下方鄰站中英文） =============

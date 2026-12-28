@@ -96,7 +96,8 @@ function r3Lan(k,a,c1,m,len){const S=k==='S',at=(c,d)=>S?c1-(c-.5)*CARP+d:c1+(c-
 const first217Offset={express:10.525,taroko:10.85,puyuma:10.9,pp:27.125,pp500:30.625,chukuang:30.475,chukuangge:27.075,dr3100:9.86};
 function yardHead217(k,a,id,len){
   if(R3.D!==R3.DA)return null;
-  const station=R3.DA.yard[a.n];
+  // 新馬以北照影片的停車標與車序牌（只有逆行看得到正面，順行不套）
+  const station=R3.DA.yard[a.n]||(k==='S'?R3.DA.stop25?.[a.n]:null);
   if(!station)return null;
   // 順行不套用逆行標。僅在本股月台容得下時，補足實體車長超出名目長的部分。
   if(k==='N'){
@@ -238,7 +239,7 @@ function departure217(){
   const L=G.lamp;
   if(!L||!L.ok||G.doors||G.shunt||G.done||L.rd||G.T.freight||!/^taitung(~r)?$/.test(CUR.id))return null;
   const e=G.sched.find(q=>q.st.i===L.st);
-  const lamps=e&&R3.DA.yard[e.st.n]?.lamps;
+  const lamps=e&&(R3.DA.yard[e.st.n]||R3.DA.stop25?.[e.st.n])?.lamps;
   if(!e||e.dep==null||!lamps||!lampOn(L.st))return null;
   if(G.routeBlocked217||G.itl&&G.itl.ph<3||G.sg?.wait||aspAt(L.p)==='R')return null;
   const dep=W3.sigs()[R3.k].find(q=>q.kind==='dep'&&q.gs===L.st);
@@ -345,6 +346,8 @@ function sgWait(e,now){const sg=sgNext(e.st.pos),D=Math.max(e.dep||0,now+20);if(
   return o.sort((a,b)=>a.t-b.t);}
 function itlInit(){rtBuild();for(const R of RT.L)R.adv=0;sgInit();G.itl=null;G.itlK=-1;G.hold=new Set();if(G.T.freight&&!G.cfg.svc)return;
   for(const e of G.sched){if(e.dep==null)continue;const w=sgWait(e,(e.arr==null?e.dep-240:e.arr)+5);if(w.length){const q=w[w.length-1];if(q.t>e.dep-32){q.R.adv=(q.R.adv||0)+q.t-e.dep+32;q.t=e.dep-32;}e.meet={no:q.no,t:Math.round(q.t),k:q.R.no};}}
+  // 217 次在樹林停最左邊那股（1A，月台在右；2026/10/29 影片）。其他車沒有資料，照走正線
+  if(R3.k==='S'&&CUR.id==='taitung'&&String(G.cfg.svc||'')==='217'){const e=G.sched.find(e=>e.st.n==='樹林');if(e&&e.st.lay){e.st=Object.assign({},e.st,{side:'I',lay:Object.assign({},e.st.lay,{stop:-1})});G.sidings.push({p:e.st.pos,a:8});}}
   if(R3.k==='N'){const p=G.passes.find(p=>p.st.n==='林邊');if(p)G.sidings.push({p:p.st.pos,a:-4.4,nm:'Wp|林邊'});}
   if(!r3Ln())return;for(const e of G.sched){if(G.kh&&e.st.i===G.kh.i){e.st=Object.assign({},e.st,{side:G.kh.n==='main'?'L':'I'});continue}if(!e.taihi&&!(e.st.lay&&e.st.lay.stop!==0))continue;const s=(window.R3SIDE||{})[sideK(e.st.n)];if(s&&e.taihi)e.st=Object.assign({},e.st,{side:s[2]});}}
 const sideK=n=>(isSu(CUR.id)&&n==='蘇澳新'?'X':'')+(CUR.id.replace('taitung','T').replace('suao','T').replace('southlink','L').replace(/^south/,'W').replace('~r','')+(CUR.id.endsWith('~r')?'r':'f')+'|'+n);
