@@ -20,6 +20,9 @@ new['br']=b['br']+[r[:4] for r in a['br'] if r[0]>CUT];new['mt']=b['mt']+[r for 
 from scipy.spatial import cKDTree
 PS,cS=dc['S'][0]/50,dc['S'][1];PN,cN=dc['N'][0]/50,dc['N'][1];mS,mN=cS>CUT-500,cN>CUT-1500;kN=cKDTree(PN[mN]);kS=cKDTree(PS[mS]);cSn,cNn=cS[mS],cN[mN]
 def gap(s):q=[np.interp(s,cS,PS[:,j]) for j in(0,1)];d,i=kN.query(q);return float(d),float(cNn[i])
+# 影片量到的月台起迄（逆行股、順行股，都用逆行里程寫）：圖資原本太短的四站
+for n_,(a0,b0),(a1,b1) in(('暖暖',(668301,668530),(668369,668590)),('三貂嶺',(654046,654276),(654143,654340)),('八堵',(670041,670340),(669997,670341)),('牡丹',(650504,650720),(650508,650770))):
+    s_=next(q for q in new['st'] if q['n']==n_);s_['S']=[float(a0),float(b0)];s_['N']=[round(gap(a1)[1],1),round(gap(b1)[1],1)]
 def runs(a,b,w):
     g=np.arange(a,b,5.);f=[gap(s)[0]>w for s in g];o=[]
     for s,k in zip(g,f):

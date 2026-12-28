@@ -133,6 +133,14 @@ for (t,i),e in W.items():
         if v_-u>1.2:E.append((round(float(s),1),round(float(u),2),round(float(v_),2)))
     if len(E)<5:continue
     PL.setdefault(n_,[]).append((round(a,1),round(b,1),[(s,u) for s,u,_ in E],[(s,v) for s,_,v in E]))
+# 217 影片量到的月台起迄（圖資太短或位置偏）：站、第幾座、起、迄、延長段寬度（None＝沿用原寬）
+for n_,j,a,b,w in(('暖暖',0,668331,668564,None),('暖暖',1,668399,668623,None),('三貂嶺',1,654172,654371,2.4),('八堵',0,670070,670371,None),('八堵',1,670025,670372,None),('牡丹',1,650530,650748,None),('牡丹',0,650535,650798,None)):
+    a0,b0,l,r=PL[n_][j]
+    def cut(q):
+        q=[p for p in q if a+2<p[0]<b-2];return [(a+3,q[0][1])]+q+[(b-3,q[-1][1])]
+    l,r=cut(l),cut(r)
+    if w:l=[p for p in l if p[0]<654312]+[(b-3,6.45)];r=[p for p in r if p[0]<654300]+[(654326,6.45+w),(b-3,6.45+w)]
+    PL[n_][j]=(float(a),float(b),l,r)
 for k in NM:print(k,ST.get(k,(0,0))[1],PL.get(k))
 PF=[]
 for k,q in PL.items():

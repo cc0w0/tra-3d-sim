@@ -1,5 +1,5 @@
-// ===== 頭城→樹林調車場：照 217 次影片（2026/10/29）擺的牌子、號誌、設備箱、欄杆擋牆。資料在 ref/north217.json =====
-const N217=window.R3DATA.n217,N217A=612900;
+// ===== 蘇澳新→樹林調車場：照 217 次影片（2026/10/29）擺的牌子、號誌、設備箱、欄杆擋牆。資料在 ref/north217.json =====
+const N217=window.R3DATA.n217,N217A=580134;
 // 貼近其他股道的東西往外移，月台上的放在月台面
 function place217(t,s,o){const g=Math.sign(o)||1,on=q=>{const p=LF(t,s,q);return t.plat.some(r=>inside(r.p,p[0],p[2]))};let q=o;
   if(Math.abs(o)>2.55)for(let i=0;i<30;i++){const p=LF(t,s,q);if(t.TD(p[0],p[2])>=2.05)break;q=o+g*.35*(i+1)}
@@ -7,8 +7,8 @@ function place217(t,s,o){const g=Math.sign(o)||1,on=q=>{const p=LF(t,s,q);return
 function*boards217n(t,h){let n=0;
   for(const[s,face,o,mount]of N217.boards)if(h.I(s)){const[q,on]=Math.abs(o)<2.6?[o,false]:place217(t,s,o),tun=mtT(s);observedBoard(t,h,[s,face,q,mount||(tun&&tun[4]!==31?'壁':on?'月台':undefined)]);if(++n%6===0)yield}
   // 直式牌：邊坡防護起終點、站名、距離預告。貼在電桿或矮柱上
-  for(const[s,o,text,y0]of N217.plates)if(h.I(s)){const[q,on]=place217(t,s,o),[w,km]=text.split(' '),y=(on?PY-.4:0)+y0-.35,blue=!/^邊坡|^嚴禁|^注意/.test(w),H=Math.min(1.75,.3+.2*w.length+(km?.14:0));h.post(s,q,y+H/2-(on?PY:GY),[.6,.61,.6],on?PY:GY-.1);
-    observedPanel(t,s-.06,q,y,.36,H,'直'+text,(c,W,Q)=>{c.fillStyle='#eceade';c.fillRect(0,0,W,Q);const m=km?Q*.1:0,k=(Q-m)/(w.length+.3);[...w].forEach((v,i)=>tx_(c,v,W/2,k*(i+.72),Math.min(W*.8,k*.9),blue?'#1c4f9c':'#1b1c1c',700));if(km)tx_(c,km,W/2,Q*.94,W*.19,'#1b1c1c',700)});if(++n%6===0)yield}}
+  for(const[s,o,text,y0,bg]of N217.plates)if(h.I(s)){const[q,on]=place217(t,s,o),[w,km]=bg?[text]:text.split(' '),y=(on?PY-.4:0)+y0-.35,blue=!/^邊坡|^嚴禁|^注意/.test(w),H=Math.min(1.75,.3+.2*w.length+(km?.14:0));h.post(s,q,y+H/2-(on?PY:GY),[.6,.61,.6],on?PY:GY-.1);
+    observedPanel(t,s-.06,q,y,.36,H,'直'+text,(c,W,Q)=>{c.fillStyle=bg?'#1b57a6':'#eceade';c.fillRect(0,0,W,Q);const m=km?Q*.1:0,k=(Q-m)/(w.length+.3);[...w].forEach((v,i)=>tx_(c,v,W/2,k*(i+.72),Math.min(W*.8,k*.9),bg?'#f2f4f4':blue?'#1c4f9c':'#1b1c1c',700));if(km)tx_(c,km,W/2,Q*.94,W*.19,'#1b1c1c',700)});if(++n%6===0)yield}}
 const GX217={
   pole(t,s,o,h,c=[.6,.62,.61],b=GY-.2,r=.05){const p=LF(t,s,o);cylz('col',p[0],p[2],b,b+h+.2,r,r*.9,c,7);return p},
   // 背面牌：板子在桿子後面，兩面都是素面
@@ -44,10 +44,11 @@ const FX217={
   雙燈列(t,s,o){GX217.pole(t,s,o,3.75,[.55,.56,.55],GY-.1,.075);for(const e of[-.52,.52])rows217(t,s-.1,o+e,1);bar('col',PT_(t,s,o-.55,3.68),PT_(t,s,o+.55,3.68),.06,[.4,.41,.4])},
   雙燈列背(t,s,o){GX217.pole(t,s,o,3.75,[.55,.56,.55],GY-.1,.075);for(const e of[-.52,.52])rows217(t,s+.1,o+e,-1);bar('col',PT_(t,s,o-.55,3.68),PT_(t,s,o+.55,3.68),.06,[.4,.41,.4])},
   銀箱(t,s,o,b,n){for(let i=0;i<n;i++){const p=LF(t,s+i*1.5,o),w=YAW(p[3]);box('conc',p[0],b-.3,p[2],.85,.42,.95,w,[.46,.45,.42]);box('col',p[0],b+.12,p[2],.72,1.3,.8,w,[.6,.62,.64]);box('col',p[0],b+1.42,p[2],.82,.07,.92,w,[.66,.68,.69])}},
+  灰箱(t,s,o,b,n){for(let i=0;i<n;i++){const p=LF(t,s+i*1.5,o),w=YAW(p[3]);box('conc',p[0],b-.3,p[2],.95,.42,1.05,w,[.46,.45,.42]);box('col',p[0],b+.12,p[2],.82,1.25,1,w,[.44,.43,.4]);box('col',p[0],b+1.37,p[2],.92,.07,1.12,w,[.36,.35,.33])}},
   桿箱(t,s,o,b){const p=GX217.pole(t,s,o,5.4,[.68,.69,.67],b,.1),q=p[3],w=YAW(q);for(const[e,y,h]of[[-.38,3.5,1.1],[.4,3.8,.75],[-.35,2.6,.5]])box('col',p[0]+q.nx*e,b+y,p[2]+q.nz*e,.42,h,.32,w,[.74,.75,.7]);bar('col',[p[0]-q.nx*.6,b+3.4,p[2]-q.nz*.6],[p[0]+q.nx*.6,b+3.4,p[2]+q.nz*.6],.05,[.6,.61,.6])},
   屋(t,s,o,b){const g=Math.sign(o);lbox(t,'conc',s,s+2.6,Math.min(o,o+g*2.2),Math.max(o,o+g*2.2),b-.4,b+2.3,[.4,.385,.35]);lbox(t,'conc',s-.25,s+2.85,Math.min(o-g*.25,o+g*2.45),Math.max(o-g*.25,o+g*2.45),b+2.3,b+2.45,[.33,.32,.29]);lbox(t,'col',s+.8,s+1.7,o-g*.02-.02,o-g*.02+.02,b+.95,b+1.75,[.08,.09,.09])}};
-function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){if(s<t.s[0]||s>=t.s[1])continue;const[q,on]=place217(t,s,o),b=on?PY:GY,m=kind.match(/^(銀箱|箱)(\d)$/),big=/^(箱|屋|桿箱|銀箱)/.test(kind);if(on&&big)continue;if(mtT(s)&&mtT(s)[4]!==31&&!/^(菱背|圓背)/.test(kind))continue;
-  if(m&&m[1]==='銀箱')FX217.銀箱(t,s,q,b,+m[2]);else if(FX217[kind])FX217[kind](t,s,q,b);else fixture217(t,[s,q,kind,tag||'']);if(++n%5===0)yield}}
+function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){if(s<t.s[0]||s>=t.s[1])continue;const[q,on]=place217(t,s,o),b=on?PY:GY,m=kind.match(/^(銀箱|灰箱|箱)(\d)$/),big=/^(箱|屋|桿箱|銀箱|灰箱)/.test(kind);if(on&&big)continue;if(mtT(s)&&mtT(s)[4]!==31&&!/^(菱背|圓背)/.test(kind))continue;
+  if(m&&m[1]!=='箱')FX217[m[1]](t,s,q,b,+m[2]);else if(FX217[kind])FX217[kind](t,s,q,b);else fixture217(t,[s,q,kind,tag||'']);if(++n%5===0)yield}}
 // 路旁欄杆、擋牆、隔音牆。[起,迄,側,樣式,高,迄高,顏色,上面加的,再往外多少]
 const ED217={牆:3.7,板:3.6,板座:3.5,板座高:3.7,板高:3.65,罩:3.7,斜:4.1,柵:3.9,網:3.9,橫:3.5,護:3.9,樁:3.8,座欄:3.7,花欄:3.6,引道:3.6};
 function*edge217n(t){for(const[a,b,sd,ty,h0,h1,c,up,far]of N217.edges){const A=Math.max(a,t.s[0]),B=Math.min(b,t.s[1]);if(A>=B)continue;const g=sd==='L'?-1:1,b0=ED217[ty]+far,base=s=>onBr217(s)&&ty!=='斜'?2.8:b0,O=s=>g<0?-base(s):nOff(s)+base(s),n=Math.max(1,Math.round((B-A)/8)),st=(B-A)/n,lat=[],skip=[];
@@ -79,9 +80,9 @@ const near217=(s,g)=>g<0&&s>703880&&s<705440||N217.edges.some(e=>e[2]===(g<0?'L'
 function rail217n(t,a,b,p,g){for(let u=a;u<b-.05;u+=8){const e=Math.min(b,u+8);if(!near217((u+e)/2,g)){const c=[.5,.51,.5];for(const y of[.35,.75,1.1])bar('col',PT_(t,u,p,y),PT_(t,e,p,y),.05,c);for(let v=u;v<e;v+=2){const z=LF(t,v,p);box('col',z[0],-.2,z[2],.07,1.34,.07,YAW(z[3]),c)}}}}
 const onBr217=s=>(LI.br||[]).some(r=>s>=r[0]&&s<=r[1]);
 // 道碴與軌枕：影片裡是深褐帶鏽色（跟花蓮—蘇澳新同一套調色）
-function*bed217n(t){const end=t.s[0]<612900?gat('S',612900):null;ballast217();for(const[key,b]of BK){const mat=key.split('|')[0];if(mat!=='track'&&mat!=='ballast')continue;if(mat==='track'){BK.set(key.replace('track|','track217|'),b);BK.delete(key)}
+function*bed217n(t){const end=null;ballast217();for(const[key,b]of BK){const mat=key.split('|')[0];if(mat!=='track'&&mat!=='ballast')continue;if(mat==='track'){BK.set(key.replace('track|','track217|'),b);BK.delete(key)}
   for(let j=0;j<b.p.length;j+=3){const x=b.p[j]+t.o[0],z=b.p[j+2]+t.o[1];if(end&&(x-end.gx)*end.dx+(z-end.gz)*end.dz<0)continue;const v=.8+.06*Math.sin(x*.24+z*.13)+.05*Math.sin(x*.029-z*.061)+.1*rand217(Math.floor(x*.5)+Math.floor(z*.5)*31);
     if(mat==='track'){const r=.5+.5*Math.sin(x*.037+z*.048);b.c[j]*=v*(1.04+.08*r);b.c[j+1]*=v*(.92-.08*r);b.c[j+2]*=v*(.82-.08*r)}else{b.c[j]*=v*.98;b.c[j+1]*=v*1.0;b.c[j+2]*=v*1.04}}yield}}
-function*north217(t){if(brOn||!N217||t.s[1]<=N217A||t.s[0]>711100)return;if(!t.TD)trackDist(t);const I=s=>s>=t.s[0]&&s<t.s[1],G=(s,o)=>{const y=mtY(t,s,o);return y==null?GY:y};
+function*north217(t){if(!N217||t.s[1]<=N217A||brOn&&t.s[0]<580300||t.s[0]>711100)return;if(!t.TD)trackDist(t);const I=s=>s>=t.s[0]&&s<t.s[1],G=(s,o)=>{const y=mtY(t,s,o);return y==null?GY:y};
   const h={A0:t.s[0],B0:t.s[1],I,G,F:(s,o,y)=>PT_(t,s,o,y),post:(s,o,H,c=[.62,.64,.63],y=G(s,o))=>{const p=LF(t,s,o);cylz('col',p[0],p[2],y,y+H,.045,.04,c,7);return[p,y+H]}};
   yield*boards217n(t,h);yield*fix217n(t);yield*edge217n(t);yield*places217n(t,h);yield*verges217(t,N217)}

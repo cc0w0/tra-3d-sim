@@ -225,7 +225,7 @@ function ballast217(){
 }
 
 function* finish217(t){
-  if(!brOn&&t.s[1]>612900){yield*bed217n(t);return}
+  if(!brOn&&t.s[0]>=580134){yield*bed217n(t);return}
   if(brOn||t.s[1]<=500608||t.s[0]>=580134)return;
   yield*edges217(t);
   yield*fixtures217(t);
@@ -234,7 +234,7 @@ function* finish217(t){
   yield*verges217(t);
   clumps217(t);
   // 成批調整石碴與植被面頂點色，材質及貼圖仍與原場景共用。
-  const ends=[500608,580134].filter(s=>s>t.s[0]&&s<t.s[1]).map(s=>gat('S',s));
+  const ends=[500608].filter(s=>s>t.s[0]&&s<t.s[1]).map(s=>gat('S',s));
   ballast217();
   for(const [key,b] of BK){
     const mat=key.split('|')[0],bed=mat==='track'||mat==='ballast';

@@ -112,7 +112,7 @@ shared217=[[n217(a),n217(b),names217['mt'].get(n,n)] for a,b,k,n,kind,*_ in l['m
 OB217=json.load(open(R3D+'/H/ref/route217.json'));N217=json.load(open(R3D+'/H/ref/north217.json'))
 for _k in('blocks','signals','greenTop'):OB217[_k]=OB217[_k]+N217[_k]
 OB217['companions']=OB217['companions']+[r[:4] for r in N217['companions']];OB217['tag2']=[[r[0],r[4]] for r in N217['companions'] if len(r)>4];OB217['low']=N217['low'];OB217['raise']=N217['raise_']
-D=dict(yard=json.load(open(R3D+'/M/yard217.json')),first217=first217,tn=l['tn'],names217=names217,shared217=shared217,observed=OB217,n217={k:N217[k] for k in('boards','plates','fixtures','edges','verges')},mt=l['mt'],br=l['br'],st=[dict(n=s['n'],S=s['S'],N=s['N']) for s in l['st']],SL=L_(l['S'])+(l['dc']['S'][-1] if 'dc' in l else 0),NL=L_(l['N'])+(l['dc']['N'][-1] if 'dc' in l else 0),xr=X2)
+D=dict(yard=json.load(open(R3D+'/M/yard217.json')),first217=first217,tn=l['tn'],names217=names217,shared217=shared217,observed=OB217,n217={k:N217[k] for k in('boards','plates','fixtures','edges','verges','lims')},mt=l['mt'],br=l['br'],st=[dict(n=s['n'],S=s['S'],N=s['N']) for s in l['st']],SL=L_(l['S'])+(l['dc']['S'][-1] if 'dc' in l else 0),NL=L_(l['N'])+(l['dc']['N'][-1] if 'dc' in l else 0),xr=X2)
 # ---- 3. 原版模擬器 ----
 h=open((R3D+'/tra_sim.html'),encoding='utf8').read()
 if os.environ.get('DBG'):h=h.replace('<head>','<head><link rel="icon" href="data:,">',1)
@@ -355,7 +355,7 @@ h=r(h,"const l=/^pp/.test(id)?LOCO:0,lo=l||","if(id==='lanpi')return r3Lan(k,a,c
 h=r(h,"!!(G.T.ge||(G.T.freight","!!(G.T.ge||G.T.comp==='lanpi'||(G.T.freight")
 h=r(h,"if(T.ge)return 'ge';return {local:","if(T.ge)return 'ge';if(id==='lanpi')return 'r100';return {local:")
 h=r(h,"if(T.ge)return 3.08;return EYE","if(T.ge)return 3.08;if(T.comp==='lanpi')return 3.0;return EYE")
-h=r(h,'  let wasTun=false;','  r3Lim0([LIM,LIMT,LIMO,LIMF]);\n  let wasTun=false;')
+h=r(h,'  let wasTun=false;','  r3Lim0([LIM,LIMT,LIMO,LIMF]);r3Lim25([LIM,LIMT,LIMO,LIMF]);\n  let wasTun=false;')
 sys.path.insert(0,(R3D+"/H"))
 NOTCH=r"""// 段位：NP＝力行段數、NB＝常用軔機段數
 // EMD（R20／R100／R150／R180）油門 8 段：維基「台鐵R100型柴電機車」；26L 自閥位置（釋放、最小減壓、常用區、全常用／抑制、緊急）：prosebox.net/entry/716289、716086
