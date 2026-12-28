@@ -24,7 +24,106 @@ function signTag217(t,s,o,y,text,vertical=false){
   },false);
 }
 
+// 黑桿頂套銀管，用兩道夾具夾住一塊上寬下窄的黑色方板，板子朝軌道側伸出。
+// 0:26:37 右、0:27:40 右、0:28:06.9 左右、0:28:16 左右。看不到板面有字，用途未確認。
+function board217(t,s,o){
+  const pole=LF(t,s,o),q=pole[3],inner=-Math.sign(o);
+  const at=(x,y,z)=>[pole[0]+q.nx*x+q.dx*z,y,pole[2]+q.nz*x+q.dz*z];
+  const black=[.05,.055,.058],silver=[.74,.75,.74],base=GY,b=bl('col',pole[0],pole[2]);
+  cylz('col',pole[0],pole[2],base-.3,base+2.32,.06,.06,black,8);
+  cylz('col',pole[0],pole[2],base+2.27,base+2.87,.075,.075,silver,8);
+  const a=inner*-.1,top=inner*.5,low=inner*.43,y0=base+2.33,y1=base+2.84,uv=[0,0,1,0,1,1,0,1];
+  for(const [z,n] of [[.085,1],[.055,-1]]){
+    const c=[at(a,y0,z),at(low,y0,z),at(top,y1,z),at(a,y1,z)];
+    quad(b,...c,uv,[q.dx*n,0,q.dz*n],black);
+  }
+  for(const y of [base+2.45,base+2.73])bar('col',at(inner*-.11,y,-.02),at(inner*.11,y,-.02),.045,silver);
+}
+
+// 站場股間的小型號誌，照 217 次 4K 分型。都是景物，不接行車控制。
+// 低單＝貼地圓筒單燈；方單＝方箱單燈，小牌「ATS」（紅框）或「ATS舊」（褪色）；座單＝方箱單燈放在貼地箱上；
+// 地三／地三綠／地三紅＝直立三燈箱；地背＝直箱背面；方背＝短柱上的方箱背面。
+function low217(t,s,o,kind,tag){
+  // 立在石碴面上，柱腳和箱底往下延伸到地面，路肩較低處也不會懸空。
+  const pole=LF(t,s,o),q=pole[3],base=Math.max(GY,q.h-.3),b=bl('col',pole[0],pole[2]),uv=[0,0,1,0,1,1,0,1];
+  const P=(x,y,z)=>[pole[0]+q.nx*x+q.dx*z,base+y,pole[2]+q.nz*x+q.dz*z];
+  const iron=[.15,.14,.125],dark=[.07,.072,.07],ink=[.012,.014,.015],pale=[.62,.62,.58];
+  const both=(A,B,C,D,N,c,c2=c)=>{quad(b,A,B,C,D,uv,N,c);quad(b,A,D,C,B,uv,N.map(v=>-v),c2)};
+  const box217=(x,y0,y1,z0,z1,w,c)=>lbox(t,'col',s+z0,s+z1,o+x-w/2,o+x+w/2,y0<0?GY-.1:base+y0,base+y1,c);
+  const face=(x,y,z,r,c)=>{for(let i=0;i<12;i+=2){
+    const v=k=>P(x+Math.cos(k*Math.PI/6)*r,y+Math.sin(k*Math.PI/6)*r,z);
+    both(P(x,y,z),v(i),v(i+1),v(i+2),[-q.dx,0,-q.dz],c)}};
+  // 遮簷朝逆行司機（-S）伸出，span 是罩住的角度。
+  const hood=(x,y,z,r,len,span,c)=>{const n=10;for(let i=0;i<n;i++){
+    const f=k=>Math.PI/2+(k/n-.5)*span,e=(k,l)=>P(x+Math.cos(f(k))*r,y+Math.sin(f(k))*r,z-l),m=f(i+.5);
+    both(e(i,0),e(i+1,0),e(i+1,len),e(i,len),[Math.cos(m)*q.nx,Math.sin(m),Math.cos(m)*q.nz],c,ink)}};
+  const lamp=(x,y,z,r,len,span,lit)=>{hood(x,y,z,r,len,span,iron);face(x,y,z-.006,r*.96,ink);if(lit)face(x,y,z-.02,r*.72,lit)};
+  const square=(y,z=0)=>{box217(0,y-.17,y+.17,z,z+.26,.34,iron);lamp(0,y-.01,z,.14,.17,Math.PI*1.25)};
+  if(kind==='低單'){
+    cylz('col',pole[0],pole[2],GY-.1,base+.24,.075,.055,iron,8);
+    lamp(0,.36,-.02,.15,.24,Math.PI*2);
+    face(0,.36,.0,.15,iron);
+  }else if(kind==='細單'){
+    // 外型同開車燈，但服務哪一股未確認，不亮。
+    cylz('col',pole[0],pole[2],GY-.1,base+2.05,.045,.04,dark,8);lamp(0,2.18,-.02,.15,.24,Math.PI*2);face(0,2.18,0,.15,iron);
+  }else if(kind==='方單'){
+    cylz('col',pole[0],pole[2],GY-.1,base+.93,.05,.05,dark,8);square(1.08,-.06);
+    if(tag)observedPanel(t,s-.09,o,.55,.5,.5,'low217'+tag,(c,w,h)=>{
+      const old=tag==='ATS舊',faded=tag==='ATS白';c.translate(w/2,h/2);c.rotate(Math.PI/4);
+      c.fillStyle=old?'#8d5328':faded?'#a9ada3':'#b21e22';c.fillRect(-w*.35,-h*.35,w*.7,h*.7);
+      c.fillStyle=old?'#a8672f':faded?'#c9ccc2':'#e9e4d2';c.fillRect(-w*.29,-h*.29,w*.58,h*.58);
+      c.rotate(-Math.PI/4);tx_(c,'ATS',0,0,h*.25,old?'#5a3a22':faded?'#a3a79d':'#1a1816',700);
+    },false);
+  }else if(kind==='方單背'){
+    cylz('col',pole[0],pole[2],GY-.1,base+.93,.05,.05,dark,8);box217(0,.91,1.25,-.08,.18,.34,iron);
+    both(P(-.33,.55,.08),P(0,.22,.08),P(.33,.55,.08),P(0,.88,.08),[-q.dx,0,-q.dz],[.16,.09,.055]);
+  }else if(kind==='座單'){
+    box217(0,-.1,.32,-.18,.2,.46,iron);cylz('col',pole[0],pole[2],base+.3,base+.42,.06,.06,dark,8);square(.57,-.12);
+  }else if(kind==='方背'){
+    cylz('col',pole[0],pole[2],GY-.1,base+.62,.1,.09,iron,8);box217(-.22,-.1,.5,-.05,.2,.26,dark);box217(0,.6,.96,-.15,.15,.36,[.2,.2,.195]);
+    both(P(-.1,.85,-.153),P(.1,.85,-.153),P(.1,.89,-.153),P(-.1,.89,-.153),[-q.dx,0,-q.dz],pale);
+  }else if(kind==='柱背'){
+    // 0:36:40.45、0:40:32.2：直箱背面立在細柱上，箱頂約 1.9 m，一側露出遮簷。
+    const c=tag==='深'?[.075,.075,.085]:tag==='淺'?[.42,.43,.41]:[.2,.21,.215];
+    cylz('col',pole[0],pole[2],GY-.1,base+1.12,.06,.05,dark,8);cylz('col',pole[0],pole[2],base+.72,base+.95,.066,.066,pale,8);
+    box217(0,1.1,1.88,-.12,.14,.34,c);box217(0,1.88,1.9,-.15,.17,.38,iron);
+    both(P(-.1,1.77,-.123),P(.1,1.77,-.123),P(.1,1.82,-.123),P(-.1,1.82,-.123),[-q.dx,0,-q.dz],pale);
+    for(const y of [1.66,1.42,1.2]){face(0,y,-.124,.016,ink);box217(.19,y-.02,y+.13,.14,.3,.05,dark)}
+  }else if(kind==='夾箱'){
+    // 灰色圓短柱用銀夾具夾一只深色方箱，常緊貼在直箱號誌旁。
+    cylz('col',pole[0],pole[2],GY-.1,base+.72,.09,.09,[.26,.26,.25],10);box217(0,.18,.62,-.34,-.1,.4,dark);
+    for(const y of [.28,.52])box217(0,y,y+.05,-.1,.1,.22,pale);
+  }else if(kind==='七孔'){
+    // 22:19 左右：圓面板上中間一孔、周圍六孔，都有短遮簷，沒看到亮燈。
+    cylz('col',pole[0],pole[2],GY-.1,base+.35,.07,.07,dark,8);face(0,.62,-.02,.33,dark);
+    lamp(0,.62,-.03,.065,.1,Math.PI*1.2);
+    for(let i=0;i<6;i++)lamp(Math.cos(i*Math.PI/3)*.21,.62+Math.sin(i*Math.PI/3)*.21,-.03,.065,.1,Math.PI*1.2);
+  }else if(kind==='地背'){
+    box217(0,-.1,.98,-.13,.13,.34,[.2,.2,.19]);box217(0,.98,1.0,-.16,.16,.38,iron);
+    // 箱頂白字讀不清楚，只留淡色塊。
+    both(P(-.1,.86,-.133),P(.1,.86,-.133),P(.1,.91,-.133),P(-.1,.91,-.133),[-q.dx,0,-q.dz],pale);
+    for(const y of [.68,.44,.2])face(0,y,-.134,.018,ink);
+  }else{
+    box217(0,-.1,.98,-.1,.16,.36,[.17,.17,.165]);box217(0,.98,1.0,-.14,.18,.4,iron);
+    for(const [i,y] of [[0,.8],[1,.5],[2,.2]])lamp(0,y,-.105,.115,.16,Math.PI*1.1,
+      kind==='地三綠'&&!i?[.05,1.1,.75]:kind==='地三紅'&&i===2?[1.1,.03,.02]:null);
+  }
+}
+
+// 號誌後方沿軌道排的灰褐色設備箱，斜頂蓋。
+function cases217(t,s,o,n){
+  for(let i=0;i<n;i++){
+    const a=s+i*1.75,h=GY+(i%2?1.15:1.28);
+    lbox(t,'conc',a-.04,a+1.14,o-.42,o+.42,GY-.3,GY+.08,[.45,.44,.41]);
+    lbox(t,'col',a,a+1.1,o-.37,o+.37,GY+.08,h,[.2,.19,.15]);
+    lbox(t,'col',a-.05,a+1.15,o-.43,o+.43,h,h+.06,[.13,.1,.08]);
+  }
+}
+
 function fixture217(t,[s,o,kind,tag]){
+  if(kind==='方板')return board217(t,s,o);
+  if(/^(低單|方單|座單|方背|地三|地背|夾箱|七孔|細單|柱背)/.test(kind))return low217(t,s,o,kind,tag);
+  if(kind.startsWith('箱'))return cases217(t,s,o,+kind.slice(1));
   const q=LF(t,s,o)[3],side=Math.sign(o),back=kind.includes('背'),profile=kind.includes('側');
   const short=kind.startsWith('矮')||kind==='地背'||kind==='單燈'||kind==='紅燈ATS';
   const crossing=['五燈','高柱','五角背','八角背'].includes(kind);
@@ -74,10 +173,29 @@ function fixture217(t,[s,o,kind,tag]){
   const five=kind==='五燈'||kind==='五圓',disc=kind.startsWith('圓盤');
   const triple=kind==='三燈'||kind.startsWith('矮三');
   const plate=kind.includes('灰')||kind.includes('角');
-  const rx=short?.16:triple?.265:arm||disc||five?.40:.31;
-  const ry=short?(kind==='單燈'||kind==='紅燈ATS'?.16:.35):triple?.62:rx;
-  drum(0,0,-.08,rx,ry,.18,kind==='五角背'||kind==='五燈'?5:kind==='八角背'?8:10,plate?grey:black,black);
-  if(back||profile){
+  const low3=kind.startsWith('矮三')||kind==='矮灰背';
+  const rx=low3?.21:short?.16:triple?.265:arm||disc||five?.40:.31;
+  const ry=low3?.47:short?(kind==='單燈'||kind==='紅燈ATS'?.16:.35):triple?.62:rx;
+  drum(0,0,low3?-.03:-.08,rx,ry,low3?.05:.18,kind==='五角背'||kind==='五燈'?5:kind==='八角背'?8:low3?14:10,low3&&plate?[.3,.31,.3]:plate?grey:black,low3&&!plate?[.085,.09,.093]:black);
+  if(low3&&back){
+    // 0:03:22.2 左內：背板後有直長灰箱，箱蓋三個扣件。
+    const b=bl('col',pole[0],pole[2]),uv=[0,0,1,0,1,1,0,1],g=[.25,.26,.25];
+    const v=(x,y,z)=>p(x*.15,y,z),h=.38,z0=-.03,z1=-.25;
+    quad(b,v(-1,-h,z1),v(1,-h,z1),v(1,h,z1),v(-1,h,z1),uv,[-sn*q.nx+c*q.dx,0,-sn*q.nz+c*q.dz],g);
+    for(const e of [-1,1])quad(b,v(e,-h,z0),v(e,-h,z1),v(e,h,z1),v(e,h,z0),uv,[(c*q.nx+sn*q.dx)*e,0,(c*q.nz+sn*q.dz)*e],[.2,.21,.2]);
+    quad(b,v(-1,h,z0),v(-1,h,z1),v(1,h,z1),v(1,h,z0),uv,[0,1,0],[.34,.35,.34]);
+    for(const y of [-.24,0,.24])beam(p(0,y-.025,z1-.012),p(0,y+.025,z1-.012),.03,[.5,.5,.48]);
+  }else if(low3){
+    // 每燈上半圈的長遮簷。
+    const b=bl('col',pole[0],pole[2]),uv=[0,0,1,0,1,1,0,1],r=.145,n=8;
+    for(const y of [.28,0,-.28])for(let i=0;i<n;i++){
+      const a0=Math.PI*(i/n*1.1-.05),a1=Math.PI*((i+1)/n*1.1-.05),e=(a,z,k)=>p(Math.cos(a)*r,y+Math.sin(a)*r-k,z);
+      const A=e(a0,.02,0),B=e(a1,.02,0),C=e(a1,.3,.045),D=e(a0,.3,.045),m=(a0+a1)/2;
+      const N=[Math.cos(m)*(c*q.nx+sn*q.dx),Math.sin(m),Math.cos(m)*(c*q.nz+sn*q.dz)];
+      quad(b,A,B,C,D,uv,N,[.12,.125,.13]);quad(b,A,D,C,B,uv,N.map(x=>-x),[.03,.032,.034]);
+    }
+  }
+  if((back||profile)&&!low3){
     beam(p(0,-ry*.7,-.11),p(0,ry*.65,-.11),.082,plate?silver:black);
     for(const h of [-.55,.55])beam(p(-rx*.56,ry*h,-.12),p(rx*.56,ry*h,-.12),.042,plate?grey:black);
     if(profile&&striped){
@@ -85,14 +203,14 @@ function fixture217(t,[s,o,kind,tag]){
       drum(0,.08,.065,.27,.235,.24,8,[.11,.11,.115],black);
       drum(0,.17,.27,.24,.135,.13,8,black,ink);
     }
-  }else{
-    const r=short?.094:triple?.137:.102;
+  }else if(!back){
+    const r=low3?.125:short?.094:triple?.137:.102;
     const lenses=five?[[0,.23],[-.2,.04],[.2,.04],[-.125,-.19],[.125,-.19]]:
       disc?[[0,.21],[-.2,0],[.2,0],[0,-.21]]:
       triple?[[0,2.24*r],[0,0],[0,-2.24*r]]:kind==='單燈'||kind==='紅燈ATS'?[[0,0]]:[];
     for(const [x,y] of lenses){
-      drum(x,y,.095,r,r,short?.123:.225,7,black,ink);
-      if((kind==='矮三紅'&&y<0)||kind==='紅燈ATS')drum(x,y,.22,r*.79,r*.79,.013,8,[1,.018,.01]);
+      drum(x,y,low3?.02:.095,r,r,low3?.02:short?.123:.225,low3?12:7,black,ink);
+      if((kind==='矮三紅'&&y<0)||kind==='紅燈ATS')drum(x,y,low3?.045:.22,r*.79,r*.79,.013,8,[1,.018,.01]);
       if((kind==='圓盤白'&&y>0)||(kind==='圓盤雙白'&&y!==0))drum(x,y,.323,.039,.039,.01,6,[1.8,1.8,1.6]);
     }
   }

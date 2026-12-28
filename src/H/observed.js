@@ -28,6 +28,18 @@ function observedPanel(t,s,o,y,w,h,key,draw,back=true,tilt=0){
   }
 }
 
+// 限速數字：實牌是高瘦的模板字，高約牌面六成，0 的上下各斷一小截。
+function speedDigits(c,num,W,H,fill,ink,ring){
+  const tall=H*(ring?.52:.6),wide=W*(num.length===3?(ring?.62:.74):(ring?.54:.62)),step=wide/num.length;
+  for(const [i,ch] of [...num].entries()){
+    const x=W/2+(i-(num.length-1)/2)*step;
+    c.save();c.translate(x,H*.515);c.scale(step*.94/(tall*1.39*.556),1);
+    tx_(c,ch,0,0,tall*1.39,ink,900);
+    c.restore();
+    if(ch==='0'){c.fillStyle=fill;for(const y of[-.52,.33])c.fillRect(x-W*.013,H*.515+y*tall,W*.026,tall*.19);}
+  }
+}
+
 function observedBoard(t,h,[s,face,o,mount]){
   const nan=mount==='南澳桿',lean=mount==='斜矮桿';
   const wall=mount==='壁',low=mount==='低'||mount==='矮桿',platform=mount==='月台';
@@ -68,7 +80,7 @@ function observedBoard(t,h,[s,face,o,mount]){
         c.fillStyle=color;c.beginPath();c.arc(W/2,H/2,r*W,0,2*Math.PI);c.fill();
       }
       if(line){c.fillStyle=border;c.fillRect(W*.12,H*.445,W*.76,H*.11)}
-      if(num)tx_(c,num,W/2,H*.52,H*(num.length===3?.42:.53),black,800);
+      if(num)speedDigits(c,num,W,H,fill,black,border!==fill);
     });
   }
   if(face.startsWith('公里')){
