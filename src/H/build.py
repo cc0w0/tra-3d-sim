@@ -7,7 +7,7 @@ src=src.replace("core=open('core.js').read();game=open('game.js').read()","core=
 src=src[:src.index("open('app.js','w').write(out)")]
 def ALT_NL():
     return 350975.49392068473  # alt.json 是第 14 批線長時算的；線往北延長後由 altInit 平移
-def GAME():return 'window.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','int8.js','led8.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
+def GAME():return 'window.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','int8.js','led8.js','north.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
 def r(t,x,y,c=1):
     assert t.count(x)>=1,('找不到',x[:90]);return t.replace(x,y) if c==0 else t.replace(x,y,c)
 def cut(t,a,b):
@@ -30,7 +30,7 @@ const jget=u=>location.protocol=='file:'?jtag(u):fetch(u.replace('.json','.js'))
     c=r(c,"track(r.p,r.h,r.g,i%9+3);","track(r.q||r.p,r.q?r.qh:r.h,r.g,i%9+3);");c=r(c,"if(i%4==0)yield}","if(i%4==0)yield}yield*swDraw(t);",1)
     c=r(c,"parkTrains(t);yield*flush()","parkTrains(t);yield*finish217(t);yield*flush()")
     c=r(c,"yield*catenary(t,S1,N1);","cat16(t);catFix(t);masts217(t);yield*catenary(t,S1,N1);yield*streetLamps(t);yield*platLamps(t);")
-    i=c.index("const S1=slice(");j=c.index(";",c.index("N1=slice(",i));c=c[:j+1]+"tnFix(t);cut18(t);ssFix(t);tsFix(t);btFix(t);pdFix(t);t.S1=S1;t.N1=N1;turnoutTrack217(t);swPrep(t);sane(t);t.H=t.H.filter(h=>!cutB(t,h));if(t.T&&t.T.length&&typeof t.T[0][0]=='number'){const D_=trackDist(t);t.T=t.T.filter(q=>D_(q[0],q[1])>3.6)}t.B=t.B.filter(b=>!cutB(t,b.p[0]));"+c[j+1:]
+    i=c.index("const S1=slice(");j=c.index(";",c.index("N1=slice(",i));c=c[:j+1]+"tnFix(t);ugFix25(t);cut18(t);ssFix(t);tsFix(t);btFix(t);pdFix(t);t.S1=S1;t.N1=N1;turnoutTrack217(t);swPrep(t);sane(t);t.H=t.H.filter(h=>!cutB(t,h));if(t.T&&t.T.length&&typeof t.T[0][0]=='number'){const D_=trackDist(t);t.T=t.T.filter(q=>D_(q[0],q[1])>3.6)}t.B=t.B.filter(b=>!cutB(t,b.p[0]));"+c[j+1:]
     c=r(c,"xs:[],sig:[]","xs:[],xsg:[],sig:[]");c=r(c,"t.g.traverse(o=>{","t.g.traverse(o=>{if(o.userData.tx){o.material.map.dispose();o.material.dispose()}")
     c=r(c,"for(const s of t.sig)s.lamp=null;","for(const s of t.sig)s.lamp=s.go=null;");c=r(c,"if(TILES.size&&0)","") if "if(TILES.size&&0)" in c else c
     c=r(c,"veg(p[0],GY,p[2],k=='betel'?3:4,k=='betel'?.8+rnd()*.3:1.15+rnd()*.4,0,k!='betel')","k=='betel'&&t.s[0]>=196800?btl9(p[0],GY,p[2],7.4+rnd()*3.4):veg(p[0],GY,p[2],k=='betel'?3:4,k=='betel'?.8+rnd()*.3:1.15+rnd()*.4,0,k!='betel')")
@@ -263,7 +263,7 @@ h=r(h,"const th=drawTimetable(tx,ty,ttw,tfs);","const th=drawTimetable(tx,ty,ttw
 h=r(h,"  ctx.textBaseline='middle';\n  lines.forEach((l,k)=>","  G.hudI=portrait?null:[infoX,infoY,infoW,boxH];ctx.textBaseline='middle';\n  lines.forEach((l,k)=>")
 i=h.index("  // info\n  const lines=[['時刻'");j=h.index("  // stop gauge",i);h=h[:i]+"  if(INFOon||portrait){\n"+h[i:j]+"  }else{G.hudBot=infoY;G.hudI=null;}\n"+h[j:]
 h=r(h,'<kbd>M</kbd> TCMS','<kbd>I</kbd> 切換視角（3D 路段）、<kbd>M</kbd> TCMS')
-h=re.sub(r'(全線以雙線呈現，並非實際路線資料。)',r'\1<br>3D 路段（彰化經臺東、花蓮到頭城）：軌道、月台、道路、建物、平交道 © OpenStreetMap contributors（ODbL），地形 Terrain Tiles，材質 Poly Haven、ambientCG（CC0）。部分房屋、農田、樹木、號誌位置與煉油廠設備為推估。<br>時刻：臺鐵開放資料（2026/12/25 下載，2026/12/29 改點後；平日 2027/1/6、週六 1/9、週日 1/10，不含國定假日與加班車），依政府資料開放授權條款第 1 版使用。標「推算」的是沒有停靠的車站或貨車，不是臺鐵公布的時刻。',h)
+h=re.sub(r'(全線以雙線呈現，並非實際路線資料。)',r'\1<br>3D 路段（彰化經臺東、花蓮、宜蘭、臺北到樹林）：軌道、月台、道路、建物、平交道 © OpenStreetMap contributors（ODbL），地形 Terrain Tiles，材質 Poly Haven、ambientCG（CC0）。部分房屋、農田、樹木、號誌位置與煉油廠設備為推估。<br>時刻：臺鐵開放資料（2026/12/25 下載，2026/12/29 改點後；平日 2027/1/6、週六 1/9、週日 1/10，不含國定假日與加班車），依政府資料開放授權條款第 1 版使用。標「推算」的是沒有停靠的車站或貨車，不是臺鐵公布的時刻。',h)
 # 獨立 3D 版：只有彰化～臺東，沒有 2D 畫面
 i=h.index("  else if(Math.abs(ROLL)>1e-4){const sc=1+Math.abs(ROLL)*1.8;ctx.save()");j=h.index("  else drawWorld(vw,vh,tod);\n",i)+len("  else drawWorld(vw,vh,tod);\n");h=h[:i]+"  else no3D(vw,vh);\n"+h[j:]
 h=r(h,"selLine.innerHTML=LINE_ORDER.map(","selLine.innerHTML=LINE_ORDER.filter(k=>LN3.has(k)).map(")
@@ -278,10 +278,10 @@ h=r(h,"pantos:[0.03,0.97],minLv:2,noRegen:true,fk:0.8,","pantos:[0.052,0.948],mi
 h=r(h,"lay:(LAYS[base]&&LAYS[base][s[0]])?","lay:r3Lay(L,base,s[0])||(LAYS[base]&&LAYS[base][s[0]])?r3Lay(L,base,s[0])||")
 h=r(h,"function ttGet(no){","ttClip();\nfunction ttGet(no){")
 h=r(h,"dl.innerHTML=TT.map(","dl.innerHTML=TT.filter(seg3).map(")
-h=r(h,"（可能是平溪／內灣／集集等支線列車，或本時刻表無此車次）","（這個版本只有彰化～臺東～花蓮～頭城，沒經過這段的車次不能開）")
-h=re.sub(r"搜尋車次（全臺鐵時刻表 \d+ 班・含支線）","搜尋車次（有經過彰化～臺東～花蓮～頭城的都能開）",h,1)
+h=r(h,"（可能是平溪／內灣／集集等支線列車，或本時刻表無此車次）","（這個版本只有彰化～臺東～花蓮～宜蘭～臺北～樹林，沒經過這段的車次不能開）")
+h=re.sub(r"搜尋車次（全臺鐵時刻表 \d+ 班・含支線）","搜尋車次（有經過彰化～臺東～花蓮～宜蘭～臺北～樹林的都能開）",h,1)
 h=r(h,"例：111、408、1006、2551","例：111、304、3006、3178")
-h=r(h,"TRA ・ 環島路網","TRA ・ 彰化 ↔ 臺東 ↔ 頭城")
+h=r(h,"TRA ・ 環島路網","TRA ・ 彰化 ↔ 臺東 ↔ 樹林")
 h=r(h,"<small>縱貫線南段 3D 版</small>","<small>3D 版</small>")
 h=r(h,"$('btnStart').addEventListener('click',()=>{","$('btnStart').addEventListener('click',()=>{if(!(window.W3&&W3.ok))return;")
 # 提示整合成一條、車外視角只留小儀表（H/hud.js）
@@ -296,7 +296,7 @@ h=r(h,"includes(EXT&&R3.on?'':G.T.cab.style);","includes(EXT&&R3.on?'':G.T.cab.s
 h=r(h,"  if(E9){let nx=null;","  if(E9||XV){let nx=null;")
 h=r(h,"infoW=clamp(W*0.27,190,260)","infoW=clamp(W*0.245,172,240)")
 h=r(h,"r=Math.max(18,Math.min(R*0.55,(avail-24)/6));drawMeters(gx0,cy+R*0.3,r,10);","r=Math.max(18,Math.min(R*0.55,(avail-24)/6));if(!XV)drawMeters(gx0,cy+R*0.3,r,10);")
-h=re.sub(r'<title>.*?</title>','<title>龍來X六月份鐵道模擬器</title><meta name="claude:search" content="瀏覽器裡的台鐵 3D 駕駛模擬：彰化經臺東、花蓮到頭城，順行、逆行都能開。照時刻表選車次，用控制桿加速、制動、對準停車位置，會遇到交會與待避。Taiwan railway train driving simulator, 3D cab view, browser game.">',h,1)
+h=re.sub(r'<title>.*?</title>','<title>龍來X六月份鐵道模擬器</title><meta name="claude:search" content="瀏覽器裡的台鐵 3D 駕駛模擬：彰化經臺東、花蓮、宜蘭、臺北到樹林，順行、逆行都能開。照時刻表選車次，用控制桿加速、制動、對準停車位置，會遇到交會與待避。Taiwan railway train driving simulator, 3D cab view, browser game.">',h,1)
 t={os.path.basename(f).split('.')[0]:'data:image/%s;base64,'%('webp' if f.endswith('webp') else 'jpeg')+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob((R3D+'/tex/*')))}
 i=h.index("<script>\n(()=>{\n'use strict';")
 NT={os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob((R3D+'/nose/*.webp')))}
@@ -328,7 +328,7 @@ h=r(h,"  // 任一集電弓位於中性區間：","  if(R3.on&&G.v>1&&T.pantos.l
 # 客車到、開時刻一律用表定，不再因為遊戲跑不到而往後延；貨車沒有公開時刻，維持推算
 h=r(h,"if(arr-p.dep<need){arr=Math.ceil((p.dep+need)/30)*30;delay=arr-L[k].arr;}","if(T.freight&&arr-p.dep<need){arr=Math.ceil((p.dep+need)/30)*30;delay=arr-L[k].arr;}")
 h=r(h,"if(!last&&dep-L[k].dep-delay>30)delay=","if(T.freight&&!last&&dep-L[k].dep-delay>30)delay=")
-h=r(h,"  sc.adj=delay;return sc;}","  if(!T.freight&&isTt(CUR.id)){const r=TT.find(x=>x[0]===sv.no),e=sc.find(e=>e.st.n==='頭城');if(r&&r[7]&&e)e.est=1;}\n  sc.adj=delay;return sc;}")
+h=r(h,"  sc.adj=delay;return sc;}","  if(!T.freight&&isTt(CUR.id)){const r=TT.find(x=>x[0]===sv.no),e=sc.find(e=>e.st.n==='南樹林');if(r&&r[7]&&e)e.est=1;}\n  sc.adj=delay;return sc;}")
 # 通過時刻官方沒有公開：標「約」，照車次開的時候不拿來扣分
 h=r(h,"ctx.fillText(hm(r.pass),x+w-5,yy);}","ctx.fillText((G.cfg.svc?'約 ':'')+hm(r.pass),x+w-5,yy);}")
 h=r(h,"R.push({n:e.st.n,pos:e.st.pos,arr:e.arr,dep:e.dep,","R.push({n:e.st.n,est:e.est,pos:e.st.pos,arr:e.arr,dep:e.dep,")

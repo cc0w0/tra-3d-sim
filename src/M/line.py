@@ -57,7 +57,7 @@ if SL>560000:   # 永春隧道：左股平移會打結，直接用右股自己�
     N=np.vstack([N[:_ia]]+[np.array([_q2.interpolate(v).coords[0] for v in np.linspace(_ta,_tb,_ib-_ia+1)])]+[N[_ib+1:]])
 N=smooth(N,2.0,6);LN=FL_(N)
 # --- 高程 ---
-tun=[r for r in rng(lambda t:t.get('tunnel') and t.get('tunnel')!='building_passage') if r[1]-r[0]>500 and r[0]<250000];via=[r+[8.0] for r in rng(lambda t:t.get('bridge')=='viaduct')];via[1][2]=5.0
+tun=[r for r in rng(lambda t:t.get('tunnel') and t.get('tunnel')!='building_passage') if r[1]-r[0]>500 and r[0]<250000];via=[r+[8.0] for r in rng(lambda t:t.get('bridge')=='viaduct') if r[0]<600000];via[1][2]=5.0
 _y=[r for r in rng(lambda t:t.get('bridge')=='yes') if r[1]-r[0]>75 and r[1]<259200];via+=[r+[4.5] for r in _y if r[1]-r[0]>1600];via=[v for v in via if not(205000<v[0]<206000 or 226900<v[0]<228000)];[v.__setitem__(1,228206.7) for v in via if 224700<v[0]<224800];BEDR=[r for r in _y if r[1]-r[0]<=1600 or 205000<r[0]<206000];print('via',[[round(x,1) for x in v] for v in via],'tun',tun)
 def H0(s):
     h=0
@@ -178,6 +178,11 @@ for e in ALL:
     if e['type']=='node' and t.get('railway') in('station','halt') and str(t.get('ref','')).isdigit() and (3300<=int(t['ref'])<=(7300 if SL>640000 else 7230 if SL>600000 else 7130) and int(t['ref'])!=7120) and t.get('station')!='subway':
         q=P(e['lon'],e['lat'])
         if LS.distance(Point(q))<60 and t['name'] not in seen:seen.add(t['name']);STN.append(dict(n=t['name'].replace('(舊城)','').split(' (')[0],en=t.get('name:en','').replace(' Station',''),s=SI(q)))
+if SL>700000:   # 第 23 批起：站點照設定檔（南港在圖資沒有站碼）
+    import cfg25 as C5;_r5=LineString(p1);_en={T(e).get('name','').replace('台','臺'):T(e).get('name:en','') for e in ALL if e['type']=='node' and T(e).get('railway') in('station','halt') and T(e).get('station')!='subway'}
+    for n_,s_ in C5.J['ST'].items():
+        if n_ not in seen:seen.add(n_);STN.append(dict(n=n_,en=_en.get(n_,'').replace(' Station',''),s=SI(_r5.interpolate(s_))))
+    NOF25=set(C5.J['ST'])
 STN.sort(key=lambda x:x['s'])
 PLw=[]
 for i,e in W.items():
@@ -188,6 +193,7 @@ for i,e in W.items():
 # 第 15 批：地圖上側線離正線太近（關山左 2.4 公尺、瑞源左 3.3 公尺），拉到 4 公尺以上
 PRM=lambda s:float(np.interp(s,LS.c,np.arange(len(LS.c))*2.0))
 NOF15={'山里','鹿野','瑞源','瑞和','關山','海端','池上','富里','東竹','東里','玉里','三民','瑞穗','富源','大富','光復','萬榮','鳳林','南平','林榮新光','豐田','壽豐','平和','志學','吉安','花蓮','北埔','景美','新城','崇德','和仁','和平','漢本','武塔','南澳','東澳','永樂','蘇澳新','新馬','冬山','羅東','中里','二結','宜蘭','四城','礁溪','頂埔','頭城','外澳','龜山','大溪','大里','石城','福隆','貢寮'}
+if SL>700000:NOF15|=NOF25
 def wid(i,m,lo,hi):
     o=[]
     for q in G[i]:
@@ -373,7 +379,7 @@ if SL>380000:
         import batch as BT
         for B_ in BT.NEW:
             if B_.START>SL:continue
-            _pj=json.load(open(f'{R3D}/M/p{B_.ID}.json'));_pm=set(_pj['li'])|set(_pj['ri'])|set(d['i1'])|set(d['i2']);_far=[];_e1=B_.RC[-1][1]
+            _pj=json.load(open(f'{R3D}/M/p{min(B_.ID,25)}.json'));_pm=set(_pj['li'])|set(_pj['ri'])|set(d['i1'])|set(d['i2']);_far=[];_e1=getattr(B_,'E1',B_.RC[-1][1])
             for i_,e_ in list(rails.items()):
                 if i_<0 or i_ not in G or T(e_).get('railway')!='rail':continue
                 m_=Point(G[i_][len(G[i_])//2]);d_=min(LS.distance(Point(z_)) for z_ in G[i_])
@@ -388,8 +394,8 @@ if SL>380000:
             print('設定檔',B_.ID,'股道',_k,'外側',len(_far))
 def PXN():
     if SL<640000:return {}
-    import batch as BT;f=lambda v:(lambda s:-1.6) if v=='S' else (lambda s:Noff(s)-1.62) if v=='N' else (lambda s:v)
-    return {k:[(A20(a),A20(b),o,f(v)) for a,b,o,v in q] for B_ in BT.NEW for k,q in B_.PX.items()}
+    import batch as BT;f=lambda v:(lambda s:-1.6) if v=='S' else (lambda s:Noff(s)-1.62) if v=='N' else (lambda s,q=[(A20(x),y) for x,y in v]:float(np.interp(LS.c[min(len(LS.c)-1,int(s/2))],*zip(*q)))) if isinstance(v,(list,tuple)) else (lambda s:v)
+    return {k:[(A20(a),A20(b),f(o) if isinstance(o,(list,tuple)) else o,f(v)) for a,b,o,v in q] for B_ in BT.NEW for k,q in B_.PX.items()}
 def PX20():
     if SL<500000:return {}
     a_=lambda v:A20(v);m=lambda s:-1.6
@@ -433,8 +439,8 @@ for a in STN:
         if k15 in PX15:
             if k15==a['n']:a['pl']=[]
             for u0,u1,o0,f1 in PX15[k15]:
-                ss_=np.arange(u0,u1+.1,10.);ru=unary_union([traL[k] for k in trT.query(Point(off(PRM((u0+u1)/2),o0)).buffer(200))])
-                p=Polygon([off(PRM(s),o0) for s in ss_]+[off(PRM(s),f1(PRM(s))) for s in ss_[::-1]]).buffer(0).difference(ru.buffer(1.58)).difference(LS.near(Point(off(PRM(u0),0)).buffer(u1-u0+50),30).buffer(1.58))
+                o9=o0 if callable(o0) else (lambda s,o_=o0:o_);o0=o9(PRM((u0+u1)/2));ss_=np.arange(u0,u1+.1,10.);ru=unary_union([traL[k] for k in trT.query(Point(off(PRM((u0+u1)/2),o0)).buffer(200))])
+                p=Polygon([off(PRM(s),o9(PRM(s))) for s in ss_]+[off(PRM(s),f1(PRM(s))) for s in ss_[::-1]]).buffer(0).difference(ru.buffer(1.58)).difference(LS.near(Point(off(PRM(u0),0)).buffer(u1-u0+50),30).buffer(1.58))
                 a['pl'].append((('第16批' if a['s']>395000 else '第15批'),max(polys(p),key=lambda z:z.area)))
     near=[p for n,p in a['pl'] if LS.distance(p)<3.2 or LN.distance(p)<3.2]
     a['src']='osm'

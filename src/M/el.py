@@ -10,6 +10,7 @@ Z14G=_ld('dem14g.npz');Z14G['a']=np.clip(Z14G['a'],-5,4000);Z12F=_ld('dem12f.npz
 Z14H=_ld('dem14h.npz');Z14H['a']=np.clip(Z14H['a'],-5,4000);Z12G=_ld('dem12g.npz')   # 第 20 批（崇德→蘇澳新）
 Z14I=_ld('dem14i.npz');Z14I['a']=np.clip(Z14I['a'],-5,4000);Z12H=_ld('dem12h.npz')   # 第 21 批（蘇澳新→頭城）
 Z14J=_ld('dem14j.npz');Z14J['a']=np.clip(Z14J['a'],-5,4000);Z12I=_ld('dem12i.npz')   # 第 22 批（頭城→貢寮）
+Z14K=_ld('dem14k.npz');Z14K['a']=np.clip(Z14K['a'],-5,4000)   # 第 23～25 批（臺北、板橋、樹林）
 def smp(Z,x,z):
     x=np.atleast_1d(np.asarray(x,float));z=np.atleast_1d(np.asarray(z,float))
     if Z is Z14 or Z is Z12:
@@ -27,6 +28,8 @@ def smp(Z,x,z):
         if m.any():o[m]=smp0(Z14I if Z is Z14 else Z12H,x[m],z[m])
         m=(z<-171000)&(x>57000)
         if m.any():o[m]=smp0(Z14J if Z is Z14 else Z12I,x[m],z[m])
+        m=(z<-171000)&(x>57000)&(x<122500)
+        if Z is Z14 and m.any():o[m]=smp0(Z14K,x[m],z[m])
         return o
     return smp0(Z,x,z)
 def smp0(Z,x,z):
@@ -52,7 +55,9 @@ if __import__('os').path.exists((R3D+'/M/rp20.json')):RP=[q for q in RP if q[0]<
 if __import__('os').path.exists((R3D+'/M/rp21.json')):RP=[q for q in RP if q[0]<523000]+[tuple(q) for q in json.load(open((R3D+'/M/rp21.json')))]
 if __import__('os').path.exists((R3D+'/M/rp22.json')):RP=[q for q in RP if q[0]<580000]+[tuple(q) for q in json.load(open((R3D+'/M/rp22.json')))]
 if __import__('os').path.exists((R3D+'/M/rp24.json')):RP=[q for q in RP if q[0]<613900]+[tuple(q) for q in json.load(open((R3D+'/M/rp24.json')))]
-_s=np.arange(245000,644001,50.)
+for _b in(25,26,27):
+    if __import__('os').path.exists(f'{R3D}/M/rp{_b}.json'):_q=[tuple(q) for q in json.load(open(f'{R3D}/M/rp{_b}.json'))];RP=[q for q in RP if q[0]<_q[0][0]]+_q
+_s=np.arange(245000,711001,50.)
 RP[0]=(245000,9)
 _r=np.interp(_s,[a for a,_ in RP],[b for _,b in RP]);_k=np.hanning(13)[1:-1];_k/=_k.sum();_r=np.convolve(np.pad(_r,5,'edge'),_k,'valid')
 R=lambda s:np.interp(s,_s,_r)

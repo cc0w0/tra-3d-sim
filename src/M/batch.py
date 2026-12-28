@@ -1,8 +1,8 @@
 import os as _o;R3D=_o.environ.get('R3D') or _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__)))
 # 第 22 批起：每批一個 bNNcfg.py，這裡收集起來給 line／mtn／mt2／merge／… 用
 import importlib,json,os
-NEW=[importlib.import_module(m) for m in('b24cfg',)]
-cat=lambda k:[q for b in NEW for q in getattr(b,k)]
+NEW=[importlib.import_module(m) for m in('b24cfg','b25cfg','b26cfg','b27cfg')]
+cat=lambda k:[q for b in NEW for q in getattr(b,k,[])]
 def rp():
     import numpy as np;o=[]
     for b in NEW:

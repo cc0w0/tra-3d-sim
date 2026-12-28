@@ -271,5 +271,5 @@ if __name__=='__main__':
     import os
     if not os.environ.get("NOFAR"):far2()
     import multiprocessing as mp
-    with mp.get_context('fork').Pool(2) as p:
+    with mp.get_context('fork').Pool(int(os.environ.get('JOBS',2))) as p:
         for r in p.imap_unordered(make,[int(v) for v in sys.argv[1:]]):print(r,flush=True)

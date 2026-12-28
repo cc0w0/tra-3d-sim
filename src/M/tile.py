@@ -441,5 +441,5 @@ if __name__=='__main__':
     import time;t=time.time();pre();print('pre',round(time.time()-t),NT)
     todo=[int(x) for x in sys.argv[1:]] or [i for i in range(NT) if not os.path.exists(f'{OUT}/{i:02d}.json')]
     import multiprocessing as mp
-    with mp.get_context('fork').Pool(2) as pool:
+    with mp.get_context('fork').Pool(int(os.environ.get('JOBS',2))) as pool:
         for r in pool.imap_unordered(make,todo):print(r,round(time.time()-t),flush=True)
