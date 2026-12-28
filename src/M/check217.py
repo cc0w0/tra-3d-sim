@@ -4,6 +4,7 @@ import re
 from collections import Counter, defaultdict
 
 from t217 import SRC, WORK, arguments, delta, interp, seconds, stamp, table
+from tracks217 import settle
 
 SAME, CHANGE, NEW, OLD, UNCERTAIN = STATUS = (
     '一致', '要改', '217 有遊戲沒有', '遊戲有 217 沒看到', '不確定')
@@ -264,6 +265,13 @@ class Review:
                         o=value
                         if not 500600<=s<580134 or not -50<o<50:
                             raise ValueError((batch,t,s,o))
+                        if refs=='再掃' or kind=='方板':
+                            fit=settle(s,o,kind)
+                            if fit is None:
+                                rows.append([batch,t,side,kind,'未配對','未確認',None,None,
+                                             '影片有，遊戲股道間沒有足夠空間，未放',refs])
+                                continue
+                            o=fit
                         fixtures.append([s,o,kind,label])
                         status='沒有'
                         old='未見同一物件'

@@ -11,6 +11,7 @@ import numpy as np
 SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC/'M'))
 from t217 import Timeline, error, interp, read_line, seconds
+from tracks217 import room
 from check217 import OUTPUT, Review, encoded, validate_face
 
 ROOT = SRC.parent.parent/'217次資料'
@@ -115,7 +116,8 @@ class Conversion(unittest.TestCase):
 
     def test_fixtures(self):
         records=GAME['fixtures']
-        self.assertEqual(len(records),96)
+        self.assertEqual(len(records),272)
+        self.assertEqual(sum(r[2]=='方板' for r in records),15)
         self.assertTrue(all(r[2]!="單燈" for r in records))
         self.assertTrue(all(500608<=v[0]<580134 for v in records))
         pairs=[r for r in records if 559680<=r[0]<=559715]
@@ -200,8 +202,8 @@ class TrackOffsets(unittest.TestCase):
     def test_fixture_clearance(self):
         for s,o,style,_ in GAME['fixtures']:
             with self.subTest(s=s,o=o,style=style):
+                self.assertTrue(room(s,o,style))
                 for track in self.offsets(s):
-                    self.assertGreaterEqual(abs(track-o),1.8)
                     if style in ('圓背','圓側','五燈','高柱','五角背','八角背'):
                         # 向軌道側短臂 53 cm 加上燈盤半寬。
                         self.assertGreaterEqual(abs(track-o+.53*np.sign(o))-.4,1.5)
