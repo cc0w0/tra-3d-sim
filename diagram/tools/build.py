@@ -296,6 +296,17 @@ def dump(obj, path):
         return True
     return False
 
+NEXT_UNTIL = 8 * 3600  # 隔天清晨這個時間以前出發的車，也接在當天圖的右邊（24:00 以後）
+
+def shift(q, off, tag):
+    """把前一天或隔天的車搬到這一天的時間軸：時刻加減 24 小時，車次後面加 @+1／@-1 區分。"""
+    st = [[c, a + off, d + off] for c, a, d in q[5]]
+    groups = [[ax, [w if w[0] >= 0 else [w[0], w[1], w[2] + off] for w in pts]] for ax, pts in q[6]]
+    return [q[0] + tag, q[1], q[2], q[3], q[4], st, groups]
+
+def day_after(d, k=1):
+    return (datetime.datetime.strptime(d, '%Y%m%d') + datetime.timedelta(days=k)).strftime('%Y%m%d')
+
 def main():
     args = sys.argv[1:]
     today = datetime.datetime.now(TZ).date()
@@ -307,27 +318,48 @@ def main():
             want = args[args.index('--dates') + 1].split(',')
         else:
             want = [d for d in want if d in avail] or avail[:DAYS_AHEAD]
+        has = lambda d: d in avail
         load = lambda d: open(os.path.join(src, d + '.json'), 'rb').read()
     else:
         files = remote_files()
         want = [d for d in want if d in files]
         if not want:
             raise RuntimeError('臺鐵網站上沒有今天以後的時刻檔')
+        has = lambda d: d in files
         load = lambda d: get(files[d])
+    # 各天自己的車（不含跨日接上的）
+    own = {}
+    for d in want:
+        own[d] = convert(json.loads(load(d).decode('utf-8-sig')))
+    nxt = day_after(want[-1])
+    if has(nxt):
+        own[nxt] = convert(json.loads(load(nxt).decode('utf-8-sig')))
+    prv = day_after(want[0], -1)
+    old = os.path.join(DATA, 't%s.json' % prv)
+    if has(prv):
+        own[prv] = convert(json.loads(load(prv).decode('utf-8-sig')))
+    elif os.path.exists(old):  # 臺鐵網站只留今天以後，前一天用上次存的
+        own[prv] = [q for q in json.load(open(old, encoding='utf-8')) if '@' not in q[0]]
     days = []
     for d in want:
-        raw = json.loads(load(d).decode('utf-8-sig'))
-        TT = convert(raw)
-        E = events(TT)
+        TT = list(own[d])
+        n_own = len(TT)
+        for q in own.get(day_after(d), []):
+            if q[5][0][2] < NEXT_UNTIL:
+                TT.append(shift(q, 86400, '@+1'))
+        for q in own.get(day_after(d, -1), []):
+            if q[5][-1][1] > 86400:
+                TT.append(shift(q, -86400, '@-1'))
+        E = [e for e in events(TT) if e[11] >= 0]
         dump(TT, os.path.join(DATA, 't%s.json' % d))
         dump(E, os.path.join(DATA, 'e%s.json' % d))
-        days.append({'d': d, 'n': len(TT), 'e': len(E)})
-        print(d, '列車', len(TT), '交會待避追越', len(E))
-    keep = {'stations.json', 'track.json', 'days.json'} | {p + x['d'] + '.json' for x in days for p in 'te'}
+        days.append({'d': d, 'n': n_own, 'e': len(E)})
+        print(d, '列車', n_own, '（含跨日接上的', len(TT), '）交會待避追越', len(E))
+    keep = {'stations.json', 'track.json', 'days.json', 't%s.json' % prv} | {p + x['d'] + '.json' for x in days for p in 'te'}
     for f in os.listdir(DATA):
         if re.fullmatch(r'[te]\d{8}\.json', f) and f not in keep:
             os.remove(os.path.join(DATA, f))
-    info = {'days': days, 'source': '臺鐵每日時刻表（政府資料開放平臺 data.gov.tw/dataset/6138）'}
+    info = {'days': days, 'source': '臺鐵每日時刻表（政府資料開放平臺 data.gov.tw/dataset/6138）', 'v': 2}
     oldi = json.load(open(os.path.join(DATA, 'days.json'), encoding='utf-8')) if os.path.exists(os.path.join(DATA, 'days.json')) else {}
     if any(oldi.get(k) != v for k, v in info.items()) or 'updated' not in oldi:
         info['updated'] = datetime.datetime.now(TZ).strftime('%Y-%m-%d %H:%M')
