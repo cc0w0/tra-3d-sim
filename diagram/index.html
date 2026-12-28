@@ -177,7 +177,7 @@ function keys(){const ic={交會:'<circle cx="7" cy="7" r="5"/>',待避:'<rect x
  $('keys').innerHTML='<span class="lab">車種</span>'+KINDS.map((k,i)=>`<button data-k="${i}" aria-pressed="${!offK.has(i)}" title="點一下隱藏／顯示">${ck}<i style="background:var(--c${i})"></i>${k}</button>`).join('')+'<span class="sep"></span><span class="lab">標記</span>'+EV.map(e=>`<button data-e="${e}" aria-pressed="${onE.has(e)}">${ck}<svg fill="currentColor" viewBox="0 0 14 14">${ic[e]}</svg>${e}</button>`).join('')+(offK.size?'<span class="sep"></span><button data-all="1">全部顯示</button>':'')}
 function find(){const q=$('q').value.trim().replace(/次$/,'');$('msg').textContent='';if(!q)return;
  const nm=q.replace(/台/g,'臺').replace(/站$/,''),i=[line,...LINES.keys()].find(i=>AX[LINES[i][4]].some(s=>s[3]&&s[1]===nm&&s[2]>=LINES[i][1]-1e-6&&s[2]<=LINES[i][2]+1e-6));
- if(i!==undefined){if(i!==line)setLine(i);const s=ST.find(s=>s[1]===nm);sel=selEv=null;showSt(s);v.sy=Math.max(v.sy,(H-TOP)/40);v.u=U(s[2])-(H-TOP)/v.sy/2;return draw()}
+ if(i!==undefined){if(i!==line)setLine(i);const s=ST.find(s=>s[1]===nm);sel=selEv=null;showSt(s);v.sy=Math.max(v.sy,(H-TOP)/40);const sd=$('side'),vh=(!sd.hidden&&W<760?sd.offsetTop:H)-TOP;v.u=U(s[2])-vh/v.sy/2;return draw()}
  const t=T.find(t=>t.n===q);if(!t){$('msg').textContent=`${DAYS[day][1]} 沒有「${q}」這個車次或車站。`;return}if(!via(t).length){$('msg').textContent=`${q} 次走的路段不在圖上。`;return}
  if(!TL.some(z=>z.t===t))setLine(via(t)[0][1]);showTrain(t,1)}
 function setLine(i,keep){line=i;$('line').value=i;v.u=-1e9;v.sy=(H-TOP)/(W<760?70:120);relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
