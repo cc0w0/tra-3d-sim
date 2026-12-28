@@ -11,6 +11,10 @@
 - 地形：Terrain Tiles；材質：Poly Haven、ambientCG（CC0）
 - 時刻：臺鐵開放資料
 
+## 臺鐵運行圖
+
+每天自動更新的臺鐵運行圖在 `diagram/`：https://lonlion.github.io/tra-3d-sim/diagram/
+
 ## 原始碼
 
 在 `src/`。規則看 `CLAUDE.md`，進度看 `進度.md`。

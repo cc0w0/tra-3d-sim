@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>臺鐵運行圖</title>
+<meta name="description" content="臺鐵列車運行圖，每天自動更新臺鐵開放資料的時刻。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%230a4da2%22/%3E%3Cpath d=%22M5 19L10 5M10 19L19 6M4 9h16M4 15h16%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--sub:light-dark(#5c5c5c,#a8a8a8);--grid:light-dark(#e7e7e7,#303030);--grid2:light-dark(#c2c2c2,#4c4c4c);--side:light-dark(#f4f6f9,#222428);
+--bar:#0a4da2;--on:#fff;
+--c0:light-dark(#d9262c,#f25555);--c1:light-dark(#f07800,#ff9a30);--c2:light-dark(#c99a00,#f5c518);--c3:light-dark(#138a36,#35c45c);--c4:light-dark(#1f6fd6,#4f97f2);--c5:light-dark(#7a52d6,#a58df2);--now:#e5002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow:hidden}
+header{background:var(--bar);color:var(--on);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+h1{font-size:21px;line-height:1.1;margin:0 4px 0 0;font-weight:700;display:flex;gap:8px;align-items:center;white-space:nowrap}h1 svg{width:26px;height:26px;flex:none}
+#upd{font-size:12px;font-weight:400;opacity:.85;background:#ffffff26;border-radius:10px;padding:2px 8px}
+.fld{display:flex;align-items:center;gap:0;background:var(--bg);border-radius:8px;padding-left:9px;color:var(--ink)}.fld svg{width:18px;height:18px;flex:none;color:var(--bar)}.fld select,.fld input{border:0;background:transparent;padding-left:6px}
+.ic{width:20px;height:20px;flex:none}
+header .tb{display:flex;align-items:center;gap:6px;padding:0 11px}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid transparent;padding:0 12px;background:var(--bg);color:var(--ink)}
+input{width:9.5em}
+button{cursor:pointer}
+header button{background:transparent;color:#fff;border-color:#ffffff80}header button:hover{background:#ffffff1f}
+#q{width:10.5em}#clr{min-height:36px;width:36px;padding:0;border:0;background:transparent;color:var(--sub);display:none}#clr.on{display:block}
+#go{background:#f47230;border-color:#f47230;color:#fff;margin:2px;min-height:40px;display:flex;align-items:center;gap:4px}
+:focus-visible{outline:3px solid #f47230;outline-offset:1px}
+form{margin:0}
+#msg{font-size:14px;flex-basis:100%}#msg:empty{display:none}
+#keys{flex:none;display:flex;gap:4px;overflow-x:auto;padding:6px 16px;border-bottom:1px solid var(--grid);background:var(--side)}
+#keys{align-items:center}#keys .lab{font-size:13px;color:var(--sub);flex:none;padding:0 2px 0 4px}#keys .sep{width:1px;align-self:stretch;background:var(--grid2);margin:6px 4px;flex:none}
+#keys button{flex:none;font-size:14px;min-height:38px;padding:0 11px;background:var(--bg);border:1px solid var(--grid2);border-radius:19px;display:flex;gap:7px;align-items:center;white-space:nowrap}
+#keys button[aria-pressed=false]{opacity:.45}#keys button[aria-pressed=false] i{background:var(--grid2)!important}#keys button .ck{width:15px;height:15px}#keys button[aria-pressed=false] .ck{visibility:hidden}
+#keys i{width:20px;height:5px;border-radius:3px;flex:none}
+#keys svg{width:14px;height:14px;flex:none}
+main{flex:1;display:flex;min-height:0;position:relative}
+#wrap{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:6px 10px;border-radius:6px;max-width:240px;display:none}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+#zoom .grp{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--grid2);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0002}
+#zoom button{padding:0;width:46px;min-height:44px;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;gap:1px}#zoom button+button{border-top:1px solid var(--grid)}#zoom button:hover{background:var(--side)}#zoom svg{width:20px;height:20px}
+#hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px 8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px #0004;max-width:calc(100% - 24px)}#hint[hidden]{display:none}#hint button{min-height:32px;background:var(--bg);color:var(--ink);font-size:14px;padding:0 10px}
+aside{width:380px;overflow:auto;border-left:1px solid var(--grid2);background:var(--side);padding:14px 16px 24px}
+aside[hidden]{display:none}
+aside h2{font-size:22px;line-height:1.25;margin:0 48px 2px 0}aside h3{font-size:16px;margin:18px 0 4px}
+aside p{margin:4px 0;font-size:15px}
+.sub{color:var(--sub);font-size:14px}
+#shut{position:sticky;float:right;top:0;width:44px;padding:0;border:1px solid var(--grid2);display:flex;align-items:center;justify-content:center}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--sub);border-bottom:1px solid var(--grid2)}
+td,th{padding:5px 6px 5px 0;vertical-align:top}td{border-bottom:1px solid var(--grid)}
+.no{min-height:0;padding:0;background:none;border:0;color:inherit;text-decoration:underline;font-size:inherit;font-weight:500}
+footer{font-size:13px;color:var(--sub);padding:5px 16px;border-top:1px solid var(--grid)}
+@media(max-width:760px){
+ #zoom{right:8px;bottom:8px;gap:6px}#zoom button{width:42px;min-height:40px}#zoom .t{display:none}
+ header .tb .t{display:none}header .tb{padding:0 10px}
+ #keys{padding:5px 12px}
+ aside{position:absolute;inset:auto 0 0 0;width:auto;height:52%;border-left:0;border-top:2px solid var(--bar)}
+ footer{padding:4px 12px}
+}
+@media(max-width:560px){
+ h1{flex:1 0 auto;font-size:18px}header{padding:6px 10px 8px;gap:6px}.fld.s{flex:1 1 40%;order:1}.fld.s select{flex:1;width:100%;padding:0 4px}form{flex:1 1 100%;order:2}form .fld{width:100%}form input{flex:1;width:auto!important}#msg{order:3}header .tb{order:0}
+}
+body.has-side #zoom{display:none}
+</style></head><body>
+<header>
+<h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2 0M8 17l-2 4M16 17l2 4M9 14h.01M15 14h.01"/></svg>臺鐵運行圖<span id="upd"></span></h1>
+<label class="fld s" title="路線"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3 4 21M17 3l3 18M5.5 8h13M5 14h14"/></svg><select id="line" aria-label="路線"></select></label>
+<label class="fld s" title="日期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><select id="day" aria-label="日期"></select></label>
+<form id="find"><div class="fld"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" inputmode="search" placeholder="車次或站名，例：152、花蓮" aria-label="搜尋車次或站名" autocomplete="off" list="sug"><button type="button" id="clr" aria-label="清除">✕</button><button id="go">找</button></div><datalist id="sug"></datalist></form>
+<button id="now" type="button" class="tb" title="跳到現在時間"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t">現在</span></button>
+<button id="list" type="button" class="tb" title="畫面上的交會、待避、追越"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5"/><rect x="3" y="10.5" width="3" height="3"/><path d="M4.5 16.5l1.8 3h-3.6z"/></svg><span class="t">會車清單</span></button>
+<button id="info" type="button" class="tb" title="怎麼看、怎麼操作"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg><span class="t">說明</span></button>
+<div id="msg" role="status"></div>
+</header>
+<div id="keys" aria-label="車種和標記，點一下可以隱藏或顯示"></div>
+<main><div id="wrap"><canvas id="c" tabindex="0" aria-label="運行圖。用方向鍵移動，加號和減號縮放"></canvas><div id="tip"></div>
+<div id="hint" hidden><span>拖曳移動・雙指或滾輪縮放・點線看車次・點左邊站名看這站的車</span><button type="button" id="hintok">知道了</button></div>
+<div id="zoom" aria-label="縮放">
+<div class="grp"><button data-z="b+" title="放大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="b-" title="縮小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-z="fit" title="看整天、整條線"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div class="grp"><button data-z="x+" title="時間拉開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span class="t">時間</span></button><button data-z="x-" title="時間壓縮"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h7M14 12h7M7 8l4 4-4 4M17 8l-4 4 4 4"/></svg><span class="t">時間</span></button></div>
+<div class="grp"><button data-z="y+" title="車站拉開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg><span class="t">車站</span></button><button data-z="y-" title="車站壓縮"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v7M12 14v7M8 6l4 4 4-4M8 18l4-4 4 4"/></svg><span class="t">車站</span></button></div>
+</div></div>
+<aside id="side" hidden><button id="shut" type="button" aria-label="關閉" title="關閉"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="body"></div></aside></main>
+<footer id="foot">時刻：臺鐵開放資料（政府資料開放授權條款第 1 版），每天自動更新。實際停靠以外的位置是用時刻和里程推算的，不是行車依據。</footer>
+<template id="about"><h2>這張圖怎麼看</h2>
+<p>橫的是時間，直的是車站，照里程排。線越陡車越快，水平的一小段是停車。紅色直線是現在時間（只有選今天才有）。</p>
+<h3>操作</h3><p>拖曳：移動畫面<br>滾輪、兩指開合、右下角 ＋／－：縮放<br>右下角「時間」「車站」：只拉開或壓縮一個方向<br>右下角四角框：看整天、整條線<br>點一條線：看那班車的停靠時刻和會車<br>點左邊站名：看這站所有停靠的車<br>上面的車種按鈕：點一下隱藏，再點一下顯示</p>
+<h3>顏色</h3><p><b style="color:var(--c0)">紅</b> 新自強（EMU3000）、<b style="color:var(--c1)">橘</b> 自強（推拉式、柴聯、普悠瑪、太魯閣）、<b style="color:var(--c2)">黃</b> 莒光、<b style="color:var(--c3)">綠</b> 區間快、<b style="color:var(--c4)">藍</b> 區間車、<b style="color:var(--c5)">紫</b> 其他（專開、普快等）。</p>
+<h3>記號</h3><p>圓形是交會（反方向錯車），方形是待避（停著讓後車先走），三角形是追越。實心＝兩台車在那站的時刻資料檔都有寫；空心＝用時刻和里程推算的，旁邊會寫大概差幾秒。</p>
+<h3>日期</h3><p>每天自動從臺鐵開放資料抓今天起 7 天的時刻，那一天實際有開的車都會畫出來，包括加開和專列。</p>
+<h3>限制</h3><p>資料檔只有停靠站的時刻，沒有通過時刻，也沒有寫在哪裡會車。貨車、迴送車、臨時調度都不在裡面。通過站之間當成等速，所以推算的位置會有誤差，班次少停的車誤差最大。</p>
+<p>三民－瑞穗、潮州－枋寮、蘇澳新－蘇澳是單線還是雙線，查到的資料不夠或對不起來，清單上寫「未確認」。</p><h3>路線</h3><p>全臺 18 段都有，包括支線。「環島一圈」從彰化往南，經高雄、臺東、花蓮、臺北，走山線回到彰化。走海線的車在竹南到彰化之間要看「海線」那張。點一班車會列出它走哪幾條線，點線名可以跳過去。</p>
+<h3>來源</h3><p><span id="updtxt"></span><a href="https://data.gov.tw/dataset/6138">臺鐵每日時刻表</a>、<a href="https://data.gov.tw/dataset/6999">臺鐵鐵路里程</a>，政府資料開放平臺，依<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>使用。</p></template>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let LINES=[];const FLIP=new Set(['台東線']);
+let DAYS=[];
+const KINDS=['新自強','自強','莒光','區間快','區間車','其他'];
+const BIG=new Set('彰化 員林 斗六 嘉義 新營 臺南 岡山 新左營 高雄 鳳山 屏東 潮州 枋寮 大武 金崙 太麻里 知本 臺東 鹿野 關山 池上 富里 玉里 瑞穗 光復 鳳林 壽豐 花蓮 新城 和平 南澳 蘇澳新 羅東 宜蘭 頭城 福隆 雙溪 瑞芳 八堵 七堵 松山 臺北 板橋 樹林 桃園 中壢 湖口 新竹 竹南 苗栗 三義 豐原 臺中 成功 後龍 通霄 大甲 沙鹿 追分 基隆 蘇澳 十分 菁桐 八斗子 竹中 竹東 內灣 六家 二水 集集 車埕 中洲 沙崙'.split(' '));
+const EV=['交會','待避','追越'],TR=['雙線','單線','單雙線未確認'];
+const kindOf=k=>/專開|商務/.test(k)?5:/EMU3000/.test(k)?0:/自強|太魯閣|普悠瑪/.test(k)?1:/莒光/.test(k)?2:/區間快/.test(k)?3:/區間/.test(k)?4:5;
+const cv=$('c'),g=cv.getContext('2d'),wrap=$('wrap'),tip=$('tip');
+let AX=[],ST=[],NM={},T=[],TL=[],E=[],EL=[],line=0,day=0,W=0,H=0,L=74,TOP=26,v={t:7*3600,sx:0,u:0,sy:0},offK=new Set,onE=new Set(EV),sel=null,selEv=null,C={},dirty=0,cache={};
+const p2=n=>String(n).padStart(2,'0'),hm=t=>{const x=Math.round(t)%86400;return p2(x/3600|0)+':'+p2((x/60|0)%60)+(x%60?':'+p2(x%60):'')};
+const rng=()=>LINES[line],U=k=>{const r=rng();return r[3]?r[2]-k:k-r[1]},Y=k=>TOP+(U(k)-v.u)*v.sy,X=t=>L+(t-v.t)*v.sx;
+const T0=0,T1=27*3600;
+const probe=document.createElement('span');probe.hidden=true;document.body.append(probe);
+function colours(){for(const n of['bg','ink','sub','grid','grid2','side','c0','c1','c2','c3','c4','c5','now']){probe.style.color='var(--'+n+')';C[n]=getComputedStyle(probe).color}draw()}
+function clamp(){const r=rng(),h=r[2]-r[1],ph=H-TOP-8,pw=W-L;v.sy=Math.max(ph/(h+1),Math.min(v.sy,60));v.sx=Math.max(pw/(T1-T0),Math.min(v.sx,.6));v.u=Math.max(-.5,Math.min(v.u,h+.5-ph/v.sy));v.t=Math.max(T0,Math.min(v.t,T1-pw/v.sx))}
+function draw(){if(!dirty)dirty=requestAnimationFrame(()=>{dirty=0;paint()})}
+function path(q){g.beginPath();let on=0;for(const s of q.s){if(on)g.lineTo(X(s[1]),Y(s[3]));else g.moveTo(X(s[1]),Y(s[3]));if(s[2]!==s[1])g.lineTo(X(s[2]),Y(s[3]));on=1}}
+const shown=t=>!offK.has(t.k);
+const inView=q=>q.s[q.s.length-1][2]>=v.t&&q.s[0][1]<=v.t+(W-L)/v.sx;
+// 換線或換日期時，先挑出這張圖用得到的車和會車
+function relist(){const r=rng();if(!r)return;ST=AX[r[4]].filter(s=>s[3]&&s[2]>=r[1]-1e-6&&s[2]<=r[2]+1e-6);TL=[];for(const t of T)for(const q of t.g)if(q.x===r[4]&&q.hi>r[1]&&q.lo<r[2])TL.push({t,s:q.s});EL=E.filter(e=>e[13]===r[4]&&e[12]>=r[1]-1e-6&&e[12]<=r[2]+1e-6)}
+const evs=()=>EL.filter(e=>onE.has(e[0])||sel&&(e[2]===sel.n||e[5]===sel.n));
+function mark(e,x,y,r){g.beginPath();if(e[0]==='交會')g.arc(x,y,r,0,7);else if(e[0]==='待避')g.rect(x-r,y-r,2*r,2*r);else{g.moveTo(x,y-r-1);g.lineTo(x+r+1,y+r);g.lineTo(x-r-1,y+r);g.closePath()}g.fillStyle=e[7]?C.ink:C.bg;g.strokeStyle=C.ink;g.lineWidth=1.5;g.fill();g.stroke()}
+function paint(){
+ if(!W||!C.bg||!LINES.length)return;clamp();const d=devicePixelRatio||1;g.setTransform(d,0,0,d,0,0);g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+ const r=rng(),f='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif',step=[600,1800,3600,7200,10800].find(s=>s*v.sx>=54)||10800;
+ g.save();g.beginPath();g.rect(L,TOP,W-L,H-TOP);g.clip();
+ const fine=step/6*v.sx>=9?step/6:step/2;
+ for(let t=Math.ceil(v.t/fine)*fine;X(t)<=W;t+=fine){g.strokeStyle=t%step?C.grid:C.grid2;g.lineWidth=1;g.beginPath();g.moveTo(Math.round(X(t))+.5,TOP);g.lineTo(Math.round(X(t))+.5,H);g.stroke()}
+ const st=ST;
+ for(const s of st){const y=Math.round(Y(s[2]))+.5;g.strokeStyle=BIG.has(s[1])?C.grid2:C.grid;g.beginPath();g.moveTo(L,y);g.lineTo(W,y);g.stroke()}
+ g.lineJoin='round';const vis=TL.filter(q=>shown(q.t)&&inView(q)).sort((a,b)=>(b.t.k===4)-(a.t.k===4)),mine=vis.filter(q=>q.t===sel);
+ for(const q of vis){const t=q.t;if(t===sel)continue;path(q);g.globalAlpha=sel||selEv?.22:.9;if(selEv&&(t.n===selEv[2]||t.n===selEv[5]))g.globalAlpha=1;g.strokeStyle=C['c'+t.k];g.lineWidth=t.k===4?1.5:2;g.stroke()}
+ g.globalAlpha=1;
+ for(const q of mine){path(q);g.strokeStyle=C.bg;g.lineWidth=7;g.stroke();path(q);g.strokeStyle=C['c'+sel.k];g.lineWidth=4;g.stroke()}
+ // 車次號碼
+ g.font='500 13px '+f;g.textAlign='center';g.textBaseline='middle';const used=[];
+ if(v.sx*3600>70)for(const t of sel?mine:vis){let best=null,bl=52;for(let i=1;i<t.s.length;i++){let x1=X(t.s[i-1][2]),y1=Y(t.s[i-1][3]),x2=X(t.s[i][1]),y2=Y(t.s[i][3]);const cx=(x1+x2)/2,cy=(y1+y2)/2,l=Math.hypot(x2-x1,y2-y1);if(cx>L+22&&cx<W-22&&cy>TOP+16&&cy<H-16&&l>bl&&!used.some(q=>Math.abs(q[0]-cx)<40&&Math.abs(q[1]-cy)<30)){best=[cx,cy,Math.atan2(y2-y1,x2-x1)];bl=l}}
+  if(best){used.push(best);g.save();g.translate(best[0],best[1]);g.rotate(best[2]);g.lineWidth=4;g.strokeStyle=C.bg;g.strokeText(t.t.n,0,-9);g.fillStyle=C.ink;g.fillText(t.t.n,0,-9);g.restore()}}
+ const rad=v.sx*3600>150?4.5:3;for(const e of evs()){if(sel&&e[2]!==sel.n&&e[5]!==sel.n)continue;if(selEv&&e!==selEv)continue;const x=X(e[11]),y=Y(e[12]);if(x>L-9&&x<W+9&&y>TOP-9&&y<H+9)mark(e,x,y,e===selEv?7:rad)}
+ const nw=nowSec();if(nw!==null)for(const tn of[nw]){const x=X(tn);if(x>L&&x<W){g.strokeStyle=C.now;g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo(Math.round(x)+.5,TOP);g.lineTo(Math.round(x)+.5,H);g.stroke();g.setLineDash([])}}
+ g.restore();
+ // 軸
+ g.fillStyle=C.side;g.fillRect(0,0,W,TOP);g.fillRect(0,0,L,H);g.font='13px '+f;g.fillStyle=C.ink;g.textBaseline='middle';
+ for(let t=Math.ceil(v.t/step)*step;X(t)<=W;t+=step)if(X(t)>L+16&&X(t)<W-18)g.fillText(p2((t/3600|0)%24)+':'+p2(t/60%60),X(t),TOP/2);
+ g.textAlign='right';const ys=[];for(const pass of[1,0])for(const s of st){if(BIG.has(s[1])!=pass)continue;const y=Y(s[2]);if(y<TOP-2||y>H+2)continue;const yy=Math.max(TOP+8,Math.min(H-8,y));if(ys.some(q=>Math.abs(q-yy)<15))continue;ys.push(yy);g.font=(pass?'500 ':'')+'13px '+f;g.fillStyle=pass?C.ink:C.sub;g.fillText(s[1],L-6,yy)}
+ g.strokeStyle=C.grid2;g.lineWidth=1;g.beginPath();g.moveTo(L+.5,0);g.lineTo(L+.5,H);g.moveTo(0,TOP+.5);g.lineTo(W,TOP+.5);g.stroke();
+ if(nw!==null)for(const tn of[nw]){const x=X(tn);if(x>L+16&&x<W-20){g.fillStyle=C.now;g.fillRect(x-20,2,40,TOP-4);g.fillStyle='#fff';g.textAlign='center';g.font='500 12px '+f;g.fillText('現在',x,TOP/2)}}
+}
+function hit(x,y,rr){
+ if(x<L||y<TOP)return null;let b=null,bd=rr;for(const e of evs()){if(sel&&e[2]!==sel.n&&e[5]!==sel.n)continue;const d=Math.hypot(X(e[11])-x,Y(e[12])-y);if(d<Math.min(bd,11)){bd=d;b={e}}}if(b)return b;
+ for(const z of TL){const t=z.t;if(!shown(t)||!inView(z))continue;let px=null,py;for(const s of z.s)for(const q of[s[1],s[2]]){const a=X(q),c=Y(s[3]);if(px!==null){const dx=a-px,dy=c-py,l=dx*dx+dy*dy,k=l?Math.max(0,Math.min(1,((x-px)*dx+(y-py)*dy)/l)):0,d=Math.hypot(px+k*dx-x,py+k*dy-y);if(d<bd){bd=d;b={t}}}px=a;py=c}}
+ return b}
+const where=(t,sec)=>{const a=t.all;for(let i=0;i<a.length;i++){const s=a[i];if(sec<=s[2])return sec>=s[1]||!i?NM[s[0]]+(s[2]>s[1]?' 停車':''):NM[a[i-1][0]]+'→'+NM[s[0]]}return NM[a[a.length-1][0]]};
+const via=t=>LINES.map((l,i)=>[l,i]).filter(([l])=>!l[5]&&t.g.some(q=>q.x===l[4]&&q.hi>l[1]&&q.lo<l[2]));
+const btn=n=>`<button class="no" data-no="${esc(n)}">${esc(n)}</button>`,dir=d=>d===1?'順行':'逆行';
+function open(h){$('body').innerHTML=h;$('side').hidden=false;document.body.classList.add('has-side');$('side').scrollTop=0;size()}
+function evText(e,n){const stop=e[3]?`${e[3].slice(0,8)} 到、${e[4]} 開`:'';const o=n===e[2]?e[5]:e[2];
+ let w=e[0]==='交會'?`跟 ${btn(o)} 交會`:e[0]==='待避'?(n===e[2]?`停著讓 ${btn(o)} 先走`:`超過停著的 ${btn(o)}`):(n===e[2]?`被 ${btn(o)} 超過`:`超過 ${btn(o)}`);
+ return w+`<br><span class="sub">${e[7]?'資料檔有寫':'推算，大概差 '+e[8]+' 秒'}${e[10]?'，可能在'+esc(e[10]):''}</span>`}
+function showTrain(t,move){sel=t;selEv=null;if(offK.has(t.k)){offK.delete(t.k);keys()}
+ if(move){const r=rng(),a=[];for(const q of t.g)if(q.x===r[4])for(const s of q.s)if(s[3]>=r[1]&&s[3]<=r[2])a.push(s[1]);if(a.length){v.sx=Math.max(v.sx,(W-L)/(5*3600));v.t=Math.min(...a)-1200}}
+ const my=E.filter(e=>e[2]===t.n||e[5]===t.n).sort((a,b)=>a[11]-b[11]);
+ open(`<h2><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c${t.k});margin-right:8px"></span>${esc(t.n)} 次　${dir(t.d)}</h2><p>${esc(t.kn)}<br>${esc(t.a)} → ${esc(t.b)}</p><p>走的線：${via(t).map(([l,i])=>`<button class="no" data-line="${i}">${esc(l[6])}</button>`).join("、")}</p><h3>停靠時刻</h3><table><tr><th>站</th><th>到</th><th>開</th></tr>${t.all.map(s=>`<tr><td>${esc(NM[s[0]]||s[0])}</td><td>${hm(s[1])}</td><td>${hm(s[2])}</td></tr>`).join('')}</table><h3>交會、待避、追越 ${my.length} 次</h3><table><tr><th>時間</th><th>地點</th><th>情況</th></tr>${my.map(e=>`<tr><td>${hm(e[11])}</td><td>${esc(e[1])}</td><td>${evText(e,t.n)}</td></tr>`).join('')}</table>`);draw()}
+function showEv(e){selEv=e;sel=null;open(`<h2>${e[0]}　${esc(e[1])}</h2><p>${hm(e[11])}，${TR[e[9]]}</p><table><tr><th>${e[3]?'停等的車':'車次'}</th><td>${btn(e[2])}${e[3]?`<br>${esc(e[3])} 到<br>${esc(e[4])} 開`:'<br>在跑，沒有寫停等'}</td></tr><tr><th>對方</th><td>${btn(e[5])}<br>${esc(e[6])} ${e[7]?'到站':'經過（推算）'}</td></tr><tr><th>來源</th><td>${e[7]?'兩台車的時刻資料檔都有寫':'用時刻推算的，大概差 '+e[8]+' 秒'}</td></tr>${e[10]?`<tr><th>可能在</th><td>${esc(e[10])}（用時刻湊的，不確定）</td></tr>`:''}</table>`);draw()}
+function showSt(s){const a=[];for(const t of T)for(const q of t.all)if(q[0]===s[0])a.push([q[1],q[2],t]);a.sort((x,y)=>x[1]-y[1]);
+ open(`<h2>${esc(s[1])}</h2><p class="sub">${DAYS[day][1]}，停靠 ${a.length} 班</p><table><tr><th>到</th><th>開</th><th>車次</th><th>往</th></tr>${a.map(q=>`<tr><td>${hm(q[0])}</td><td>${hm(q[1])}</td><td>${btn(q[2].n)}</td><td>${dir(q[2].d)} ${esc(q[2].b)}</td></tr>`).join('')}</table>`)}
+function showList(){const a=v.t,b=v.t+(W-L)/v.sx,l=evs().filter(e=>e[11]>=a&&e[11]<=b),m=l.slice(0,300);
+ open(`<h2>會車清單</h2><p class="sub">${esc(rng()[0])}，畫面上的 ${hm(a-a%60)}～${hm(b-b%60)}，共 ${l.length} 組${l.length>300?'，先列前 300 組，把時間放大會變少':''}</p><table><tr><th>時間</th><th>地點</th><th>情況</th></tr>${m.map(e=>`<tr><td>${hm(e[11])}</td><td>${esc(e[1])}<br><span class="sub">${TR[e[9]]}</span></td><td>${e[0]}　${btn(e[2])}／${btn(e[5])}<br><span class="sub">${e[7]?'資料檔有寫':'推算，大概差 '+e[8]+' 秒'}${e[10]?'，可能在'+esc(e[10]):''}</span></td></tr>`).join('')}</table>`)}
+function keys(){const ic={交會:'<circle cx="7" cy="7" r="5"/>',待避:'<rect x="2" y="2" width="10" height="10"/>',追越:'<path d="M7 1l6 11H1z"/>'};
+ const ck='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>';
+ $('keys').innerHTML='<span class="lab">車種</span>'+KINDS.map((k,i)=>`<button data-k="${i}" aria-pressed="${!offK.has(i)}" title="點一下隱藏／顯示">${ck}<i style="background:var(--c${i})"></i>${k}</button>`).join('')+'<span class="sep"></span><span class="lab">標記</span>'+EV.map(e=>`<button data-e="${e}" aria-pressed="${onE.has(e)}">${ck}<svg fill="currentColor" viewBox="0 0 14 14">${ic[e]}</svg>${e}</button>`).join('')+(offK.size?'<span class="sep"></span><button data-all="1">全部顯示</button>':'')}
+function find(){const q=$('q').value.trim().replace(/次$/,'');$('msg').textContent='';if(!q)return;
+ const nm=q.replace(/台/g,'臺').replace(/站$/,''),i=[line,...LINES.keys()].find(i=>AX[LINES[i][4]].some(s=>s[3]&&s[1]===nm&&s[2]>=LINES[i][1]-1e-6&&s[2]<=LINES[i][2]+1e-6));
+ if(i!==undefined){if(i!==line)setLine(i);const s=ST.find(s=>s[1]===nm);sel=selEv=null;showSt(s);v.sy=Math.max(v.sy,(H-TOP)/40);v.u=U(s[2])-(H-TOP)/v.sy/2;return draw()}
+ const t=T.find(t=>t.n===q);if(!t){$('msg').textContent=`${DAYS[day][1]} 沒有「${q}」這個車次或車站。`;return}if(!via(t).length){$('msg').textContent=`${q} 次走的路段不在圖上。`;return}
+ if(!TL.some(z=>z.t===t))setLine(via(t)[0][1]);showTrain(t,1)}
+function setLine(i,keep){line=i;$('line').value=i;v.u=0;v.sy=0;relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
+function save(){try{localStorage.setItem('diagram',JSON.stringify([LINES[line][6]]))}catch{}}
+async function get(n){if(cache[n])return cache[n];const r=await fetch('data/'+n+'.json?v='+VER);if(!r.ok)throw Error(n);return cache[n]=await r.json()}
+let VER='';const WK='日一二三四五六';
+const todayStr=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())};
+function nowSec(){if(!DAYS[day]||DAYS[day][0]!==todayStr())return null;const d=new Date(Date.now()+8*3600e3);return d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()}
+function dayLabel(d){const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6),w=new Date(Date.UTC(y,m-1,dd)).getUTCDay(),t=todayStr(),tm=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6))+864e5),tt=tm.getUTCFullYear()+p2(tm.getUTCMonth()+1)+p2(tm.getUTCDate());return `${m}/${dd}（${WK[w]}）`+(d===t?' 今天':d===tt?' 明天':'')}
+function toNow(){const n=nowSec();if(n===null){$('msg').textContent='選今天才有現在時間，已經換到今天。';const i=DAYS.findIndex(d=>d[0]===todayStr());if(i<0){$('msg').textContent='資料裡沒有今天。';return}day=i;$('day').value=i;load().then(toNow);return}v.t=n-(W-L)/v.sx/3;draw()}
+function fit(){v.sx=0;v.sy=0;v.u=0;v.t=0;clamp();draw()}
+async function load(){const d=DAYS[day][0],keep=sel&&sel.n;$('msg').textContent='讀取時刻中…';
+ try{const[s,t,e]=await Promise.all([get('stations'),get('t'+d),get('e'+d)]);if(d!==DAYS[day][0])return;AX=s.axes;for(const a of AX)for(const q of a)NM[q[0]]=q[1];
+  const tr=$('sug');if(!tr.children.length){const ns=[...new Set(AX.flat().filter(q=>q[3]).map(q=>q[1]))];tr.innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join('')}
+  if(!LINES.length){LINES=s.lines.map(l=>[l[0]+'（'+l[1]+'）',l[3],l[4],FLIP.has(l[0])?1:0,l[2],0,l[0]]);LINES.push(['環島一圈（彰化往南繞回彰化）',210.9,1086.8,0,0,1,'環島一圈']);$('line').innerHTML=LINES.map((l,i)=>`<option value="${i}">${esc(l[0])}</option>`).join('');line=Math.max(0,LINES.findIndex(l=>l[6]===want))}
+  T=t.map(q=>({n:q[0],kn:q[1],k:kindOf(q[1]),d:q[2],a:q[3],b:q[4],all:q[5],g:q[6].map(([x,p])=>{const z=p.map(w=>w[0]<0?[null,w[2],w[2],w[1]]:[q[5][w[0]][0],q[5][w[0]][1],q[5][w[0]][2],w[1]]),k=z.map(w=>w[3]);return{x,s:z,lo:Math.min(...k),hi:Math.max(...k)}})}));E=e;$('msg').textContent='';sel=null;if(first){first=0;setLine(line)}else relist();
+sel=selEv=null;if(keep){const n=T.find(q=>q.n===keep);if(n)showTrain(n);else{$('side').hidden=true;size()}}draw()}
+ catch(x){console.error(x);$('msg').textContent='時刻資料讀不到，請重新整理一次。'}}
+function size(){const b=wrap.getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;if(!v.sx)v.sx=(W-L)/((W<600?3:6)*3600);draw()}
+function zoom(fx,fy,x,y){const t=v.t+(x-L)/v.sx,u=v.u+(y-TOP)/v.sy;v.sx*=fx;v.sy*=fy;clamp();v.t=t-(x-L)/v.sx;v.u=u-(y-TOP)/v.sy;draw()}
+const pt=new Map;let moved=0,start=null;const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,at(e));if(pt.size===1){moved=0;start=at(e)}else moved=99;tip.style.display='none'});
+cv.addEventListener('pointermove',e=>{const p=at(e),o=pt.get(e.pointerId);
+ if(!o){const h=hit(p[0],p[1],9);cv.style.cursor=h||p[0]<L?'pointer':'grab';if(!h){tip.style.display='none';return}const s=v.t+(p[0]-L)/v.sx;tip.textContent=h.e?`${h.e[0]} ${h.e[1]}　${h.e[2]}／${h.e[5]}　${hm(h.e[11])}${h.e[7]?'':'（推算）'}`:`${h.t.n} 次 ${h.t.kn}　${dir(h.t.d)}　${hm(s-s%60)} ${where(h.t,s)}`;tip.style.display='block';tip.style.left=Math.min(p[0]+14,W-tip.offsetWidth-6)+'px';tip.style.top=Math.max(2,Math.min(p[1]+16,H-tip.offsetHeight-4))+'px';return}
+ if(pt.size===1){v.t-=(p[0]-o[0])/v.sx;v.u-=(p[1]-o[1])/v.sy;moved=Math.max(moved,Math.hypot(p[0]-start[0],p[1]-start[1]))}
+ else{const q=[...pt].find(z=>z[0]!==e.pointerId)[1],dx0=Math.abs(o[0]-q[0]),dy0=Math.abs(o[1]-q[1]),dx=Math.abs(p[0]-q[0]),dy=Math.abs(p[1]-q[1]);zoom(dx0>30?dx/dx0||1:1,dy0>30?dy/dy0||1:1,(p[0]+q[0])/2,(p[1]+q[1])/2)}
+ pt.set(e.pointerId,p);draw()});
+const up=e=>{if(!pt.delete(e.pointerId)||e.type==='pointercancel'||moved>6)return;const p=at(e);if(p[0]<L){let b=null,d=14;for(const s of ST){const q=Math.abs(Y(s[2])-p[1]);if(q<d){d=q;b=s}}if(b){sel=selEv=null;showSt(b);draw()}return}
+ const h=hit(p[0],p[1],e.pointerType==='mouse'?9:20);if(!h){sel=selEv=null;draw()}else h.e?showEv(h.e):showTrain(h.t)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>tip.style.display='none');
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=at(e),f=Math.exp(-e.deltaY*.0015);if(e.shiftKey)v.t+=(e.deltaY||e.deltaX)/v.sx;else if(Math.abs(e.deltaX)>Math.abs(e.deltaY))v.t+=e.deltaX/v.sx;else zoom(f,p[0]<L?f:Math.sqrt(f),Math.max(L,p[0]),p[1]);draw()},{passive:false});
+cv.addEventListener('keydown',e=>{const k=e.key,m={ArrowLeft:[-80,0],ArrowRight:[80,0],ArrowUp:[0,-60],ArrowDown:[0,60]}[k];if(m){v.t+=m[0]/v.sx;v.u+=m[1]/v.sy}else if(k==='+'||k==='=')zoom(1.25,1.12,(W+L)/2,H/2);else if(k==='-')zoom(.8,.89,(W+L)/2,H/2);else return;e.preventDefault();draw()});
+$('zoom').addEventListener('click',e=>{const b=e.target.closest('button');const z=b&&b.dataset.z;if(!z)return;if(z==='fit')return fit();const f=z[1]==='+'?1.4:1/1.4;zoom(z[0]!=='y'?f:1,z[0]!=='x'?f:1,(W+L)/2,(H+TOP)/2)});
+$('now').addEventListener('click',toNow);
+$('q').addEventListener('input',()=>$('clr').classList.toggle('on',!!$('q').value));$('clr').addEventListener('click',()=>{$('q').value='';$('clr').classList.remove('on');$('msg').textContent='';$('q').focus()});
+$('hintok').addEventListener('click',()=>{$('hint').hidden=true;try{localStorage.setItem('diagramHint','1')}catch{}});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all){offK.clear();keys();draw();return}const s=b.dataset.e?onE:offK,x=b.dataset.e||+b.dataset.k;s.has(x)?s.delete(x):s.add(x);keys();draw()});
+$('side').addEventListener('click',e=>{const n=e.target.dataset.no,l=e.target.dataset.line;if(l){setLine(+l,1);if(sel)showTrain(sel,1)}if(n){const t=T.find(q=>q.n===n);if(t)showTrain(t,!TL.some(z=>z.t===t&&inView(z)))}});
+$('shut').addEventListener('click',()=>{$('side').hidden=true;document.body.classList.remove('has-side');sel=selEv=null;size()});
+$('list').addEventListener('click',showList);$('info').addEventListener('click',()=>open($('about').innerHTML));
+$('find').addEventListener('submit',e=>{e.preventDefault();find()});
+$('line').addEventListener('change',e=>setLine(+e.target.value));$('day').addEventListener('change',e=>{day=+e.target.value;save();load()});
+let want='南迴線',first=1;try{const s=JSON.parse(localStorage.getItem('diagram'));if(typeof s[0]==='string')want=s[0]}catch{}
+try{if(!localStorage.getItem('diagramHint'))$('hint').hidden=false}catch{}
+const ro=new ResizeObserver(size);ro.observe(wrap);const mo=new MutationObserver(colours);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colours);
+keys();size();colours();
+fetch('data/days.json?t='+Date.now()).then(r=>r.json()).then(j=>{VER=j.updated.replace(/\D/g,'');DAYS=j.days.map(x=>[x.d,dayLabel(x.d)]);day=Math.max(0,DAYS.findIndex(d=>d[0]===todayStr()));$('day').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');$('day').value=day;const u=j.updated.slice(5).replace('-','/');$('upd').textContent='更新 '+u;$('upd').title='資料更新時間 '+j.updated+'（臺灣時間）';$('about').content.querySelector('#updtxt').textContent='最後更新 '+j.updated+'（臺灣時間），每天清晨自動抓。';return load()}).then(()=>{const n=nowSec();if(n!==null){v.t=n-(W-L)/v.sx/3;draw()}}).catch(x=>{console.error(x);$('msg').textContent='讀不到日期清單，請重新整理一次。'});
+setInterval(()=>{if(nowSec()!==null)draw()},30000);
+}
+</script></body></html>
