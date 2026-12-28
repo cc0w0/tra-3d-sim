@@ -7,7 +7,7 @@ src=src.replace("core=open('core.js').read();game=open('game.js').read()","core=
 src=src[:src.index("open('app.js','w').write(out)")]
 def ALT_NL():
     return 350975.49392068473  # alt.json 是第 14 批線長時算的；線往北延長後由 altInit 平移
-def GAME():return 'window.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','int8.js','led8.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
+def GAME():return 'window.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','int8.js','led8.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
 def r(t,x,y,c=1):
     assert t.count(x)>=1,('找不到',x[:90]);return t.replace(x,y) if c==0 else t.replace(x,y,c)
 def cut(t,a,b):
@@ -28,7 +28,8 @@ const jget=u=>location.protocol=='file:'?jtag(u):fetch(u.replace('.json','.js'))
     c=r(c,"polyTop('ballast',b,-.2,2.6,W1,true)","polyTop('ballast',b,-.2,2.6,brOn&&t.s[0]<580800?[.7,.63,.6]:t.s[0]>=283000?[1.07,.95,.84]:W1,true)");c=r(c,"?.8:.3,2.6,[.92,.92,.92]","?.8:.3,2.6,brOn&&t.s[0]<580800?[.64,.58,.55]:t.s[0]>=283000?[.98,.87,.77]:[.92,.92,.92]")
     c=r(c,"yield*catenary(t,S1,N1);","yield*catenary(t,S1,N1);yield*signBoards(t);CTX.tr=t.R.filter(q=>!q.g).map(q=>q.p);")
     c=r(c,"track(r.p,r.h,r.g,i%9+3);","track(r.q||r.p,r.q?r.qh:r.h,r.g,i%9+3);");c=r(c,"if(i%4==0)yield}","if(i%4==0)yield}yield*swDraw(t);",1)
-    c=r(c,"yield*catenary(t,S1,N1);","cat16(t);catFix(t);yield*catenary(t,S1,N1);yield*streetLamps(t);yield*platLamps(t);")
+    c=r(c,"parkTrains(t);yield*flush()","parkTrains(t);yield*finish217(t);yield*flush()")
+    c=r(c,"yield*catenary(t,S1,N1);","cat16(t);catFix(t);masts217(t);yield*catenary(t,S1,N1);yield*streetLamps(t);yield*platLamps(t);")
     i=c.index("const S1=slice(");j=c.index(";",c.index("N1=slice(",i));c=c[:j+1]+"tnFix(t);cut18(t);ssFix(t);tsFix(t);btFix(t);pdFix(t);t.S1=S1;t.N1=N1;swPrep(t);sane(t);t.H=t.H.filter(h=>!cutB(t,h));if(t.T&&t.T.length&&typeof t.T[0][0]=='number'){const D_=trackDist(t);t.T=t.T.filter(q=>D_(q[0],q[1])>3.6)}t.B=t.B.filter(b=>!cutB(t,b.p[0]));"+c[j+1:]
     c=r(c,"xs:[],sig:[]","xs:[],xsg:[],sig:[]");c=r(c,"t.g.traverse(o=>{","t.g.traverse(o=>{if(o.userData.tx){o.material.map.dispose();o.material.dispose()}")
     c=r(c,"for(const s of t.sig)s.lamp=null;","for(const s of t.sig)s.lamp=s.go=null;");c=r(c,"if(TILES.size&&0)","") if "if(TILES.size&&0)" in c else c
@@ -70,6 +71,8 @@ out=r(out,"redTick(k,S,o);","redTick(k,S,o);khTick(o);tsTick();for(const q_ of S
 if os.environ.get('DBG'):out=r(out,'lampSet(o);glowT(o);','window.__cam&&window.__cam(cam,scene,THREE,{gat,OO,carOf,trainOf,TR_});lampSet(o);glowT(o);')
 if os.environ.get('DBG'):out=r(out,"rainPre(o,S,k,T);ren.render","rainPre(o,S,k,T);window.__cam&&window.__cam(cam,scene,THREE,{TR_,trainOf,n7Car,n7Train,carOf,putCar,gat,OO,offS,at});ren.render")
 out=r(out,"ribbon('track',p,hs,-.172+idx*.0004,-1.5,1.5,[1,4.8])","ribbon('track',p,hs,-.172+idx*.0004,-1.5,1.5,[1,4.8],brOn&&CTX.k<242?[.74,.69,.67]:W1)")
+# 版式軌道沒有石碴。軌條仍連續畫，僅切開逆行軌枕貼面。
+out=r(out,"if(!hs||1)ribbon('track',","if(idx!==1||!observedTrackBed(CTX.d))ribbon('track',")
 os.chdir((R3D+'/app'));open('hyb.js','w').write(out)
 subprocess.run('npx esbuild hyb.js --bundle '+('' if os.environ.get('DBG') else '--minify')+' --format=iife --outfile=hyb.min.js --log-level=error',shell=True,check=True)
 W=open('hyb.min.js').read().replace('</script','<\\/script')
@@ -88,9 +91,19 @@ for f in sorted(glob.glob((R3D+'/H/site/t/[0-9]*.json'))):
 xr.sort();X2=[]
 for q in xr:
     if not X2 or q[0]-X2[-1][0]>12:X2.append(q)
-D=dict(mt=l['mt'],br=l['br'],st=[dict(n=s['n'],S=s['S'],N=s['N']) for s in l['st']],SL=L_(l['S'])+(l['dc']['S'][-1] if 'dc' in l else 0),NL=L_(l['N'])+(l['dc']['N'][-1] if 'dc' in l else 0),xr=X2)
+# 雙線共洞的另一股入口用 nf 同斷面換算，分洞另用 tn 本身的 N 端點。
+names217=json.load(open(R3D+'/M/b217.json'))['structureNames']
+def n217(s):
+    f=l['nf']
+    u=(s-f['s0'])/f['st']
+    i=int(u)
+    return round(f['n'][i]+(u-i)*(f['n'][i+1]-f['n'][i]),2)
+shared217=[[n217(a),n217(b),names217['mt'].get(n,n)] for a,b,k,n,kind,*_ in l['mt']
+           if 523000<a<580134 and kind in (18,22) and k=='bore']
+D=dict(tn=l['tn'],names217=names217,shared217=shared217,observed=json.load(open(R3D+'/H/ref/route217.json')),mt=l['mt'],br=l['br'],st=[dict(n=s['n'],S=s['S'],N=s['N']) for s in l['st']],SL=L_(l['S'])+(l['dc']['S'][-1] if 'dc' in l else 0),NL=L_(l['N'])+(l['dc']['N'][-1] if 'dc' in l else 0),xr=X2)
 # ---- 3. 原版模擬器 ----
 h=open((R3D+'/tra_sim.html'),encoding='utf8').read()
+if os.environ.get('DBG'):h=h.replace('<head>','<head><link rel="icon" href="data:,">',1)
 # 時刻表：12/29 改點後（臺鐵開放資料 2027/1/6 平日、1/9 週六、1/10 週日；M/tt17.py 轉的）
 _i=h.index('const TT=[[');_j=h.index('\n',_i);h=h[:_i]+'const TT='+open((R3D+'/H/ref/tt.json'),encoding='utf8').read()+';'+h[_j:]
 h=h.replace('全車次時刻表（臺鐵 ODS 115/11 平日・週六・週日＋115/7/1 車輛運用表）','全車次時刻表（臺鐵開放資料 2026/12/29 改點後，平日・週六・週日＋115/7/1 車輛運用表）')
@@ -172,7 +185,7 @@ h=r(h,"if(rest.length>maxN){","if(rest.length>maxN&&maxN>=cols*3){")
 h=r(h,"camY=trackY(camZ)+3.1+","camY=trackY(camZ)+eyeH()+")
 h=r(h,"function drawATP(x,y,w,h,kmh,portrait){","const EYE={local:2.68,semi:2.7,express:2.78,taroko:2.7,puyuma:2.8,pp:2.68,pp500:3.15,dr3100:2.53,dr1000:2.5,emu500:2.5,emu500s:2.5,emu600:2.5,emu600s:2.5,emu700:2.56,chukuang:3.15};function eyeH(){if(!G)return 2.68;const T=G.T,c=G.cfg||{};if(T.freight)return {r200:3.1,e500:3.15,ge:3.08}[c.floco]||3.0;if(T.ge)return 3.08;return EYE[T.comp||T.id]||2.7;}\nfunction drawATP(x,y,w,h,kmh,portrait){")
 # 對向／追越列車照真實時刻表與運用
-h=r(h,"  if(O){const before=O.z-G.pos;O.z-=O.v*h;","  if(rtStep()){}\n  else if(O){const before=O.z-G.pos;O.z-=O.v*h;")
+h=r(h,"  if(O){const before=O.z-prevPos;O.z-=O.v*h;","  if(rtStep(prevPos)){}\n  else if(O){const before=O.z-prevPos;O.z-=O.v*h;")
 # 待避／追越／交會：車次與時間照時刻表，流程＝後車通過→轉轍器→鎖錠→號誌→關門→開車（H/meet.js）
 i=h.index("  {const cur=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null;\n   if(cur&&cur.taihi&&G.doors&&G.ovtDone");j=h.index("  if(G.ovt){const O=G.ovt;O.z+=O.v*h;",i);j=h.index("\n",j)+1;h=h[:i]+"  itlStep(h);\n"+h[j:]
 h=r(h,"function ttOvertake(self,st,t0,t1){","function ttOvertake0(self,st,t0,t1){")
