@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="build" content="20261228130647">
+<meta name="build" content="20261228131040">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="臺鐵運行圖">
@@ -146,7 +146,7 @@ function paint(){
  g.restore();
  // 軸
  g.fillStyle=C.side;g.fillRect(0,0,W,TOP);g.fillRect(0,0,L,H);g.font='13px '+f;g.fillStyle=C.ink;g.textBaseline='middle';
- for(let t=Math.ceil(v.t/step)*step;X(t)<=W;t+=step)if(X(t)>L+16&&X(t)<W-18)g.fillText((t===86400?'翌日 ':'')+p2((t/3600|0)%24)+':'+p2(t/60%60),X(t),TOP/2);
+ for(let t=Math.ceil(v.t/step)*step;X(t)<=W;t+=step)if(X(t)>L+16&&X(t)<W-18)g.fillText((t===86400?'翌日 ':t>86400?'翌':'')+p2((t/3600|0)%24)+':'+p2(t/60%60),X(t),TOP/2);
  g.textAlign='right';const vs=st.map(s=>[s,Y(s[2])]).filter(q=>q[1]>=TOP-2&&q[1]<=H+2);
  g.strokeStyle=C.sub;g.lineWidth=1;g.beginPath();for(const[s,y]of vs){const yy=Math.round(y)+.5;g.moveTo(L-5,yy);g.lineTo(L,yy)}g.stroke();
  // 站名：近軸一欄放不下就放外側第二欄，兩欄都放不下才省略（放大就會出現）
@@ -188,7 +188,7 @@ function find(){const q=$('q').value.trim().replace(/次$/,'');$('msg').textCont
 function setLine(i,keep){line=i;$('line').value=i;v.u=-1e9;v.sy=(H-TOP)/(W<760?70:120);relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
 function save(){try{localStorage.setItem('diagram',JSON.stringify([LINES[line][6]]))}catch{}}
 async function get(n){if(cache[n])return cache[n];const r=await fetch('data/'+n+'.json?v='+VER);if(!r.ok)throw Error(n);return cache[n]=await r.json()}
-let VER='';const BUILD='20261228130647';const WK='日一二三四五六';
+let VER='';const BUILD='20261228131040';const WK='日一二三四五六';
 const todayStr=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())};
 function nowSec(){if(!DAYS[day]||DAYS[day][0]!==todayStr())return null;const d=new Date(Date.now()+8*3600e3);return d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()}
 function dayLabel(d){const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6),w=new Date(Date.UTC(y,m-1,dd)).getUTCDay(),t=todayStr(),tm=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6))+864e5),tt=tm.getUTCFullYear()+p2(tm.getUTCMonth()+1)+p2(tm.getUTCDate());return `${m}/${dd}（${WK[w]}）`+(d===t?' 今天':d===tt?' 明天':'')}
