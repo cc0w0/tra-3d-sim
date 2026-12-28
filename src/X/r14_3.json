@@ -1,0 +1,4224 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-25T00:08:06Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 206225403,
+  "lat": 22.8004015,
+  "lon": 121.1231646,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 1464098386,
+  "lat": 22.8618154,
+  "lon": 121.1379913,
+  "tags": {
+    "name": "山里",
+    "name:ami": "Kalito’od",
+    "name:en": "Shanli",
+    "name:hak": "sanˊ liˊ",
+    "name:hak-Hant": "山里",
+    "name:nan": "San-lí",
+    "name:nan-Hant": "山里",
+    "name:nan-Latn-pehoeji": "San-lí",
+    "name:nan-Latn-tailo": "San-lí",
+    "name:zh": "山里",
+    "name:zh-Hans": "山里",
+    "name:zh-Hant": "山里",
+    "name:zh-Latn-pinyin": "shān lǐ",
+    "network": "臺鐵",
+    "network:en": "TRA",
+    "network:nan": "Tâi-thih",
+    "network:nan-Hant": "臺鐵",
+    "network:nan-Latn-pehoeji": "Tâi-thih",
+    "network:nan-Latn-tailo": "Tâi-thih",
+    "network:wikidata": "Q30941702",
+    "network:zh": "臺鐵",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "public_transport": "station",
+    "railway": "station",
+    "ref": "6010",
+    "station": "train",
+    "train": "yes",
+    "wikidata": "Q11047395",
+    "wikipedia": "zh:山里車站",
+    "wikipedia:zh": "山里車站"
+  }
+},
+{
+  "type": "node",
+  "id": 5695399734,
+  "lat": 22.8003508,
+  "lon": 121.1233671,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695399740,
+  "lat": 22.8001411,
+  "lon": 121.1227045,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695399809,
+  "lat": 22.8005716,
+  "lon": 121.1227480,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695399986,
+  "lat": 22.8013225,
+  "lon": 121.1229925,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400047,
+  "lat": 22.8031947,
+  "lon": 121.1232538,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400049,
+  "lat": 22.8009706,
+  "lon": 121.1228938,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400050,
+  "lat": 22.8015051,
+  "lon": 121.1230366,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400052,
+  "lat": 22.8025982,
+  "lon": 121.1232980,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400127,
+  "lat": 22.8014056,
+  "lon": 121.1239243,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400130,
+  "lat": 22.8042602,
+  "lon": 121.1242488,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400131,
+  "lat": 22.8042627,
+  "lon": 121.1242944,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400320,
+  "lat": 22.8015928,
+  "lon": 121.1238841,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400324,
+  "lat": 22.8002299,
+  "lon": 121.1235850,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400329,
+  "lat": 22.8009525,
+  "lon": 121.1239451,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400333,
+  "lat": 22.8040068,
+  "lon": 121.1241442,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400334,
+  "lat": 22.8040142,
+  "lon": 121.1240879,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400360,
+  "lat": 22.8037855,
+  "lon": 121.1251527,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400365,
+  "lat": 22.8040389,
+  "lon": 121.1250696,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400369,
+  "lat": 22.8040435,
+  "lon": 121.1250305,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400373,
+  "lat": 22.8040488,
+  "lon": 121.1249851,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400376,
+  "lat": 22.8037954,
+  "lon": 121.1251098,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400380,
+  "lat": 22.8007340,
+  "lon": 121.1244592,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400382,
+  "lat": 22.8000807,
+  "lon": 121.1240368,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400383,
+  "lat": 22.8005927,
+  "lon": 121.1243274,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400384,
+  "lat": 22.8007649,
+  "lon": 121.1243948,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400385,
+  "lat": 22.8013039,
+  "lon": 121.1246353,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400386,
+  "lat": 22.8004963,
+  "lon": 121.1242717,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400388,
+  "lat": 22.8007711,
+  "lon": 121.1243774,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400391,
+  "lat": 22.8041910,
+  "lon": 121.1249314,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400393,
+  "lat": 22.8042120,
+  "lon": 121.1243521,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400397,
+  "lat": 22.8010485,
+  "lon": 121.1239943,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400399,
+  "lat": 22.8042120,
+  "lon": 121.1243910,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400400,
+  "lat": 22.8041984,
+  "lon": 121.1248550,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400402,
+  "lat": 22.8012279,
+  "lon": 121.1242310,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400404,
+  "lat": 22.8042352,
+  "lon": 121.1245033,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400405,
+  "lat": 22.8042342,
+  "lon": 121.1244682,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400407,
+  "lat": 22.8011367,
+  "lon": 121.1240655,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400410,
+  "lat": 22.8042300,
+  "lon": 121.1245442,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400412,
+  "lat": 22.8042212,
+  "lon": 121.1246170,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400413,
+  "lat": 22.8042174,
+  "lon": 121.1246623,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400415,
+  "lat": 22.8005420,
+  "lon": 121.1241357,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400431,
+  "lat": 22.8035383,
+  "lon": 121.1239672,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400432,
+  "lat": 22.8035458,
+  "lon": 121.1239132,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400433,
+  "lat": 22.8018371,
+  "lon": 121.1237043,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400437,
+  "lat": 22.8041128,
+  "lon": 121.1238561,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400441,
+  "lat": 22.8018334,
+  "lon": 121.1236373,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400461,
+  "lat": 22.8003494,
+  "lon": 121.1233824,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400464,
+  "lat": 22.8007640,
+  "lon": 121.1234535,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400466,
+  "lat": 22.8021536,
+  "lon": 121.1236198,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400470,
+  "lat": 22.8044185,
+  "lon": 121.1238760,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400471,
+  "lat": 22.8038745,
+  "lon": 121.1238357,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 5695400472,
+  "lat": 22.8025331,
+  "lon": 121.1236735,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 6126800066,
+  "lat": 22.8617875,
+  "lon": 121.1378882,
+  "tags": {
+    "railway": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 6578283798,
+  "lat": 22.8617738,
+  "lon": 121.1379705,
+  "tags": {
+    "name": "山里",
+    "name:ami": "Kalito’od",
+    "name:en": "Shanli",
+    "name:hak": "sanˊ liˊ",
+    "name:hak-Hant": "山里",
+    "name:nan": "San-lí",
+    "name:nan-Hant": "山里",
+    "name:nan-Latn-pehoeji": "San-lí",
+    "name:nan-Latn-tailo": "San-lí",
+    "name:zh": "山里",
+    "name:zh-Hans": "山里",
+    "name:zh-Hant": "山里",
+    "name:zh-Latn-pinyin": "shān lǐ",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "train": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6578283800,
+  "lat": 22.8634965,
+  "lon": 121.1402259,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111236,
+  "lat": 22.8001675,
+  "lon": 121.1235649,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111237,
+  "lat": 22.8007970,
+  "lon": 121.1237901,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111238,
+  "lat": 22.8007928,
+  "lon": 121.1237461,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111239,
+  "lat": 22.8009028,
+  "lon": 121.1238176,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111240,
+  "lat": 22.8009032,
+  "lon": 121.1237825,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111241,
+  "lat": 22.8011862,
+  "lon": 121.1244714,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111242,
+  "lat": 22.8011869,
+  "lon": 121.1245222,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111243,
+  "lat": 22.8011750,
+  "lon": 121.1246050,
+  "tags": {
+    "access": "private",
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111244,
+  "lat": 22.8011675,
+  "lon": 121.1246657,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 7815111245,
+  "lat": 22.8011516,
+  "lon": 121.1247177,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 8941365531,
+  "lat": 22.8042120,
+  "lon": 121.1247168,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 8941365532,
+  "lat": 22.8042046,
+  "lon": 121.1248107,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 9267198377,
+  "lat": 22.8618384,
+  "lon": 121.1379576,
+  "tags": {
+    "name": "山里",
+    "name:ami": "Kalito’od",
+    "name:en": "Shanli",
+    "name:hak": "sanˊ liˊ",
+    "name:hak-Hant": "山里",
+    "name:nan": "San-lí",
+    "name:nan-Hant": "山里",
+    "name:nan-Latn-pehoeji": "San-lí",
+    "name:nan-Latn-tailo": "San-lí",
+    "name:zh": "山里",
+    "name:zh-Hans": "山里",
+    "name:zh-Hant": "山里",
+    "name:zh-Latn-pinyin": "shān lǐ",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "train": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9599160167,
+  "lat": 22.8618197,
+  "lon": 121.1378774,
+  "tags": {
+    "railway": "crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 9599160169,
+  "lat": 22.8633415,
+  "lon": 121.1400063,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 9599160172,
+  "lat": 22.8604618,
+  "lon": 121.1360693,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 10920002700,
+  "lat": 22.8601935,
+  "lon": 121.1357014,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 10920002701,
+  "lat": 22.8597586,
+  "lon": 121.1352140,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 10920002702,
+  "lat": 22.8610806,
+  "lon": 121.1370278,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624038,
+  "lat": 22.8013512,
+  "lon": 121.1228481,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624040,
+  "lat": 22.8031774,
+  "lon": 121.1230827,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624041,
+  "lat": 22.8008276,
+  "lon": 121.1238537,
+  "tags": {
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624048,
+  "lat": 22.8013220,
+  "lon": 121.1238292,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624049,
+  "lat": 22.8010984,
+  "lon": 121.1239312,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624050,
+  "lat": 22.8011101,
+  "lon": 121.1239472,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624051,
+  "lat": 22.8011342,
+  "lon": 121.1239916,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624052,
+  "lat": 22.8011345,
+  "lon": 121.1240162,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624053,
+  "lat": 22.8012176,
+  "lon": 121.1242750,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624055,
+  "lat": 22.8001900,
+  "lon": 121.1239413,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624057,
+  "lat": 22.8003919,
+  "lon": 121.1239994,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624059,
+  "lat": 22.8012034,
+  "lon": 121.1243840,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624060,
+  "lat": 22.8012129,
+  "lon": 121.1243485,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624061,
+  "lat": 22.8006515,
+  "lon": 121.1242247,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624062,
+  "lat": 22.8002843,
+  "lon": 121.1240825,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624064,
+  "lat": 22.8011265,
+  "lon": 121.1241040,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 11736624065,
+  "lat": 22.8011213,
+  "lon": 121.1241459,
+  "tags": {
+    "access": "private",
+    "railway": "level_crossing"
+  }
+},
+{
+  "type": "node",
+  "id": 13205504076,
+  "lat": 22.8605939,
+  "lon": 121.1362505,
+  "tags": {
+    "railway": "switch"
+  }
+},
+{
+  "type": "way",
+  "id": 133059611,
+  "bounds": {
+    "minlat": 22.7935038,
+    "minlon": 121.1223349,
+    "maxlat": 22.8093351,
+    "maxlon": 121.1236292
+  },
+  "nodes": [
+    5695400486,
+    1450781678,
+    5695400477,
+    1464099485,
+    5695400478,
+    5695398901,
+    1450781673,
+    206225403,
+    5695399930,
+    5695399712,
+    5695400080,
+    206225406
+  ],
+  "geometry": [
+    { "lat": 22.8093351, "lon": 121.1227505 },
+    { "lat": 22.8066596, "lon": 121.1233589 },
+    { "lat": 22.8059820, "lon": 121.1234809 },
+    { "lat": 22.8052831, "lon": 121.1235844 },
+    { "lat": 22.8047931, "lon": 121.1236292 },
+    { "lat": 22.8042157, "lon": 121.1236212 },
+    { "lat": 22.8035177, "lon": 121.1235701 },
+    { "lat": 22.8004015, "lon": 121.1231646 },
+    { "lat": 22.7994514, "lon": 121.1230876 },
+    { "lat": 22.7990912, "lon": 121.1230422 },
+    { "lat": 22.7960214, "lon": 121.1226556 },
+    { "lat": 22.7935038, "lon": 121.1223349 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 311486042,
+  "bounds": {
+    "minlat": 22.8638719,
+    "minlon": 121.1407489,
+    "maxlat": 22.8792797,
+    "maxlon": 121.1471855
+  },
+  "nodes": [
+    1450781797,
+    1450781795,
+    1450781793,
+    1450781792,
+    1450781790,
+    1450781788,
+    1450781773,
+    1450781771,
+    1450781768,
+    1450781766,
+    1450781763,
+    1450781760,
+    1450781758,
+    1450781747,
+    1450781745,
+    1450781743,
+    8987442420
+  ],
+  "geometry": [
+    { "lat": 22.8792797, "lon": 121.1452086 },
+    { "lat": 22.8780343, "lon": 121.1460435 },
+    { "lat": 22.8773244, "lon": 121.1465079 },
+    { "lat": 22.8767733, "lon": 121.1468393 },
+    { "lat": 22.8760389, "lon": 121.1470701 },
+    { "lat": 22.8756231, "lon": 121.1471498 },
+    { "lat": 22.8750076, "lon": 121.1471855 },
+    { "lat": 22.8744580, "lon": 121.1471452 },
+    { "lat": 22.8736904, "lon": 121.1469648 },
+    { "lat": 22.8724075, "lon": 121.1465182 },
+    { "lat": 22.8711076, "lon": 121.1461030 },
+    { "lat": 22.8703235, "lon": 121.1457539 },
+    { "lat": 22.8673680, "lon": 121.1441199 },
+    { "lat": 22.8666081, "lon": 121.1436164 },
+    { "lat": 22.8657477, "lon": 121.1429332 },
+    { "lat": 22.8651505, "lon": 121.1423885 },
+    { "lat": 22.8638719, "lon": 121.1407489 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "1",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 311487641,
+  "bounds": {
+    "minlat": 22.8596627,
+    "minlon": 121.1350863,
+    "maxlat": 22.8598852,
+    "maxlon": 121.1353828
+  },
+  "nodes": [
+    3171506706,
+    10920002701,
+    3171506707
+  ],
+  "geometry": [
+    { "lat": 22.8598852, "lon": 121.1353828 },
+    { "lat": 22.8597586, "lon": 121.1352140 },
+    { "lat": 22.8596627, "lon": 121.1350863 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "layer": "1",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 372059091,
+  "bounds": {
+    "minlat": 22.8093373,
+    "minlon": 121.1196971,
+    "maxlat": 22.8550567,
+    "maxlon": 121.1305385
+  },
+  "nodes": [
+    3755942040,
+    3755942044,
+    3755942039,
+    3755942041,
+    5695400485,
+    5695400480,
+    5695400484,
+    5695400483,
+    5695400482,
+    5695400481,
+    1450781681
+  ],
+  "geometry": [
+    { "lat": 22.8550567, "lon": 121.1305385 },
+    { "lat": 22.8534875, "lon": 121.1299432 },
+    { "lat": 22.8433155, "lon": 121.1265647 },
+    { "lat": 22.8238732, "lon": 121.1198210 },
+    { "lat": 22.8232476, "lon": 121.1196979 },
+    { "lat": 22.8223804, "lon": 121.1196971 },
+    { "lat": 22.8216216, "lon": 121.1198194 },
+    { "lat": 22.8207002, "lon": 121.1200610 },
+    { "lat": 22.8186775, "lon": 121.1207351 },
+    { "lat": 22.8177358, "lon": 121.1210070 },
+    { "lat": 22.8093373, "lon": 121.1228034 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "layer": "-1",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "start_date": "2013-08-29",
+    "tunnel": "yes",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 372059096,
+  "bounds": {
+    "minlat": 22.8550567,
+    "minlon": 121.1305385,
+    "maxlat": 22.8566042,
+    "maxlon": 121.1315968
+  },
+  "nodes": [
+    3755942047,
+    8987456518,
+    8987431714,
+    8987431716,
+    3755942040
+  ],
+  "geometry": [
+    { "lat": 22.8566042, "lon": 121.1315968 },
+    { "lat": 22.8562494, "lon": 121.1313072 },
+    { "lat": 22.8556335, "lon": 121.1308569 },
+    { "lat": 22.8553620, "lon": 121.1306855 },
+    { "lat": 22.8550567, "lon": 121.1305385 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "layer": "1",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "start_date": "2013-08-29",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 372059102,
+  "bounds": {
+    "minlat": 22.8566042,
+    "minlon": 121.1315968,
+    "maxlat": 22.8596627,
+    "maxlon": 121.1350863
+  },
+  "nodes": [
+    3171506707,
+    1450781737,
+    1450781735,
+    8987442438,
+    1450781732,
+    8987442439,
+    1450781718,
+    3755942047
+  ],
+  "geometry": [
+    { "lat": 22.8596627, "lon": 121.1350863 },
+    { "lat": 22.8593069, "lon": 121.1345934 },
+    { "lat": 22.8587514, "lon": 121.1338617 },
+    { "lat": 22.8584325, "lon": 121.1334422 },
+    { "lat": 22.8580914, "lon": 121.1330548 },
+    { "lat": 22.8576343, "lon": 121.1325729 },
+    { "lat": 22.8572265, "lon": 121.1321620 },
+    { "lat": 22.8566042, "lon": 121.1315968 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "start_date": "2013-08-29",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 598401936,
+  "bounds": {
+    "minlat": 22.7994881,
+    "minlon": 121.1232617,
+    "maxlat": 22.8003494,
+    "maxlon": 121.1233999
+  },
+  "nodes": [
+    5695399933,
+    5695399736,
+    5695399735,
+    5695400461
+  ],
+  "geometry": [
+    { "lat": 22.7994881, "lon": 121.1232617 },
+    { "lat": 22.7997613, "lon": 121.1233583 },
+    { "lat": 22.8000853, "lon": 121.1233999 },
+    { "lat": 22.8003494, "lon": 121.1233824 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "siding"
+  }
+},
+{
+  "type": "way",
+  "id": 598401938,
+  "bounds": {
+    "minlat": 22.7977987,
+    "minlon": 121.1229464,
+    "maxlat": 22.8029954,
+    "maxlon": 121.1238459
+  },
+  "nodes": [
+    5695400084,
+    5695399738,
+    5695400262,
+    5695399935,
+    5695400425,
+    5695400426,
+    5695400427,
+    5695400428,
+    5695400429,
+    5695400433,
+    8941365523
+  ],
+  "geometry": [
+    { "lat": 22.7977987, "lon": 121.1229464 },
+    { "lat": 22.7981840, "lon": 121.1230277 },
+    { "lat": 22.7985386, "lon": 121.1230753 },
+    { "lat": 22.7986635, "lon": 121.1231014 },
+    { "lat": 22.7988922, "lon": 121.1231773 },
+    { "lat": 22.7997230, "lon": 121.1233945 },
+    { "lat": 22.8001125, "lon": 121.1234790 },
+    { "lat": 22.8003239, "lon": 121.1235166 },
+    { "lat": 22.8011522, "lon": 121.1236104 },
+    { "lat": 22.8018371, "lon": 121.1237043 },
+    { "lat": 22.8029954, "lon": 121.1238459 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401954,
+  "bounds": {
+    "minlat": 22.7935030,
+    "minlon": 121.1217932,
+    "maxlat": 22.8009706,
+    "maxlon": 121.1228938
+  },
+  "nodes": [
+    5695399929,
+    5695399671,
+    5695399825,
+    5695399813,
+    5695399711,
+    5695399824,
+    5695399823,
+    5695399822,
+    5695399821,
+    5695399820,
+    11736624039,
+    5695399819,
+    5695399809,
+    5695400049
+  ],
+  "geometry": [
+    { "lat": 22.7935030, "lon": 121.1218522 },
+    { "lat": 22.7940508, "lon": 121.1218457 },
+    { "lat": 22.7946441, "lon": 121.1218066 },
+    { "lat": 22.7950052, "lon": 121.1218042 },
+    { "lat": 22.7953266, "lon": 121.1217932 },
+    { "lat": 22.7956456, "lon": 121.1217999 },
+    { "lat": 22.7959275, "lon": 121.1217999 },
+    { "lat": 22.7960894, "lon": 121.1218093 },
+    { "lat": 22.7981479, "lon": 121.1220990 },
+    { "lat": 22.7983631, "lon": 121.1221352 },
+    { "lat": 22.7990098, "lon": 121.1223419 },
+    { "lat": 22.8001706, "lon": 121.1226220 },
+    { "lat": 22.8005716, "lon": 121.1227480 },
+    { "lat": 22.8009706, "lon": 121.1228938 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401956,
+  "bounds": {
+    "minlat": 22.7928996,
+    "minlon": 121.1219501,
+    "maxlat": 22.8004015,
+    "maxlon": 121.1231646
+  },
+  "nodes": [
+    5695399870,
+    5695399864,
+    5695399749,
+    5695399748,
+    5695399750,
+    5695399747,
+    5695399746,
+    5695399745,
+    206225403
+  ],
+  "geometry": [
+    { "lat": 22.7928996, "lon": 121.1219501 },
+    { "lat": 22.7932025, "lon": 121.1219864 },
+    { "lat": 22.7979501, "lon": 121.1226033 },
+    { "lat": 22.7981467, "lon": 121.1226448 },
+    { "lat": 22.7983940, "lon": 121.1227052 },
+    { "lat": 22.7986907, "lon": 121.1227642 },
+    { "lat": 22.7991638, "lon": 121.1229107 },
+    { "lat": 22.7999344, "lon": 121.1230727 },
+    { "lat": 22.8004015, "lon": 121.1231646 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401959,
+  "bounds": {
+    "minlat": 22.7901600,
+    "minlon": 121.1218866,
+    "maxlat": 22.8001411,
+    "maxlon": 121.1227226
+  },
+  "nodes": [
+    5695399873,
+    5695399689,
+    5695399682,
+    5695399872,
+    5695399871,
+    5695399870,
+    5695399869,
+    5695399868,
+    5695399867,
+    5695399744,
+    5695399743,
+    5695399742,
+    5695399741,
+    5695399740
+  ],
+  "geometry": [
+    { "lat": 22.7901600, "lon": 121.1218866 },
+    { "lat": 22.7911941, "lon": 121.1219122 },
+    { "lat": 22.7914894, "lon": 121.1219171 },
+    { "lat": 22.7920564, "lon": 121.1219300 },
+    { "lat": 22.7924904, "lon": 121.1219448 },
+    { "lat": 22.7928996, "lon": 121.1219501 },
+    { "lat": 22.7931321, "lon": 121.1219542 },
+    { "lat": 22.7933571, "lon": 121.1219770 },
+    { "lat": 22.7962489, "lon": 121.1223391 },
+    { "lat": 22.7984113, "lon": 121.1226287 },
+    { "lat": 22.7987797, "lon": 121.1227226 },
+    { "lat": 22.7990655, "lon": 121.1227188 },
+    { "lat": 22.7998182, "lon": 121.1226837 },
+    { "lat": 22.8001411, "lon": 121.1227045 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401962,
+  "bounds": {
+    "minlat": 22.7991106,
+    "minlon": 121.1231464,
+    "maxlat": 22.8003508,
+    "maxlon": 121.1233671
+  },
+  "nodes": [
+    5695399734,
+    5695399934,
+    5695399933,
+    5695399932
+  ],
+  "geometry": [
+    { "lat": 22.8003508, "lon": 121.1233671 },
+    { "lat": 22.7997205, "lon": 121.1232980 },
+    { "lat": 22.7994881, "lon": 121.1232617 },
+    { "lat": 22.7991106, "lon": 121.1231464 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "siding"
+  }
+},
+{
+  "type": "way",
+  "id": 598401963,
+  "bounds": {
+    "minlat": 22.7986635,
+    "minlon": 121.1231014,
+    "maxlat": 22.8003523,
+    "maxlon": 121.1233503
+  },
+  "nodes": [
+    5695399935,
+    5695399936,
+    5695399937,
+    5695399932,
+    5695399938,
+    5695399939,
+    5695400462
+  ],
+  "geometry": [
+    { "lat": 22.7986635, "lon": 121.1231014 },
+    { "lat": 22.7987822, "lon": 121.1231115 },
+    { "lat": 22.7989726, "lon": 121.1231236 },
+    { "lat": 22.7991106, "lon": 121.1231464 },
+    { "lat": 22.8000272, "lon": 121.1232658 },
+    { "lat": 22.8002015, "lon": 121.1233020 },
+    { "lat": 22.8003523, "lon": 121.1233503 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "siding"
+  }
+},
+{
+  "type": "way",
+  "id": 598401964,
+  "bounds": {
+    "minlat": 22.7993694,
+    "minlon": 121.1234089,
+    "maxlat": 22.8013220,
+    "maxlon": 121.1238700
+  },
+  "nodes": [
+    11736624045,
+    11736624044,
+    5695400403,
+    11736624046,
+    11736624047,
+    7815111237,
+    5695400323,
+    7815111239,
+    5695400322,
+    5695400321,
+    11736624048
+  ],
+  "geometry": [
+    { "lat": 22.7993694, "lon": 121.1234089 },
+    { "lat": 22.7995794, "lon": 121.1234631 },
+    { "lat": 22.7999726, "lon": 121.1235644 },
+    { "lat": 22.8002296, "lon": 121.1236327 },
+    { "lat": 22.8004757, "lon": 121.1236957 },
+    { "lat": 22.8007970, "lon": 121.1237901 },
+    { "lat": 22.8008263, "lon": 121.1238006 },
+    { "lat": 22.8009028, "lon": 121.1238176 },
+    { "lat": 22.8010148, "lon": 121.1238507 },
+    { "lat": 22.8012097, "lon": 121.1238700 },
+    { "lat": 22.8013220, "lon": 121.1238292 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401987,
+  "bounds": {
+    "minlat": 22.8015051,
+    "minlon": 121.1230366,
+    "maxlat": 22.8031947,
+    "maxlon": 121.1232538
+  },
+  "nodes": [
+    5695400050,
+    5695400048,
+    5695400047
+  ],
+  "geometry": [
+    { "lat": 22.8015051, "lon": 121.1230366 },
+    { "lat": 22.8022414, "lon": 121.1231210 },
+    { "lat": 22.8031947, "lon": 121.1232538 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401988,
+  "bounds": {
+    "minlat": 22.7956456,
+    "minlon": 121.1217999,
+    "maxlat": 22.8025982,
+    "maxlon": 121.1232980
+  },
+  "nodes": [
+    5695399824,
+    5695399818,
+    5695399817,
+    5695399816,
+    5695399811,
+    5695399786,
+    5695399810,
+    5695399740,
+    5695400049,
+    5695399986,
+    5695400050,
+    5695400051,
+    5695400053,
+    5695400052
+  ],
+  "geometry": [
+    { "lat": 22.7956456, "lon": 121.1217999 },
+    { "lat": 22.7958694, "lon": 121.1218549 },
+    { "lat": 22.7960561, "lon": 121.1219019 },
+    { "lat": 22.7983359, "lon": 121.1222237 },
+    { "lat": 22.7986116, "lon": 121.1223015 },
+    { "lat": 22.7998424, "lon": 121.1226287 },
+    { "lat": 22.7999048, "lon": 121.1226408 },
+    { "lat": 22.8001411, "lon": 121.1227045 },
+    { "lat": 22.8009706, "lon": 121.1228938 },
+    { "lat": 22.8013225, "lon": 121.1229925 },
+    { "lat": 22.8015051, "lon": 121.1230366 },
+    { "lat": 22.8020387, "lon": 121.1231759 },
+    { "lat": 22.8023168, "lon": 121.1232524 },
+    { "lat": 22.8025982, "lon": 121.1232980 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401998,
+  "bounds": {
+    "minlat": 22.8002843,
+    "minlon": 121.1240825,
+    "maxlat": 22.8018668,
+    "maxlon": 121.1244392
+  },
+  "nodes": [
+    11736624062,
+    11736624061,
+    11736624060,
+    8941365530
+  ],
+  "geometry": [
+    { "lat": 22.8002843, "lon": 121.1240825 },
+    { "lat": 22.8006515, "lon": 121.1242247 },
+    { "lat": 22.8012129, "lon": 121.1243485 },
+    { "lat": 22.8018668, "lon": 121.1244392 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598401999,
+  "bounds": {
+    "minlat": 22.8014056,
+    "minlon": 121.1239243,
+    "maxlat": 22.8020034,
+    "maxlon": 121.1239934
+  },
+  "nodes": [
+    5695400127,
+    5695400126,
+    5695400132
+  ],
+  "geometry": [
+    { "lat": 22.8014056, "lon": 121.1239243 },
+    { "lat": 22.8017264, "lon": 121.1239739 },
+    { "lat": 22.8020034, "lon": 121.1239934 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402040,
+  "bounds": {
+    "minlat": 22.7985386,
+    "minlon": 121.1230753,
+    "maxlat": 22.8015928,
+    "maxlon": 121.1238841
+  },
+  "nodes": [
+    5695400320,
+    11736624048,
+    5695400319,
+    7815111240,
+    5695400318,
+    7815111238,
+    5695400317,
+    5695400324,
+    7815111236,
+    5695399940,
+    5695399941,
+    5695400262
+  ],
+  "geometry": [
+    { "lat": 22.8015928, "lon": 121.1238841 },
+    { "lat": 22.8013220, "lon": 121.1238292 },
+    { "lat": 22.8010414, "lon": 121.1238078 },
+    { "lat": 22.8009032, "lon": 121.1237825 },
+    { "lat": 22.8008094, "lon": 121.1237520 },
+    { "lat": 22.8007928, "lon": 121.1237461 },
+    { "lat": 22.8004406, "lon": 121.1236488 },
+    { "lat": 22.8002299, "lon": 121.1235850 },
+    { "lat": 22.8001675, "lon": 121.1235649 },
+    { "lat": 22.7997341, "lon": 121.1234361 },
+    { "lat": 22.7989083, "lon": 121.1232094 },
+    { "lat": 22.7985386, "lon": 121.1230753 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402041,
+  "bounds": {
+    "minlat": 22.7981840,
+    "minlon": 121.1230277,
+    "maxlat": 22.8027677,
+    "maxlon": 121.1239919
+  },
+  "nodes": [
+    8941365525,
+    5695400332,
+    5695400331,
+    5695400330,
+    5695400127,
+    11736624050,
+    5695400329,
+    5695400328,
+    11736624028,
+    11736624029,
+    11736624030,
+    11736624031,
+    11736624032,
+    11736624033,
+    11736624034,
+    5695399738
+  ],
+  "geometry": [
+    { "lat": 22.8027677, "lon": 121.1239919 },
+    { "lat": 22.8020868, "lon": 121.1239082 },
+    { "lat": 22.8019422, "lon": 121.1239001 },
+    { "lat": 22.8017283, "lon": 121.1239095 },
+    { "lat": 22.8014056, "lon": 121.1239243 },
+    { "lat": 22.8011101, "lon": 121.1239472 },
+    { "lat": 22.8009525, "lon": 121.1239451 },
+    { "lat": 22.8007332, "lon": 121.1239220 },
+    { "lat": 22.8003610, "lon": 121.1238612 },
+    { "lat": 22.8000655, "lon": 121.1238371 },
+    { "lat": 22.7998553, "lon": 121.1237754 },
+    { "lat": 22.7995833, "lon": 121.1236976 },
+    { "lat": 22.7993929, "lon": 121.1236131 },
+    { "lat": 22.7989734, "lon": 121.1233871 },
+    { "lat": 22.7985538, "lon": 121.1231699 },
+    { "lat": 22.7981840, "lon": 121.1230277 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402042,
+  "bounds": {
+    "minlat": 22.8009525,
+    "minlon": 121.1238492,
+    "maxlat": 22.8027750,
+    "maxlon": 121.1239451
+  },
+  "nodes": [
+    5695400329,
+    11736624049,
+    5695400320,
+    5695400326,
+    5695400325,
+    5695400335,
+    8941365526
+  ],
+  "geometry": [
+    { "lat": 22.8009525, "lon": 121.1239451 },
+    { "lat": 22.8010984, "lon": 121.1239312 },
+    { "lat": 22.8015928, "lon": 121.1238841 },
+    { "lat": 22.8016640, "lon": 121.1238773 },
+    { "lat": 22.8019187, "lon": 121.1238492 },
+    { "lat": 22.8021017, "lon": 121.1238518 },
+    { "lat": 22.8027750, "lon": 121.1239349 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402049,
+  "bounds": {
+    "minlat": 22.8007340,
+    "minlon": 121.1244592,
+    "maxlat": 22.8015286,
+    "maxlon": 121.1248639
+  },
+  "nodes": [
+    5695400380,
+    5695400364,
+    7815111245,
+    5695400363,
+    5695400362
+  ],
+  "geometry": [
+    { "lat": 22.8007340, "lon": 121.1244592 },
+    { "lat": 22.8009451, "lon": 121.1246273 },
+    { "lat": 22.8011516, "lon": 121.1247177 },
+    { "lat": 22.8013308, "lon": 121.1248009 },
+    { "lat": 22.8015286, "lon": 121.1248639 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402050,
+  "bounds": {
+    "minlat": 22.8007649,
+    "minlon": 121.1243948,
+    "maxlat": 22.8015534,
+    "maxlon": 121.1247687
+  },
+  "nodes": [
+    5695400384,
+    7815111243,
+    5695400368,
+    5695400367
+  ],
+  "geometry": [
+    { "lat": 22.8007649, "lon": 121.1243948 },
+    { "lat": 22.8011750, "lon": 121.1246050 },
+    { "lat": 22.8013555, "lon": 121.1247083 },
+    { "lat": 22.8015534, "lon": 121.1247687 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402051,
+  "bounds": {
+    "minlat": 22.8011750,
+    "minlon": 121.1246050,
+    "maxlat": 22.8015719,
+    "maxlon": 121.1247311
+  },
+  "nodes": [
+    7815111243,
+    5695400385,
+    5695400372,
+    5695400371
+  ],
+  "geometry": [
+    { "lat": 22.8011750, "lon": 121.1246050 },
+    { "lat": 22.8013039, "lon": 121.1246353 },
+    { "lat": 22.8013976, "lon": 121.1246802 },
+    { "lat": 22.8015719, "lon": 121.1247311 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402052,
+  "bounds": {
+    "minlat": 22.8000807,
+    "minlon": 121.1240368,
+    "maxlat": 22.8015373,
+    "maxlon": 121.1248223
+  },
+  "nodes": [
+    5695400382,
+    5695400381,
+    5695400386,
+    5695400383,
+    5695400380,
+    7815111244,
+    5695400379,
+    5695400378
+  ],
+  "geometry": [
+    { "lat": 22.8000807, "lon": 121.1240368 },
+    { "lat": 22.8002972, "lon": 121.1241853 },
+    { "lat": 22.8004963, "lon": 121.1242717 },
+    { "lat": 22.8005927, "lon": 121.1243274 },
+    { "lat": 22.8007340, "lon": 121.1244592 },
+    { "lat": 22.8011675, "lon": 121.1246657 },
+    { "lat": 22.8013382, "lon": 121.1247553 },
+    { "lat": 22.8015373, "lon": 121.1248223 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402053,
+  "bounds": {
+    "minlat": 22.8013039,
+    "minlon": 121.1246353,
+    "maxlat": 22.8040488,
+    "maxlon": 121.1249851
+  },
+  "nodes": [
+    5695400373,
+    5695400374,
+    5695400375,
+    5695400385
+  ],
+  "geometry": [
+    { "lat": 22.8040488, "lon": 121.1249851 },
+    { "lat": 22.8016893, "lon": 121.1247003 },
+    { "lat": 22.8014606, "lon": 121.1246587 },
+    { "lat": 22.8013039, "lon": 121.1246353 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402054,
+  "bounds": {
+    "minlat": 22.8007711,
+    "minlon": 121.1243774,
+    "maxlat": 22.8020417,
+    "maxlon": 121.1246466
+  },
+  "nodes": [
+    5695400388,
+    5695400389,
+    7815111242,
+    5695400390,
+    5695400392
+  ],
+  "geometry": [
+    { "lat": 22.8007711, "lon": 121.1243774 },
+    { "lat": 22.8010382, "lon": 121.1244673 },
+    { "lat": 22.8011869, "lon": 121.1245222 },
+    { "lat": 22.8013370, "lon": 121.1245595 },
+    { "lat": 22.8020417, "lon": 121.1246466 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402055,
+  "bounds": {
+    "minlat": 22.7962093,
+    "minlon": 121.1228159,
+    "maxlat": 22.8019267,
+    "maxlon": 121.1240603
+  },
+  "nodes": [
+    7815111251,
+    7815111252,
+    7815111253,
+    7815111254,
+    7815111255,
+    7815111256,
+    7815111257,
+    7815111258,
+    7815111259,
+    7815111260,
+    5695400124,
+    5695400327,
+    5695400125,
+    5695400396,
+    5695400397,
+    11736624051,
+    11736624066,
+    5695400395
+  ],
+  "geometry": [
+    { "lat": 22.7962093, "lon": 121.1228159 },
+    { "lat": 22.7965320, "lon": 121.1228621 },
+    { "lat": 22.7969326, "lon": 121.1229627 },
+    { "lat": 22.7973097, "lon": 121.1230874 },
+    { "lat": 22.7979242, "lon": 121.1233234 },
+    { "lat": 22.7985732, "lon": 121.1235622 },
+    { "lat": 22.7989849, "lon": 121.1236654 },
+    { "lat": 22.7992619, "lon": 121.1237003 },
+    { "lat": 22.7996328, "lon": 121.1237915 },
+    { "lat": 22.7998133, "lon": 121.1238331 },
+    { "lat": 22.8001344, "lon": 121.1238757 },
+    { "lat": 22.8004427, "lon": 121.1239226 },
+    { "lat": 22.8007419, "lon": 121.1239653 },
+    { "lat": 22.8008738, "lon": 121.1239798 },
+    { "lat": 22.8010485, "lon": 121.1239943 },
+    { "lat": 22.8011342, "lon": 121.1239916 },
+    { "lat": 22.8017172, "lon": 121.1240281 },
+    { "lat": 22.8019267, "lon": 121.1240603 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402056,
+  "bounds": {
+    "minlat": 22.8010485,
+    "minlon": 121.1239943,
+    "maxlat": 22.8019187,
+    "maxlon": 121.1241169
+  },
+  "nodes": [
+    8941365528,
+    5695400398,
+    11736624052,
+    5695400397
+  ],
+  "geometry": [
+    { "lat": 22.8019187, "lon": 121.1241169 },
+    { "lat": 22.8017553, "lon": 121.1240823 },
+    { "lat": 22.8011345, "lon": 121.1240162 },
+    { "lat": 22.8010485, "lon": 121.1239943 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402057,
+  "bounds": {
+    "minlat": 22.8004963,
+    "minlon": 121.1242717,
+    "maxlat": 22.8020405,
+    "maxlon": 121.1245903
+  },
+  "nodes": [
+    5695400386,
+    5695400388,
+    7815111241,
+    5695400387,
+    5695400401
+  ],
+  "geometry": [
+    { "lat": 22.8004963, "lon": 121.1242717 },
+    { "lat": 22.8007711, "lon": 121.1243774 },
+    { "lat": 22.8011862, "lon": 121.1244714 },
+    { "lat": 22.8013172, "lon": 121.1244916 },
+    { "lat": 22.8020405, "lon": 121.1245903 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402058,
+  "bounds": {
+    "minlat": 22.8014056,
+    "minlon": 121.1239243,
+    "maxlat": 22.8020078,
+    "maxlon": 121.1239497
+  },
+  "nodes": [
+    5695400129,
+    5695400128,
+    5695400127
+  ],
+  "geometry": [
+    { "lat": 22.8020078, "lon": 121.1239471 },
+    { "lat": 22.8017216, "lon": 121.1239497 },
+    { "lat": 22.8014056, "lon": 121.1239243 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402059,
+  "bounds": {
+    "minlat": 22.8001900,
+    "minlon": 121.1239413,
+    "maxlat": 22.8042342,
+    "maxlon": 121.1244682
+  },
+  "nodes": [
+    11736624055,
+    11736624056,
+    5695400407,
+    5695400408,
+    5695400406,
+    5695400405
+  ],
+  "geometry": [
+    { "lat": 22.8001900, "lon": 121.1239413 },
+    { "lat": 22.8005810, "lon": 121.1239980 },
+    { "lat": 22.8011367, "lon": 121.1240655 },
+    { "lat": 22.8013810, "lon": 121.1240890 },
+    { "lat": 22.8018586, "lon": 121.1241730 },
+    { "lat": 22.8042342, "lon": 121.1244682 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402060,
+  "bounds": {
+    "minlat": 22.7998133,
+    "minlon": 121.1238331,
+    "maxlat": 22.8042300,
+    "maxlon": 121.1245442
+  },
+  "nodes": [
+    5695400410,
+    5695400409,
+    11736624063,
+    11736624065,
+    11736624058,
+    11736624057,
+    11736624055,
+    7815111260
+  ],
+  "geometry": [
+    { "lat": 22.8042300, "lon": 121.1245442 },
+    { "lat": 22.8017894, "lon": 121.1242452 },
+    { "lat": 22.8013826, "lon": 121.1241855 },
+    { "lat": 22.8011213, "lon": 121.1241459 },
+    { "lat": 22.8007145, "lon": 121.1240785 },
+    { "lat": 22.8003919, "lon": 121.1239994 },
+    { "lat": 22.8001900, "lon": 121.1239413 },
+    { "lat": 22.7998133, "lon": 121.1238331 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402061,
+  "bounds": {
+    "minlat": 22.8013685,
+    "minlon": 121.1242533,
+    "maxlat": 22.8042212,
+    "maxlon": 121.1246170
+  },
+  "nodes": [
+    5695400412,
+    5695400411
+  ],
+  "geometry": [
+    { "lat": 22.8042212, "lon": 121.1246170 },
+    { "lat": 22.8013685, "lon": 121.1242533 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 598402062,
+  "bounds": {
+    "minlat": 22.7972331,
+    "minlon": 121.1236936,
+    "maxlat": 22.8013475,
+    "maxlon": 121.1242946
+  },
+  "nodes": [
+    5695400416,
+    5695400417,
+    5695400421,
+    7815111235,
+    5695400422,
+    5695400382,
+    11736624062,
+    5695400415,
+    5695400414,
+    11736624053,
+    8941365529
+  ],
+  "geometry": [
+    { "lat": 22.7972331, "lon": 121.1236936 },
+    { "lat": 22.7992211, "lon": 121.1239218 },
+    { "lat": 22.7994917, "lon": 121.1239352 },
+    { "lat": 22.7995643, "lon": 121.1239447 },
+    { "lat": 22.7998388, "lon": 121.1239719 },
+    { "lat": 22.8000807, "lon": 121.1240368 },
+    { "lat": 22.8002843, "lon": 121.1240825 },
+    { "lat": 22.8005420, "lon": 121.1241357 },
+    { "lat": 22.8008634, "lon": 121.1242219 },
+    { "lat": 22.8012176, "lon": 121.1242750 },
+    { "lat": 22.8013475, "lon": 121.1242946 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402065,
+  "bounds": {
+    "minlat": 22.8018371,
+    "minlon": 121.1237043,
+    "maxlat": 22.8029953,
+    "maxlon": 121.1238986
+  },
+  "nodes": [
+    8941365524,
+    5695400430,
+    5695400433
+  ],
+  "geometry": [
+    { "lat": 22.8029953, "lon": 121.1238986 },
+    { "lat": 22.8021363, "lon": 121.1237901 },
+    { "lat": 22.8018371, "lon": 121.1237043 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402067,
+  "bounds": {
+    "minlat": 22.8018334,
+    "minlon": 121.1236198,
+    "maxlat": 22.8021536,
+    "maxlon": 121.1236373
+  },
+  "nodes": [
+    5695400466,
+    5695400441
+  ],
+  "geometry": [
+    { "lat": 22.8021536, "lon": 121.1236198 },
+    { "lat": 22.8018334, "lon": 121.1236373 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402068,
+  "bounds": {
+    "minlat": 22.8005365,
+    "minlon": 121.1234026,
+    "maxlat": 22.8029991,
+    "maxlon": 121.1237862
+  },
+  "nodes": [
+    8941365522,
+    5695400440,
+    5695400441,
+    5695400442,
+    5695400443,
+    5695400464,
+    5695400463
+  ],
+  "geometry": [
+    { "lat": 22.8029991, "lon": 121.1237862 },
+    { "lat": 22.8023489, "lon": 121.1237110 },
+    { "lat": 22.8018334, "lon": 121.1236373 },
+    { "lat": 22.8015651, "lon": 121.1236078 },
+    { "lat": 22.8011856, "lon": 121.1235635 },
+    { "lat": 22.8007640, "lon": 121.1234535 },
+    { "lat": 22.8005365, "lon": 121.1234026 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402069,
+  "bounds": {
+    "minlat": 22.8003523,
+    "minlon": 121.1233503,
+    "maxlat": 22.8005365,
+    "maxlon": 121.1234026
+  },
+  "nodes": [
+    5695400462,
+    5695400463
+  ],
+  "geometry": [
+    { "lat": 22.8003523, "lon": 121.1233503 },
+    { "lat": 22.8005365, "lon": 121.1234026 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402071,
+  "bounds": {
+    "minlat": 22.8025331,
+    "minlon": 121.1236601,
+    "maxlat": 22.8038745,
+    "maxlon": 121.1238357
+  },
+  "nodes": [
+    5695400471,
+    5695400469,
+    5695400468,
+    5695400467,
+    5695400472
+  ],
+  "geometry": [
+    { "lat": 22.8038745, "lon": 121.1238357 },
+    { "lat": 22.8035556, "lon": 121.1237513 },
+    { "lat": 22.8028904, "lon": 121.1236627 },
+    { "lat": 22.8027025, "lon": 121.1236601 },
+    { "lat": 22.8025331, "lon": 121.1236735 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 598402072,
+  "bounds": {
+    "minlat": 22.8007640,
+    "minlon": 121.1234535,
+    "maxlat": 22.8030080,
+    "maxlon": 121.1237309
+  },
+  "nodes": [
+    5695400464,
+    5695400465,
+    5695400466,
+    5695400472,
+    8941365521
+  ],
+  "geometry": [
+    { "lat": 22.8007640, "lon": 121.1234535 },
+    { "lat": 22.8016208, "lon": 121.1235568 },
+    { "lat": 22.8021536, "lon": 121.1236198 },
+    { "lat": 22.8025331, "lon": 121.1236735 },
+    { "lat": 22.8030080, "lon": 121.1237309 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 675209678,
+  "bounds": {
+    "minlat": 22.8598852,
+    "minlon": 121.1353828,
+    "maxlat": 22.8634965,
+    "maxlon": 121.1402259
+  },
+  "nodes": [
+    6578283800,
+    9599160168,
+    1450781740,
+    6578283798,
+    10920002702,
+    13982448731,
+    3171506706
+  ],
+  "geometry": [
+    { "lat": 22.8634965, "lon": 121.1402259 },
+    { "lat": 22.8630306, "lon": 121.1396775 },
+    { "lat": 22.8621318, "lon": 121.1384646 },
+    { "lat": 22.8617738, "lon": 121.1379705 },
+    { "lat": 22.8610806, "lon": 121.1370278 },
+    { "lat": 22.8605774, "lon": 121.1363354 },
+    { "lat": 22.8598852, "lon": 121.1353828 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 700495278,
+  "bounds": {
+    "minlat": 22.8597120,
+    "minlon": 121.1350517,
+    "maxlat": 22.8599344,
+    "maxlon": 121.1353462
+  },
+  "nodes": [
+    6578283797,
+    6578283796
+  ],
+  "geometry": [
+    { "lat": 22.8599344, "lon": 121.1353462 },
+    { "lat": 22.8597120, "lon": 121.1350517 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "layer": "1",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "start_date": "2013-08-29",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 700495279,
+  "bounds": {
+    "minlat": 22.8566192,
+    "minlon": 121.1315463,
+    "maxlat": 22.8597120,
+    "maxlon": 121.1350517
+  },
+  "nodes": [
+    6578283796,
+    6578283794,
+    8987442441,
+    6578283795,
+    8987442440,
+    6578283812,
+    6578283813
+  ],
+  "geometry": [
+    { "lat": 22.8597120, "lon": 121.1350517 },
+    { "lat": 22.8588166, "lon": 121.1338530 },
+    { "lat": 22.8584412, "lon": 121.1333726 },
+    { "lat": 22.8580962, "lon": 121.1329828 },
+    { "lat": 22.8576653, "lon": 121.1325272 },
+    { "lat": 22.8572722, "lon": 121.1321299 },
+    { "lat": 22.8566192, "lon": 121.1315463 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "start_date": "2013-08-29",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 700495280,
+  "bounds": {
+    "minlat": 22.8599344,
+    "minlon": 121.1353462,
+    "maxlat": 22.8634965,
+    "maxlon": 121.1402259
+  },
+  "nodes": [
+    6578283800,
+    9599160169,
+    6578283799,
+    9267198377,
+    6126800066,
+    13205504076,
+    9599160172,
+    10920002700,
+    6578283797
+  ],
+  "geometry": [
+    { "lat": 22.8634965, "lon": 121.1402259 },
+    { "lat": 22.8633415, "lon": 121.1400063 },
+    { "lat": 22.8631296, "lon": 121.1397030 },
+    { "lat": 22.8618384, "lon": 121.1379576 },
+    { "lat": 22.8617875, "lon": 121.1378882 },
+    { "lat": 22.8605939, "lon": 121.1362505 },
+    { "lat": 22.8604618, "lon": 121.1360693 },
+    { "lat": 22.8601935, "lon": 121.1357014 },
+    { "lat": 22.8599344, "lon": 121.1353462 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "start_date": "2013-08-29",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 700495281,
+  "bounds": {
+    "minlat": 22.8550958,
+    "minlon": 121.1304860,
+    "maxlat": 22.8566192,
+    "maxlon": 121.1315463
+  },
+  "nodes": [
+    6578283813,
+    8987456517,
+    8987431713,
+    8987431715,
+    6578283814
+  ],
+  "geometry": [
+    { "lat": 22.8566192, "lon": 121.1315463 },
+    { "lat": 22.8562733, "lon": 121.1312638 },
+    { "lat": 22.8556775, "lon": 121.1308269 },
+    { "lat": 22.8553923, "lon": 121.1306473 },
+    { "lat": 22.8550958, "lon": 121.1304860 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "layer": "1",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "start_date": "2013-08-29",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 700495282,
+  "bounds": {
+    "minlat": 22.8093351,
+    "minlon": 121.1196571,
+    "maxlat": 22.8550958,
+    "maxlon": 121.1304860
+  },
+  "nodes": [
+    6578283814,
+    6578283809,
+    6578283808,
+    6578283807,
+    6578283806,
+    6578283805,
+    6578283804,
+    6578283803,
+    6578283802,
+    6578283801,
+    5695400486
+  ],
+  "geometry": [
+    { "lat": 22.8550958, "lon": 121.1304860 },
+    { "lat": 22.8535011, "lon": 121.1299058 },
+    { "lat": 22.8433259, "lon": 121.1265264 },
+    { "lat": 22.8238821, "lon": 121.1197821 },
+    { "lat": 22.8232509, "lon": 121.1196579 },
+    { "lat": 22.8223777, "lon": 121.1196571 },
+    { "lat": 22.8216146, "lon": 121.1197801 },
+    { "lat": 22.8206905, "lon": 121.1200224 },
+    { "lat": 22.8186674, "lon": 121.1206967 },
+    { "lat": 22.8177276, "lon": 121.1209680 },
+    { "lat": 22.8093351, "lon": 121.1227505 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "layer": "-1",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "start_date": "2013-08-29",
+    "tunnel": "yes",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 837363069,
+  "bounds": {
+    "minlat": 22.8005927,
+    "minlon": 121.1243274,
+    "maxlat": 22.8007649,
+    "maxlon": 121.1243948
+  },
+  "nodes": [
+    5695400384,
+    5695400383
+  ],
+  "geometry": [
+    { "lat": 22.8007649, "lon": 121.1243948 },
+    { "lat": 22.8005927, "lon": 121.1243274 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 846679116,
+  "bounds": {
+    "minlat": 22.8634965,
+    "minlon": 121.1402259,
+    "maxlat": 22.8636699,
+    "maxlon": 121.1404590
+  },
+  "nodes": [
+    1450781741,
+    6578283800
+  ],
+  "geometry": [
+    { "lat": 22.8636699, "lon": 121.1404590 },
+    { "lat": 22.8634965, "lon": 121.1402259 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "1",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 857555699,
+  "bounds": {
+    "minlat": 22.7934991,
+    "minlon": 121.1223646,
+    "maxlat": 22.8093373,
+    "maxlon": 121.1236681
+  },
+  "nodes": [
+    7995217949,
+    5695400082,
+    5695400083,
+    5695399931,
+    5695400084,
+    5695400085,
+    5695399713,
+    5695400435,
+    5695400436,
+    5695400473,
+    5695398902,
+    5695400474,
+    5695400475,
+    5695400476,
+    5695400479,
+    6578283792,
+    1450781681
+  ],
+  "geometry": [
+    { "lat": 22.7934991, "lon": 121.1223646 },
+    { "lat": 22.7950138, "lon": 121.1225644 },
+    { "lat": 22.7963676, "lon": 121.1227454 },
+    { "lat": 22.7970998, "lon": 121.1228219 },
+    { "lat": 22.7977987, "lon": 121.1229464 },
+    { "lat": 22.7981875, "lon": 121.1229761 },
+    { "lat": 22.7987705, "lon": 121.1230458 },
+    { "lat": 22.7994436, "lon": 121.1231263 },
+    { "lat": 22.8001780, "lon": 121.1232041 },
+    { "lat": 22.8035185, "lon": 121.1236131 },
+    { "lat": 22.8042108, "lon": 121.1236641 },
+    { "lat": 22.8048030, "lon": 121.1236681 },
+    { "lat": 22.8052839, "lon": 121.1236359 },
+    { "lat": 22.8059968, "lon": 121.1235437 },
+    { "lat": 22.8066694, "lon": 121.1234107 },
+    { "lat": 22.8087726, "lon": 121.1229506 },
+    { "lat": 22.8093373, "lon": 121.1228034 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "2",
+    "railway": "rail",
+    "ref": "臺東線",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 966447372,
+  "bounds": {
+    "minlat": 22.8030080,
+    "minlon": 121.1237309,
+    "maxlat": 22.8035640,
+    "maxlon": 121.1237982
+  },
+  "nodes": [
+    8941365521,
+    8941365519
+  ],
+  "geometry": [
+    { "lat": 22.8030080, "lon": 121.1237309 },
+    { "lat": 22.8035640, "lon": 121.1237982 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447373,
+  "bounds": {
+    "minlat": 22.8029991,
+    "minlon": 121.1237862,
+    "maxlat": 22.8035681,
+    "maxlon": 121.1238571
+  },
+  "nodes": [
+    5695400439,
+    8941365522
+  ],
+  "geometry": [
+    { "lat": 22.8035681, "lon": 121.1238571 },
+    { "lat": 22.8029991, "lon": 121.1237862 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447374,
+  "bounds": {
+    "minlat": 22.8035640,
+    "minlon": 121.1237982,
+    "maxlat": 22.8044185,
+    "maxlon": 121.1238760
+  },
+  "nodes": [
+    8941365519,
+    5695400471,
+    5695400437,
+    5695400470
+  ],
+  "geometry": [
+    { "lat": 22.8035640, "lon": 121.1237982 },
+    { "lat": 22.8038745, "lon": 121.1238357 },
+    { "lat": 22.8041128, "lon": 121.1238561 },
+    { "lat": 22.8044185, "lon": 121.1238760 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 966447375,
+  "bounds": {
+    "minlat": 22.8035681,
+    "minlon": 121.1238561,
+    "maxlat": 22.8041128,
+    "maxlon": 121.1238736
+  },
+  "nodes": [
+    5695400437,
+    5695400438,
+    8941365520,
+    5695400439
+  ],
+  "geometry": [
+    { "lat": 22.8041128, "lon": 121.1238561 },
+    { "lat": 22.8038498, "lon": 121.1238733 },
+    { "lat": 22.8037797, "lon": 121.1238736 },
+    { "lat": 22.8035681, "lon": 121.1238571 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 966447376,
+  "bounds": {
+    "minlat": 22.8029954,
+    "minlon": 121.1238459,
+    "maxlat": 22.8035458,
+    "maxlon": 121.1239132
+  },
+  "nodes": [
+    8941365523,
+    5695400432
+  ],
+  "geometry": [
+    { "lat": 22.8029954, "lon": 121.1238459 },
+    { "lat": 22.8035458, "lon": 121.1239132 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447377,
+  "bounds": {
+    "minlat": 22.8029953,
+    "minlon": 121.1238986,
+    "maxlat": 22.8035383,
+    "maxlon": 121.1239672
+  },
+  "nodes": [
+    5695400431,
+    8941365524
+  ],
+  "geometry": [
+    { "lat": 22.8035383, "lon": 121.1239672 },
+    { "lat": 22.8029953, "lon": 121.1238986 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447378,
+  "bounds": {
+    "minlat": 22.8027677,
+    "minlon": 121.1239919,
+    "maxlat": 22.8040068,
+    "maxlon": 121.1241442
+  },
+  "nodes": [
+    5695400333,
+    8941365525
+  ],
+  "geometry": [
+    { "lat": 22.8040068, "lon": 121.1241442 },
+    { "lat": 22.8027677, "lon": 121.1239919 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447379,
+  "bounds": {
+    "minlat": 22.8027750,
+    "minlon": 121.1239349,
+    "maxlat": 22.8040142,
+    "maxlon": 121.1240879
+  },
+  "nodes": [
+    8941365526,
+    5695400334
+  ],
+  "geometry": [
+    { "lat": 22.8027750, "lon": 121.1239349 },
+    { "lat": 22.8040142, "lon": 121.1240879 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447380,
+  "bounds": {
+    "minlat": 22.8020078,
+    "minlon": 121.1239471,
+    "maxlat": 22.8042602,
+    "maxlon": 121.1242488
+  },
+  "nodes": [
+    5695400130,
+    5695400129
+  ],
+  "geometry": [
+    { "lat": 22.8042602, "lon": 121.1242488 },
+    { "lat": 22.8020078, "lon": 121.1239471 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447381,
+  "bounds": {
+    "minlat": 22.8020034,
+    "minlon": 121.1239934,
+    "maxlat": 22.8042627,
+    "maxlon": 121.1242944
+  },
+  "nodes": [
+    5695400132,
+    5695400131
+  ],
+  "geometry": [
+    { "lat": 22.8020034, "lon": 121.1239934 },
+    { "lat": 22.8042627, "lon": 121.1242944 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447382,
+  "bounds": {
+    "minlat": 22.8019267,
+    "minlon": 121.1240603,
+    "maxlat": 22.8042120,
+    "maxlon": 121.1243521
+  },
+  "nodes": [
+    5695400395,
+    5695400394,
+    5695400393
+  ],
+  "geometry": [
+    { "lat": 22.8019267, "lon": 121.1240603 },
+    { "lat": 22.8021048, "lon": 121.1240832 },
+    { "lat": 22.8042120, "lon": 121.1243521 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447383,
+  "bounds": {
+    "minlat": 22.8003919,
+    "minlon": 121.1239994,
+    "maxlat": 22.8042352,
+    "maxlon": 121.1245033
+  },
+  "nodes": [
+    5695400404,
+    8941365527,
+    11736624064,
+    11736624057
+  ],
+  "geometry": [
+    { "lat": 22.8042352, "lon": 121.1245033 },
+    { "lat": 22.8013853, "lon": 121.1241417 },
+    { "lat": 22.8011265, "lon": 121.1241040 },
+    { "lat": 22.8003919, "lon": 121.1239994 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 966447384,
+  "bounds": {
+    "minlat": 22.8019187,
+    "minlon": 121.1241169,
+    "maxlat": 22.8042120,
+    "maxlon": 121.1243910
+  },
+  "nodes": [
+    5695400399,
+    8941365528
+  ],
+  "geometry": [
+    { "lat": 22.8042120, "lon": 121.1243910 },
+    { "lat": 22.8019187, "lon": 121.1241169 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447385,
+  "bounds": {
+    "minlat": 22.8013475,
+    "minlon": 121.1242946,
+    "maxlat": 22.8042174,
+    "maxlon": 121.1246623
+  },
+  "nodes": [
+    8941365529,
+    5695400413
+  ],
+  "geometry": [
+    { "lat": 22.8013475, "lon": 121.1242946 },
+    { "lat": 22.8042174, "lon": 121.1246623 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447386,
+  "bounds": {
+    "minlat": 22.8018668,
+    "minlon": 121.1244392,
+    "maxlat": 22.8042120,
+    "maxlon": 121.1247168
+  },
+  "nodes": [
+    8941365531,
+    8941365530
+  ],
+  "geometry": [
+    { "lat": 22.8042120, "lon": 121.1247168 },
+    { "lat": 22.8018668, "lon": 121.1244392 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447387,
+  "bounds": {
+    "minlat": 22.8018569,
+    "minlon": 121.1244889,
+    "maxlat": 22.8042046,
+    "maxlon": 121.1248107
+  },
+  "nodes": [
+    8941365533,
+    8941365532
+  ],
+  "geometry": [
+    { "lat": 22.8018569, "lon": 121.1244889 },
+    { "lat": 22.8042046, "lon": 121.1248107 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447388,
+  "bounds": {
+    "minlat": 22.8020405,
+    "minlon": 121.1245903,
+    "maxlat": 22.8041984,
+    "maxlon": 121.1248550
+  },
+  "nodes": [
+    5695400401,
+    5695400400
+  ],
+  "geometry": [
+    { "lat": 22.8020405, "lon": 121.1245903 },
+    { "lat": 22.8041984, "lon": 121.1248550 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447389,
+  "bounds": {
+    "minlat": 22.8020417,
+    "minlon": 121.1246466,
+    "maxlat": 22.8041910,
+    "maxlon": 121.1249314
+  },
+  "nodes": [
+    5695400392,
+    5695400391
+  ],
+  "geometry": [
+    { "lat": 22.8020417, "lon": 121.1246466 },
+    { "lat": 22.8041910, "lon": 121.1249314 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447390,
+  "bounds": {
+    "minlat": 22.8015719,
+    "minlon": 121.1247311,
+    "maxlat": 22.8040435,
+    "maxlon": 121.1250305
+  },
+  "nodes": [
+    5695400371,
+    5695400370,
+    5695400369
+  ],
+  "geometry": [
+    { "lat": 22.8015719, "lon": 121.1247311 },
+    { "lat": 22.8017153, "lon": 121.1247579 },
+    { "lat": 22.8040435, "lon": 121.1250305 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447391,
+  "bounds": {
+    "minlat": 22.8015534,
+    "minlon": 121.1247687,
+    "maxlat": 22.8040389,
+    "maxlon": 121.1250696
+  },
+  "nodes": [
+    5695400367,
+    5695400366,
+    5695400365
+  ],
+  "geometry": [
+    { "lat": 22.8015534, "lon": 121.1247687 },
+    { "lat": 22.8017487, "lon": 121.1248062 },
+    { "lat": 22.8040389, "lon": 121.1250696 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447392,
+  "bounds": {
+    "minlat": 22.8015373,
+    "minlon": 121.1248223,
+    "maxlat": 22.8037954,
+    "maxlon": 121.1251098
+  },
+  "nodes": [
+    5695400378,
+    5695400377,
+    5695400376
+  ],
+  "geometry": [
+    { "lat": 22.8015373, "lon": 121.1248223 },
+    { "lat": 22.8017499, "lon": 121.1248625 },
+    { "lat": 22.8037954, "lon": 121.1251098 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard",
+    "tunnel": "building_passage"
+  }
+},
+{
+  "type": "way",
+  "id": 966447393,
+  "bounds": {
+    "minlat": 22.8015286,
+    "minlon": 121.1248639,
+    "maxlat": 22.8037855,
+    "maxlon": 121.1251527
+  },
+  "nodes": [
+    5695400362,
+    5695400361,
+    5695400360
+  ],
+  "geometry": [
+    { "lat": 22.8015286, "lon": 121.1248639 },
+    { "lat": 22.8017450, "lon": 121.1249055 },
+    { "lat": 22.8037855, "lon": 121.1251527 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 971094764,
+  "bounds": {
+    "minlat": 22.8636699,
+    "minlon": 121.1404590,
+    "maxlat": 22.8637445,
+    "maxlon": 121.1405733
+  },
+  "nodes": [
+    8987442419,
+    1450781741
+  ],
+  "geometry": [
+    { "lat": 22.8637445, "lon": 121.1405733 },
+    { "lat": 22.8636699, "lon": 121.1404590 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "embankment": "yes",
+    "frequency": "60",
+    "gauge": "1067",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "1",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 971094765,
+  "bounds": {
+    "minlat": 22.8637445,
+    "minlon": 121.1405733,
+    "maxlat": 22.8638719,
+    "maxlon": 121.1407489
+  },
+  "nodes": [
+    8987442420,
+    8987442419
+  ],
+  "geometry": [
+    { "lat": 22.8638719, "lon": 121.1407489 },
+    { "lat": 22.8637445, "lon": 121.1405733 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "electrified": "contact_line",
+    "frequency": "60",
+    "gauge": "1067",
+    "layer": "1",
+    "maxspeed": "130",
+    "name": "臺東線",
+    "name:en": "Taitung Line",
+    "name:nan": "Tâi-tang-sòaⁿ",
+    "name:nan-Hant": "臺東線",
+    "name:nan-Latn-pehoeji": "Tâi-tang-sòaⁿ",
+    "name:nan-Latn-tailo": "Tâi-tang-suànn",
+    "name:zh": "臺東線",
+    "old_operator": "臺灣鐵路管理局",
+    "old_operator:en": "Taiwan Railways Administration",
+    "old_operator:hak": "Thòi-vân Thiet-lu Kón-lî-khiu̍k",
+    "old_operator:nan": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Hant": "臺灣鐵路管理局",
+    "old_operator:nan-Latn-pehoeji": "Tâi-oân Thih-lō͘ Koán-lí-kio̍k",
+    "old_operator:nan-Latn-tailo": "Tâi-uân Thih-lōo Kuán-lí-kio̍k",
+    "old_operator:short:en": "TRA",
+    "old_operator:wikidata": "Q697926",
+    "old_operator:wikipedia": "zh:臺灣鐵路管理局",
+    "old_operator:zh": "臺灣鐵路管理局",
+    "operator": "國營臺灣鐵路股份有限公司",
+    "operator:en": "Taiwan Railway Corporation",
+    "operator:nan": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Hant": "國營臺灣鐵路股份有限公司",
+    "operator:nan-Latn-pehoeji": "Kok-êng Tâi-oân Thih-lō͘ Iú-hān Kong-si",
+    "operator:nan-Latn-tailo": "Kok-îng Tâi-uân Thih-lōo Kóo-hūn Iú-hān Kong-si",
+    "operator:short": "台鐵",
+    "operator:short:en": "TRC",
+    "operator:short:nan": "Tâi-thih",
+    "operator:short:nan-Hant": "台鐵",
+    "operator:short:nan-Latn-pehoeji": "Tâi-thih",
+    "operator:short:nan-Latn-tailo": "Tâi-thih",
+    "operator:short:zh": "台鐵",
+    "operator:wikidata": "Q112151129",
+    "operator:wikipedia": "zh:臺灣鐵路公司",
+    "operator:zh": "國營臺灣鐵路股份有限公司",
+    "passenger_lines": "1",
+    "railway": "rail",
+    "ref": "臺東線",
+    "source": "survey",
+    "usage": "main",
+    "voltage": "25000"
+  }
+},
+{
+  "type": "way",
+  "id": 979926560,
+  "bounds": {
+    "minlat": 22.8615589,
+    "minlon": 121.1376315,
+    "maxlat": 22.8621541,
+    "maxlon": 121.1384269
+  },
+  "nodes": [
+    9065043888,
+    10920014806,
+    10920014805,
+    9065043887,
+    9065043888
+  ],
+  "geometry": [
+    { "lat": 22.8621332, "lon": 121.1384269 },
+    { "lat": 22.8621541, "lon": 121.1384087 },
+    { "lat": 22.8615798, "lon": 121.1376315 },
+    { "lat": 22.8615589, "lon": 121.1376497 },
+    { "lat": 22.8621332, "lon": 121.1384269 }
+  ],
+  "tags": {
+    "area": "yes",
+    "name": "第二月台",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "2"
+  }
+},
+{
+  "type": "way",
+  "id": 979926561,
+  "bounds": {
+    "minlat": 22.8616398,
+    "minlon": 121.1375771,
+    "maxlat": 22.8626858,
+    "maxlon": 121.1389902
+  },
+  "nodes": [
+    9065043890,
+    10920002704,
+    10920002703,
+    9065043889,
+    9065043890
+  ],
+  "geometry": [
+    { "lat": 22.8626630, "lon": 121.1389902 },
+    { "lat": 22.8626858, "lon": 121.1389705 },
+    { "lat": 22.8616626, "lon": 121.1375771 },
+    { "lat": 22.8616398, "lon": 121.1375968 },
+    { "lat": 22.8626630, "lon": 121.1389902 }
+  ],
+  "tags": {
+    "area": "yes",
+    "name": "第一月台",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 1042861007,
+  "bounds": {
+    "minlat": 22.8605939,
+    "minlon": 121.1362505,
+    "maxlat": 22.8633415,
+    "maxlon": 121.1400063
+  },
+  "nodes": [
+    13205504076,
+    9599160171,
+    9599160167,
+    9599160170,
+    9599160169
+  ],
+  "geometry": [
+    { "lat": 22.8605939, "lon": 121.1362505 },
+    { "lat": 22.8609566, "lon": 121.1366740 },
+    { "lat": 22.8618197, "lon": 121.1378774 },
+    { "lat": 22.8631721, "lon": 121.1397144 },
+    { "lat": 22.8633415, "lon": 121.1400063 }
+  ],
+  "tags": {
+    "electrified": "contact_line",
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "siding"
+  }
+},
+{
+  "type": "way",
+  "id": 1175155639,
+  "bounds": {
+    "minlat": 22.8599006,
+    "minlon": 121.1353732,
+    "maxlat": 22.8601935,
+    "maxlon": 121.1357014
+  },
+  "nodes": [
+    10920002699,
+    10920002700
+  ],
+  "geometry": [
+    { "lat": 22.8599006, "lon": 121.1353732 },
+    { "lat": 22.8601935, "lon": 121.1357014 }
+  ],
+  "tags": {
+    "railway": "rail",
+    "service": "siding"
+  }
+},
+{
+  "type": "way",
+  "id": 1175155640,
+  "bounds": {
+    "minlat": 22.8597586,
+    "minlon": 121.1352140,
+    "maxlat": 22.8599006,
+    "maxlon": 121.1353732
+  },
+  "nodes": [
+    10920002701,
+    10920002699
+  ],
+  "geometry": [
+    { "lat": 22.8597586, "lon": 121.1352140 },
+    { "lat": 22.8599006, "lon": 121.1353732 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "railway": "rail",
+    "service": "siding"
+  }
+},
+{
+  "type": "way",
+  "id": 1175155641,
+  "bounds": {
+    "minlat": 22.8604618,
+    "minlon": 121.1360693,
+    "maxlat": 22.8610806,
+    "maxlon": 121.1370278
+  },
+  "nodes": [
+    10920002702,
+    9599160172
+  ],
+  "geometry": [
+    { "lat": 22.8610806, "lon": 121.1370278 },
+    { "lat": 22.8604618, "lon": 121.1360693 }
+  ],
+  "tags": {
+    "railway": "rail",
+    "service": "crossover"
+  }
+},
+{
+  "type": "way",
+  "id": 1263202650,
+  "bounds": {
+    "minlat": 22.8005716,
+    "minlon": 121.1227480,
+    "maxlat": 22.8031774,
+    "maxlon": 121.1230827
+  },
+  "nodes": [
+    5695399809,
+    11736624038,
+    11736624040
+  ],
+  "geometry": [
+    { "lat": 22.8005716, "lon": 121.1227480 },
+    { "lat": 22.8013512, "lon": 121.1228481 },
+    { "lat": 22.8031774, "lon": 121.1230827 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 1263202651,
+  "bounds": {
+    "minlat": 22.7995794,
+    "minlon": 121.1234631,
+    "maxlat": 22.8008276,
+    "maxlon": 121.1238537
+  },
+  "nodes": [
+    11736624044,
+    11736624043,
+    11736624042,
+    11736624041
+  ],
+  "geometry": [
+    { "lat": 22.7995794, "lon": 121.1234631 },
+    { "lat": 22.7999595, "lon": 121.1236450 },
+    { "lat": 22.8002873, "lon": 121.1237361 },
+    { "lat": 22.8008276, "lon": 121.1238537 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 1263202652,
+  "bounds": {
+    "minlat": 22.8006515,
+    "minlon": 121.1242247,
+    "maxlat": 22.8018569,
+    "maxlon": 121.1244889
+  },
+  "nodes": [
+    11736624061,
+    11736624054,
+    11736624059,
+    8941365533
+  ],
+  "geometry": [
+    { "lat": 22.8006515, "lon": 121.1242247 },
+    { "lat": 22.8008512, "lon": 121.1243117 },
+    { "lat": 22.8012034, "lon": 121.1243840 },
+    { "lat": 22.8018569, "lon": 121.1244889 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+},
+{
+  "type": "way",
+  "id": 1263202653,
+  "bounds": {
+    "minlat": 22.8005420,
+    "minlon": 121.1241357,
+    "maxlat": 22.8013685,
+    "maxlon": 121.1242533
+  },
+  "nodes": [
+    5695400411,
+    5695400402,
+    5695400415
+  ],
+  "geometry": [
+    { "lat": 22.8013685, "lon": 121.1242533 },
+    { "lat": 22.8012279, "lon": 121.1242310 },
+    { "lat": 22.8005420, "lon": 121.1241357 }
+  ],
+  "tags": {
+    "gauge": "1067",
+    "railway": "rail",
+    "service": "yard"
+  }
+}
+
+  ]
+}

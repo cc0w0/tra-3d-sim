@@ -11,4 +11,8 @@
 - 地形：Terrain Tiles；材質：Poly Haven、ambientCG（CC0）
 - 時刻：臺鐵開放資料
 
+## 原始碼
+
+在 `src/`。規則看 `CLAUDE.md`，進度看 `進度.md`。
+
 部分房屋、農田、樹木、號誌位置為推估。非臺鐵官方作品。

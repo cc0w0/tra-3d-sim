@@ -1,0 +1,46 @@
+// ===== 水上車輛基地（嘉義市區鐵路高架化 C613 標，2024-06 開工、預計 2028 年完工） =====
+// 位置與施工狀況照 2026 衛星正射量的：柳林平交道以南、縱貫線東側。高度沒有查到數字，用估的（檢修庫 13 m），未確認。
+const SSZ=[[87060,-7],[87082,-16],[87130,-34],[87200,-78],[87300,-135],[87355,-166],[88370,-167],[88400,-155],[88450,-105],[88500,-56],[88500,-7]];
+const ssIn=(s,o)=>{let c=false;for(let i=0,j=SSZ.length-1;i<SSZ.length;j=i++){const a=SSZ[i],b=SSZ[j];if(a[1]>o!=b[1]>o&&s<(b[0]-a[0])*(o-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+function ssFix(t){if(t.s9||t.s[0]!=86400)return;t.s9=1;const on=(x,z)=>ssIn(...offS(t,[x,z]));t.fields=t.fields.filter(f=>!on(f[1],f[2]));for(const k of['T','BU','H','car'])t[k]=t[k].filter(q=>!on(q[0],q[1]));t.B=t.B.filter(b=>Array.isArray(b.p[0][0])||!on(b.p[0][0],b.p[0][1]));
+ t.road=t.road.flatMap(r=>{if(!r.p.some(p=>on(p[0],p[1])))return[r];const o=[];let c=[],h=[];const end=()=>{if(c.length>1)o.push({...r,p:c,h:r.h?h:r.h});c=[];h=[]};r.p.forEach((p,i)=>{if(on(p[0],p[1]))end();else{c.push(p);if(r.h)h.push(r.h[i])}});end();return o})}
+function*ssDepot(t){if(t.s[0]!=86400)return;const F=(s,o,y)=>LF(t,s,o,y).slice(0,3),B=(m,a,b,c,d,y0,y1,k,us)=>lbox(t,m,a,b,c,d,y0,y1,k,us),XZ=(s,o)=>{const p=LF(t,s,o,0);return[p[0],p[2]]},rs=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+ // 整地
+ {const P=[];for(let i=0;i<SSZ.length;i++){const a=SSZ[i],b=SSZ[(i+1)%SSZ.length],n=Math.max(1,Math.ceil(Math.abs(b[0]-a[0])/40));for(let j=0;j<n;j++)P.push(XZ(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n))}polyTop('earth',[P],GY+.006,17,[.88,.86,.82],true)}yield;
+ // 股道路基：一條一條整平的淺色底碴、標樁；還沒鋪軌
+ for(let k=0;k<12;k++){const o=-19-k*4.4,a=87412+k*3,b=k<4?88070-k*8:87980-k*14;for(let s=a;s<b;s+=40){const e=Math.min(b,s+40);B('ballast',s,e,o-1.5,o+1.5,GY-.05,GY+.2,[1.05,1.02,.97],2.6);for(let u=s+6;u<e;u+=12){B('conc',u,u+.7,o+2,o+2.7,GY,GY+.55,[.86,.85,.82])}}if(k%3==2)yield}
+ // 長鋼軌堆在路基邊
+ for(const[a,b,o]of[[87204,87330,-11.6],[87420,87472,-22.6],[87530,87580,-8.6],[87650,87698,-9],[87698,87798,-15],[87724,87772,-11],[87798,87898,-11.8],[87799,87955,-27.4],[88030,88064,-12.6]])for(let k=0;k<5;k++)for(let s=a;s<b;s+=25)bar('rail',F(s,o+k*.34,GY+.2+k%2*.14),F(Math.min(b,s+25),o+k*.34,GY+.2+k%2*.14),.15,[.5,.3,.2]);
+ for(let s=87220;s<88496;s+=30)B('conc',s,Math.min(88496,s+30),-4.75,-4.3,GY-.1,GY+.42,[.72,.71,.68]);yield;
+ // 箱涵、滯洪池牆、地下車輪車床坑
+ const cn=[.68,.67,.63],tr=(a,b,o0,o1,h)=>{B('conc',a,b,o0,o0+.5,GY,h,cn);B('conc',a,b,o1-.5,o1,GY,h,cn);B('conc',a,a+.5,o0,o1,GY,h,cn);B('conc',b-.5,b,o0,o1,GY,h,cn);B('conc',a+.5,b-.5,o0+.5,o1-.5,GY-.2,GY+.12,[.42,.41,.38])};
+ tr(87442,87526,-98,-93,1);tr(87442,87526,-90,-85.6,1);tr(87527,87543,-98.5,-85.5,4.2);tr(87543,87582,-98,-93,.8);tr(87910,87995,-105,-97,1.6);tr(87952,87995,-93,-85,1.4);tr(87808,87830,-95,-83,3.6);tr(87786,87808,-93,-87,.7);tr(87712,87795,-119,-98,.5);for(const[a,b,o]of[[87558,87672,-117.6],[87808,88010,-117.6],[88106,88350,-107.4]])B('conc',a,b,o-.35,o+.35,GY,GY+1.5,cn);
+ for(let s=87446;s<87582;s+=7)for(const o of[-98,-93.4,-90,-86])bar('col',F(s,o,.6),F(s,o,2.1),.07,[.45,.28,.18]);yield;
+ // 檢修庫鋼架：斜交桁架屋面；南邊那棟已經鋪上大半的白色屋面板
+ const hall=(a,b,o0,o1,h,k)=>{const ns=6,no=6,S=rs(a,b,ns),O=rs(o0,o1,no),st=[.36,.42,.46],u=h+2.1;for(const s of S)for(const o of O){if((s==S[0]||s==S[ns]||o==O[0]||o==O[no]))bar('steel',F(s,o,GY),F(s,o,h),.62,st);bar('steel',F(s,o,h),F(s,o,u),.2,st)}
+  for(const y of[h,u]){for(const s of S)for(let j=0;j<no;j++)bar('steel',F(s,O[j],y),F(s,O[j+1],y),.26,st);for(const o of O)for(let i=0;i<ns;i++)bar('steel',F(S[i],o,y),F(S[i+1],o,y),.26,st)}
+  for(let i=0;i<ns;i++)for(let j=0;j<no;j++){bar('steel',F(S[i],O[j],u),F(S[i+1],O[j+1],u),.3,st);bar('steel',F(S[i+1],O[j],u),F(S[i],O[j+1],u),.3,st);bar('steel',F(S[i],O[j],h),F(S[i+1],O[j],u),.16,st);bar('steel',F(S[i],O[j],u),F(S[i],O[j+1],h),.16,st)}
+  for(const o of[O[0],O[no]])for(let i=0;i<ns;i+=2){bar('steel',F(S[i],o,GY+.2),F(S[i+1],o,h),.2,st);bar('steel',F(S[i+1],o,GY+.2),F(S[i],o,h),.2,st)}
+  if(k){const ds=(b-a)/ns,dn=(o1-o0)/no,sk=new Set(['5,0','5,1','4,0','0,5','2,5','3,5','3,0']);for(let i=0;i<ns;i++)for(let j=0;j<no;j++){if(sk.has(i+','+j))continue;const v=.9+((i*7+j*3)%4)*.03,A=F(S[i],O[j],u+.3),Q=F(S[i+1],O[j],u+.3),C=F(S[i+1],O[j+1],u+.3),D=F(S[i],O[j+1],u+.3);for(const f of[1,-1])quad(bl('corr',A[0],A[2]),A,Q,C,D,[0,0,ds/2,0,ds/2,dn/2,0,dn/2],[0,f,0],f>0?[v,v,v*.99]:[.5,.52,.53])}}};
+ hall(88104,88185,-102,-19.5,13,0);yield;hall(88267,88346,-98,-19.5,13,1);yield;
+ {const st=[.36,.42,.46];for(const s of[88353,88360,88368])for(const o of[-99,-78]){bar('steel',F(s,o,GY),F(s,o,11),.5,st);bar('steel',F(s,-99,11),F(s,-78,11),.26,st)}for(const o of[-99,-88,-78])bar('steel',F(88346,o,11),F(88368,o,11),.26,st)}
+ // 兩庫中間：獨立基腳
+ for(let s=88193;s<88262;s+=11)for(let o=-95;o<-20;o+=12.5){B('conc',s,s+3.4,o,o+3.4,GY,GY+.9,cn);B('conc',s+1.1,s+2.3,o+1.1,o+2.3,GY+.9,2.1,[.62,.61,.57]);for(const e of[1.2,2.2])bar('col',F(s+e,o+1.7,2.1),F(s+e,o+1.7,3.4),.06,[.45,.28,.18])}yield;
+ // 辦公大樓與材料庫：RC 結構施工中，外面包鷹架與防塵網
+ for(const[a,b,o0,o1,h]of[[88165,88221,-146,-115.5,9.6],[88230,88304,-146,-115.5,8.2]]){for(let y=0;y<h;y+=h/2)B('conc',a+1.4,b-1.4,o0+1.4,o1-1.4,y+h/2-.4,y+h/2,cn);for(let s=a+2;s<b;s+=8.6)for(const o of[o0+2,(o0+o1)/2,o1-2])B('conc',s-.35,s+.35,o-.35,o+.35,GY,h,cn);for(const[p,q,r,u]of[[a,b,o0,o0+.1],[a,b,o1-.1,o1],[a,a+.1,o0,o1],[b-.1,b,o0,o1]])B('col',p,q,r,u,GY,h*(u-r<1&&r<-130?1.12:.62),[.3,.38,.47]);for(let s=a;s<=b+.1;s+=(b-a)/12)for(const o of[o0-.5,o1+.5]){bar('col',F(s,o,GY),F(s,o,h+1.4),.07,[.6,.62,.62]);for(let y=1.7;y<h+1;y+=1.8)s<b-1&&bar('col',F(s,o,y),F(s+(b-a)/12,o,y),.05,[.62,.62,.58])}
+  for(let s=a+3;s<b;s+=2.2)for(const o of[o0+2.4,o1-2.4])bar('col',F(s,o,h),F(s,o,h+1.1),.05,[.45,.28,.18])}yield;
+ // 工務所：兩層組合屋
+ for(const[a,b,o0,o1]of[[88028,88084,-158,-151],[88040,88084,-148,-141],[88040,88084,-138,-123],[88091,88112,-154,-125],[88125,88140,-156,-125]]){B('corr',a,b,o0,o1,GY,5.6,[.84,.86,.87],3);B('col',a-.4,b+.4,o0-.4,o1+.4,5.6,5.85,[.5,.56,.6]);for(let s=a+1.5;s<b-2;s+=4)for(const y of[.7,3.5])for(const o of[o0-.03,o1+.03])B('col',s,s+1.8,o-.04,o+.04,y,y+1.1,[.14,.18,.21])}yield;
+ // 料堆：預鑄塊、鋼筋；土堆；工程車
+ for(let i=0;i<9;i++)for(let j=0;j<4;j++){B('conc',87682+i*3.1,87684.2+i*3.1,-162+j*7.4,-156.4+j*7.4,GY,GY+.9+(i+j)%3*.5,[.76,.76,.73])}for(let i=0;i<13;i++)B('conc',87728+i*4,87731+i*4,-157+i*.5,-149+i*.5,GY,GY+1.2,[.86,.86,.84]);
+ const heap=(s0,o0,rs_,ro,h,c)=>{const n=14,R=(k,i)=>{const a=i/n*6.283,f=1+.17*Math.sin(i*2.1+s0);return[s0+Math.cos(a)*rs_*k*f,o0+Math.sin(a)*ro*k*f]};const Y=(p,y)=>F(p[0],p[1],GY+y);for(let i=0;i<n;i++){const a=R(1,i),b=R(1,(i+1)%n),q=R(.6,(i+1)%n),d=R(.6,i),z=.78+.24*Math.cos(i/n*6.283+1),k=c.map(v=>v*z),e=Y(a,0);quad(bl('earth',e[0],e[2]),e,Y(b,0),Y(q,h*.8),Y(d,h*.8),[0,0,2,0,2,2,0,2],[0,1,0],k);quad(bl('earth',e[0],e[2]),Y(d,h*.8),Y(q,h*.8),Y([s0,o0],h),Y([s0,o0],h),[0,0,2,0,1,1,1,1],[0,1,0],c)}};
+ heap(87366,-118,24,20,4.5,[.86,.84,.8]);heap(87338,-95,14,12,3,[.6,.6,.6]);heap(87250,-52,34,14,3.4,[.84,.79,.7]);heap(87625,-150,14,10,3,[.5,.45,.4]);heap(87300,-44,20,9,2.4,[.9,.86,.78]);heap(88390,-140,14,14,3.2,[.88,.85,.8]);
+ for(let i=0;i<46;i++){const s=87205+((i*37)%112),o=-84-(s-87205)*.42+((i*13)%26)-6;if(!ssIn(s,o))continue;const p=F(s,o,GY);tuft?.(p[0],GY,p[2],.8+i%3*.3,1+i%4*.3,0,[.8,1,.75])}
+ const dig=(s,o,a,c=[.8,.42,.06])=>{const D=(l,y)=>F(s+Math.cos(a)*l,o+Math.sin(a)*l,GY+y);B('col',s-1.6,s+1.6,o-1.9,o+1.9,GY,GY+1,[.1,.1,.1]);B('col',s-1.4,s+1.4,o-1.7,o+1.7,GY+1.1,GY+3,c);bar('col',D(1,2.4),D(5,6.4),.5,c);bar('col',D(5,6.4),D(8.2,2.8),.4,c);const q=D(8.2,2);box('col',q[0],GY+1,q[2],1.1,1.3,1.2,a,[.12,.12,.12])};
+ dig(87364,-109,.8);dig(87455,-54,2.4);dig(87665,-28,.3);dig(87838,-56,3.6,[.75,.6,.1]);dig(87622,-160,-1);dig(88340,-44,2);
+ const trk=(s,o,c,l=9)=>{B('col',s,s+2.2,o-1.2,o+1.2,GY+.6,GY+2.9,c);B('col',s+2.3,s+l,o-1.25,o+1.25,GY+.9,GY+2.3,[.5,.52,.5]);B('col',s+.4,s+l-.6,o-1.1,o+1.1,GY,GY+.8,[.07,.07,.07])};
+ trk(87484,-161,[.85,.45,.1]);trk(87014,-9.6,[.62,.1,.08],16);trk(87086,-10,[.75,.12,.08],14);trk(87464,-16.6,[.75,.6,.12]);trk(87478,-16.8,[.12,.4,.24]);trk(87500,-23,[.85,.85,.82]);trk(87754,-57,[.88,.88,.86],6);trk(87782,-57,[.88,.88,.86],6);trk(87876,-41,[.88,.88,.86],6);trk(87930,-42,[.3,.4,.6],6);
+ for(let i=0;i<14;i++){const c=[[.85,.85,.85],[.2,.22,.25],[.55,.1,.1],[.3,.36,.45]][i%4];B('col',88305+i*5.6,88307+i*5.6,-158.5,-154,GY+.2,GY+1.5,c)}yield;
+ // 外圍：道路側的白色浪板圍籬；晚上的工地燈
+ {const L=[],G=(s,o,h)=>{const p=F(s,o,GY+h);bar('col',F(s,o,GY),p,.2,[.6,.62,.62]);L.push(p[0],p[1]+.3,p[2])};for(let s=87440;s<88100;s+=82)G(s,-76,9);for(const s of[88098,88192,88260,88352])for(const o of[-104,-60,-17])G(s,o,11);for(const s of[88160,88226,88310])G(s,-112,9);G(88060,-119,8);const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));const m=new THREE.Points(g,SLM);m.userData.sl=1;m.visible=SLM.opacity>0;add(m)}
+ for(let i=0;i<SSZ.length-1;i++){const a=SSZ[i],b=SSZ[i+1];if(i<2)continue;const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/20));for(let j=0;j<n;j++){const p=F(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,GY),q=F(a[0]+(b[0]-a[0])*(j+1)/n,a[1]+(b[1]-a[1])*(j+1)/n,GY),nx=-(q[2]-p[2]),nz=q[0]-p[0];for(const f of[1,-1])quad(bl('corr',p[0],p[2]),p,q,[q[0],GY+2.4,q[2]],[p[0],GY+2.4,p[2]],[0,0,10,0,10,1,0,1],[nx*f,0,nz*f],[.86,.88,.88])}}yield}

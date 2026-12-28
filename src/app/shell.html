@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>楠梓→新左營 3D 路程試作</title>
+<style>
+:root{--ink:#e9edef;--sub:#a9b3b9;--p:#14181b;--line:#333b41;--o:#ff7a2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#c3d0dc;color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+#menu{position:fixed;inset:0;display:flex;align-items:flex-end;background:linear-gradient(180deg,rgba(12,16,19,0) 30%,rgba(12,16,19,.82) 78%);padding:0 20px calc(22px + env(safe-area-inset-bottom))}
+#menu>div{max-width:520px;width:100%}h1{font-size:30px;line-height:1.2;font-weight:800;margin:0 0 4px;letter-spacing:.02em}#menu p{margin:0 0 14px;color:#d4dade}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.go button{background:var(--o);color:#1a0d04;font-weight:800;font-size:17px;padding:13px 8px;border-radius:8px}.go button+button{background:#e9edef;color:#14181b}
+.ql{display:flex;gap:8px;align-items:center;font-size:14px}.ql button{padding:8px 14px;border-radius:7px;background:rgba(255,255,255,.14)}.ql button[aria-pressed=true]{background:#fff;color:#14181b;font-weight:700}
+#menu small{display:block;margin-top:12px;color:#aeb8be;font-size:12px;line-height:1.6}
+#load .tr{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden;margin:8px 0 4px}#bar{height:100%;width:0;background:var(--o)}
+#cab{position:fixed;inset:0;pointer-events:none}
+#cab svg{position:absolute;inset:0;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{pointer-events:auto}
+#top{position:absolute;left:0;right:0;top:0;display:flex;gap:7px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;align-items:center}
+#top button{background:rgba(16,20,23,.72);border-radius:7px;padding:7px 11px;font-size:13px;min-height:36px}
+#top .sp{flex:1}
+#sg{font-size:13px;background:rgba(16,20,23,.72);border-radius:7px;padding:7px 11px;font-variant-numeric:tabular-nums;white-space:nowrap}#sg::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:#555}#sg[data-a=G]::before{background:#27e58d}#sg[data-a=Y]::before{background:#ffc02a}#sg[data-a=R]::before{background:#ff3b2e}
+#desk{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:12px;padding:0 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
+#dial{width:min(36vw,20vh,168px);aspect-ratio:1;background:#0d1012;border-radius:50%;border:3px solid #394249}
+#inf{flex:1;min-width:0;background:rgba(13,16,18,.86);border:1px solid #394249;border-radius:8px;padding:9px 10px;font-variant-numeric:tabular-nums}
+#inf .s{white-space:nowrap;font-size:32px;font-weight:800;line-height:1}#inf .s i{font-style:normal;font-size:11px;font-weight:500;color:var(--sub);margin-left:3px}#inf .r{display:flex;justify-content:space-between;font-size:14px;margin-top:4px;gap:8px;white-space:nowrap}#inf .r span{color:var(--sub)}
+#inf .h{display:flex;justify-content:space-between;align-items:center}#nt{font-size:20px;font-weight:800;padding:2px 9px;border-radius:6px;background:#2b3238}#nt.p{background:#1d6b45}#nt.b{background:#8d3322}
+#lev{width:74px;height:min(34vh,260px);background:rgba(13,16,18,.86);border:1px solid #394249;border-radius:10px;padding:22px 0;touch-action:none;pointer-events:auto;position:relative}
+#rail{position:relative;height:100%;width:8px;margin:auto;border-radius:4px;background:linear-gradient(180deg,#2f8f5f 0 30%,#5b666d 30% 37%,#b04a34 37% 95%,#e0301c 95%)}
+#knob{position:absolute;left:50%;width:56px;height:30px;margin:-15px 0 0 -28px;border-radius:7px;background:#dfe4e7;box-shadow:0 2px 6px rgba(0,0,0,.5);top:33%}
+#knob::after{content:'';position:absolute;left:10px;right:10px;top:13px;height:3px;background:#69747b}
+#lev b{position:absolute;left:0;right:0;text-align:center;font-size:11px;color:var(--sub);font-weight:600}#lev b:first-of-type{top:3px}#lev b:last-of-type{bottom:3px}
+#note{position:absolute;left:50%;top:calc(100px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(13,16,18,.86);padding:9px 15px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none!important;width:max-content;max-width:88vw}#note.on{opacity:1}
+#res{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#14181b;border:1px solid #394249;border-radius:12px;padding:18px 20px;width:min(360px,90vw)}#res h2{margin:0 0 4px;font-size:21px}#res p{margin:0 0 14px;color:#c5cdd2}#res div{display:flex;gap:9px}#res button{flex:1;padding:11px;border-radius:8px;background:#2b3238;font-weight:700}#res button:first-child{background:var(--o);color:#1a0d04}
+@media(orientation:landscape) and (max-height:520px){#lev{height:62vh}#dial{width:34vh}#inf{flex:0 1 250px}#desk{justify-content:space-between}h1{font-size:24px}#menu{align-items:center;background:linear-gradient(90deg,rgba(12,16,19,.86),rgba(12,16,19,0) 80%)}}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div id="cab" hidden><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4147"/><stop offset=".12" stop-color="#23282c"/><stop offset="1" stop-color="#121517"/></linearGradient><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#15181a"/><stop offset=".8" stop-color="#2a3034"/><stop offset="1" stop-color="#0d0f10"/></linearGradient><linearGradient id="g3" x1="1" x2="0"><stop offset="0" stop-color="#15181a"/><stop offset=".8" stop-color="#2a3034"/><stop offset="1" stop-color="#0d0f10"/></linearGradient></defs>
+<path d="M0 0H100V3.2Q50 5.6 0 3.2Z" fill="#17191b"/><path d="M0 0H2.6L4.4 78H0Z" fill="url(#g2)"/><path d="M100 0H97.4L95.6 78H100Z" fill="url(#g3)"/><path d="M0 76Q50 71 100 76V100H0Z" fill="url(#g1)"/><path d="M0 76Q50 71 100 76" fill="none" stroke="#59636a" stroke-width=".35"/><path d="M24 74L58 69.5" stroke="#0c0e0f" stroke-width=".55"/></svg></div>
+<div id="hud" hidden><div id="top"><button id="bM">選單</button><button id="bV">視角</button><button id="look">回正</button><span class="sp"></span><button id="bS">聲音</button><button id="bH">鳴笛</button></div>
+<div id="note" role="status"></div>
+<div id="desk"><canvas id="dial" width="336" height="336"></canvas><div id="inf"><div class="h"><div class="s"><b id="spd">0</b><i>km/h</i></div><span id="nt">N</span></div><div class="r"><span>往</span><b id="nx"></b></div><div class="r"><span>停車標</span><b id="dist"></b></div><div class="r"><span id="km"></span></div></div><div id="lev" role="slider" aria-label="電門與軔機把手"><b>加速</b><div id="rail"><div id="knob"></div></div><b>緊急</b></div></div>
+<div id="sgw" style="position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top))"><span id="sg"></span></div>
+<div id="res" hidden><h2 id="resT"></h2><p id="resD"></p><div><button id="again">開回去</button><button id="same">再一次</button></div></div></div>
+<div id="menu"><div><h1>楠梓 → 新左營</h1><p>縱貫線南段 3D 試作，5.1 公里</p>
+<div id="load"><div class="tr"><div id="bar"></div></div><span id="lb">讀取中</span></div>
+<div id="go" hidden><div class="go"><button data-go="S">楠梓 → 新左營</button><button data-go="N">新左營 → 楠梓</button></div><div class="ql" style="margin-bottom:9px"><span>煉油廠</span><button data-e="old">2014 還在</button><button data-e="now">現在的工地</button></div><div class="ql"><span>畫質</span><button data-q="0">省電</button><button data-q="1">普通</button><button data-q="2">高</button></div></div>
+<small>軌道、道路、建物輪廓 © OpenStreetMap contributors（ODbL）。地形 Terrain Tiles。材質 Poly Haven、ambientCG（CC0）。沿路透天厝、樹、號誌位置與煉油廠設備配置為推估。</small></div></div>
+<script type="application/json" id="geo">__GEO__</script><script>window.TEX=__TEX__</script><script>__APP__</script></body></html>

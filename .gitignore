@@ -1,0 +1,14 @@
+src/H/site/
+src/素材/
+src/app/node_modules/
+src/app/hyb*.js
+src/app/line*.js
+src/M/t/
+src/M/raw/
+src/M/osm/
+src/M/log/
+src/M/*.npz
+src/M/*.pkl
+src/M/all.json
+__pycache__/
+.DS_Store
