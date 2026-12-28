@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="build" content="20261228093407">
+<meta name="build" content="20261228093553">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="臺鐵運行圖">
@@ -187,7 +187,7 @@ function find(){const q=$('q').value.trim().replace(/次$/,'');$('msg').textCont
 function setLine(i,keep){line=i;$('line').value=i;v.u=-1e9;v.sy=(H-TOP)/(W<760?70:120);relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
 function save(){try{localStorage.setItem('diagram',JSON.stringify([LINES[line][6]]))}catch{}}
 async function get(n){if(cache[n])return cache[n];const r=await fetch('data/'+n+'.json?v='+VER);if(!r.ok)throw Error(n);return cache[n]=await r.json()}
-let VER='';const BUILD='20261228093407';const WK='日一二三四五六';
+let VER='';const BUILD='20261228093553';const WK='日一二三四五六';
 const todayStr=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())};
 function nowSec(){if(!DAYS[day]||DAYS[day][0]!==todayStr())return null;const d=new Date(Date.now()+8*3600e3);return d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()}
 function dayLabel(d){const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6),w=new Date(Date.UTC(y,m-1,dd)).getUTCDay(),t=todayStr(),tm=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6))+864e5),tt=tm.getUTCFullYear()+p2(tm.getUTCMonth()+1)+p2(tm.getUTCDate());return `${m}/${dd}（${WK[w]}）`+(d===t?' 今天':d===tt?' 明天':'')}
@@ -229,15 +229,17 @@ try{if(!localStorage.getItem('diagramHint'))$('hint').hidden=false}catch{}
 const ro=new ResizeObserver(size);ro.observe(wrap);const mo=new MutationObserver(colours);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colours);
 keys();size();colours();
 let lastDay='',busy=0,lastChk=0;
+// 網頁本身有新版：換個網址重開，避開舊快取；同一版只試一次，不會一直重載
+async function newBuild(){const h=await fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'');const m=h.match(/name="build" content="(\d+)"/);if(!m||m[1]===BUILD)return false;const q=new URLSearchParams(location.search);if(q.get('b')===m[1])return false;q.set('b',m[1]);location.replace(location.pathname+'?'+q+location.hash);return true}
 // 打開、切回前景、隔天都重新抓：資料有更新就重讀，網頁本身有新版就整頁重載（主畫面捷徑常會吃舊快取）
 async function refresh(first){if(busy||!first&&Date.now()-lastChk<60e3&&todayStr()===lastDay)return;busy=1;lastChk=Date.now();try{
- if(!first){const h=await fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'');const m=h.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==BUILD){location.reload();return}}
+ if(!first&&await newBuild())return;
  const j=await fetch('data/days.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());const nv=j.updated.replace(/\D/g,''),td=todayStr();
  if(!first&&nv===VER&&td===lastDay)return;
  const keepD=DAYS[day]&&DAYS[day][0],wasToday=keepD===lastDay;if(nv!==VER)for(const k in cache)delete cache[k];VER=nv;lastDay=td;
  DAYS=j.days.map(x=>[x.d,dayLabel(x.d)]);let di=first||wasToday?-1:DAYS.findIndex(d=>d[0]===keepD);if(di<0)di=Math.max(0,DAYS.findIndex(d=>d[0]===td));day=di;
  $('day').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');$('day').value=day;const u=j.updated.slice(5).replace('-','/');$('upd').textContent='更新 '+u;$('upd').title='資料更新時間 '+j.updated+'（臺灣時間）';$('about').content.querySelector('#updtxt').textContent='最後更新 '+j.updated+'（臺灣時間），每天清晨自動抓。';
- const vt=v.t;await load();if(first){const n=nowSec();if(n!==null){v.t=n-(W-L)/v.sx/3;draw()}}else{v.t=vt;draw()}
+ const vt=v.t;await load();if(first){const n=nowSec();if(n!==null){v.t=n-(W-L)/v.sx/3;draw()}newBuild()}else{v.t=vt;draw()}
 }catch(x){console.error(x);if(first)$('msg').textContent='讀不到日期清單，請重新整理一次。'}finally{busy=0}}
 refresh(1);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
