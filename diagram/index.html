@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="build" content="20261228093223">
+<meta name="build" content="20261228093407">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="臺鐵運行圖">
@@ -88,7 +88,7 @@ footer{font-size:13px;color:var(--sub);padding:5px 16px;border-top:1px solid var
 <div class="grp"><button data-z="y+" title="車站拉開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg><span class="t">車站</span></button><button data-z="y-" title="車站壓縮"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v7M12 14v7M8 6l4 4 4-4M8 18l4-4 4 4"/></svg><span class="t">車站</span></button></div>
 </div></div>
 <aside id="side" hidden><button id="shut" type="button" aria-label="關閉" title="關閉"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="body"></div></aside></main>
-<footer id="foot">時刻：臺鐵開放資料（政府資料開放授權條款第 1 版），每天自動更新。實際停靠以外的位置是用時刻和里程推算的，不是行車依據。</footer>
+<footer id="foot">時刻：臺鐵開放資料（政府資料開放授權條款第 1 版），每天自動更新，打開或切回來時會自己抓最新的。實際停靠以外的位置是用時刻和里程推算的，不是行車依據。</footer>
 <template id="about"><h2>這張圖怎麼看</h2>
 <p>橫的是時間，直的是車站，照里程排。線越陡車越快，水平的一小段是停車。紅色直線是現在時間（只有選今天才有）。</p>
 <h3>操作</h3><p>拖曳：移動畫面<br>滾輪、兩指開合、右下角 ＋／－：縮放<br>右下角「時間」「車站」：只拉開或壓縮一個方向<br>右下角四角框：看整天、整條線<br>點一條線：看那班車的停靠時刻和會車<br>點左邊站名：看這站所有停靠的車<br>上面的車種按鈕：點一下隱藏，再點一下顯示</p>
@@ -187,7 +187,7 @@ function find(){const q=$('q').value.trim().replace(/次$/,'');$('msg').textCont
 function setLine(i,keep){line=i;$('line').value=i;v.u=-1e9;v.sy=(H-TOP)/(W<760?70:120);relist();EL.filter(e=>e[0]==='交會').length<=350?onE.add('交會'):onE.delete('交會');if(!keep)sel=null;selEv=null;keys();save();draw()}
 function save(){try{localStorage.setItem('diagram',JSON.stringify([LINES[line][6]]))}catch{}}
 async function get(n){if(cache[n])return cache[n];const r=await fetch('data/'+n+'.json?v='+VER);if(!r.ok)throw Error(n);return cache[n]=await r.json()}
-let VER='';const BUILD='20261228093223';const WK='日一二三四五六';
+let VER='';const BUILD='20261228093407';const WK='日一二三四五六';
 const todayStr=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())};
 function nowSec(){if(!DAYS[day]||DAYS[day][0]!==todayStr())return null;const d=new Date(Date.now()+8*3600e3);return d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()}
 function dayLabel(d){const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6),w=new Date(Date.UTC(y,m-1,dd)).getUTCDay(),t=todayStr(),tm=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6))+864e5),tt=tm.getUTCFullYear()+p2(tm.getUTCMonth()+1)+p2(tm.getUTCDate());return `${m}/${dd}（${WK[w]}）`+(d===t?' 今天':d===tt?' 明天':'')}
