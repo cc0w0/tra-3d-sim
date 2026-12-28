@@ -296,7 +296,7 @@ h=r(h,"includes(EXT&&R3.on?'':G.T.cab.style);","includes(EXT&&R3.on?'':G.T.cab.s
 h=r(h,"  if(E9){let nx=null;","  if(E9||XV){let nx=null;")
 h=r(h,"infoW=clamp(W*0.27,190,260)","infoW=clamp(W*0.245,172,240)")
 h=r(h,"r=Math.max(18,Math.min(R*0.55,(avail-24)/6));drawMeters(gx0,cy+R*0.3,r,10);","r=Math.max(18,Math.min(R*0.55,(avail-24)/6));if(!XV)drawMeters(gx0,cy+R*0.3,r,10);")
-h=re.sub(r'<title>.*?</title>','<title>縱貫線南段 3D 路程模擬</title><meta name="claude:search" content="瀏覽器裡的台鐵 3D 駕駛模擬：彰化經臺東、花蓮到頭城，順行、逆行都能開。照時刻表選車次，用控制桿加速、制動、對準停車位置，會遇到交會與待避。Taiwan railway train driving simulator, 3D cab view, browser game.">',h,1)
+h=re.sub(r'<title>.*?</title>','<title>龍來X六月份鐵道模擬器</title><meta name="claude:search" content="瀏覽器裡的台鐵 3D 駕駛模擬：彰化經臺東、花蓮到頭城，順行、逆行都能開。照時刻表選車次，用控制桿加速、制動、對準停車位置，會遇到交會與待避。Taiwan railway train driving simulator, 3D cab view, browser game.">',h,1)
 t={os.path.basename(f).split('.')[0]:'data:image/%s;base64,'%('webp' if f.endswith('webp') else 'jpeg')+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob((R3D+'/tex/*')))}
 i=h.index("<script>\n(()=>{\n'use strict';")
 NT={os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob((R3D+'/nose/*.webp')))}

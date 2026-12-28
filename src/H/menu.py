@@ -22,7 +22,7 @@ def remenu(h):
   <header id="nTop"><button type="button" id="nBack" aria-label="上一步">‹</button><b id="nTtl"></b><ol id="nStp"><li data-g="line">路線</li><li data-g="train">列車</li><li data-g="go">出發</li></ol><button type="button" id="nSet">設定</button></header>
   <main id="nMain">
     <section data-s="home">
-      <h1>駕駛模擬<small>3D 版　彰化 ↔ 臺東 ↔ 頭城・蘇澳</small></h1>
+      <h1>龍來X六月份鐵道模擬器<small>3D 版　彰化 ↔ 臺東 ↔ 頭城・蘇澳</small></h1>
       <button type="button" id="nCon" data-r="" style="display:none"></button>
       <div class="nBig"><button type="button" data-m="svc"><b>照車次開</b><span>從時刻表挑一班真的有在跑的車</span></button><button type="button" data-m="free"><b>自由開車</b><span>自己選車、選起站和迄站</span></button></div>
       <form id="nQ"><label for="svcQ">知道車次就直接打</label><div>'''+q+'''<button type="submit" class="btn" id="svcGo">找車</button></div><datalist id="svcDL"></datalist><div id="svcMsg" role="status"></div></form>
