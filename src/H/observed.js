@@ -57,7 +57,7 @@ function observedBoard(t,h,[s,face,o,mount]){
     if(lean){
       bar('col',h.F(s,o+.13,base-.24),h.F(s,o,y),.086,[.25,.13,.055]);
     }else if(wall){
-      const edge=mtT(s)?.[4]===18?(o>0?nOff(s)+3.6:-3.6):Math.sign(o)*2.95;
+      const kind=mtT(s)?.[4],edge=kind===18?(o>0?nOff(s)+3.6:-3.6):kind===30?o+Math.sign(o)*.55:Math.sign(o)*2.95;
       bar('col',h.F(s,o,y),h.F(s,edge,y),.045,metal);
     }else if(platform){
       lbox(t,'col',s-.08,s+.08,o-.08,o+.08,base,y,[.87,.67,.14]);

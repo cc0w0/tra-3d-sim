@@ -69,6 +69,7 @@ out=r(out,"vec2(.31,.05),2.)).g));'","vec2(.31,.05),2.)).g));if(uN>0.&&l0>3.5&&l
 i=out.index(" if(near<260&&ac&&!mute");j=out.index("\n",i);out=out[:i]+out[j:]
 out=r(out,"redTick(k,S,o);","redTick(k,S,o);khTick(o);tsTick();for(const q_ of SIG.S)if(q_.dwl&&q_.lamp)q_.dwl.material.color.copy(q_.lamp.material.color);")
 if os.environ.get('DBG'):out=r(out,'const yard217=window.R3DATA.yard;', 'const yard217=window.R3DATA.yard;window.__yard={blade217,route217,updateDepartures217,swAt,sdOff};')
+if os.environ.get('DBG'):out=r(out,'a.onUpload(function(){this.array=null})','window.__keep||a.onUpload(function(){this.array=null})')  # 遮雨掃描要讀頂點，除錯版可以不丟
 if os.environ.get('DBG'):out=r(out,'lampSet(o);glowT(o);','window.__cam&&window.__cam(cam,scene,THREE,{gat,OO,carOf,trainOf,TR_});lampSet(o);glowT(o);')
 if os.environ.get('DBG'):out=r(out,"rainPre(o,S,k,T);ren.render","rainPre(o,S,k,T);window.__cam&&window.__cam(cam,scene,THREE,{TR_,trainOf,n7Car,n7Train,carOf,putCar,gat,OO,offS,at});ren.render")
 out=r(out,"ribbon('track',p,hs,-.172+idx*.0004,-1.5,1.5,[1,4.8])","ribbon('track',p,hs,-.172+idx*.0004,-1.5,1.5,[1,4.8],brOn&&CTX.k<242?[.74,.69,.67]:W1)")

@@ -4,7 +4,7 @@ from t import *
 line,d,a,b_,out=sys.argv[1:6];lo,hi=(float(sys.argv[6]),float(sys.argv[7])) if len(sys.argv)>7 else (None,None)
 F="""()=>{window.__cam=(cam,sc,T3,h)=>{window.__H=h;window.__SC=sc;window.__3=T3};
 window.__scan=(p0,p1)=>{const M=__R3(),mp=M.map,st=.5,s0=Math.round(W3.sOf(mp.p2t(p0))),s1=Math.round(W3.sOf(mp.p2t(p1))),P=[],G=new Map,O=[-2.2,-1.1,0,1.1,2.2],H=__H;const n0=Math.floor((s1-s0)/st),n=n0*2;let mn=1e9;
- for(let i=0;i<n;i++){const k=i<n0?'S':'N',S=s0+(i%n0)*st,T=H.T_of(k,S),q=H.gat(k,T);q.x=q.gx-H.OO[0];q.z=q.gz-H.OO[1];q.S=S;P.push(q);mn=Math.min(mn,q.h);O.forEach((o,j)=>{const x=q.x+q.nx*o,z=q.z+q.nz*o,c=Math.floor(x/4)+','+Math.floor(z/4);let L=G.get(c);if(!L)G.set(c,L=[]);L.push([x,z,i,j,q.h])})}
+ for(let i=0;i<n;i++){const k=i<n0?'S':'N',S=s0+(i%n0)*st,T=(H.T_of||W3.T_of)(k,S),q=H.gat(k,T);q.x=q.gx-H.OO[0];q.z=q.gz-H.OO[1];q.S=S;P.push(q);mn=Math.min(mn,q.h);O.forEach((o,j)=>{const x=q.x+q.nx*o,z=q.z+q.nz*o,c=Math.floor(x/4)+','+Math.floor(z/4);let L=G.get(c);if(!L)G.set(c,L=[]);L.push([x,z,i,j,q.h])})}
  const C=P.map(()=>0),W=P.map(()=>null);let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;for(const q of P){X0=Math.min(X0,q.x);X1=Math.max(X1,q.x);Z0=Math.min(Z0,q.z);Z1=Math.max(Z1,q.z)}
  const V=new __3.Vector3,im=new __3.Matrix4,mm=new __3.Matrix4;let nt=0;
  const tri=(a,b)=>{};
@@ -16,11 +16,12 @@ window.__scan=(p0,p1)=>{const M=__R3(),mp=M.map,st=.5,s0=Math.round(W3.sOf(mp.p2
 R=[];t0=time.time()
 with sync_playwright() as p:
     b,pg,er=launch(p,320,200);pg.set_default_timeout(150000)
-    print(pg.evaluate(START,[line,d,'local' if line!='x' else 'local',a,b_,'day','clear']));pg.evaluate(F);pg.evaluate('()=>{window.NR=1}')
+    pg.evaluate('window.__keep=1');print(pg.evaluate(START,[line,d,'local' if line!='x' else 'local',a,b_,'day','clear']));pg.evaluate(F);pg.evaluate('()=>{window.NR=1}')
     p0,p1=pg.evaluate("()=>{const g=__g();window.__P1=g.sched[g.sched.length-1].st.pos;return[g.pos,window.__P1]}")
     if lo is not None:p0,p1=p0+lo,min(p1+300,p0+hi)
     x=p0-200;print(p0,p1,flush=True)
     while x<p1+300:
         pg.evaluate("async x=>{const g=__g();g.doors=false;g.v=0;g.pos=x;g.paused=false;for(let i=0;i<900;i++){g.pos=x;g.v=0;__step(1,1);window.__ns=i;if(i>3&&W3.prog(__R3().map.p2t(x))>.99)break;await new Promise(r=>setTimeout(r,2))}__step(2,1)}",x+500)
+        pg.evaluate("async()=>{window.NR=0;__H.OO=null;for(let i=0;i<200&&!(window.__H&&__H.OO);i++){__step(1,16);await new Promise(r=>setTimeout(r,20))}window.NR=1}")
         ta=time.time();r=pg.evaluate("([a,b])=>__scan(a,b)",[x,x+1000]);R+=r;json.dump(R,open(out,'w'));print(pg.evaluate('__ns'),round(time.time()-ta,1),int(x),len(r),round(time.time()-t0),flush=True);x+=1000
     print(er[:3]);b.close()

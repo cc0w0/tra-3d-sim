@@ -68,11 +68,19 @@ function*qidu217(t){const a=672402,b=672567;if(b>=t.s[0]&&a<t.s[1]){const l=-13,
   const u=671436,v=671736;if(v>=t.s[0]&&u<t.s[1]){const O=s=>nOff(s)+13;for(let s=Math.max(u,t.s[0]);s<Math.min(v,t.s[1])-.1;s+=12){const e=Math.min(v,t.s[1],s+12),o=O(s);lbox(t,'corr',s,e,o,o+26,GY,GY+9,[.5,.52,.52],3);lbox(t,'corr',s,e,o-.4,o+26.4,GY+9,GY+9.5,[.4,.42,.43],3);lbox(t,'col',s+1,e-1,o-.05,o,GY+1,GY+3.4,[.32,.34,.35]);lbox(t,'col',s+1,e-1,o-.05,o,GY+5.6,GY+7.6,[.24,.29,.32]);lbox(t,'col',s,s+.35,o-.12,o,GY,GY+9,[.4,.42,.42]);yield}}}
 // 板橋—樹林：左邊緊鄰的高鐵高架，水泥牆＋上面的護網；705430 斜跨到右邊
 function*hsr217(t){const a=703900,b=705430;if(b<t.s[0]||a>=t.s[1])return;for(let s=Math.max(a,t.s[0]);s<Math.min(b,t.s[1])-.1;s+=12){const e=Math.min(b,t.s[1],s+12),f=(s-a)/(b-a),H=1.6+7.2*Math.min(1,f*1.15),g=H>5.4,o=-4.7-(g?1.4:0),v=.9+.15*rand217(s);
-  lbox(t,'conc',s,e,o-11,o,g?H-2.1:-.8,H,[.3*v,.295*v,.275*v]);lbox(t,'conc',s,e,o-.25,o,H,H+1.1,[.33*v,.325*v,.3*v]);for(const y of[1.7,2.3])bar('col',PT_(t,s,o-.1,H+y),PT_(t,e,o-.1,H+y),.06,[.45,.47,.47]);for(let x=s;x<e;x+=3)bar('col',PT_(t,x,o-.1,H+1.1),PT_(t,x,o-.1,H+2.4),.07,[.45,.47,.47]);
+  lbox(t,'conc',s,e,o-11,o,g?H-2.1:-4.5,H,[.3*v,.295*v,.275*v]);lbox(t,'conc',s,e,o-.25,o,H,H+1.1,[.33*v,.325*v,.3*v]);for(const y of[1.7,2.3])bar('col',PT_(t,s,o-.1,H+y),PT_(t,e,o-.1,H+y),.06,[.45,.47,.47]);for(let x=s;x<e;x+=3)bar('col',PT_(t,x,o-.1,H+1.1),PT_(t,x,o-.1,H+2.4),.07,[.45,.47,.47]);
   if(g&&Math.floor(s/12)%3===0)lbox(t,'conc',s,s+2.2,o-7.5,o-3.5,-1,H-2.1,[.36,.355,.33]);yield}}
 // 月台地面：八堵磚紅、汐止磚橘
 function floor217(t){for(const c of t.can){const n=LI.st[c.st]?.n,k={八堵:[.42,.24,.17],汐止:[.5,.32,.2]}[n];if(!k)continue;const a=c.c;for(let i=0;i<a.length-1;i++){const p=a[i],q=a[i+1],P=(r,o)=>[r[0]+r[2]*o,PY+.018,r[1]+r[3]*o];quad(bl('conc',p[0],p[1]),P(p,p[4]+.95),P(p,p[5]-.95),P(q,q[5]-.95),P(q,q[4]+.95),[0,0,1.5,0,1.5,1.2,0,1.2],[0,1,0],k)}}}
-function*places217n(t,h){const{I}=h;yield*hsr217(t);floor217(t);
+// 地下五站月台（217 次 2:03～2:31）：方柱、平頂、沿月台邊的燈帶。萬華是米色磚加兩道褐色橫紋
+const US217={南港:{p:[.86,.87,.9],f:[.6,.6,.62]},松山:{p:[.8,.81,.82],f:[.5,.5,.51]},臺北:{p:[.7,.69,.66],f:[.5,.49,.47]},萬華:{p:[.78,.7,.58],f:[.52,.5,.48],b:[.4,.22,.15]},板橋:{p:[.74,.71,.67],f:[.52,.51,.5]}};
+function*ugsta217(t){for(const c of t.can25||[]){const n=LI.st[c.st].n,U=US217[n],a=c.c;if(!U||a.length<4)continue;const P=(r,o,y)=>[r[0]+r[2]*o,y,r[1]+r[3]*o],Q=(m,A,B,C,D,N,k)=>quad(bl(m,A[0],A[2]),A,B,C,D,[0,0,2,0,2,1.4,0,1.4],N,k);
+  for(let i=0;i<a.length-1;i++){const p=a[i],q=a[i+1],W=p[5]-p[4],m=(p[4]+p[5])/2,H=3.75;if(W<1.6)continue;
+   Q('lamp',P(p,p[4]+.1,H),P(p,p[5]-.1,H),P(q,q[5]-.1,H),P(q,q[4]+.1,H),[0,-1,0],[.42,.42,.42]);for(const[e,g]of[[4,1],[5,-1]]){Q('lamp',P(p,p[e]+g*.1,H),P(q,q[e]+g*.1,H),P(q,q[e]+g*.1,H+.7),P(p,p[e]+g*.1,H+.7),[p[2]*-g,0,p[3]*-g],[.3,.3,.3]);Q('lamp',P(p,p[e]+g*.35,H-.02),P(p,p[e]+g*.62,H-.02),P(q,q[e]+g*.62,H-.02),P(q,q[e]+g*.35,H-.02),[0,-1,0],[1.25,1.28,1.3])}
+   Q('lamp',P(p,p[4]+.95,PY+.016),P(p,p[5]-.95,PY+.016),P(q,q[5]-.95,PY+.016),P(q,q[4]+.95,PY+.016),[0,1,0],U.f);
+   if(i%2===0){const x=P(p,m,0),y=Math.atan2(-p[3],p[2]),w=Math.min(1.1,W*.32);box('lamp',x[0],PY,x[2],w,H-PY,1.05,y,U.p);if(U.b)for(const z of[.75,1.55])box('lamp',x[0],PY+z,x[2],w+.03,.32,1.08,y,U.b);if(i%8===4)nbPut(n,...((v,u)=>[(v[0]+u[0])/2,(v[2]+u[2])/2])(P(p,m,0),P(q,(q[4]+q[5])/2,0)),0,p[2],p[3])}
+   if(i%8===7)yield}yield}}
+function*places217n(t,h){const{I}=h;yield*hsr217(t);floor217(t);yield*ugsta217(t);
   for(const K of FB217)yield*foot217(t,K);yield*shed217(t);yield*box217n(t);yield*qidu217(t);
   gate217(t,659861,'斜');gate217(t,660819,'斜');gate217(t,706149,[.5,.52,.52]);
   // 624703 墨綠弧形鋼柵棚，兩側水泥基座

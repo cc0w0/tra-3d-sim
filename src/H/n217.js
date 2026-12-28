@@ -47,7 +47,7 @@ const FX217={
   灰箱(t,s,o,b,n){for(let i=0;i<n;i++){const p=LF(t,s+i*1.5,o),w=YAW(p[3]);box('conc',p[0],b-.3,p[2],.95,.42,1.05,w,[.46,.45,.42]);box('col',p[0],b+.12,p[2],.82,1.25,1,w,[.44,.43,.4]);box('col',p[0],b+1.37,p[2],.92,.07,1.12,w,[.36,.35,.33])}},
   桿箱(t,s,o,b){const p=GX217.pole(t,s,o,5.4,[.68,.69,.67],b,.1),q=p[3],w=YAW(q);for(const[e,y,h]of[[-.38,3.5,1.1],[.4,3.8,.75],[-.35,2.6,.5]])box('col',p[0]+q.nx*e,b+y,p[2]+q.nz*e,.42,h,.32,w,[.74,.75,.7]);bar('col',[p[0]-q.nx*.6,b+3.4,p[2]-q.nz*.6],[p[0]+q.nx*.6,b+3.4,p[2]+q.nz*.6],.05,[.6,.61,.6])},
   屋(t,s,o,b){const g=Math.sign(o);lbox(t,'conc',s,s+2.6,Math.min(o,o+g*2.2),Math.max(o,o+g*2.2),b-.4,b+2.3,[.4,.385,.35]);lbox(t,'conc',s-.25,s+2.85,Math.min(o-g*.25,o+g*2.45),Math.max(o-g*.25,o+g*2.45),b+2.3,b+2.45,[.33,.32,.29]);lbox(t,'col',s+.8,s+1.7,o-g*.02-.02,o-g*.02+.02,b+.95,b+1.75,[.08,.09,.09])}};
-function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){if(s<t.s[0]||s>=t.s[1])continue;const[q,on]=place217(t,s,o),b=on?PY:GY,m=kind.match(/^(銀箱|灰箱|箱)(\d)$/),big=/^(箱|屋|桿箱|銀箱|灰箱)/.test(kind);if(on&&big)continue;if(mtT(s)&&mtT(s)[4]!==31&&!/^(菱背|圓背)/.test(kind))continue;
+function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){if(s<t.s[0]||s>=t.s[1])continue;const[q,on]=place217(t,s,o),b=on?PY:GY,m=kind.match(/^(銀箱|灰箱|箱)(\d)$/),big=/^(箱|屋|桿箱|銀箱|灰箱)/.test(kind);if(on&&big)continue;if(mtT(s)&&![30,31].includes(mtT(s)[4])&&!/^(菱背|圓背)/.test(kind))continue;
   if(m&&m[1]!=='箱')FX217[m[1]](t,s,q,b,+m[2]);else if(FX217[kind])FX217[kind](t,s,q,b);else fixture217(t,[s,q,kind,tag||'']);if(++n%5===0)yield}}
 // 路旁欄杆、擋牆、隔音牆。[起,迄,側,樣式,高,迄高,顏色,上面加的,再往外多少]
 const ED217={牆:3.7,板:3.6,板座:3.5,板座高:3.7,板高:3.65,罩:3.7,斜:4.1,柵:3.9,網:3.9,橫:3.5,護:3.9,樁:3.8,座欄:3.7,花欄:3.6,引道:3.6};

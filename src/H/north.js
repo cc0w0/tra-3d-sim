@@ -9,10 +9,10 @@ function*ug30(t,r,a,b){const T=6.1,P=(Q,o,y)=>[Q[0]+Q[3].nx*o,y,Q[2]+Q[3].nz*o];
     for(const y of[1.3,1.75,2.2])for(const[o0,o1,g]of[[l0,l1,1],[r0,r1,-1]])if(!st)bar('col',P(A,o0+.1*g,y),P(B,o1+.1*g,y),.07,[.06,.06,.06]);
     if(!st&&n%2==0)for(const[o,g]of[[l0,1],[r0,-1]]){const q=LF(t,s+5,o+.12*g,3.3);box('lamp',q[0],q[1],q[2],.07,.14,1.1,YAW(q[3]),[.95,.96,.9])}
     // 車站內左右股中間一排方柱（217 次 2:03:55、2:19:00、2:28:30）；間距太小或太大的地方不放
-    if(st){const w=nOff(s+5);if(w>4.3&&w<7)for(const u of[2.5,7.5]){const q=LF(t,s+u,w/2);box('conc',q[0],-.7,q[2],.62,T+.7,.9,YAW(q[3]),[.4,.36,.33],5)}}
+    if(st||[[685080,686060],[694330,695060],[701600,702170]].some(r=>s>r[0]&&s<r[1])){const w=nOff(s+5);if(w>4.3&&w<7)for(const u of[2.5,7.5]){const q=LF(t,s+u,w/2);box('conc',q[0],-.7,q[2],.62,T+.7,.9,YAW(q[3]),[.4,.36,.33],5)}}
     if(st)for(let o=l0+3;o<r0-1.5;o+=6.5){const q=LF(t,s+5,o,T-.12);box('lamp',q[0],q[1],q[2],.3,.1,6.2,YAW(q[3]),[.95,.96,.92])}
     if(++n%6==0)yield}}
 // 地下站沒有露天雨棚
-function ugFix25(t){if(t.ug25||t.s[1]<682000||t.s[0]>704400)return;t.ug25=1;t.can=(t.can||[]).filter(c=>!/^(南港|松山|臺北|萬華|板橋)$/.test(LI.st[c.st]?.n))}
+function ugFix25(t){if(t.ug25||t.s[1]<682000||t.s[0]>704400)return;t.ug25=1;t.can25=(t.can||[]).filter(c=>/^(南港|松山|臺北|萬華|板橋)$/.test(LI.st[c.st]?.n));t.can=(t.can||[]).filter(c=>!/^(南港|松山|臺北|萬華|板橋)$/.test(LI.st[c.st]?.n))}
 // 地下段洞口：方形開口上面一道橫牆
 function mtFace30(t,s,d){const[l,r]=ug25(s),u=d<0?s-.6:s,v=d<0?s:s+.6,c=[.5,.49,.46];lbox(t,'conc',u,v,l-1,r+1,6.1,7.6,c);lbox(t,'conc',u,v,l-1,l,-.8,6.1,c);lbox(t,'conc',u,v,r,r+1,-.8,6.1,c)}

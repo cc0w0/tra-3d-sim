@@ -23,8 +23,8 @@ function signals(t){const seenP=new Set;for(const k of['S','N'])for(const s of S
   const shared=pair&&pair[4]==='共柱';
   const mk=(o,ty)=>{const x=X(o),z=Z(o),n=ty=='hi4'||ty=='dw4'?4:3,dk=[.075,.08,.085],P=[];if(ty==='dw'||ty==='dw4'){
     // 矮柱底座要露出道床。和仁、南澳四燈出發號誌另有一格。
-    const b=named?.46:measured?-.18:Math.abs(H_)>.3?H_-.3:GY-.05,extra=n===4?.3:0;
-    if(named)cylz('col',x,z,GY,b,.064,.064,dk,7);
+    const post_=named||north&&s.kind==='blk',b=post_?.46:measured?-.18:Math.abs(H_)>.3?H_-.3:GY-.05,extra=n===4?.3:0;
+    if(post_)cylz('col',x,z,GY,b,.064,.064,dk,7);
     // 兩股中間的矮號誌旁箱貼近柱體，避開車輛界限。
     const boxOffset=measured&&Math.abs(o)<2.1?.3:.42;
     box('col',x,b,z,.32,.16,.3,y,dk);box('col',x,b+.14,z,.33,1+extra,.2,y,dk);const m=plane(FCE(n),.32,.98+extra,x-q.dx*.105,b+.65+extra/2,z-q.dz*.105,y);m.castShadow=false;for(let i=0;i<n;i++)P.push([x-q.dx*.17,b+.65+.3+extra-i*.3,z-q.dz*.17]);const f=o<0?1:-1;box('col',x+q.nx*boxOffset*f,b,z+q.nz*boxOffset*f,.05,.28,.05,y,dk);box('col',x+q.nx*boxOffset*f,b+.26,z+q.nz*boxOffset*f,.26,.24,.24,y,[.5,.36,.09]);box('col',x+q.nx*.5*f,b,z+q.nz*.5*f+q.dz*.5,.2,.2,.24,y,[.42,.42,.4])}
