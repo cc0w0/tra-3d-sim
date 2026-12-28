@@ -1,18 +1,91 @@
 // ============= 電車線（照隆田、柳營、二水實拍的懸臂與桿子） =============
 // 接觸線高：站內 5.0、站間 4.75、平交道 5.4
 function wireH(t){const X=t.XG.map(g=>g.s),P=LI.st.map(s=>s.S);return S=>{let h=4.75;for(const[a,b]of P){const d=S<a?a-S:S>b?S-b:0;if(d<120)h=Math.max(h,5-.25*d/120)}for(const x of X){const d=Math.abs(S-x);if(d<130)h=Math.max(h,5.4-.65*d/130)}return h}}
-function pole(x,z,y0,y1,r0,r1,c){const b=bl('conc',x,z),n=8;for(let i=0;i<n;i++){const a=i/n*6.2832,e=(i+1)/n*6.2832,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(e),Math.sin(e)];quad(b,[x+A[0]*r0,y0,z+A[1]*r0],[x+B[0]*r0,y0,z+B[1]*r0],[x+B[0]*r1,y1,z+B[1]*r1],[x+A[0]*r1,y1,z+A[1]*r1],[i*.15,0,i*.15+.15,0,i*.15+.15,1.6,i*.15,1.6],[A[0]+B[0],0,A[1]+B[1]],c)}}
+function pole(x,z,y0,y1,r0,r1,c,n=8){const b=bl('conc',x,z);for(let i=0;i<n;i++){const a=i/n*6.2832,e=(i+1)/n*6.2832,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(e),Math.sin(e)];quad(b,[x+A[0]*r0,y0,z+A[1]*r0],[x+B[0]*r0,y0,z+B[1]*r0],[x+B[0]*r1,y1,z+B[1]*r1],[x+A[0]*r1,y1,z+A[1]*r1],[i*.15,0,i*.15+.15,0,i*.15+.15,1.6,i*.15,1.6],[A[0]+B[0],0,A[1]+B[1]],c)}}
 // 金崙→臺東 單線電桿在右邊的區段（照影片紀錄）
 const TRS=[312481,312510,312550];// 多良：單邊柱桁架
 const PL21=[];// 分線段：電桿在右股左邊／左股右邊的路段
 const RS14=[[320010,320625],[321130,321960],[324330,325700],[327600,329950],[330400,331280],[331590,334230],[334790,336080],[346400,346900],[358080,363640],[364290,369090],[369720,379220],[383300,383560],[385560,385640],[392540,404350],[406325,410420],[419560,427960],[447130,457030],[484240,487660],[561534,562703]];
+// 花蓮至蘇澳新。使用實際畫出的接觸線和承力線線段，不以支柱的左右推算之字偏移。
+function wirePoint217(target,spans,limit=1.2){
+  let nearest=null,best=limit*limit;
+  for(const [a,b,top,end] of spans){
+    const x=b[0]-a[0],z=b[2]-a[2],dx=target[0]-a[0],dz=target[2]-a[2];
+    const u=Math.max(0,Math.min(1,(x*dx+z*dz)/(x*x+z*z||1)));
+    const d=(dx-u*x)**2+(dz-u*z)**2;
+    if(d>=best)continue;
+    const point=(p,q)=>p.map((v,i)=>v+(q[i]-v)*u);
+    best=d;nearest=[point(a,b),point(top,end)];
+  }
+  return nearest;
+}
+
+function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw],spans){
+  const dir=Math.sign(to-o),grey=[.61,.65,.67],zinc=[.36,.4,.42],brown=[.15,.10,.076];
+  const tube=(a,b,w=.036,c=grey)=>bar('col',a,b,w,c);
+  const xy=(x,h)=>P(x,hc+h);
+  const centre=xy(to,0),hit=wirePoint217(centre,spans,Math.abs(to)>100?2.5:1.2);
+  // 無電車線的側線不加懸臂，也不就近拉到另一股。
+  if(!hit)return;
+  const [contact,messenger]=hit;
+  const end=to+dir*.33,top=xy(end,1.33),start=xy(o,1.4),low=xy(o,-.22);
+  const lerp=(a,b,u)=>a.map((v,i)=>v+u*(b[i]-v));
+  const long=Math.abs(to-o)>1.7;
+  // 鋼管近柱端的瓷礙子，芯軸穿過各片傘裙。併入原圖磚，不逐片建 mesh。
+  for(const base of [start,low]){
+    tube(base,top,.037);
+    const len=Math.hypot(...top.map((v,i)=>v-base[i]));
+    const p=u=>lerp(base,top,u/len);
+    tube(p(.17),p(.68),.078,brown);
+    for(let i=0;i<(mob?4:6);i++){
+      const u=.21+i*(mob?.132:.082);
+      tube(p(u),p(u+.035),.145,i%2?brown:[.21,.15,.11]);
+    }
+    tube(p(.68),p(.76),.069,zinc);
+  }
+
+  const bend=lerp(low,top,.4),tip=xy(to+dir*(push?.82:-.8),.36);
+  const brace=lerp(bend,tip,.68);
+  tube(bend,tip,.034);
+  tube(brace,lerp(start,top,Math.min(1,Math.hypot(brace[0]-start[0],brace[2]-start[2])/Math.abs(end-o))),.014,zinc);
+  const elbow=lerp(tip,contact,.55);elbow[1]-=.08;
+  tube(tip,elbow,.028);tube(elbow,contact,.026);
+  tube(lerp(elbow,contact,.88),contact,.047,zinc);
+  tube(top,messenger,.026,zinc);
+  if(long&&(!port||Math.abs(q0-522020)<4)&&(!steel||Math.abs(q0-526290)<35)){
+    // 12:27 崇德附表及 36:06 南澳左紅牌可核。其他腕臂不得套用相鄰電桿的編號。
+    const chongde=Math.abs(q0-522020)<4&&Math.abs(to-4)<.3;
+    const nanao=Math.abs(q0-559802)<1&&Math.abs(to)<.3;
+    const digits=chongde?['57','35']:nanao?['19','42']:null;
+    const blue=chongde||Math.abs(to)>1.6;
+    const x=o+dir*(nanao?2.28:1.18),u=xy(x,nanao?.89:1.18);
+    tube(xy(x,1.345),u,.014,zinc);
+    box('col',u[0],u[1]-.117,u[2],.198,.235,.025,yaw,blue?[.034,.145,.46]:[.58,.045,.03]);
+    if(digits){
+      const [s,d]=offS(t,[u[0],u[2]]);
+      observedPanel(t,s+.075,d,u[1],.194,.231,'arm'+digits.join('-'),(c,w,h)=>{
+        c.fillStyle=blue?'#164376':'#95262a';c.fillRect(0,0,w,h);
+        c.fillStyle='#eee';c.fillRect(w*.09,h*.49,w*.82,1);
+        digits.forEach((v,i)=>tx_(c,v,w*.5,h*(.26+.49*i),h*.42,'#fff',700));
+      },false);
+    }
+  }
+}
+
 function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c:t.s[0]>350300?0xb2b8b8:0x6a7072),pipe=HX(0x62686a),ins=HX(0x4a2c1e),br=HX(0x4a342a),cc0=[.36,.35,.33],W=[],wl=(a,b)=>W.push(...a,...b),wh=wireH(t),SD_=[];let n=0;t.mast=[];
+ const arms=[],spans=[];
  for(let ci=0;ci<t.cat.length;ci++){const[cx,cz,nx,nz,H,g]=t.cat[ci],yaw=Math.atan2(-nz,nx),P=(o,y,e=0)=>[cx+nx*o-nz*e,y+H,cz+nz*o+nx*e],bs_=Math.abs(H)>.3?H-.3:GY-.1;const q0=ptN(t,cx,cz),hc=wh(q0),steel=Math.abs(H)>.3;
   const sp9=q0>523000&&splS(q0)?nOff(q0):0;const tn9=!sp9&&q0>258000&&(mtT(q0)||TR17.some(r=>q0>r[0]&&q0<r[1]));if(H<-5&&TNU(q0))continue;if(H<-5.5||tn9||(q0>181752&&q0<182052)||(q0>211246&&q0<211514)||(q0>226476&&q0<226574)){for(const of of g)for(const o of of){bar('steel',P(o+.9,6.3),P(o+.9,hc+.35),.08,pipe);bar('col',P(o+.85,hc+.45),P(o+.4,hc+.4),.13,ins);bar('steel',P(o+.4,hc+.4),P(o-.1,hc+.1),.04,pipe)}continue}
-  const lat=(brOn&&q0>576840&&q0<576960)||(q0>171580&&q0<171710)||(q0>179530&&q0<179700),top=hc+2.05,mast=(o,own)=>{if(Math.abs(H)<.3||q0>199000)for(const x of[...g.flat(),0,nOff(q0)])if(Math.abs(o-x)<2.05)o=x+(o<x?-2.2:2.2);const p=P(o,0);if(steel&&q0>199000)pole(p[0],p[2],bs_,top+H,.22,.18,[.62,.62,.6]);else if(steel)box('steel',p[0],H<-1.2?hc-.3+H:bs_,p[2],H<-1.2?.4:.25,top+H-(H<-1.2?hc-.3+H:bs_),.25,yaw,gal);else{{const v=.82+((ci*37+(o<0?5:0))%11)*.035,lt=q0>179700&&q0<182200||q0>199000,cc=brOn&&q0<580300?[.3*v,.265*v,.24*v]:q0>410900&&q0<411510||q0>413540&&q0<416350?[.5*v,.53*v,.52*v]:q0>350400?[1.15*v,1.15*v,1.13*v]:q0>252300?[.6*v,.61*v,.61*v]:lt?[.5*v,.49*v,.465*v]:[cc0[0]*v,cc0[1]*v,cc0[2]*v];if(lat){const W=.2,Y0=bs_,Y1=top+H+.15,c=[.2,.225,.225];for(const e of[-1,1])for(const f of[-1,1])bar('steel',P(o+e*W,Y0-H,f*W),P(o+e*W*.9,Y1-H,f*W*.9),.075,c);const m=11;for(let i=0;i<m;i++){const a=Y0+(Y1-Y0)*i/m-H,b=Y0+(Y1-Y0)*(i+1)/m-H,u=i%2?1:-1;for(const f of[-1,1]){bar('steel',P(o-u*W,a,f*W),P(o+u*W,b,f*W),.04,c);bar('steel',P(o+f*W,a,-u*W),P(o+f*W,b,u*W),.04,c)}}}else{pole(p[0],p[2],bs_,top+H,lt?.225:.19,lt?.19:.155,cc);if(q0<181800)box('conc',p[0],bs_-.1,p[2],.72,.42,.72,yaw,[.5,.49,.46],3)}};t.mast.push([p[0],p[2],o<0?-1:1,ci,nx,nz]);{const z=g.find(q=>q.some(v=>Math.abs(v)<.01));if(z){const f=SD_[ci]||(SD_[ci]=[0,0]);if(o<z[0]&&o>z[0]-4.6)f[0]=o;if(o>z[z.length-1]&&o<z[z.length-1]+4.6)f[1]=o}}}},
+  const lat=(brOn&&q0>576840&&q0<576960)||(q0>171580&&q0<171710)||(q0>179530&&q0<179700),top=hc+2.05,mast=(o,own)=>{if(Math.abs(H)<.3||q0>199000)for(const x of[...g.flat(),0,nOff(q0)])if(Math.abs(o-x)<2.05)o=x+(o<x?-2.2:2.2);const p=P(o,0);if(steel&&q0>199000)pole(p[0],p[2],bs_,top+H,.22,.18,[.62,.62,.6]);else if(steel)box('steel',p[0],H<-1.2?hc-.3+H:bs_,p[2],H<-1.2?.4:.25,top+H-(H<-1.2?hc-.3+H:bs_),.25,yaw,gal);else{{const v=.82+((ci*37+(o<0?5:0))%11)*.035,lt=q0>179700&&q0<182200||q0>199000,cc=!brOn&&q0>=500608&&q0<580134?[.78*v,.76*v,.69*v]:brOn&&q0<580300?[.3*v,.265*v,.24*v]:q0>410900&&q0<411510||q0>413540&&q0<416350?[.5*v,.53*v,.52*v]:q0>350400?[1.15*v,1.15*v,1.13*v]:q0>252300?[.6*v,.61*v,.61*v]:lt?[.5*v,.49*v,.465*v]:[cc0[0]*v,cc0[1]*v,cc0[2]*v];if(lat){const W=.2,Y0=bs_,Y1=top+H+.15,c=[.2,.225,.225];for(const e of[-1,1])for(const f of[-1,1])bar('steel',P(o+e*W,Y0-H,f*W),P(o+e*W*.9,Y1-H,f*W*.9),.075,c);const m=11;for(let i=0;i<m;i++){const a=Y0+(Y1-Y0)*i/m-H,b=Y0+(Y1-Y0)*(i+1)/m-H,u=i%2?1:-1;for(const f of[-1,1]){bar('steel',P(o-u*W,a,f*W),P(o+u*W,b,f*W),.04,c);bar('steel',P(o+f*W,a,-u*W),P(o+f*W,b,u*W),.04,c)}}}else{pole(p[0],p[2],bs_,top+H,lt?.225:.19,lt?.19:.155,cc);if(!brOn&&q0>=500608&&q0<580134){
+    const color=[.35,.34,.31];
+    pole(p[0],p[2],bs_-.04,bs_+.49,.31,.29,color,6);
+    if(Math.abs(o)<8)for(const yy of (mob?[hc+1.3]:[hc+.36,hc+1.3]))pole(p[0],p[2],yy,yy+.07,.224,.224,[.29,.28,.26],6);
+  }if(q0<181800)box('conc',p[0],bs_-.1,p[2],.72,.42,.72,yaw,[.5,.49,.46],3)}};t.mast.push([p[0],p[2],o<0?-1:1,ci,nx,nz]);{const z=g.find(q=>q.some(v=>Math.abs(v)<.01));if(z){const f=SD_[ci]||(SD_[ci]=[0,0]);if(o<z[0]&&o>z[0]-4.6)f[0]=o;if(o>z[z.length-1]&&o<z[z.length-1]+4.6)f[1]=o}}}},
   // 懸臂：上管＋斜管＋定位管＋弧形定位臂
   // 2026-12-26 照 408 次影片（東里–玉里 3:08:40、3:11:12、3:11:39）重做：上管幾乎水平、斜撐由下往上到上管外端、定位管也幾乎水平
-  arm=(o,to,push,port)=>{const s=Math.sign(to-o),y1=hc+1.4,ye=hc+1.33,y2=hc-.22,e=to+s*.3,st=push?.2:-.2,tb=to+st*s,D=Math.abs(e-o)-.12,sy=x=>y2+(ye-.03-y2)*Math.max(0,Math.abs(x-o)/D),yr=hc+.4,rb=o+s*D*(yr-y2)/(ye-.03-y2);
+  arm=(o,to,push,port)=>{
+    if(!brOn&&q0>=500608&&q0<580134){arms.push([P,o,to,push,port,hc,q0,steel,yaw]);return}
+    const s=Math.sign(to-o),y1=hc+1.4,ye=hc+1.33,y2=hc-.22,e=to+s*.3,st=push?.2:-.2,tb=to+st*s,D=Math.abs(e-o)-.12,sy=x=>y2+(ye-.03-y2)*Math.max(0,Math.abs(x-o)/D),yr=hc+.4,rb=o+s*D*(yr-y2)/(ye-.03-y2);
     bar('steel',P(o,y1),P(e,ye),.055,pipe);bar('steel',P(o,y2),P(o+s*D,ye-.03),.055,pipe);
     bar('col',P(o+s*.2,y1-.005),P(o+s*.74,y1-.02),.15,ins);{const a=o+s*.2,b=o+s*.68;bar('col',P(a,sy(a)),P(b,sy(b)),.15,ins)}
     const a=to+s*(push?.95:.3);bar('steel',P(rb,yr),P(a,yr-.045),.045,pipe);bar('steel',P(to,ye),P(to,hc+1.17),.03,br);{const x=(rb+a)/2;bar('steel',P(rb+(a-rb)*.72,yr-.02),P(Math.min(Math.max(rb+(a-rb)*.72,Math.min(o,e)),Math.max(o,e)),ye),.012,br)}
@@ -23,13 +96,28 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
   const G_=[];for(const of of g){const no=nOff(q0),i0=of.findIndex(o=>Math.abs(o)<.7),i1=of.findIndex(o=>Math.abs(o-no)<.9);if(!lat&&of.length>2&&i0>=0&&i1==i0+1){const L=i0?of[i0]-of[i0-1]:99,R=i1<of.length-1?of[i1+1]-of[i1]:99;const LT=q0>496400&&!(q0>511200&&q0<511900)?6.4:4.7;if(L>=LT&&R>=LT){G_.push([[of[i0],of[i1]],Math.min(3,L/2),Math.min(3,R/2)]);if(i0)G_.push([of.slice(0,i0),3,L/2>2.6?2.6:0]);if(i1<of.length-1)G_.push([of.slice(i1+1),R/2>2.6?2.6:0,3]);continue}}G_.push([of,3,3])}const pf17=PT17.some(r=>q0>r[0]&&q0<r[1]);if(pf17){G_.length=0;for(const of of g)G_.push([of,3,3])}
   for(const[of,wl_,wr_]of G_){const n=of.length;if(sp9){const O_=of[n>>1],b_=O_>sp9/2;if(b_?mtTN(q0):mtT(q0)){const w_=b_?sp9:0;for(const o of of)if(Math.abs(o-w_)<1.5){bar('steel',P(o+.9,6.3),P(o+.9,hc+.35),.08,pipe);bar('col',P(o+.85,hc+.45),P(o+.4,hc+.4),.13,ins);bar('steel',P(o+.4,hc+.4),P(o-.1,hc+.1),.04,pipe)}continue}}if(!lat&&n<=2&&!(pf17&&n>1)&&(n<2||of[1]-of[0]<8.5)){const w=steel?2.35:q0>410900&&q0<411510||q0>413540&&q0<416350?3.4:3;if(n==1&&TRS.some(v=>Math.abs(v-q0)<2)){mast(-7);const y0=hc+2.35,y1=y0+.55,c=[.62,.64,.63],K=11;bar('steel',P(-7,hc+1.9),P(-7,y1+.35),.24,[.64,.65,.64]);for(const y of[y0,y1])for(const e of[-.16,.16])bar('steel',P(-7,y,e),P(.35,y,e),.065,c);for(let i=0;i<K;i++){const a=-7+7.35*i/K,b=-7+7.35*(i+1)/K,m=(a+b)/2;for(const e of[-.16,.16]){bar('steel',P(a,y0,e),P(m,y1,e),.035,c);bar('steel',P(m,y1,e),P(b,y0,e),.035,c)}}bar('steel',P(-2.3,y0+.1),P(-2.3,hc+.25),.15,c);arm(-2.3,of[0],push)}else if(n==1){const s=sp9&&(PL21.some(r=>q0>=r[0]&&q0<r[1]&&(r[2]=='N')==(of[0]>sp9/2)))?-1:of[0]>0||(q0>256000&&q0<274950&&nOff(q0)<1)||RS14.some(r=>q0>=r[0]&&q0<r[1])?1:-1;mast(of[0]+s*w);arm(of[0]+s*w,of[0],push)}else{const a=of[0]-Math.min(w,wl_||3),b=of[1]+Math.min(w,wr_||3);mast(a);arm(a,of[0],push);mast(b);arm(b,of[1],!push)}}
    else{const ps=[of[0]-(wl_||3)];for(let i=1;i<n;i++)if(of[i]-of[i-1]>6.6&&!pf17)ps.push((of[i]+of[i-1])/2);ps.push(of[n-1]+(wr_||3));for(const o of ps)mast(o);const yb=hc+1.95,yt=yb+.62;
+    if(!brOn&&q0>=500608&&q0<580134)for(const o of ps){
+      // 門架的柱頂節點板與兩側斜撐
+      bar('steel',P(o-.32,yb),P(o+.32,yb),.15,gal);
+      for(const sign of [-1,1])if(o+sign*1.2>=ps[0]&&o+sign*1.2<=ps[ps.length-1])
+        bar('steel',P(o,yb-.64),P(o+sign*1.1,yb),.072,gal);
+    }
     for(let i=0;i<ps.length-1;i++){const a=ps[i],b=ps[i+1];if(b-a<3)continue;for(const y of[yb,yt])for(const e of[-.21,.21])bar('steel',P(a,y,e),P(b,y,e),.07,gal);const k=Math.max(2,Math.round((b-a)/.62));for(let q=0;q<k;q++){const f=a+(b-a)*q/k,h=a+(b-a)*(q+1)/k,u=q%2;for(const e of[-.21,.21])bar('steel',P(f,u?yb:yt,e),P(h,u?yt:yb,e),.034,gal)}}
     for(const o of of){const bd=e=>of.some(q=>q!==o&&Math.abs(q-o-e*1.9)<1.55);let s=ps.some(p=>Math.abs(p-(o+1.9))<1.2)?-1:1;if(bd(s))s=-s;if(bd(s))continue;const x=o+s*1.9;bar('steel',P(x,yb),P(x,hc-(q0>489000?.26:.36)),.16,gal);arm(x,o,s>0?push:!push,1)}}}if(++n%5==0)yield}
  const S0=t.s[0],sr=(t.s[1]-t.s[0]);
  const KS=(()=>{const a=t.cat.map(c=>ptN(t,c[0],c[1])-S0).sort((a,b)=>a-b),r=[];for(const v of a){const p=r[r.length-1];if(p!=null&&v-p<9)continue;if(p!=null&&v-p>70){const n=Math.round((v-p)/45);for(let i=1;i<n;i++)r.push(p+(v-p)*i/n)}r.push(v)}if(r.length<2)return null;while(r[0]>0)r.unshift(r[0]-45);while(r[r.length-1]<=sr)r.push(r[r.length-1]+45);return r})(),KA=KS&&KS.map(v=>((Math.round((v+S0)/45)%2)+2)%2?-.2:.2);
  const wire=(path,hs,st0)=>{const N=norms(path),cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));const at=s=>{const i=Math.min(path.length-2,Math.max(0,bs(cum,s))),f=(s-cum[i])/((cum[i+1]-cum[i])||1);return[path[i][0]+(path[i+1][0]-path[i][0])*f,path[i][1]+(path[i+1][1]-path[i][1])*f,N[i][0],N[i][1],hs?hs[i]+(hs[i+1]-hs[i])*f:0]},len=cum[cum.length-1],main=len>sr*.7,off=main?0:ptN(t,path[0][0],path[0][1])-S0,s0=(45-((S0+off)%45))%45,k=main?sr/len:1,hh=s=>wh(S0+off+s*k),ki=s=>{const v=s*k;let i=0,j=KS.length-2;while(i<j){const m=(i+j+1)>>1;if(KS[m]<=v)i=m;else j=m-1}return[i,(v-KS[i])/(KS[i+1]-KS[i])]},ph=s=>{if(main&&KS)return ki(s)[1];const f=(s-s0)/45;return f-Math.floor(f)},zz=s=>{if(main&&KS){const[i,f]=ki(s);return KA[i]+(KA[i+1]-KA[i])*f}const f=(s-s0)/45,a=Math.floor(f),A=((a%2)+2)%2?.2:-.2;return A-2*A*(f-a)},m=s=>{const u=ph(s);return hh(s)+1.17-2.2*u*(1-u)};
-  for(let s=0;s<len;s+=st0){const e=Math.min(len,s+st0),a=at(s),b=at(e),oa=zz(s),ob=zz(e),A=[a[0]+a[2]*oa,hh(s)+a[4],a[1]+a[3]*oa],B=[b[0]+b[2]*ob,hh(e)+b[4],b[1]+b[3]*ob];wl(A,B);if(a[4]<-5.5)continue;const A2=[A[0],m(s)+a[4],A[2]],B2=[B[0],m(e)+b[4],B[2]];wl(A2,B2);if(Math.round((s-s0)/st0)%2==0&&ph(s)>.02)wl(A,A2)}};
+  for(let s=0;s<len;s+=st0){const e=Math.min(len,s+st0),a=at(s),b=at(e),oa=zz(s),ob=zz(e),A=[a[0]+a[2]*oa,hh(s)+a[4],a[1]+a[3]*oa],B=[b[0]+b[2]*ob,hh(e)+b[4],b[1]+b[3]*ob];wl(A,B);if(a[4]<-5.5)continue;const A2=[A[0],m(s)+a[4],A[2]],B2=[B[0],m(e)+b[4],B[2]];wl(A2,B2);if(arms.length)spans.push([A,B,A2,B2]);if(Math.round((s-s0)/st0)%2==0&&ph(s)>.02)wl(A,A2)}};
+ // t.n 與 t.s 的舊分塊切點相差可達 25 m。只重取電線折線，保留原股道網格。
+ if(!brOn&&t.s[1]>500608&&S0<580134){
+   const a=S0<500608?t.n[0]:s2n(S0),b=t.s[1]>=580134?t.n[1]:s2n(t.s[1]);
+   N1=slice('N',a,b,t.o);
+ }
  wire(S1.p,S1.h,5);yield;if(N1.p.some(p=>S1.p.every((q,i)=>i%2||(q[0]-p[0])**2+(q[1]-p[1])**2>2)))wire(N1.p,N1.h,5);yield;for(const r of t.R)if(!r.g&&r.e&&r.p.length>1)wire(r.p,r.h,9);
+ for(let i=0;i<arms.length;i++){
+   cantilever217(t,arms[i],spans);
+   if(i%12===11)yield;
+ }
  for(const k of[-1,1])for(let i=0;i<t.cat.length-1;i++){const a=t.cat[i],b=t.cat[i+1],w=Math.abs(a[4])>.3?2.35:2.75,f=c=>{for(const of of c[5])if(of.some(o=>Math.abs(o)<.01))return c[4]<-5.5?null:k<0?of[0]-w:of[of.length-1]+w;return null},hv=j=>SD_[j]&&SD_[j][k<0?0:1],oa=hv(i)&&f(a),ob=hv(i+1)&&f(b);if(oa==null||ob==null||!oa||!ob)continue;const hw=wh(ptN(t,a[0],a[1]));for(const[dy,dx]of[[1.8,.28],[.95,.24]])for(let q=0;q<4;q++){const y=t=>hw+dy+a[4]+(b[4]-a[4])*t-1.9*t*(1-t),p=t=>[a[0]+a[2]*(oa+k*dx)+(b[0]+b[2]*(ob+k*dx)-a[0]-a[2]*(oa+k*dx))*t,y(t),a[1]+a[3]*(oa+k*dx)+(b[1]+b[3]*(ob+k*dx)-a[1]-a[3]*(oa+k*dx))*t];wl(p(q/4),p((q+1)/4))}}
  for(const w of t.pw){const dx=w[2]-w[0],dz=w[3]-w[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l;for(const[o,y]of[[4,24],[-4,24],[5,28.5],[-5,28.5],[3.6,33],[-3.6,33],[0,37]])for(let q=0;q<6;q++){const p=t=>[w[0]+dx*t+nx*o,GY+y-l*.12*t*(1-t),w[1]+dz*t+nz*o];wl(p(q/6),p((q+1)/6))}}
  const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(W,3));add(new THREE.LineSegments(g,WIREM))}
@@ -91,7 +179,7 @@ function*signBoards(t){const A=new Atlas,b=new Bl,dkp=[.13,.13,.14],wp=[.85,.86,
   else if(it=='kehang')for(const[E_,g_]of edges(k,T,e)){const L=loc(k,T,E_+g_*1);if(inP(L.x,L.z)==null)continue;plate(A.get('ke',96,96,DR.ke),L.x,L.top+PY+2.4,L.z,.42,.42,L.yaw,1);bar('col',[L.x,L.top+PY+2.82,L.z],[L.x,L.top+PY+3.07,L.z],.03,[.6,.62,.63])}
   // 其他有掛車序牌的站（善化、隆田、永康、新營、大湖、路竹、岡山影片都是白底：上面站名、下面大字車號）
   else if(it=='carno')for(const[E_,g_]of edges(k,T,e)){const L=loc(k,T,E_+g_*1.5);if(inP(L.x,L.z)==null)continue;const cv=L.top<-5||underCan(t,L.x,L.z,e.n,S),y=L.top+PY+(cv?2.3:1.95),uv=A.get('cw'+e.n+e.c,64,96,DR.carw(e.n,e.c));plate(uv,L.x,y,L.z,.34,.5,L.yaw,1);if(cv)bar('col',[L.x,y+.5,L.z],[L.x,y+.8,L.z],.03,[.6,.62,.63]);else{const Q=loc(k,T,E_+g_*1.98);bar('col',[Q.x,Q.y,Q.z],[Q.x,y+.02,Q.z],.06,[.5,.51,.5]);bar('col',[Q.x,y-.02,Q.z],[L.x,y-.02,L.z],.05,[.5,.51,.5])}}
-  else if(it=='sig'&&e.k=='blk'){const L=loc(k,T,e.so??-2.75);plate(A.get('b'+e.idA+e.idB,72,72,DR.blk(e.idA,e.idB)),L.x+L.q.dx*-.1,L.top+1.75,L.z+L.q.dz*-.1,.5,.5,L.yaw,0)}
+  else if(it=='sig'&&e.k=='blk'){const L=loc(k,T,e.so??-2.75);if(k==='S'&&!brOn&&observedLine.blockPairs.some(r=>r[0]===Math.round(S)))continue;const labelHeight=k==='S'&&S>=500600&&S<580134?1.48:1.75;plate(A.get('b'+e.idA+e.idB,72,72,DR.blk(e.idA,e.idB)),L.x+L.q.dx*-.1,L.top+labelHeight,L.z+L.q.dz*-.1,.5,.5,L.yaw,0)}
   else if(it=='xsig'){const L=loc(k,T,-2.9);post(L,L.top+2.62,[.14,.14,.15],.1);{const q=L.q,V=(a,r,d)=>[L.x+q.nx*Math.sin(a)*r-q.dx*d,L.top+3.01+Math.cos(a)*r,L.z+q.nz*Math.sin(a)*r-q.dz*d],dk=[.035,.037,.04];for(let i=0;i<5;i++){const a=i*1.2566,c=a+1.2566,A=V(a,.42,.32),B=V(c,.42,.32),C=V(c,.42,-.06),D=V(a,.42,-.06),O=V(0,0,.32),O2=V(0,0,-.06);for(const f of[1,-1]){quad(bl('col',L.x,L.z),A,B,O,O,[0,0,1,0,1,1,0,1],[-q.dx*f,0,-q.dz*f],dk);quad(bl('col',L.x,L.z),D,C,O2,O2,[0,0,1,0,1,1,0,1],[q.dx*f,0,q.dz*f],dk);quad(bl('col',L.x,L.z),A,B,C,D,[0,0,1,0,1,1,0,1],[q.nx*Math.sin(a+.63)*f,Math.cos(a+.63)*f,q.nz*Math.sin(a+.63)*f],dk)}
     for(let j=0;j<8;j++){const e=j*.785,g=e+.785,w=(e,d)=>{const p=V(a,.25,d);return[p[0]+q.nx*Math.cos(e)*.085,p[1]+Math.sin(e)*.085,p[2]+q.nz*Math.cos(e)*.085]};for(const f of[1,-1])quad(bl('col',L.x,L.z),w(e,.3),w(g,.3),w(g,.56),w(e,.56),[0,0,1,0,1,1,0,1],[q.nx*Math.cos(e)*f,Math.sin(e)*f,q.nz*Math.cos(e)*f],dk)}}bar('col',[L.x,L.top+2.55,L.z],V(3.14,.46,.1),.07,dk)}const sp=[];for(let i=0;i<5;i++){const a=i*1.2566,s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xff2a18,depthWrite:false,transparent:true,fog:false,blending:THREE.AdditiveBlending}));s.position.set(L.x-L.q.dx*.58+L.q.nx*Math.sin(a)*.25,L.top+3.01+Math.cos(a)*.25,L.z-L.q.dz*.58+L.q.nz*Math.sin(a)*.25);s.scale.setScalar(.5);s.visible=false;add(s);sp.push(s)}CTX.xsg.push({xz:e.xz,sp})}
   if(++n%10==0)yield}

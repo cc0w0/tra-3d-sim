@@ -23,19 +23,23 @@ function*gal21(t,r,a,b){const c=[.5,.495,.46],T=6.7;lbox(t,'conc',a,b,-6.2,4.1,T
  for(let s=Math.ceil(a/4.3)*4.3;s<b;s+=4.3){const c2=[.56,.555,.52],Q=LF(t,s,0),R=LF(t,s+.5,0),P=(q,o,y)=>[q[0]+q[3].nx*o,y,q[2]+q[3].nz*o];for(const[q,n]of[[Q,-1],[R,1]])quad(bl('conc',Q[0],Q[2]),P(q,3.9,-.75),P(q,6.6,-1.6),P(q,4.1,T+.5),P(q,3.9,T+.5),[0,0,1,0,1,3,0,3],[q[3].dx*n,0,q[3].dz*n],c2);quad(bl('conc',Q[0],Q[2]),P(Q,6.6,-1.6),P(R,6.6,-1.6),P(R,4.1,T+.5),P(Q,4.1,T+.5),[0,0,.2,0,.2,3,0,3],[Q[3].nx,.3,Q[3].nz],c2)}yield;
  if(r[1]>=a&&r[1]<=b+.1){lbox(t,'conc',r[1]-.5,r[1]+.05,-6.4,4.3,T-.2,T+1.3,[.54,.535,.5]);lbox(t,'conc',r[1]-.5,r[1]+.05,-6.4,-3.3,-.75,T-.2,[.5,.495,.46])}yield}
 // 第 20 批的洞口
-const NM21={新崇德隧道:['#22262a','#c9b98a',1],新和平隧道:['#eceeea','#1b1e22',2],新觀音隧道:['#24282b',null,0],新南澳隧道:['#2a2e30','#cfd2c6',1],新永春隧道:['#2b2e2f','#d8d6c4',1]};
 function pf21(t,r,s,d){const k=r[4],nm=r[3];
  if(k==23){mtFace(t,[r[0],r[1],r[2],'',23,{bare:1,W:6.2,T:9,np:1}],s,d);const R=mtRing(3.05,3.4,6.9,0),O=mtRing(3.75,3.4,7.65,0),L_=5.5,a=d<0?s-L_:s,b=d<0?s:s+L_,A=LF(t,a,0),B=LF(t,b,0),P=(q,p)=>[q[0]+q[3].nx*p[0],p[1],q[2]+q[3].nz*p[0]],E=d<0?A:B,c=[.62,.62,.585];for(let i=0;i<R.length-1;i++){const m=[(O[i][0]+O[i+1][0])/2,(O[i][1]+O[i+1][1])/2-2.8],l=Math.hypot(...m);quad(bl('conc',A[0],A[2]),P(A,O[i]),P(B,O[i]),P(B,O[i+1]),P(A,O[i+1]),[0,i/3,1.4,i/3,1.4,(i+1)/3,0,(i+1)/3],[A[3].nx*m[0]/l,m[1]/l,A[3].nz*m[0]/l],c);quad(bl('conc',A[0],A[2]),P(A,R[i]),P(B,R[i]),P(B,R[i+1]),P(A,R[i+1]),[0,i/3,1.4,i/3,1.4,(i+1)/3,0,(i+1)/3],[-A[3].nx*m[0]/l,-m[1]/l,-A[3].nz*m[0]/l],[.4,.4,.37]);quad(bl('conc',A[0],A[2]),P(E,R[i]),P(E,R[i+1]),P(E,O[i+1]),P(E,O[i]),[0,0,.3,0,.3,.2,0,.2],[E[3].dx*d,0,E[3].dz*d],[.68,.68,.64])}
+  if(d<0){portal217(t,r,a);observedPlaque(t,r,a)}
   if(nm=='新蘇澳四號隧道'&&d<0)for(const[o,c_]of[[-3.4,[.9,.42,.06]],[3.4,[.9,.91,.9]]]){const p=LF(t,a-.05,o,.8);box('col',p[0],.75,p[2],.16,.36,.05,YAW(p[3]),c_)}return}
- mtFace(t,r,s,d);const n=nOff(s),cx=k==18?Math.max(n,3.8)/2:0,b=NM21[nm];
- if(b&&d<0){const X=r[5]||{},T=k==18?9.3:7.95,p=LF(t,s-.36,cx,T),W=nm.length*(b[2]==2?1.02:.86);const f=(c,w,h)=>{c.clearRect(0,0,w,h);if(b[2]==2){[...nm].forEach((q,i)=>{c.fillStyle=b[0];c.fillRect(w*i/nm.length+4,4,w/nm.length-8,h-8);txt(c,q,w*(i+.5)/nm.length,h*.53,h*.66,b[1],'"Noto Serif TC9","Songti TC9","DFKai-SB",serif',800)});return}c.fillStyle=b[0];c.fillRect(0,0,w,h);if(b[2]==1)[...nm].forEach((q,i)=>txt(c,q,w*(i+.6)/(nm.length+.2),h*.53,h*.62,b[1],'"Noto Serif TC9","Songti TC9","DFKai-SB",serif',800));else{let q=7;for(let i=0;i<46;i++){q=q*16807%2147483647;c.fillStyle='rgba(190,186,168,.4)';c.fillRect(w*.08+(q%1000)/1000*w*.82,h*.24+(q%77)/77*h*.5,4+q%9,2+q%5)}}};plane(pane('pn21'+nm,b[2]==2?640:560,110,f),W,W/(b[2]==2?640:560)*110,p[0],p[1],p[2],Math.atan2(-p[3].dx,-p[3].dz))}
+ mtFace(t,r,s,d);
+ if(d<0){portal217(t,r,s);observedPlaque(t,r,s)}
  // 新和仁隧道南口：灰色 H 型鋼柱、斜撐、平頂鋼板棚（右股舊隧道口也有一座）
  if((nm=='新和仁隧道'||nm=='和仁隧道')&&d<0){const c=[.36,.38,.39],L_=nm[0]=='新'?16:12,o=3.35;lbox(t,'corr',s-L_,s,-o-.4,o+.4,6.75,6.9,[.3,.32,.33]);for(let i=0;i<=4;i++){const u=s-L_+L_*i/4-(i==4?.4:0);for(const g of[-1,1])lbox(t,'col',u,u+.3,g*o-.15,g*o+.15,-.75,6.4,c);lbox(t,'col',u,u+.3,-o,o,6.35,6.7,c);if(i<4)for(const g of[-1,1]){const v=s-L_+L_*(i+1)/4;bar('col',PT_(t,u+.15,g*o,.2),PT_(t,v,g*o,6.2),.13,c);lbox(t,'col',u,v,g*o-.08,g*o+.08,3.2,3.4,c)}}
   const p=LF(t,s-L_-.03,-1.6,6.55);box('col',p[0],6.35,p[2],.3,.3,.04,YAW(p[3]),[.6,.05,.05])}}
 // 寬矮橋洞（蘇澳新站南，上面是路）
-function b22(t,r,a,b){const n=nOff((r[0]+r[1])/2),c=[.42,.42,.39];lbox(t,'conc',a,b,-18,n+16,6.2,7.4,[.36,.36,.34]);lbox(t,'asph',a+1.2,b-1.2,-30,n+34,7.4,7.5,[.5,.5,.5]);for(const[u,v]of[[-18,-9.2],[-4,-3.4],[n+3.4,n+4.4],[n+4.4,n+16]])lbox(t,'conc',a,b,u,v,-.8,6.2,c);for(const s of[r[0],r[1]-.4])if(s>=a-.1&&s<b)lbox(t,'conc',s,s+.4,-20,n+18,7.2,8.5,[.5,.5,.47])}
+function b22(t,r,a,b){const n=nOff((r[0]+r[1])/2),c=[.42,.42,.39];lbox(t,'conc',a,b,-18,n+16,6.2,7.4,[.36,.36,.34]);lbox(t,'asph',a+1.2,b-1.2,-30,n+34,7.4,7.5,[.5,.5,.5]);for(const[u,v]of[[-18,-9.2],[-4,-3.4],[n+3.4,n+4.4],[n+4.4,n+16]]){
+  // 台 9 聖湖橋下穿，46:10.4 右牆先收，左牆至 46:11.1。
+  const end=!brOn&&u>0?Math.min(b,579423.9):b;
+  if(end>a)lbox(t,'conc',a,end,u,v,-.8,6.2,c);
+ }for(const s of[r[0],r[1]-.4])if(s>=a-.1&&s<b)lbox(t,'conc',s,s+.4,-20,n+18,7.2,8.5,[.5,.5,.47])}
 // 小清水溪橋（現況）：淺綠色鋼桁架，左右各一片、上面沒有橫撐，單孔 40 公尺，沒有橋墩，灰白色水泥橋台
-function b21X(t,a0,b0,k,a,b){if(!(a0>526180&&b0<526330))return false;const f=()=>{const c=[.46,.7,.54],A=k=='N'?s2n(a0):a0,B=k=='N'?s2n(b0):b0,m=(A+B)/2,s0=m-20,s1=m+20,F=(s,o,y)=>PT_(t,s,o,y),y0=-1,y1=2.35,N=8,h=40/N;if(!(m>=(k=='N'?s2n(t.s[0]):t.s[0])&&m<(k=='N'?s2n(t.s[1]):t.s[1])))return;
+function b21X(t,a0,b0,k,a,b){if(!(a0>526180&&b0<526330))return false;const f=()=>{const c=[.46,.7,.54],A=k=='N'?s2n(a0):a0,B=k=='N'?s2n(b0):b0,m=(A+B)/2,s0=m-20,s1=m+20,F=(s,o,y)=>PT_(t,s,o,y),y0=-1,y1=k==='S'?2.89:2.35,N=8,h=40/N;if(!(m>=(k=='N'?s2n(t.s[0]):t.s[0])&&m<(k=='N'?s2n(t.s[1]):t.s[1])))return;
   for(const g of[-1,1]){const o=g*2.75;for(let i=0;i<N;i++){const u=s0+i*h,v=u+h;bar('col',F(u,o,y0+.15),F(v,o,y0+.15),.34,c);if(i&&i<N-1)bar('col',F(u,o,y1),F(v,o,y1),.32,c);if(i==0)bar('col',F(u,o,y0+.2),F(v,o,y1),.3,c);else if(i==N-1)bar('col',F(u,o,y1),F(v,o,y0+.2),.3,c);else{bar('col',i%2?F(u,o,y1):F(u,o,y0+.2),i%2?F(v,o,y0+.2):F(v,o,y1),.22,c)}if(i){bar('col',F(u,o,y0+.2),F(u,o,y1),.2,c);const p=F(u,o-g*.02,y1-.25);box('col',p[0],y1-.5,p[2],.06,.6,.8,YAW(LF(t,u,0)[3]),c);const q=F(u,o-g*.02,y0+.2);box('col',q[0],y0,q[2],.06,.7,.9,YAW(LF(t,u,0)[3]),c)}}
    // 旁邊檢修走道欄杆
    for(const y of[.35,.9])bar('col',F(s0,g*3.7,y),F(s1,g*3.7,y),.05,[.72,.76,.72]);for(let u=s0;u<=s1;u+=2.5)bar('col',F(u,g*3.7,-.7),F(u,g*3.7,.9),.05,[.72,.76,.72]);lbox(t,'col',s0,s1,g<0?-3.75:2.95,g<0?-2.95:3.75,-.78,-.7,[.45,.5,.46])}
@@ -54,39 +58,45 @@ function*photo20(t,h){const{A0,B0,I,F,G,cl,win,seq,boxes,roof2,bush9,tree,palm,w
  const car=(a,L_,ofn,H,c,wc,rc=[.42,.43,.43])=>{a=R(a);if(!I(a+L_/2))return;const f=fn(ofn),m=a+L_/2,p=LF(t,m,f(m)),q=LF(t,m+3,f(m+3)),y=Math.atan2(q[0]-p[0],q[2]-p[2]),W=2.8;if(TDG&&0)return;box('corr',p[0],.35,p[2],W,H-.35,L_-.5,y,c);box('col',p[0],H,p[2],W-.5,.28,L_-.7,y,rc);if(wc)for(const g of[-1,1]){const n=[Math.cos(y),-Math.sin(y)];box('col',p[0]+n[0]*g*(W/2+.005),1.75,p[2]+n[1]*g*(W/2+.005),.03,.8,L_-2.6,y,wc)}for(const e of[-L_/2+3,L_/2-3])box('col',p[0]+Math.sin(y)*e,-.1,p[2]+Math.cos(y)*e,2.1,.5,3,y,[.08,.08,.085])};
  const crail=(a,b,f)=>seq(R(a),R(b),8,(s,e)=>{const o=fn(f),c=[.45,.45,.41];for(const h_ of[.3,.78])bar('conc',F(s,o(s),h_),F(e,o(e),h_),.13,c);for(let u=s;u<e-.05;u+=2){const p=LF(t,u,o(u));box('conc',p[0],-.35,p[2],.2,1.4,.2,YAW(p[3]),c)}}),rail=(a,b,f,c,y=0,st=2,hs=[.45,.95])=>seq(R(a),R(b),8,(s,e)=>{const o=fn(f);for(const h_ of hs)bar('col',F(s,o(s),y+h_),F(e,o(e),y+h_),.06,c);for(let u=s;u<e-.05;u+=st){const p=LF(t,u,o(u));box('col',p[0],y-.1,p[2],.07,1.05,.07,YAW(p[3]),c)}});
  const wall=(a,b,f,y1,c,w=.16)=>seq(R(a),R(b),8,(s,e)=>{const o=fn(f);lbox(t,'conc',s,e,o(s)-w/2,o(s)+w/2,GY-.6,y1,c)});
- // ---- 限速牌：上面紅圈（傾斜式）、下面白牌 ----
- const spd=(s,o,a,b,cov)=>{if(!I(s))return;post(s,o,2.9,[.62,.63,.61]);const y=G(s,o),disc=(n,red,yy,key,bg='#f2f3ef')=>sgn(s,o,.62,.62,Math.max(y,GY-.3)+yy,key,96,96,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle=red?'#c3202a':'#e9ebe8';c.beginPath();c.arc(w/2,h/2,w/2-1,0,7);c.fill();c.fillStyle=bg;c.beginPath();c.arc(w/2,h/2,w*(red?.36:.45),0,7);c.fill();if(n)tx_(c,n,w/2,h*.54,n.length>2?36:46,'#17191b',800)},1);if(b){if(cov)disc('',0,3.1,'sp20cv','#e9e7e0');else disc(a,1,3.1,'sp20r'+a);disc(b,0,2.4,'sp20w'+b)}else disc(a,cov=='o'?1:0,2.7,'sp20s'+a)};
- for(const g of[-3.4,1])spd(556554,g<0?g:D(556554)+3.4,'120','95');if(I(560629)){spd(560629,-3.6,'','100',1);const o=D(560629)+3.6;post(560629,o,2.9);sgn(560629,o,.62,.62,GY+2.6,'sp20o',64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#d9771c';c.beginPath();c.arc(w/2,h/2,w/2-1,0,7);c.fill()},1)}
- spd(562301,-3.4,'110');spd(568712,D(568712)+1.9,'120','95');spd(575585,-3.4,'115');spd(577903,-3.3,'100','75');
- // ---- 鳴笛標（白色菱形「鳴」） ----
- for(const[s,o]of[[545313,-3.6],[545369,1],[562495,-3.5],[569793,-3.6],[569793,1],[578220,-3.5]])if(I(s))dia(s,o<0?o:D(s)+3.7,'鳴','#e6e8e4','#f0f1ee',1.7);
- // ---- 中性區 ----
- const YE='#c9a227',RE='#c1212b',GN='#1f8c55';
- for(const[a,L_]of[[[538280,538468,538524],'LRL'],[[555877,556057,556104],'LRB'],[[578525,578702,578768],'L']]){const[p,q,r_]=a,rr=s=>D(s)+3.9,LR=L_!='L';dia(p,-3.9,'預',YE,'#1c1e20',1.6);dia(q,-3.9,'切',RE,'#b01c22',1.6);dia(r_,-3.9,'復',GN,'#10583a',1.6);if(LR){dia(p,rr(p),'預',YE,'#1c1e20',1.6);dia(q,rr(q),'切',RE,'#b01c22',1.6);if(L_=='LRB')dia(r_,rr(r_),'復',GN,'#10583a',1.6)}}
  // 併桿：中性區各 3 支；蘇澳新南左右各約 4 支（用途不明）
  for(const[s0,n,sd]of[[538504,3,'LR'],[556068,3,'LR'],[578728,3,'L'],[579128,4,'LR']])for(const g of sd)for(let k=0;k<n;k++){const s=s0+k*2.6,o=g=='L'?-3.95:D(s)+3.95;if(!I(s))continue;const p=LF(t,s,o);if(TDG&&TDG(p[0],p[2])<2)continue;cylz('conc',p[0],p[2],GY-.3,8.6,.17,.14,[.6,.6,.57],9);bar('col',F(s,o-.7,7.6),F(s,o+.7,7.6),.07,[.5,.52,.52]);for(const e of[-.5,.5]){const q=LF(t,s,o+e);cylz('col',q[0],q[2],7.65,8.15,.06,.05,[.34,.15,.1],6)}}
- // ---- 2:17:37 左右「調車區界標誌」（紅圈、中間一條紅橫線） ----
- for(const g of[-1,1])if(I(575877)){const s=575877,o=g<0?-3.5:D(s)+3.5;post(s,o,2.5);sgn(s,o,.6,.6,Math.max(G(s,o),GY-.3)+2.4,'yb20',96,96,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#c3202a';c.beginPath();c.arc(w/2,h/2,w/2-1,0,7);c.fill();c.fillStyle='#f2f3ef';c.beginPath();c.arc(w/2,h/2,w*.36,0,7);c.fill();c.fillStyle='#c3202a';c.fillRect(w*.14,h*.44,w*.72,h*.12)},1)}
- // 2:19:43 左桿藍字「蘇新」、2:20:05 左右直式白牌（末兩字不確定，照紀錄寫）、2:19:25「6」
+ // 2:19:43 左桿藍字「蘇新」、2:19:25「6」
  if(I(578907)){const o=-3.6;post(578907,o,2.6);sgn(578907,o,.42,.8,GY+2.2,'sx20',52,100,(c,w,h)=>{c.fillStyle='#f3f5f6';c.fillRect(0,0,w,h);tx_(c,'蘇',w/2,h*.3,38,'#1f55a5',800);tx_(c,'新',w/2,h*.73,38,'#1f55a5',800)},1)}
- for(const g of[-1,1])if(I(579343)){const s=579343,o=g<0?-3.3:D(s)+3.3;post(s,o,3);sgn(s,o,.4,1.9,GY+2.1,'zs20',56,266,(c,w,h)=>{c.fillStyle='#f3f4f1';c.fillRect(0,0,w,h);[...'注意前方速限'].forEach((q,i)=>tx_(c,q,w/2,h*(i+.58)/6.1,36,'#17191b',800))},1);for(const f of[1])dia(s-3,o+(g<0?-.8:.8),'　','#e9ebe8','#fff',1.9)}
+ for(const g of[-1,1])if(I(579343)){const s=579343,o=g<0?-3.3:D(s)+3.3;dia(s-3,o+(g<0?-.8:.8),'　','#e9ebe8','#fff',1.9)}
  kmb(578537,'6',-3.4);
- // 包著白布的牌子（2:08:39.8 左、2:09:13 右）
- for(const[s,g]of[[559807,-1],[560778,1]])if(I(s)){let o=g<0?-3.6:D(s)+3.4;post(s,o,2.6);const p=LF(t,s,o);box('col',p[0],GY+2,p[2],.62,.72,.2,YAW(p[3]),[.82,.81,.77])}
+ // 421 次 2:08:39.8 是包布菱形，217 次 36:06 無獨立方牌。保留另一處 2:09:13 右。
+ for(const[s,g]of[[560778,1]])if(I(s)){let o=g<0?-3.6:D(s)+3.4;post(s,o,2.6);const p=LF(t,s,o);box('col',p[0],GY+2,p[2],.62,.72,.2,YAW(p[3]),[.82,.81,.77])}
  // 月台尾「禁止通行」
  const stop20=(s,o)=>{s=R(s);if(!I(s))return;for(const e of[-.8,.8])bar('col',F(s,o+e,PY),F(s,o+e,PY+1.3),.06,W_);const p=LF(t,s,o);for(const g of[1,-1])plane(pane('no20',200,84,(c,w,h)=>{c.fillStyle='#f4f3ef';c.fillRect(0,0,w,h);c.strokeStyle='#b8242a';c.lineWidth=7;c.strokeRect(4,4,w-8,h-8);tx_(c,'禁止通行',w/2,h*.53,38,'#b8242a',800)}),1.6,.68,p[0]+p[3].dx*.05*g,PY+.95,p[2]+p[3].dz*.05*g,Math.atan2(p[3].dx*g,p[3].dz*g))};
  stop20(544495,D(544470)/2);stop20(557453,-4.2);stop20(557458,8.6);stop20(575073,-3.4);
  yield;
  // ---- 橋：灰色矮欄杆 ----
- const pr=(a,b,l,r_,c=[.5,.5,.47],y1=.55)=>seq(R(a),R(b),8,(s,e)=>{for(const f of[l,r_]){if(f==null)continue;const o=fn(f);const q=LF(t,s,o(s)),w=LF(t,e,o(e)),x=bl('conc',q[0],q[2]);lbox(t,'conc',s,e,o(s)-.13,o(s)+.13,-.6,y1,c);bar('conc',F(s,o(s),y1),F(e,o(e),y1),.2,[.58,.58,.55])}});
- pr(528747,528802,-3,3,[.55,.55,.52],.6);pr(531470,532486,null,null);pr(532486,533014,-3.3,S=>D(S)+3.4,[.52,.52,.49],.5);yield;pr(541501,542855,-3.1,S=>D(S)+3.1,[.5,.5,.47],.5);yield;pr(556168,556673,-3.05,S=>D(S)+3.05,[.4,.4,.37],.45);yield;for(let i=0;i<4;i++)for(const g of[-1,1]){const s=R(556235+i*106);if(!I(s))continue;const o=g<0?-3.2:D(s)+3.2,q=o+g*1.5;lbox(t,'conc',s,s+3,Math.min(o,q),Math.max(o,q),-.3,-.14,[.5,.5,.47]);for(const y of[.35,.95]){bar('col',F(s,q,y),F(s+3,q,y),.06,[.84,.85,.83]);for(const u of[s,s+3])bar('col',F(u,o,y),F(u,q,y),.06,[.84,.85,.83])}for(const u of[s,s+1.5,s+3])bar('col',F(u,q,-.2),F(u,q,.95),.06,[.84,.85,.83])}
- // 武塔南：水泥花格矮牆（橢圓花樣）
- seq(R(556676),R(556990),2.4,(s,e)=>{for(const f of[()=>-3.3,S=>D(S)+3.3]){const c=[.55,.55,.51],o=f(s);for(const y of[-.05,1.05])bar('conc',F(s,o,y),F(e,f(e),y),.15,c);lbox(t,'conc',s,e,o-.05,o+.05,-.4,1,[.3,.3,.28]);let q=null;for(let i=0;i<=8;i++){const u=i/8*6.2832,p=F((s+e)/2+Math.cos(u)*(e-s)*.42,o,.5+Math.sin(u)*.4);if(q)bar('conc',q,p,.09,c);q=p}const p=LF(t,s,o);box('conc',p[0],-.3,p[2],.2,1.4,.2,YAW(p[3]),c)}});yield;
- pr(559180,559565,-3.1,S=>D(S)+3.1,[.44,.44,.41],.5);for(const[a,b]of[[561789,561820],[561897,561959],[562360,562405]])pr(a,b,-2.9,2.9,[.5,.5,.47],.45);pr(568383,568615,-7.4,S=>D(S)+3.2,[.46,.46,.43],.6);pr(569559,569783,-3.1,S=>D(S)+3.1,[.52,.53,.51],.75);yield;pr(575349,575543,-3,S=>D(S)+3.1,[.55,.55,.52],.7);
- seq(R(575780),R(576150),4,(s,e)=>{for(const f of[-3.7,D(s)+3.7]){const p=LF(t,s,f);box('conc',p[0],GY-.3,p[2],.16,1.3,.16,YAW(p[3]),[.6,.6,.57]);bar('col',F(s,f,GY+.8),F(e,f<0?f:D(e)+3.7,GY+.8),.05,[.55,.55,.52])}});
+ const pr=(a,b,l,r_,c=[.5,.5,.47],y1=.55)=>{
+  for(const side of [l,r_])if(side!=null){
+    const f=fn(side);
+    seq(R(a),R(b),9,(s,e)=>bridgeRail217(t,s,e,f,c,y1));
+  }
+ };
+ pr(531470,532486,null,null);pr(532486,533014,-3.3,S=>D(S)+3.4,[.52,.52,.49],.5);yield;{
+  // 新和平溪橋雙側欄杆，與含引道的 BR 分開。
+  const [,lo,hi]=observedLine.railLimits.find(r=>r[0]===541476.3);
+  seq(lo,hi,9,(s,e)=>{
+    bridgeRail217(t,s,e,()=>-3.1,[.5,.5,.47],.5);
+    bridgeRail217(t,s,e,x=>D(x)+3.1,[.31,.31,.29],.5);
+  });
+ }yield;pr(556168,556673,-3.05,S=>D(S)+3.05,[.4,.4,.37],.45);yield;for(let i=0;i<4;i++)for(const g of[-1,1]){const s=R(556235+i*106);if(!I(s))continue;const o=g<0?-3.2:D(s)+3.2,q=o+g*1.5;lbox(t,'conc',s,s+3,Math.min(o,q),Math.max(o,q),-.3,-.14,[.5,.5,.47]);for(const y of[.35,.95]){bar('col',F(s,q,y),F(s+3,q,y),.06,[.84,.85,.83]);for(const u of[s,s+3])bar('col',F(u,o,y),F(u,q,y),.06,[.84,.85,.83])}for(const u of[s,s+1.5,s+3])bar('col',F(u,q,-.2),F(u,q,.95),.06,[.84,.85,.83])}
+ // 武塔左右花牆起訖不同；永樂後短橋見 scene217.json。
+ pr(559180,559565,-3.1,S=>D(S)+3.1,[.44,.44,.41],.5);
+ // 南澳後三座分線橋及東澳站前左右欄杆依 217 附表起訖，見 scene217.json。
+ pr(569559,569783,-3.1,S=>D(S)+3.1,[.52,.53,.51],.75);yield;pr(575349,575543,-3,S=>D(S)+3.1,[.55,.55,.52],.7);
+
  // ---- 1:48:25 灰色公路橋以外，跨越物：涵洞、輸送帶廊橋、天橋 ----
  // 1:48:44 方形水泥涵洞（上面有路）
- if(I(R(523154))){const a=R(523147),b=R(523160),c=[.5,.5,.46];for(const f of[in1]){f(()=>{lbox(t,'conc',a,b,-12,3.6,6.2,7.1,c);lbox(t,'conc',a,b,3.4,3.9,-.8,6.2,c);lbox(t,'conc',a,b,-3.9,-3.4,-.8,6.2,c);for(const s of[a,b-.3])lbox(t,'conc',s,s+.3,-12,3.9,7.1,7.9,[.56,.56,.52])})}const n=D(R(523154));lbox(t,'conc',a,b,3.6,n+4,6.2,7.1,c);for(const s of[a,b-.3])lbox(t,'conc',s,s+.3,3.6,n+4,7.1,7.9,[.56,.56,.52]);for(const o of[n-3.7,n+3.5])lbox(t,'conc',a,b,o,o+.5,-3,6.2,c);yield}
+ if(I(R(523154))){const a=R(523147),b=R(523160),c=[.5,.5,.46];for(const f of[in1]){f(()=>{lbox(t,'conc',a,b,-12,3.6,6.2,7.1,c);lbox(t,'conc',a,b,3.4,3.9,-.8,6.2,c);lbox(t,'conc',a,b,-3.9,-3.4,-.8,6.2,c);for(const s of[a,b-.3])lbox(t,'conc',s,s+.3,-12,3.9,7.1,7.9,[.56,.56,.52])})}// 13:52 棚洞前端上方的綠欄，不動既有棚洞
+  const green=[.12,.33,.21];
+  for(const y of [8.27,8.87])bar('col',F(a,-7.2,y),F(a,3.9,y),.075,green);
+  for(let o=-7.2;o<=3.91;o+=1.85)bar('col',F(a,o,7.87),F(a,o,8.93),.085,green);
+  const n=D(R(523154));lbox(t,'conc',a,b,3.6,n+4,6.2,7.1,c);for(const s of[a,b-.3])lbox(t,'conc',s,s+.3,3.6,n+4,7.1,7.9,[.56,.56,.52]);for(const o of[n-3.7,n+3.5])lbox(t,'conc',a,b,o,o+.5,-3,6.2,c);yield}
  // 和平站北：灰白色有肋條的輸送帶廊橋兩座
  for(const[s0,y]of[[540737,8.6],[540947,8.8]])if(I(R(s0))){const a=R(s0)-3.4,b=R(s0)+3.4,c=[.66,.67,.65];lbox(t,'corr',a,b,-70,70,y,y+4.2,c);lbox(t,'corr',a-.3,b+.3,-70,70,y+4.2,y+4.5,[.56,.57,.56]);for(let o=-68;o<70;o+=4)for(const s of[a-.05,b-.05])lbox(t,'col',s,s+.1,o,o+.25,y,y+4.2,[.5,.51,.5]);lbox(t,'col',a,b,-70,70,y-.5,y,[.36,.37,.37]);for(const o of[-34,-15,17,38])for(const s of[a+.8,b-.8]){const p=LF(t,s,o);box('conc',p[0],GY-3,p[2],1,y-.5-GY+3,1,YAW(p[3]),[.55,.55,.52])}yield}
  // 武塔站綠色人行天橋（紅白屋頂）
@@ -143,7 +153,7 @@ function*photo20(t,h){const{A0,B0,I,F,G,cl,win,seq,boxes,roof2,bush9,tree,palm,w
  {let n=0;for(let s=R(541520);s<R(542850);s+=20.4)if(s>=A0&&s<B0){const o=-22,e=s+20.4;lbox(t,'conc',s,e,o-1.7,o+1.7,-2.5,-1.7,[.44,.44,.41]);for(const g of[-1.6,1.6])lbox(t,'conc',s,e,o+g-.1,o+g+.1,-1.7,-1.1,[.46,.46,.43]);lbox(t,'conc',s,e,o-1.1,o+1.1,-3.7,-2.5,[.38,.38,.35]);const p=LF(t,s,o),y=G(s,o)-2;box('conc',p[0],y,p[2],2.6,Math.max(1,-3.7-y),1.5,YAW(p[3]),[.42,.42,.39],4);if(++n%16==0)yield}}
  if(I(R(542000))){const s=R(542000),o=-330,y=G(s,-60),c=[.88,.89,.88];for(const e of[-1,1]){bar('conc',F(s+e*20,o,y),F(s-e*13,o,y+92),3.4,c);bar('conc',F(s+e*20,o+14,y),F(s-e*13,o+14,y+92),3.4,c)}for(const h_ of[30,55,84])bar('conc',F(s-9,o,y+h_),F(s+9,o,y+h_),2,c);yield}
  // ---- 漢本 ----
- if(near(543500,545300)){slab(544208,544498,1.7,S=>D(S)-1.7,[.6,.6,.57]);line(544208,544498,2.7,YL,.3);line(544208,544498,S=>D(S)-2.7,YL,.3);for(const s of[544222,544252,544282,544312,544342,544372])lamp2(R(s),D(R(s))/2,LT,2);for(const s of[544230,544340,544400,544490])board(R(s),D(R(s))/2);for(let s=544416;s<544480;s+=13)seat(s,D(R(s))/2,[.6,.6,.57]);num(544487,D(R(544487))/2,'1');
+ if(near(543500,545300)){slab(544208,544498,1.7,S=>D(S)-1.7,[.6,.6,.57]);line(544208,544498,2.7,YL,.3);line(544208,544498,S=>D(S)-2.7,YL,.3);for(const s of[544222,544252,544282,544312,544342,544372])lamp2(R(s),D(R(s))/2,LT,2);for(const s of[544230,544340,544400,544490])board(R(s),D(R(s))/2);for(let s=544416;s<544480;s+=13)seat(s,D(R(s))/2,[.6,.6,.57]);
   // 藍綠色兩層站房「漢本車站」＋紅布條
   const a=544420,b_=544450,y=house(a,b_,-33,-24.4,7,[.36,.58,.56],6,2,[.5,.52,.5]);if(y!=null){const p=LF(t,R(435+544000),-24.3);plane(pane('hb20',420,90,(c,w,h)=>{c.fillStyle='#f4f5f1';c.fillRect(0,0,w,h);tx_(c,'漢本車站',w/2,h*.54,58,'#22262b',800)}),7,1.5,p[0],y+5.9,p[2],Math.atan2(p[3].nx,p[3].nz));box9('col',544423,544447,-24.36,-24.3,y+3.2,y+4,[.7,.08,.08])}
   for(let i=0;i<26;i++)if(I(R(544400+i*3))){const p=LF(t,R(544400+i*3),-20.8+rnd()*1.6);box('conc',p[0],GY-.1,p[2],.5+rnd()*.5,.3+rnd()*.4,.5+rnd()*.5,rnd()*3,[.86,.87,.85],2)}for(let i=0;i<8;i++)if(I(R(544402+i*8)))bush9(R(544402+i*8),-21.6,.9,1.1);
@@ -179,7 +189,7 @@ function*photo20(t,h){const{A0,B0,I,F,G,cl,win,seq,boxes,roof2,bush9,tree,palm,w
  // 東澳北：左邊舊鋼梁橋
  if(near(569700,569920)){const o=-19;for(let s=569735;s<569830;s+=24){const a=R(s),b=a+23.4;if(!I(a+10))continue;for(const g of[-1.2,1.2])lbox(t,'col',a,b,o+g-.2,o+g+.2,-3,-1.3,[.36,.26,.2]);for(let u=a;u<b;u+=3)bar('col',F(u,o-1.2,-2),F(u,o+1.2,-2),.14,[.36,.26,.2]);const p=LF(t,a,o),y=G(a,o)-2;box('conc',p[0],y,p[2],3.4,Math.max(.6,-3-y),1.3,YAW(p[3]),[.45,.45,.42])}yield}
  // 綠鐵絲網圍籬
- for(const[a,b,o]of[[559700,560040,-4.8],[569905,570040,-5]])seq(R(a),R(b),3,(s,e)=>{const y=Math.max(GY,G(s,o)-.1);for(let k=0;k<4;k++)bar('col',F(s,o,y+.3+k*.45),F(e,o,y+.3+k*.45),.03,[.12,.4,.24]);bar('col',F(s,o,y-.2),F(s,o,y+1.9),.06,[.12,.4,.24])});yield;
+ for(const[a,b,o]of[[569905,570040,-5]])seq(R(a),R(b),3,(s,e)=>{const y=Math.max(GY,G(s,o)-.1);for(let k=0;k<4;k++)bar('col',F(s,o,y+.3+k*.45),F(e,o,y+.3+k*.45),.03,[.12,.4,.24]);bar('col',F(s,o,y-.2),F(s,o,y+1.9),.06,[.12,.4,.24])});yield;
  // ---- 永樂 ----
  if(near(574400,575900)){slab(574850,575075,S=>S+26.5<574900?-5-(S+26.5-574850)*.11:-11,-1.7,[.55,.55,.52]);slab(574952,575108,S=>9.7+Math.max(0,S+26.5-574980)*.018,S=>16.4+Math.max(0,S+26.5-574980)*.012,[.6,.6,.57]);line(574880,575070,-2.7,YL,.14);line(574955,575105,S=>10.7+Math.max(0,S+26.5-574980)*.018,YL,.14);for(const s of[574966,574986,575010,575034,575058])lamp2(R(s),-5.2,LT,1);for(const s of[574972,574996,575024,575050,575076,575100])lamp2(R(s),13.4,LT,1);board(R(574976),-5.4);board(R(575040),-5.4);board(R(574990),13.4);board(R(575070),13.4);
   house(574899,574951,19,34,5.6,[.62,.6,.54],8,1,[.42,.41,.38]);seq(R(574952),R(575110),6,(s,e)=>{const o=17.2+Math.max(0,s+26.5-574980)*.012;for(const y of[.5,1])bar('col',F(s,o,PY+y),F(e,o,PY+y),.06,[.66,.67,.66]);const p=LF(t,s,o);box('col',p[0],PY,p[2],.08,1.1,.08,0,[.66,.67,.66])});yield;

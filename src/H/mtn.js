@@ -27,7 +27,47 @@ const OF9=[3.1,4.6,4.9,7,10,14,19,25,32,40,52];
 function mtY(t,s,o){const m=t.mt;if(!m)return GY;for(const q of m.st)if(s>=q[0]&&s<=q[1]){const f=(s-q[0])/(q[1]-q[0]||1);if(q[7]){const a=q[7][2],b=q[7][3],O=i=>a[i]+(b[i]-a[i])*f;for(let i=0;i<a.length-1;i++){if(i==21&&O(22)-O(21)>.5)continue;if(o>=O(i)&&o<=O(i+1)&&O(i+1)>O(i)){const u=(o-O(i))/(O(i+1)-O(i)),y=i=>q[5][i]+(q[6][i]-q[5][i])*f;return y(i)+(y(i+1)-y(i))*u}}return null}const n=q[3]+(q[4]-q[3])*f,O=i=>i<11?-OF9[10-i]:n+OF9[i-11],y=i=>q[5][i]+(q[6][i]-q[5][i])*f;for(let i=0;i<21;i++)if(o>=O(i)&&o<=O(i+1)){const u=(o-O(i))/(O(i+1)-O(i)||1);return y(i)+(y(i+1)-y(i))*u}return null}return null}
 // 山坡植物：顏色照影片偏亮的黃綠
 function mveg(x,y,z,k,s,one){if(TDG&&TDG(x,z)<(k==4?4.2:5.4))return;const H=k==4?2.5+2.6*s:VH[k]*s,W=k==4?H*1.7:H*VR[k],cv=(one?.52:.82)+rnd()*(one?.2:.34),c=[cv*(.84+rnd()*.2),cv*1.02,cv*.88],a=rnd()*3.14;for(let t=0;t<(one?1:2);t++)card(x,y-(k==4?.5:H*.2),z,Math.cos(a+t*1.57),Math.sin(a+t*1.57),W,H,VK[k],...(rnd()<.5?[0,1]:[1,0]),c)}
-function*mtTile(t){const m=t.mt;if(!m)return;const[x0,z0,nx,nz]=m.g,C=25,H=(i,j)=>m.h[Math.max(0,Math.min(nz-1,j))*nx+Math.max(0,Math.min(nx-1,i))]/10;
+// 圖磚 219。16:43 小清水溪橋前兩股之間是草地，軌道外側逐漸降低。
+// 只修正露天斷面，避開隧道、橋段及另一股橋台。先修斷面再由 mtY 取草根高度。
+function approach217(t){
+  if(brOn||t.s[0]!==525600)return;
+  for(const [s,e,k,n,m,a,b,split] of t.mt.st){
+    if(!split||k!=='o'||s<526198||e>526228.5)continue;
+    for(const [heights,offsets,gap] of [[a,split[2],n],[b,split[3],m]]){
+      for(let i=0;i<offsets.length;i++){
+        const x=offsets[i];
+        // 相鄰股橋頭早兩公尺。重複取樣的中線頂點也要壓低，否則接縫會冒尖。
+        if(i>=22&&split[1]!=='o'){
+          if(split[1]==='b'&&x<=gap/2+.01)heights[i]=-2.2;
+          continue;
+        }
+        if(x>=-14&&x< -3){
+          heights[i]=Math.min(heights[i],GY+Math.max(0,-x-7)*.34);
+          continue;
+        }
+        if(x<3.1||x>gap-3.1)continue;
+        heights[i]=GY-.11*Math.max(0,Math.min(x,gap-x)-3.1);
+      }
+    }
+  }
+  // 網外雜木沿原山腳，採用既有灌木圖集。
+  for(let s=526201;s<526228;s+=2.15){
+    const o=-8.6-rand217(s)*2,[x,,z,q]=LF(t,s,o);
+    card(x,mtY(t,s,o)-.25,z,q.nx,q.nz,4,2.3+rand217(s+1)*1.3,'b1',0,1,[.76,.96,.64]);
+  }
+  for(let s=526200;s<526228;s+=.96)for(let x=-6.4;x<9;x+=1.35){
+    if(x>-3.65&&x<2.85)continue;
+    const u=s+rand217(s+x)*.72,d=x+rand217(s-x)*.6;
+    const [px,,pz,q]=LF(t,u,d),y=mtY(t,u,d);
+    if(y==null)continue;
+    const w=1.17,h=.37+rand217(u)*.42,uv=TUF(false,Math.floor(rand217(d)*4));
+    const a=Math.atan2(q.nz,q.nx)+rand217(u)-.5,dx=Math.cos(a)*w,dz=Math.sin(a)*w;
+    quad(bl('veg',px,pz),[px-dx,y-.14,pz-dz],[px+dx,y-.14,pz+dz],[px+dx,y+h,pz+dz],[px-dx,y+h,pz-dz],
+      [uv[0],uv[2],uv[1],uv[2],uv[1],uv[3],uv[0],uv[3]],null,[.68,1.08,.61],VN);
+  }
+}
+
+function*mtTile(t){const m=t.mt;if(!m)return;approach217(t);const[x0,z0,nx,nz]=m.g,C=25,H=(i,j)=>m.h[Math.max(0,Math.min(nz-1,j))*nx+Math.max(0,Math.min(nx-1,i))]/10;
  const VG=mob?.5:1;const mat={f:'cnp',F:'cnp',E:'cnp',g:'grass',o:'grass',r:'earth',b:'earth',v:'earth',p:'peb',w:'peb'},cl={f:[1,1,1],F:[1,1,1],E:[1,1,1],g:[.86,.96,.72],o:[.78,.92,.6],r:[.74,.71,.66],b:[.86,.81,.72],v:[.8,.76,.68],p:[.98,.97,.94],w:[.72,.72,.7]},us={f:18,F:18,E:18,g:9,o:9,r:12,b:12,v:12,p:7,w:7};
  const WH=m.w?(u,v)=>{const[g,n,,V]=m.w,a=u/g,b=v/g,i=Math.min(n-2,a|0),j=Math.min(m.w[2]-2,b|0),f=a-i,e=b-j,q=(x,y)=>V[y*n+x];return(q(i,j)*(1-f)+q(i+1,j)*f)*(1-e)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*e}:null,
  SC=d=>{const u=Math.max(0,Math.min(1,d/5)),v=Math.max(0,Math.min(1,(d-3)/14)),A=[.13,.3,.395],B=[.052,.2,.33],C=[.03,.145,.265];return[0,1,2].map(i=>(A[i]+(B[i]-A[i])*u)*(1-v)+C[i]*v)},
@@ -40,10 +80,20 @@ function*mtTile(t){const m=t.mt;if(!m)return;const[x0,z0,nx,nz]=m.g,C=25,H=(i,j)
   let va=0,vb=0;const kS=k;for(let j=0;j<M9;j++){if(Q7&&j==21)continue;const i=j,k=Q7&&j>21?Q7[1]:kS,ii=Q7?j%22:j,va0=va,vb0=vb;va+=Math.hypot(O(i+1,n0)-O(i,n0),Ya[i+1]-Ya[i]);vb+=Math.hypot(Ob(i+1)-Ob(i),Yb[i+1]-Yb[i]);const a0=O(i,n0),a1=O(i+1,n0),b0=Ob(i),b1=Ob(i+1),mid=ii==10;if(Q7&&a1-a0<.04&&b1-b0<.04)continue;if(mid&&k=='b'&&s0<418000)continue;const p=P(A,a0,Ya[i]),r=P(A,a1,Ya[i+1]),c=P(B,b1,Yb[i+1]),d=P(B,b0,Yb[i]);const in_=ii>=9&&ii<=11,wl=Math.abs(a1-a0)<.4,dh=Math.abs(Ya[i+1]-Ya[i])/(a1-a0||1),dw=Math.max(Math.abs(Ya[i+1]-Ya[i]),Math.abs(Yb[i+1]-Yb[i]));
    if(s0>523000&&in_&&Math.max(Math.abs(Ya[i]-Yb[i]),Math.abs(Ya[i+1]-Yb[i+1]))>1.6)continue;/* 隧道口：軌道這一格不該從地面斜到洞頂 */
    if(wl&&dw>.5&&k=='o'){const g=ii<10?1:-1,v=.8+.25*Math.sin(s0*.7),h=g>0?Ya[i]:Ya[i+1],h2=g>0?Yb[i]:Yb[i+1];const T=g>0?[p,d]:[r,c],u=s0/6,w=(s1-s0)/6,ba=[T[0][0],GY-.3,T[0][2]],bb=[T[1][0],GY-.3,T[1][2]];quad(bl('conc',p[0],p[2]),ba,bb,T[1],T[0],[u,0,u+w,0,u+w,(h2-GY)/6,u,(h-GY)/6],[A[3].nx*g,0,A[3].nz*g],brOn&&s0<579460?[.2*v,.2*v,.185*v]:s0>457000?[.56*v,.555*v,.53*v]:[.27*v,.265*v,.25*v]);const e=LF(t,(s0+s1)/2,(g>0?a0:a1)-g*.12);quad(bl('conc',p[0],p[2]),[T[0][0]+A[3].nx*g*.04,T[0][1],T[0][2]+A[3].nz*g*.04],[T[1][0]+A[3].nx*g*.04,T[1][1],T[1][2]+A[3].nz*g*.04],[T[1][0]-A[3].nx*g*.4,T[1][1],T[1][2]-A[3].nz*g*.4],[T[0][0]-A[3].nx*g*.4,T[0][1],T[0][2]-A[3].nz*g*.4],[0,0,1,0,1,.1,0,.1],[0,1,0],[.42,.41,.38]);continue}
-   const rv_=k=='b'&&(LI.rv||[]).some(r=>s0>=r[0]&&s0<r[1]),M_=in_&&k!='t'&&!(brOn&&ii!=10&&s0<579460)?'earth':rv_?(s0>599500?'grass':'peb'):dh>.18||k=='b'||k=='t'?'cnp':'grass',U=M_=='cnp'?18:M_=='grass'||M_=='peb'?7:9,col=M_=='earth'?[.62,.57,.52]:M_=='grass'?[.98,1.12,.76]:[1,1,1];quad(bl(M_,p[0],p[2]),p,r,c,d,[s0/U,va0/U,s0/U,va/U,s1/U,vb/U,s1/U,vb0/U],k=='t'&&!in_?(()=>{const e=(Ya[i+1]-Ya[i])/(a1-a0||1),g=(Yb[i]-Ya[i])/(s1-s0||1),l=Math.hypot(e,1,g);return[(-A[3].nx*e-A[3].dx*g)/l,1/l,(-A[3].nz*e-A[3].dz*g)/l]})():[0,1,0],col)}
+   const rv_=k=='b'&&(LI.rv||[]).some(r=>s0>=r[0]&&s0<r[1]),M_=!brOn&&s0>=526198&&s1<=526228.5&&k==='o'&&Q7&&((a0>=3.09&&a1<=n0-3.09)||(a0>=-7.1&&a1<0))?'grass':in_&&k!='t'&&!(brOn&&ii!=10&&s0<579460)?'earth':rv_?(s0>599500?'grass':'peb'):dh>.18||k=='b'||k=='t'?'cnp':'grass',U=M_=='cnp'?18:M_=='grass'||M_=='peb'?7:9,col=M_=='earth'?[.62,.57,.52]:M_=='grass'?[.98,1.12,.76]:[1,1,1];quad(bl(M_,p[0],p[2]),p,r,c,d,[s0/U,va0/U,s0/U,va/U,s1/U,vb/U,s1/U,vb0/U],k=='t'&&!in_?(()=>{const e=(Ya[i+1]-Ya[i])/(a1-a0||1),g=(Yb[i]-Ya[i])/(s1-s0||1),l=Math.hypot(e,1,g);return[(-A[3].nx*e-A[3].dx*g)/l,1/l,(-A[3].nz*e-A[3].dz*g)/l]})():[0,1,0],col)}
   if(pv&&Math.abs(pv[1]-s0)<.5&&!!pv[7]==!!Q7){const Yp=pv[6];for(let i=0;i<M9;i++){if(Q7&&i==21)continue;const ii=Q7?i%22:i,k=Q7&&i>21?Q7[1]:kS,pk=Q7&&i>21?pv[7][1]:pv[2],a=Math.max(Math.abs(Yp[i]-Ya[i]),Math.abs(Yp[i+1]-Ya[i+1]));if(a<.3)continue;const o0=O(i,n0),o1=O(i+1,n0),nr=Math.min(Math.abs(o0),Math.abs(o1-n0))<9;if(Q7&&o1-o0<.04)continue;const pt=(k=='t')!=(pk=='t'),lo=pt&&s0>579300&&s0<579460?(ii>=6&&ii<=11?6.2:-99):pt&&ii>=9&&ii<=11?8.4:-99;for(const f of[1,-1])quad(bl(nr&&!(pt&&s0>523000)&&(k=='b'||pk=='b')?'conc':'cnp',A[0],A[2]),P(A,o0,Math.max(lo,Yp[i])),P(A,o1,Math.max(lo,Yp[i+1])),P(A,o1,Math.max(lo,Ya[i+1])),P(A,o0,Math.max(lo,Ya[i])),[o0/12,Yp[i]/12,o1/12,Yp[i+1]/12,o1/12,Ya[i+1]/12,o0/12,Ya[i]/12],[A[3].dx*f,0,A[3].dz*f],nr&&!(pt&&s0>523000)&&(k=='b'||pk=='b')?[.45,.44,.41]:[.9,.92,.9])}}
   pv=q;if(++n%12==0)yield}
- for(const r of m.rd){ribbon(r.f==1?'conc':r.f==2?'earth':r.k==0?'asph':r.k==1?'road1':'road2',r.p,r.y,.1,-r.w/2,r.w/2,r.k==0?[r.w/5,5]:[1,14],r.f==2?[.8,.76,.7]:W1);if(r.k>1)for(const s of[-1,1])for(const f of[1,-1])ribbon('fen3',r.p,r.y,.15,s*(r.w/2+.4),s*(r.w/2+.4),[1,1],[.9,.9,.88],n=>[n[0]*f,0,n[1]*f],.95);if(++n%8==0)yield}
+ for(const r of m.rd){
+  // 圖磚 233 的農路在 35:59～36:06 貼著左股。只截掉這段，保留橋下和其餘道路。
+  if(!brOn&&t.s[0]===559200&&r.f===2&&r.w===3){
+    const from=ptN(t,...r.p[0]),to=ptN(t,...r.p[r.p.length-1]);
+    if(Math.abs(from-559840)<10&&Math.abs(to-559514)<15){
+      const first=r.p.findIndex(p=>ptN(t,...p)<559556);
+      if(first<0)continue;
+      r.p=r.p.slice(first);r.y=r.y.slice(first);
+    }
+  }
+  ribbon(r.f==1?'conc':r.f==2?'earth':r.k==0?'asph':r.k==1?'road1':'road2',r.p,r.y,.1,-r.w/2,r.w/2,r.k==0?[r.w/5,5]:[1,14],r.f==2?[.8,.76,.7]:W1);if(r.k>1)for(const s of[-1,1])for(const f of[1,-1])ribbon('fen3',r.p,r.y,.15,s*(r.w/2+.4),s*(r.w/2+.4),[1,1],[.9,.9,.88],n=>[n[0]*f,0,n[1]*f],.95);if(++n%8==0)yield}
  for(let i=0;i<m.B.length;i++){lift9(()=>polyB(m.B[i],i),m.B[i].y-GY);if(i%6==0)yield}for(let i=0;i<m.H.length;i++){const h=m.H[i];lift9(()=>house(h),h[h.length-1]-GY);if(i%10==0)yield}
  for(const q of m.tw){lift9(()=>tower(q[0],q[1]),q[2]-GY);yield}}
 // ---- 構造物 ----
@@ -51,7 +101,10 @@ const TC9=[.24,.23,.21];
 const mtRing=(w,sp,top,o)=>{const p=[[o-w,-.75],[o-w,sp]];for(let i=1;i<12;i++){const a=Math.PI*(1-i/12);p.push([o+Math.cos(a)*w,sp+Math.sin(a)*(top-sp)])}p.push([o+w,sp],[o+w,-.75]);return p};
 const mtGeo=(s,ty)=>{if(ty[4]==14){const n=nOff(s);if(s<ty[0]+70)return[[-3.3,-.75],[-3.3,6.7],[n/2,6.75],[n+3.3,6.7],[n+3.3,-.75]];return mtRing(n/2+3.6,2.6,8.1,n/2)}const n=nOff(s),d=ty[4]==6||ty[4]==7||ty[4]==15||ty[4]==18||ty[4]==5&&s<ty[0]+42;if(ty[4]==22)return[[-3.4,-.75],[-3.4,6.1],[n/2,6.15],[n+3.4,6.1],[n+3.4,-.75]];return ty[4]==9?mtRing(3.35,3.3,7.2,0):d?mtRing(n/2+3.6,2.6,8.1,Math.max(n,3.8)/2):mtRing(2.95,3.5,6.75,0)};
 const PT_=(t,s,o,y)=>LF(t,s,o,y).slice(0,3);
-function*mtBore(t,r,a,b){const N9=r[0]>523250,TC=N9?(r[4]==22?[.42,.42,.39]:[.4,.385,.33]):TC9,CG=!N9?[-1,1]:r[4]==22?[]:r[4]==18?(r[3]=='新和平隧道'?[-1,1]:[-1]):[1];const st=10;let n=0;for(let s=a;s<b-.01;s=Math.min(b,s+st)){const e=Math.min(b,s+st),R=mtGeo((s+e)/2,r),A=LF(t,s-.25,0),B=LF(t,e+.25,0),P=(Q,p)=>[Q[0]+Q[3].nx*p[0],p[1],Q[2]+Q[3].nz*p[0]];let u=0;for(let i=0;i<R.length-1;i++){const p=R[i],q=R[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,cx=(R[0][0]+R[R.length-1][0])/2,nx=cx-mx,ny=my>3.6?3.6-my:0,L_=Math.hypot(nx,ny)||1,v=.86+.2*Math.sin(s*.13+i*.9)*Math.sin(s*.041+i);quad(bl('conc',A[0],A[2]),P(A,p),P(B,p),P(B,q),P(A,q),[s/5,u/5,e/5,u/5,e/5,(u+l)/5,s/5,(u+l)/5],[A[3].nx*nx/L_,ny/L_,A[3].nz*nx/L_],[TC[0]*v,TC[1]*v,TC[2]*v]);u+=l}
+function*mtBore(t,r,a,b){const N9=r[0]>523250,TC=N9?(r[4]==22?[.42,.42,.39]:[.4,.385,.33]):TC9,CG=!N9?[-1,1]:r[4]==22?[]:r[4]==18?(r[3]=='新和平隧道'?[-1,1]:[-1]):[1];const st=10;let n=0;for(let s=a;s<b-.01;s=Math.min(b,s+st)){const e=Math.min(b,s+st),R=mtGeo((s+e)/2,r),A=LF(t,s-.25,0),B=LF(t,e+.25,0),P=(Q,p)=>[Q[0]+Q[3].nx*p[0],p[1],Q[2]+Q[3].nz*p[0]];let u=0;for(let i=0;i<R.length-1;i++){
+  // 聖湖橋右側由 b22 畫至短牆尾，避免第二層洞壁又把開口封住。
+  if(!brOn&&r[4]===22&&i===R.length-2)continue;
+  const p=R[i],q=R[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,cx=(R[0][0]+R[R.length-1][0])/2,nx=cx-mx,ny=my>3.6?3.6-my:0,L_=Math.hypot(nx,ny)||1,v=.86+.2*Math.sin(s*.13+i*.9)*Math.sin(s*.041+i);quad(bl('conc',A[0],A[2]),P(A,p),P(B,p),P(B,q),P(A,q),[s/5,u/5,e/5,u/5,e/5,(u+l)/5,s/5,(u+l)/5],[A[3].nx*nx/L_,ny/L_,A[3].nz*nx/L_],[TC[0]*v,TC[1]*v,TC[2]*v]);u+=l}
   const w0=R[0][0],w1=R[R.length-1][0];quad(bl('conc',A[0],A[2]),P(A,[w0,-.62]),P(A,[w1,-.62]),P(B,[w1,-.62]),P(B,[w0,-.62]),[0,0,1,0,1,2,0,2],[0,1,0],[.2,.19,.17]);
   for(const[y,c]of[[.95,.05],[1.35,.04],[1.75,.05],[2.3,.045]])for(const g of CG){const o=g<0?w0+.14:w1-.14;bar('col',P(A,[o,y]),P(B,[o,y]),.075,[c,c,c])}
   for(const g of[-1,1]){const o=g<0?w0+.35:w1-.35;lbox(t,'conc',s,e,o-.35,o+.35,-.62,-.2,[.24,.23,.21])}
@@ -128,7 +181,17 @@ function*mtStruct(t){const mt=LI.mt;if(!mt||t.s[1]<258000)return;const A=t.s[0],
  if(LI.net){const[a,b]=cl(LI.net[0],LI.net[1]);if(b-a>1){for(const g of[-1,1]){for(let s=a;s<b;s+=6){const e=Math.min(b,s+6),P=(q,o,y)=>[q[0]+q[3].nx*o,y,q[2]+q[3].nz*o],p=LF(t,s,0),q=LF(t,e,0),K=[[3.3,-.4],[3.9,2.2],[5.1,3.7]];for(let i=0;i<2;i++)quad(bl('net9',p[0],p[2]),P(p,g*K[i][0],K[i][1]),P(q,g*K[i][0],K[i][1]),P(q,g*K[i+1][0],K[i+1][1]),P(p,g*K[i+1][0],K[i+1][1]),[0,i,3,i,3,i+1,0,i+1],[-p[3].nx*g,.3,-p[3].nz*g],[1,1,1]);for(let i=0;i<2;i++)bar('col',P(p,g*K[i][0],K[i][1]),P(p,g*K[i+1][0],K[i+1][1]),.13,[.05,.055,.058])}yield}
    for(const s of LI.net.slice(2))if(has(s)){const c=[.09,.1,.105],T=6.9,w=3.05;for(const g of[-1,1]){for(const e of[0,1.5]){const p=LF(t,s+e,g*w);box('col',p[0],-.6,p[2],.34,T+.6,.34,YAW(p[3]),c)}for(let y=.2;y<T-1;y+=1.4){bar('col',PT_(t,s,g*w,y),PT_(t,s+1.5,g*w,y+1.4),.11,[.35,.36,.36]);bar('col',PT_(t,s+1.5,g*w,y),PT_(t,s,g*w,y+1.4),.11,[.35,.36,.36])}}for(const e of[0,1.5])for(const y of[T,T-.95])bar('col',PT_(t,s+e,-w,y),PT_(t,s+e,w,y),.26,c);for(let i=0;i<4;i++){const x=-w+i*w/2;bar('col',PT_(t,s,x,T),PT_(t,s+1.5,x+w/2,T),.1,c);bar('col',PT_(t,s+1.5,x,T),PT_(t,s,x+w/2,T),.1,c)}}}}}
 // 遠山與海（南迴段，150 m 網格）
-let FAR2=null;function buildFar2(f,add_){const S='1',H=(i,j)=>f.h[Math.max(0,Math.min(f.nz-1,j))*f.nx+Math.max(0,Math.min(f.nx-1,i))],m=new THREE.ShaderMaterial({fog:false,uniforms:FAR.m.uniforms,vertexShader:'attribute float w;varying float d;varying vec3 n;varying float y;varying float W;void main(){n=normal;W=w;y=position.y;vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:`uniform vec3 h;uniform vec3 sd;uniform float dk;varying float d;varying vec3 n;varying float y;varying float W;void main(){float l=.42+.72*max(0.,dot(normalize(n),sd));vec3 c=mix(vec3(.075,.115,.05),vec3(.10,.13,.12),smoothstep(300.,1500.,y))*l*1.75;c=mix(c,vec3(.035,.2,.33),W);float f=mix(.07+.68*smoothstep(1800.,17000.,d),.08+.55*smoothstep(1500.,16000.,d),W);gl_FragColor=vec4(mix(c,h,f)*dk,1.);
+let FAR2=null;function buildFar2(f,add_){
+ // 遠山採現有高度網格，讓脊線受光、林相和空氣透視隨深度變化。
+ FAR.m.uniforms.north217??={value:0};
+ FAR.m.uniforms.leaves217??={value:M.cnp.map};
+ const S='1',H=(i,j)=>f.h[Math.max(0,Math.min(f.nz-1,j))*f.nx+Math.max(0,Math.min(f.nx-1,i))],m=new THREE.ShaderMaterial({fog:false,uniforms:FAR.m.uniforms,vertexShader:'uniform float north217;attribute float w;varying vec2 hillside;varying float d;varying vec3 n;varying float y;varying float W;void main(){n=normal;W=w;y=position.y;hillside=position.xz+vec2(.43,-.59)*y;vec3 terrain=position;float scale=north217*(1.-W)*smoothstep(90.,500.,y);terrain.y+=scale*(13.*sin(position.x*.012+position.z*.004)+8.*sin(position.z*.024-position.x*.013));vec4 p=modelViewMatrix*vec4(terrain,1.);d=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:`uniform vec3 h;uniform vec3 sd;uniform float dk;uniform float north217;uniform sampler2D leaves217;varying vec2 hillside;varying float d;varying vec3 n;varying float y;varying float W;void main(){float l=.42+.72*max(0.,dot(normalize(n),sd));vec3 c=mix(vec3(.075,.115,.05),vec3(.10,.13,.12),smoothstep(300.,1500.,y))*l*1.75;c=mix(c,vec3(.035,.2,.33),W);float f=mix(.07+.68*smoothstep(1800.,17000.,d),.08+.55*smoothstep(1500.,16000.,d),W);if(north217>0.&&W<.5){
+   float canopy=texture2D(leaves217,hillside*.005).g;
+   float ridge=.5+.5*sin(hillside.x*.022+hillside.y*.012+sin(y*.026)*2.);
+   vec3 shade=mix(vec3(.034,.071,.053),vec3(.101,.145,.085),ridge)*(.57+canopy*3.2)*l;
+   c=mix(c,shade,north217);
+   f=mix(f,.105+.68*smoothstep(450.,7700.,d),north217);
+ }gl_FragColor=vec4(mix(c,h,f)*dk,1.);
  #include <colorspace_fragment>
  }`});const G0=new THREE.Group;FAR2=G0;for(let a=0;a<f.nz-1;a+=24){const p=[],n=[],w=[],ix=[];let k=0;for(let j=a;j<Math.min(f.nz-1,a+24);j++)for(let i=0;i<f.nx-1;i++){const c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];if(c.some(q=>H(...q)<=-999))continue;for(const[u,v]of c){p.push(f.x0+u*f.st,H(u,v),f.z0+v*f.st);const g=(x,y)=>{const e=H(x,y);return e<=-999?H(u,v):e},gx=g(u+1,v)-g(u-1,v),gz=g(u,v+1)-g(u,v-1),l=Math.hypot(gx,2*f.st,gz);n.push(-gx/l,2*f.st/l,-gz/l);w.push(f.s[v*f.nx+u]=='1'?1:0)}ix.push(k,k+2,k+1,k,k+3,k+2);k+=4}if(!k)continue;const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('w',new THREE.Float32BufferAttribute(w,1));g.setIndex(k>65535?new THREE.Uint32BufferAttribute(ix,1):ix);FAR2.add(new THREE.Mesh(g,m))}
  // 原本的遠山在這個範圍內讓開
