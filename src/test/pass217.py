@@ -28,7 +28,7 @@ PASS = """()=>{
 }"""
 
 if __name__=='__main__':
-    dest=WORK/'第五輪/會車'
+    dest=WORK/'第七輪/會車'
     dest.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         for direction in 'fr':

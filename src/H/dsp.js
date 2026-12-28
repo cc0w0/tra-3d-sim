@@ -2,7 +2,9 @@
 // 有運轉人員的站：開車鈴＋開車燈。甲、乙種簡易站：司機員與車長先呼喚應答，再由車長用行調無線電通告。一般簡易站、招呼站：車長吹哨、關門後用無線電通告
 const DSP={B:new Set('花壇,南靖,後壁,林鳳營,佳冬,美術館,枋山,瀧溪,康樂'.split(',')),C:new Set('大村,永靖,石榴,石龜,嘉北,水上,柳營,拔林,南科,大橋,仁德,左營,內惟,鼓山,三塊厝,民族,科工館,正義,後庄,六塊厝,歸來,麟洛,竹田,崁頂,鎮安,東海,內獅'.split(','))};
 window.R3NL=n=>DSP.B.has(n)||DSP.C.has(n);
-function dspOf(i){if(!CUR||!/^south(link)?(~r)?$/.test(CUR.id)||G&&G.T.freight)return '';const s=STOPS[i];return s?DSP.B.has(s.n)?'B':DSP.C.has(s.n)?'C':'':'';}
+function dspOf(i){
+  if(CUR&&/^taitung(~r)?$/.test(CUR.id)&&!(G&&G.T.freight))return window.R3DATA.yard[STOPS[i]?.n]?.radio||'';
+  if(!CUR||!/^south(link)?(~r)?$/.test(CUR.id)||G&&G.T.freight)return '';const s=STOPS[i];return s?DSP.B.has(s.n)?'B':DSP.C.has(s.n)?'C':'':'';}
 const DGT='零一二三四五六七八九';
 function dspNo(v){const n=G.cfg&&G.cfg.svc?String(G.cfg.svc):'';return n?(v?[...n].map(c=>DGT[+c]??c).join(''):n)+(v?'次':' 次'):'';}
 function sqk(t,d){const A=AU.ctx;if(!A||!soundOn||annVol<=0)return;const n=Math.floor(A.sampleRate*d),b=A.createBuffer(1,n,A.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1);const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1700;f.Q.value=.8;g.gain.value=.05*annVol;s.connect(f);f.connect(g);g.connect(AU.master);s.start(A.currentTime+t);}
@@ -13,7 +15,7 @@ const depRed=p=>(blkOn()||G&&G.itl)&&aspAt(p)==='R';
 // 甲、乙種簡易站：開車前互相確認出發號誌
 function crStep(){crTick();const i=G.atIdx;if(i==null||i<0||!isFinite(G.dwellEnd)||dspOf(i)!=='B')return;if(!G.cr||G.cr.k!==G.k||G.cr.i!==i)G.cr={k:G.k,i,s:0};const c=G.cr,st=STOPS[i];if(c.s||G.clock<G.dwellEnd-closeRecDur()-13||depRed(st.pos+45))return;crSay(c,st);}
 function crTick(){const c=G.cr;if(c&&c.s===1&&G.clock>=c.t){c.s=2;msg('車長　'+dspNo()+'機車長',c.w,'#9be7a1',4);}}
-function crSay(c,st){c.s=1;const w=/^southlink/.test(CUR.id)?'':CUR.id==='south'?'下行':'上行';c.t=G.clock+2.6;c.w=st.n+w+'出發　All Right';msg('司機員　'+dspNo()+'車長',c.w,'#80deea',4);rdoSay([[dspNo(1)+'車長，'+st.n+w+'出發，歐賴',.78],[dspNo(1)+'機車長，'+st.n+w+'出發，歐賴',1.02]]);}
+function crSay(c,st){c.s=1;const w=/^(southlink|taitung)/.test(CUR.id)?'':CUR.id==='south'?'下行':'上行';c.t=G.clock+2.6;c.w=st.n+w+'出發　All Right';msg('司機員　'+dspNo()+'車長',c.w,'#80deea',4);rdoSay([[dspNo(1)+'車長，'+st.n+w+'出發，歐賴',.78],[dspNo(1)+'機車長，'+st.n+w+'出發，歐賴',1.02]]);}
 // 車長通告開車：車門關妥、號誌已開通才喊；喊完才算收到出發號訊
 function dspGo(L){if(!L.rd||L.said)return;crTick();if(G.clock<L.t0+1.2||depRed(L.p))return;const st=STOPS[L.st];if(L.rd==='B'&&!(G.cr&&G.cr.i===L.st&&G.cr.s)){G.cr={k:G.k-1,i:L.st,s:0};crSay(G.cr,st);L.t0=G.clock+4.8;return;}
   L.said=true;L.at=G.clock+2.6;msg(st.n+'站　請開車，謝謝','車長無線電'+(dspNo()?'　'+dspNo():''),'#9be7a1',4);rdoSay([[(dspNo(1)?dspNo(1)+'，':'')+st.n+'站，請開車，謝謝',1.02]]);}

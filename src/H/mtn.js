@@ -27,7 +27,47 @@ const OF9=[3.1,4.6,4.9,7,10,14,19,25,32,40,52];
 function mtY(t,s,o){const m=t.mt;if(!m)return GY;for(const q of m.st)if(s>=q[0]&&s<=q[1]){const f=(s-q[0])/(q[1]-q[0]||1);if(q[7]){const a=q[7][2],b=q[7][3],O=i=>a[i]+(b[i]-a[i])*f;for(let i=0;i<a.length-1;i++){if(i==21&&O(22)-O(21)>.5)continue;if(o>=O(i)&&o<=O(i+1)&&O(i+1)>O(i)){const u=(o-O(i))/(O(i+1)-O(i)),y=i=>q[5][i]+(q[6][i]-q[5][i])*f;return y(i)+(y(i+1)-y(i))*u}}return null}const n=q[3]+(q[4]-q[3])*f,O=i=>i<11?-OF9[10-i]:n+OF9[i-11],y=i=>q[5][i]+(q[6][i]-q[5][i])*f;for(let i=0;i<21;i++)if(o>=O(i)&&o<=O(i+1)){const u=(o-O(i))/(O(i+1)-O(i)||1);return y(i)+(y(i+1)-y(i))*u}return null}return null}
 // 山坡植物：顏色照影片偏亮的黃綠
 function mveg(x,y,z,k,s,one){if(TDG&&TDG(x,z)<(k==4?4.2:5.4))return;const H=k==4?2.5+2.6*s:VH[k]*s,W=k==4?H*1.7:H*VR[k],cv=(one?.52:.82)+rnd()*(one?.2:.34),c=[cv*(.84+rnd()*.2),cv*1.02,cv*.88],a=rnd()*3.14;for(let t=0;t<(one?1:2);t++)card(x,y-(k==4?.5:H*.2),z,Math.cos(a+t*1.57),Math.sin(a+t*1.57),W,H,VK[k],...(rnd()<.5?[0,1]:[1,0]),c)}
-function*mtTile(t){const m=t.mt;if(!m)return;const[x0,z0,nx,nz]=m.g,C=25,H=(i,j)=>m.h[Math.max(0,Math.min(nz-1,j))*nx+Math.max(0,Math.min(nx-1,i))]/10;
+// 圖磚 219。16:43 小清水溪橋前兩股之間是草地，軌道外側逐漸降低。
+// 只修正露天斷面，避開隧道、橋段及另一股橋台。先修斷面再由 mtY 取草根高度。
+function approach217(t){
+  if(brOn||t.s[0]!==525600)return;
+  for(const [s,e,k,n,m,a,b,split] of t.mt.st){
+    if(!split||k!=='o'||s<526198||e>526228.5)continue;
+    for(const [heights,offsets,gap] of [[a,split[2],n],[b,split[3],m]]){
+      for(let i=0;i<offsets.length;i++){
+        const x=offsets[i];
+        // 相鄰股橋頭早兩公尺。重複取樣的中線頂點也要壓低，否則接縫會冒尖。
+        if(i>=22&&split[1]!=='o'){
+          if(split[1]==='b'&&x<=gap/2+.01)heights[i]=-2.2;
+          continue;
+        }
+        if(x>=-14&&x< -3){
+          heights[i]=Math.min(heights[i],GY+Math.max(0,-x-7)*.34);
+          continue;
+        }
+        if(x<3.1||x>gap-3.1)continue;
+        heights[i]=GY-.11*Math.max(0,Math.min(x,gap-x)-3.1);
+      }
+    }
+  }
+  // 網外雜木沿原山腳，採用既有灌木圖集。
+  for(let s=526201;s<526228;s+=2.15){
+    const o=-8.6-rand217(s)*2,[x,,z,q]=LF(t,s,o);
+    card(x,mtY(t,s,o)-.25,z,q.nx,q.nz,4,2.3+rand217(s+1)*1.3,'b1',0,1,[.76,.96,.64]);
+  }
+  for(let s=526200;s<526228;s+=.96)for(let x=-6.4;x<9;x+=1.35){
+    if(x>-3.65&&x<2.85)continue;
+    const u=s+rand217(s+x)*.72,d=x+rand217(s-x)*.6;
+    const [px,,pz,q]=LF(t,u,d),y=mtY(t,u,d);
+    if(y==null)continue;
+    const w=1.17,h=.37+rand217(u)*.42,uv=TUF(false,Math.floor(rand217(d)*4));
+    const a=Math.atan2(q.nz,q.nx)+rand217(u)-.5,dx=Math.cos(a)*w,dz=Math.sin(a)*w;
+    quad(bl('veg',px,pz),[px-dx,y-.14,pz-dz],[px+dx,y-.14,pz+dz],[px+dx,y+h,pz+dz],[px-dx,y+h,pz-dz],
+      [uv[0],uv[2],uv[1],uv[2],uv[1],uv[3],uv[0],uv[3]],null,[.68,1.08,.61],VN);
+  }
+}
+
+function*mtTile(t){const m=t.mt;if(!m)return;approach217(t);const[x0,z0,nx,nz]=m.g,C=25,H=(i,j)=>m.h[Math.max(0,Math.min(nz-1,j))*nx+Math.max(0,Math.min(nx-1,i))]/10;
  const VG=mob?.5:1;const mat={f:'cnp',F:'cnp',E:'cnp',g:'grass',o:'grass',r:'earth',b:'earth',v:'earth',p:'peb',w:'peb'},cl={f:[1,1,1],F:[1,1,1],E:[1,1,1],g:[.86,.96,.72],o:[.78,.92,.6],r:[.74,.71,.66],b:[.86,.81,.72],v:[.8,.76,.68],p:[.98,.97,.94],w:[.72,.72,.7]},us={f:18,F:18,E:18,g:9,o:9,r:12,b:12,v:12,p:7,w:7};
  const WH=m.w?(u,v)=>{const[g,n,,V]=m.w,a=u/g,b=v/g,i=Math.min(n-2,a|0),j=Math.min(m.w[2]-2,b|0),f=a-i,e=b-j,q=(x,y)=>V[y*n+x];return(q(i,j)*(1-f)+q(i+1,j)*f)*(1-e)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*e}:null,
  SC=d=>{const u=Math.max(0,Math.min(1,d/5)),v=Math.max(0,Math.min(1,(d-3)/14)),A=[.13,.3,.395],B=[.052,.2,.33],C=[.03,.145,.265];return[0,1,2].map(i=>(A[i]+(B[i]-A[i])*u)*(1-v)+C[i]*v)},
@@ -40,7 +80,7 @@ function*mtTile(t){const m=t.mt;if(!m)return;const[x0,z0,nx,nz]=m.g,C=25,H=(i,j)
   let va=0,vb=0;const kS=k;for(let j=0;j<M9;j++){if(Q7&&j==21)continue;const i=j,k=Q7&&j>21?Q7[1]:kS,ii=Q7?j%22:j,va0=va,vb0=vb;va+=Math.hypot(O(i+1,n0)-O(i,n0),Ya[i+1]-Ya[i]);vb+=Math.hypot(Ob(i+1)-Ob(i),Yb[i+1]-Yb[i]);const a0=O(i,n0),a1=O(i+1,n0),b0=Ob(i),b1=Ob(i+1),mid=ii==10;if(Q7&&a1-a0<.04&&b1-b0<.04)continue;if(mid&&k=='b'&&s0<418000)continue;const p=P(A,a0,Ya[i]),r=P(A,a1,Ya[i+1]),c=P(B,b1,Yb[i+1]),d=P(B,b0,Yb[i]);const in_=ii>=9&&ii<=11,wl=Math.abs(a1-a0)<.4,dh=Math.abs(Ya[i+1]-Ya[i])/(a1-a0||1),dw=Math.max(Math.abs(Ya[i+1]-Ya[i]),Math.abs(Yb[i+1]-Yb[i]));
    if(s0>523000&&in_&&Math.max(Math.abs(Ya[i]-Yb[i]),Math.abs(Ya[i+1]-Yb[i+1]))>1.6)continue;/* 隧道口：軌道這一格不該從地面斜到洞頂 */
    if(wl&&dw>.5&&k=='o'){const g=ii<10?1:-1,v=.8+.25*Math.sin(s0*.7),h=g>0?Ya[i]:Ya[i+1],h2=g>0?Yb[i]:Yb[i+1];const T=g>0?[p,d]:[r,c],u=s0/6,w=(s1-s0)/6,ba=[T[0][0],GY-.3,T[0][2]],bb=[T[1][0],GY-.3,T[1][2]];quad(bl('conc',p[0],p[2]),ba,bb,T[1],T[0],[u,0,u+w,0,u+w,(h2-GY)/6,u,(h-GY)/6],[A[3].nx*g,0,A[3].nz*g],brOn&&s0<579460?[.2*v,.2*v,.185*v]:s0>457000?[.56*v,.555*v,.53*v]:[.27*v,.265*v,.25*v]);const e=LF(t,(s0+s1)/2,(g>0?a0:a1)-g*.12);quad(bl('conc',p[0],p[2]),[T[0][0]+A[3].nx*g*.04,T[0][1],T[0][2]+A[3].nz*g*.04],[T[1][0]+A[3].nx*g*.04,T[1][1],T[1][2]+A[3].nz*g*.04],[T[1][0]-A[3].nx*g*.4,T[1][1],T[1][2]-A[3].nz*g*.4],[T[0][0]-A[3].nx*g*.4,T[0][1],T[0][2]-A[3].nz*g*.4],[0,0,1,0,1,.1,0,.1],[0,1,0],[.42,.41,.38]);continue}
-   const rv_=k=='b'&&(LI.rv||[]).some(r=>s0>=r[0]&&s0<r[1]),M_=in_&&k!='t'&&!(brOn&&ii!=10&&s0<579460)?'earth':rv_?(s0>599500?'grass':'peb'):dh>.18||k=='b'||k=='t'?'cnp':'grass',U=M_=='cnp'?18:M_=='grass'||M_=='peb'?7:9,col=M_=='earth'?[.62,.57,.52]:M_=='grass'?[.98,1.12,.76]:[1,1,1];quad(bl(M_,p[0],p[2]),p,r,c,d,[s0/U,va0/U,s0/U,va/U,s1/U,vb/U,s1/U,vb0/U],k=='t'&&!in_?(()=>{const e=(Ya[i+1]-Ya[i])/(a1-a0||1),g=(Yb[i]-Ya[i])/(s1-s0||1),l=Math.hypot(e,1,g);return[(-A[3].nx*e-A[3].dx*g)/l,1/l,(-A[3].nz*e-A[3].dz*g)/l]})():[0,1,0],col)}
+   const rv_=k=='b'&&(LI.rv||[]).some(r=>s0>=r[0]&&s0<r[1]),M_=!brOn&&s0>=526198&&s1<=526228.5&&k==='o'&&Q7&&((a0>=3.09&&a1<=n0-3.09)||(a0>=-7.1&&a1<0))?'grass':in_&&k!='t'&&!(brOn&&ii!=10&&s0<579460)?'earth':rv_?(s0>599500?'grass':'peb'):dh>.18||k=='b'||k=='t'?'cnp':'grass',U=M_=='cnp'?18:M_=='grass'||M_=='peb'?7:9,col=M_=='earth'?[.62,.57,.52]:M_=='grass'?[.98,1.12,.76]:[1,1,1];quad(bl(M_,p[0],p[2]),p,r,c,d,[s0/U,va0/U,s0/U,va/U,s1/U,vb/U,s1/U,vb0/U],k=='t'&&!in_?(()=>{const e=(Ya[i+1]-Ya[i])/(a1-a0||1),g=(Yb[i]-Ya[i])/(s1-s0||1),l=Math.hypot(e,1,g);return[(-A[3].nx*e-A[3].dx*g)/l,1/l,(-A[3].nz*e-A[3].dz*g)/l]})():[0,1,0],col)}
   if(pv&&Math.abs(pv[1]-s0)<.5&&!!pv[7]==!!Q7){const Yp=pv[6];for(let i=0;i<M9;i++){if(Q7&&i==21)continue;const ii=Q7?i%22:i,k=Q7&&i>21?Q7[1]:kS,pk=Q7&&i>21?pv[7][1]:pv[2],a=Math.max(Math.abs(Yp[i]-Ya[i]),Math.abs(Yp[i+1]-Ya[i+1]));if(a<.3)continue;const o0=O(i,n0),o1=O(i+1,n0),nr=Math.min(Math.abs(o0),Math.abs(o1-n0))<9;if(Q7&&o1-o0<.04)continue;const pt=(k=='t')!=(pk=='t'),lo=pt&&s0>579300&&s0<579460?(ii>=6&&ii<=11?6.2:-99):pt&&ii>=9&&ii<=11?8.4:-99;for(const f of[1,-1])quad(bl(nr&&!(pt&&s0>523000)&&(k=='b'||pk=='b')?'conc':'cnp',A[0],A[2]),P(A,o0,Math.max(lo,Yp[i])),P(A,o1,Math.max(lo,Yp[i+1])),P(A,o1,Math.max(lo,Ya[i+1])),P(A,o0,Math.max(lo,Ya[i])),[o0/12,Yp[i]/12,o1/12,Yp[i+1]/12,o1/12,Ya[i+1]/12,o0/12,Ya[i]/12],[A[3].dx*f,0,A[3].dz*f],nr&&!(pt&&s0>523000)&&(k=='b'||pk=='b')?[.45,.44,.41]:[.9,.92,.9])}}
   pv=q;if(++n%12==0)yield}
  for(const r of m.rd){

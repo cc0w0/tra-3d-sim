@@ -117,3 +117,20 @@ for(const k of ['S','N']){
     assert.ok(view.some(r=>r.kind==='blk'&&r.s===s&&r.o===o));
 }
 console.log('通過單面牌、洞口文字、雙向載入逆行號誌與支線排除檢查');
+
+// 線段的內插位置包含實際高度，不根據左、右支柱重新猜線偏移。
+const wire=read('signs.js');
+vm.runInContext(wire.slice(wire.indexOf('function wirePoint217'),wire.indexOf('function*catenary')),sandbox);
+const spans=[[[0,5,0],[.4,5.2,10],[0,6,0],[.4,6.1,10]],
+  [[4,5,0],[4,5.2,10],[4,6,0],[4,6.1,10]]];
+assert.deepEqual(sandbox.wirePoint217([4.18,5,5],spans).flatMap(v=>Array.from(v)).join(), '4,5.1,5,4,6.05,5');
+assert.equal(sandbox.wirePoint217([20,5,5],spans),null);
+vm.runInContext(read('fixtures217.js'),sandbox);
+sandbox.brOn=true;
+assert.equal([...sandbox.fixtures217({s:[559200,561600]})].length,0);
+const calls=[];
+sandbox.fixture217=(t,r)=>calls.push(r);
+sandbox.brOn=false;
+for(const _ of sandbox.fixtures217({s:[559680,559716]})){}
+assert.deepEqual(calls.map(r=>r.slice(2)),[['圓背','空'],['圓側','空']]);
+console.log('通過接觸線、承力線、南澳兩側號誌與支線排除檢查');

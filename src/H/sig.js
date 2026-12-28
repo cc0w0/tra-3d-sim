@@ -17,13 +17,14 @@ function own(){const e=[];for(const i of H.items)if(i.t=='sig'){let T=H.p2t(i.po
   for(const q of SIG.N){const n=q.own?q.n:LI.st[q.st]&&LI.st[q.st].n,b=NQ.find(b=>b[0]==n&&b[1]==q.kind);if(b){q.s=T_of('N',b[2]);q.o=b[3]}}SIG.N.sort((a,b)=>a.s-b.s);if(k=='S')for(const q of SIG.S){const n=LI.st[q.st]&&LI.st[q.st].n,b=OBS.find(b=>b[0]==n&&b[1]==q.kind&&b[2]>350000);if(b){q.s=b[2];q.o=b[3];if(window.R3DATA.observed.signals.includes(b))q.ty=b[4]}}SIG.S.sort((a,b)=>a.s-b.s)}
  if(brOn)brSig();SIDX.clear()}
 function signals(t){const seenP=new Set;for(const k of['S','N'])for(const s of SIG[k]){const S=S_of(k,s.s);if(S<t.s[0]||S>=t.s[1])continue;s.lamp=s.lamp2=s.go=s.rv=null;s.pre=[];if(s.kind!='blk'&&S>259800&&S<261600)continue;const q=swp(gat(k,s.s),k,s.s),H_=q.h,ug=H_<-5,b=Math.abs(H_)>.3?H_-.3:GY-.05,y=Math.atan2(-q.dx,-q.dz);
-  let o=s.o??(SW(S)>.8?2.9:ug?-2.35:-2.72);const X=o=>q.gx-t.o[0]+q.nx*o,Z=o=>q.gz-t.o[1]+q.nz*o,ty=ug?'mid':s.ty;if(t.s[1]>226000&&altNear(X(o),Z(o),t)<1.75)continue;
+  let o=s.o??(SW(S)>.8?2.9:ug?-2.35:-2.72);const X=o=>q.gx-t.o[0]+q.nx*o,Z=o=>q.gz-t.o[1]+q.nz*o,named=k==='S'&&!brOn&&observedLine.blockPairs.find(r=>r[0]===Math.round(S)),ty=ug?'mid':named?.[1]||s.ty;if(t.s[1]>226000&&altNear(X(o),Z(o),t)<1.75)continue;
   const measured=k==='S'&&!brOn&&S>=500600&&S<580134;
   const pair=measured&&window.R3DATA.observed.companions.find(r=>r[0]===Math.round(S));
   const shared=pair&&pair[4]==='共柱';
   const mk=(o,ty)=>{const x=X(o),z=Z(o),n=ty=='hi4'||ty=='dw4'?4:3,dk=[.075,.08,.085],P=[];if(ty==='dw'||ty==='dw4'){
     // 矮柱底座要露出道床。和仁、南澳四燈出發號誌另有一格。
-    const b=measured?-.18:Math.abs(H_)>.3?H_-.3:GY-.05,extra=n===4?.3:0;
+    const b=named?.46:measured?-.18:Math.abs(H_)>.3?H_-.3:GY-.05,extra=n===4?.3:0;
+    if(named)cylz('col',x,z,GY,b,.064,.064,dk,7);
     // 兩股中間的矮號誌旁箱貼近柱體，避開車輛界限。
     const boxOffset=measured&&Math.abs(o)<2.1?.3:.42;
     box('col',x,b,z,.32,.16,.3,y,dk);box('col',x,b+.14,z,.33,1+extra,.2,y,dk);const m=plane(FCE(n),.32,.98+extra,x-q.dx*.105,b+.65+extra/2,z-q.dz*.105,y);m.castShadow=false;for(let i=0;i<n;i++)P.push([x-q.dx*.17,b+.65+.3+extra-i*.3,z-q.dz*.17]);const f=o<0?1:-1;box('col',x+q.nx*boxOffset*f,b,z+q.nz*boxOffset*f,.05,.28,.05,y,dk);box('col',x+q.nx*boxOffset*f,b+.26,z+q.nz*boxOffset*f,.26,.24,.24,y,[.5,.36,.09]);box('col',x+q.nx*.5*f,b,z+q.nz*.5*f+q.dz*.5,.2,.2,.24,y,[.42,.42,.4])}
@@ -36,6 +37,16 @@ function signals(t){const seenP=new Set;for(const k of['S','N'])for(const s of S
   s.greenTop=measured&&window.R3DATA.observed.greenTop.includes(Math.round(S));
   if(pair){
     const [,off,style,red]=pair,[points]=mk(off,style);
+    if(named){
+      const height=style==='dw'?.17:1.48;
+      signTag217(t,S-.14,o,height,named[2]+'/'+named[3]);
+      signTag217(t,S-.14,off,height,named[2]+'/'+named[4]);
+    }
+    else if(s.kind==='blk'){
+      // 對側已辨認的編號。洞內白牌無法辨字，兩側都不補編號。
+      const label=observedLine.otherBlockNames.find(b=>b[0]===Math.round(S));
+      signTag217(t,S-.14,off,1.48,label?.[1]||'空');
+    }
     if(red!=null)s.rv=glow(...points[red],0xff2a1e,.7);
     if(shared){
       const x=X((o+off)/2),z=Z((o+off)/2),c=[.48,.47,.43];
@@ -57,7 +68,7 @@ function mkPre(t,s,q,o,c){const x=q.gx-t.o[0]+q.nx*o,z=q.gz-t.o[1]+q.nz*o,H_=q.h
  for(const e of[-.2,.2])bar('steel',[x+q.dx*.4+q.nx*e,b+.4,z+q.dz*.4+q.nz*e],[x+q.dx*.4+q.nx*e,H_+c+.5,z+q.dz*.4+q.nz*e],.028,[.45,.47,.48]);for(let l=0;l<Math.floor((c+.2)/.33);l++)bar('steel',[x+q.dx*.4+q.nx*.2,b+.6+l*.33,z+q.dz*.4+q.nz*.2],[x+q.dx*.4-q.nx*.2,b+.6+l*.33,z+q.dz*.4-q.nz*.2],.02,[.45,.47,.48]);
  const L=[[.5,.5],[.2,.5],[.8,.5],[.5,.18],[.5,.82],[.77,.24],[.23,.76]].map(([u,v])=>glow(x-q.dx*.1-q.nx*(u-.5)*-.84,H_+c+(.5-v)*.9,z-q.dz*.1-q.nz*(u-.5)*-.84,0xfff0c4,.3));s.pre.push([L,q])}
 const SC={G:0x20ff9a,Y:0xffb020,R:0xff2a1e,YY:0xffb020},SI={3:{Y:0,G:1,R:2,YY:0},4:{G:0,Y:1,R:2,YY:1}},PL={G:[0,3,4],Y:[0,5,6],YY:[0,5,6],R:[0,1,2]};
-function lampSet(o){for(const k of['S','N'])for(const s of SIG[k]){if(!s.lamp)continue;let a='G';if(s.own){if(o.sig)a=o.sig(s)||'G';if(st.s>s.s+3&&st.s-s.s<2400)a='R'}else if(st.ox>s.s&&st.ox-s.s<2400)a='R';s.a=a;const d=Math.abs(s.s-st.s),sc=s.own?Math.max(.42,Math.min(2.6,d*.0065)):.5,p=s.P[s.greenTop&&s.n4===3&&a!=='R'?(a==='G'?0:1):SI[s.n4][a]];s.lamp.position.set(...p);s.lamp.material.color.setHex(SC[a]);s.lamp.scale.setScalar(sc);s.lamp.visible=a!='YY'||performance.now()%1000<560;/* 進站拐股（12 號，45 km/h）：橙黃色閃光燈，運安會報告第 30 頁 */if(s.lamp2)s.lamp2.visible=false;if(s.rv)s.rv.scale.setScalar(sc*.85);
+function lampSet(o){updateDepartures217(o);for(const k of['S','N'])for(const s of SIG[k]){if(!s.lamp)continue;let a='G';if(s.own){if(o.sig)a=o.sig(s)||'G';if(st.s>s.s+3&&st.s-s.s<2400)a='R'}else if(st.ox>s.s&&st.ox-s.s<2400)a='R';s.a=a;const d=Math.abs(s.s-st.s),sc=s.own?Math.max(.42,Math.min(2.6,d*.0065)):.5,p=s.P[s.greenTop&&s.n4===3&&a!=='R'?(a==='G'?0:1):SI[s.n4][a]];s.lamp.position.set(...p);s.lamp.material.color.setHex(SC[a]);s.lamp.scale.setScalar(sc);s.lamp.visible=a!='YY'||performance.now()%1000<560;/* 進站拐股（12 號，45 km/h）：橙黃色閃光燈，運安會報告第 30 頁 */if(s.lamp2)s.lamp2.visible=false;if(s.rv)s.rv.scale.setScalar(sc*.85);
   if(s.go){s.go.visible=!!(s.own&&o.go&&o.go(s.gs));s.go.scale.setScalar(Math.max(.5,Math.min(2,Math.abs((s.gT||s.s)-st.s)*.008)))}
   for(const[L]of s.pre)L.forEach((m,i)=>m.visible=PL[a].includes(i))}}
 // ---------- 轉轍器（黑箱黃蓋）與旁邊的電纜盒 ----------

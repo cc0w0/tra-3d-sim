@@ -87,6 +87,8 @@ class Review:
                         self.numeric.append((batch+'-'+no,t,d,round(s),face,old or '—',status))
                     self.board(s,spec)
                     action += f'，橫距 {offset:+g}，'+(spec[2] if len(spec)>2 else '立桿')
+                if batch=='01' and no in ('22','23'):
+                    action='只畫上下兩面圓牌的背面，非開車燈'
                 self.add(group,label,t,f'約 {s:.0f} {mount}。{shape}。{word}（{note}）',old,status,action)
             if (set(chosen)|set(previous))-seen:
                 raise ValueError('缺少選用的牌號')
@@ -191,6 +193,8 @@ class Review:
                 status, use = position(s,x),s
             name = self.data['blockNames'].get(t,[])
             self.game['blocks'].append([use,o,*name])
+            if t in self.data['otherBlockNames']:
+                self.game.setdefault('otherBlockNames',[]).append([use,self.data['otherBlockNames'][t]])
             if t in self.data['greenTop']:
                 self.game['greenTop'].append(use)
             if t in self.data['companions']:
@@ -198,9 +202,18 @@ class Review:
             if name:
                 n += '，牌 ' + '／'.join(name)
             self.add('號誌','閉塞 左',t,f'約 {s} {n}',x,status,f'採 {use}，燈色隨遊戲')
-        for s,o in self.data['retainedBlocks']:
-            self.game['blocks'].append([s,o])
-            self.add('號誌','閉塞 左','—','未確認',s,OLD,'421 保留')
+        # 原 421 次閉塞已有運轉功能，依可辨識的成對號誌校正，不複製第二套主機。
+        self.corrections = {}
+        for t,old,ds,o,ty,km,main,other,sub in self.data['blockCorrections']:
+            s=round(self.axis.at(t))+ds
+            self.corrections[old]=s
+            self.game['blocks'].append([s,o,km,main])
+            self.game['companions'].append([s,other,ty,None])
+            self.game.setdefault('blockPairs',[]).append([s,ty,km,main,sub])
+            if t=='09:02.8':
+                self.game['greenTop'].append(s)
+            self.add('號誌','閉塞成對',t,f'約 {s}，{km}／{main}、{sub}',old,CHANGE,
+                     '校正兩側與外形，主機保留行車控制，副機未見亮燈')
         self.game['blocks'].sort()
         for n,k,t,x,spec,note in self.data['signals']:
             s = round(self.axis.at(t))
@@ -217,6 +230,50 @@ class Review:
                      CHANGE if status==NEW else status,'保留' if not spec else f'採 {use}，橫距 {spec[0]:+g}')
         for n,k,x in self.data['retainedSignals']:
             self.add('號誌',n+k,'—','正面或位置未確認',x,OLD,'保留，蘇澳新出發在批界外' if n=='蘇澳新' else '保留')
+
+    def signal_inventory(self):
+        # 每筆按影像時刻、來源行號與實體逐支記錄。主、副機只引用，不再立桿。
+        groups=json.loads((SRC/'M/signals217.json').read_text())
+        fixtures=self.game['fixtures']=[]
+        motors={s:o for _,_,s,o,_ in self.game['signals']}
+        motors.update((s,o) for s,o,*_ in self.game['blocks'])
+        motors[500694]=-3.1  # 花蓮既有逆行出發
+        paired={s:o for s,o,*_ in self.game['companions']}
+        paired[500694]=6.71  # 原主機旁由 sig.js 自動產生
+        rows=[]
+        for batch in self.axis.cfg['batches']:
+            for t,refs,objects in groups[batch]:
+                cam=self.axis.at(t)
+                for side,kind,value,*args in objects:
+                    label,advance,absolute=(args+['',0,None][len(args):])
+                    s=o=None
+                    if kind=='未確認':
+                        status,desc,old='未確認',value,'未配對'
+                    elif kind in ('主機','副機'):
+                        s=self.corrections.get(value,value)
+                        o=(motors if kind=='主機' else paired)[s]
+                        old=f'S{value} '+kind
+                        status='位置不對' if value in self.corrections else '有'
+                        if value in self.corrections and kind=='副機':
+                            old='原通用副機，無對應號誌牌'
+                        desc=label+'。'+('校正，' if value in self.corrections else '')+'主機按行車狀態顯示'
+                        if cam is not None and abs(cam-s)>12:
+                            desc+='，過鏡與柱位差距較大，精確位置未確認'
+                    else:
+                        s=absolute if absolute is not None else round(cam)+advance
+                        o=value
+                        if not 500600<=s<580134 or not -50<o<50:
+                            raise ValueError((batch,t,s,o))
+                        fixtures.append([s,o,kind,label])
+                        status='沒有'
+                        old='未見同一物件'
+                        if t=='36:02.3':
+                            status='被誤當成別的東西'
+                            old='先前比圖當作電車線桿，舊模型缺號誌'
+                        desc='補外觀，'+('小牌留白' if label=='空' else label or '無可辨牌字')+'。用途、所屬方向未確認'
+                    rows.append([batch,t,side,kind,old,status,s,o,desc,refs])
+        fixtures.sort()
+        return rows
 
     def scenery(self):
         cfg=json.loads((SRC/'M/scene217.json').read_text())
@@ -251,6 +308,7 @@ class Review:
         self.other_boards()
         self.structures()
         self.signals()
+        inventory=self.signal_inventory()
         self.scenery()
         self.game['boards'].sort()
         counts = Counter()
@@ -278,6 +336,23 @@ class Review:
                       '斜線表示上／下。三角、橘、紅的數字在下掛方牌，黑表示上圓牌沒有字。'
                       '只記牌面，不解釋適用車種。蘇澳新尾端 02-45、46 在下一批可能重複，勿重放。',
                       table(['編號','影片','側','約 S','採用','原牌及位置','結果'],self.numeric)])
+        totals=Counter(r[5] for r in inventory)
+        sections.extend(['## 號誌逐支複核（獨立統計，不重複加進總表）',
+                         '本表對照第五輪 DBG。主機與同組另一座、背面及側面各算一支，重複過鏡只列一次。'
+                         '行號沿用原始文字紀錄，里程表補列只用清楚字樣。S 與橫距為約值。主機與副機指遊戲繪製關係，不推定實際聯鎖。'
+                         '「被誤當成別的東西」指舊比圖誤判，遊戲也漏放。其餘無法辨識的候選列未確認。'
+                         '號誌附近另有電桿、平交道遮斷設備、轉轍牌等，不拿它們代替號誌。',
+                         '、'.join(f'{k} {totals[k]}' for k in ('有','沒有','位置不對','被誤當成別的東西','未確認')),
+                         table(['批','時間','側別','外觀或角色','原物件','結果','採用約 S','橫距','處理','來源行'],
+                               [['—' if item is None else item for item in row] for row in inventory])])
+        self.inventory=inventory
+        yard=json.loads((SRC/'M/yard217.json').read_text())
+        sections.extend(['## 開車燈（從號誌景物獨立）',
+            '依月台端部及所在股推定顯示方向。外股不明不點燈。11:47.4 的兩支上下圓牌只畫背面。',
+            table(['站','時刻','S','橫距','方向','股道'],[(n,t,s,o,'逆行' if k=='S' else '順行',lane)
+                  for n,st in yard.items() for t,s,o,k,lane in st.get('lamps',[])])])
+        if (WORK/'第七輪/站場比對.md').is_file():
+            sections.append('[逐站停車標、車序、開車燈與道岔比對](第七輪/站場比對.md)　[本機並排圖](第七輪/索引.html)')
         frames = []
         for batch in self.axis.cfg['batches']:
             for line in self.axis.lines(batch,'文字紀錄'):

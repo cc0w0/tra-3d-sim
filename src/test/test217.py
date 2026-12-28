@@ -104,7 +104,7 @@ class Conversion(unittest.TestCase):
 
     def test_signals(self):
         positions = {s for s,*_ in GAME['blocks']} | {s for _,_,s,*_ in GAME['signals']}
-        self.assertEqual(len(GAME['companions']),23)
+        self.assertEqual(len(GAME['companions']),26)
         for s,o,kind,lamp,*_ in GAME['companions']:
             self.assertIn(s,positions)
             self.assertIn(lamp,[None,0,1,2])
@@ -112,6 +112,22 @@ class Conversion(unittest.TestCase):
         self.assertIn(505284,GAME['greenTop'])
         self.assertEqual({n for n,_,_,_,ty in GAME['signals'] if ty=='dw4'}, {'和仁','南澳'})
         self.assertIn("北埔:'xxcSPNcx'",(SRC/'H/glue.js').read_text())
+
+    def test_fixtures(self):
+        records=GAME['fixtures']
+        self.assertEqual(len(records),96)
+        self.assertTrue(all(r[2]!="單燈" for r in records))
+        self.assertTrue(all(500608<=v[0]<580134 for v in records))
+        pairs=[r for r in records if 559680<=r[0]<=559715]
+        self.assertEqual(pairs,[[559705,-3.08,'圓背','空'],[559705,7.27,'圓側','空']])
+        for s,*_ in pairs:
+            self.assertFalse(any(r[0]==s for r in GAME['blocks']+GAME['companions']))
+            self.assertFalse(any(r[2]==s for r in GAME['signals']))
+        self.assertEqual(len(GAME['blocks']),14)
+        for s,ty,km,l,r in GAME['blockPairs']:
+            self.assertTrue(any(q[0]==s and q[2:]==[km,l] for q in GAME['blocks']))
+            self.assertTrue(any(q[0]==s and q[2:]==[ty,None] for q in GAME['companions']))
+        self.assertEqual(len(GAME['otherBlockNames']),2)
 
     def test_observations(self):
         self.assertEqual([len(d) for d in DATA['speed'].values()],[39,39])
@@ -155,7 +171,7 @@ class TrackOffsets(unittest.TestCase):
         n,d = self.paths['N']
         j = d.searchsorted(s)
         yield 0
-        for path in [n[j-600:j+600],*self.sidings(s//2400)]:
+        for path in [n[j-600:j+600],*self.sidings(int(s//2400))]:
             u = (path-center)@v
             for h in np.flatnonzero((u[:-1]*u[1:]<=0)&(u[1:]!=u[:-1])):
                 x = path[h]+(path[h+1]-path[h])*u[h]/(u[h]-u[h+1])
@@ -168,6 +184,27 @@ class TrackOffsets(unittest.TestCase):
         for s,o in entries:
             with self.subTest(s=s,o=o):
                 self.assertGreaterEqual(min(abs(q-o) for q in self.offsets(s)),2)
+
+    def test_yard_clearance(self):
+        yard=json.loads((SRC/'M/yard217.json').read_text())
+        for n,st in yard.items():
+            signs=[(s,o,.195) for _,s,o,*_ in st.get('lamps',[])]
+            signs.extend((s,o,.27) for _,o,_,_,s,*_ in st.get('stops',[]))
+            for _,o,label,_,*x in st.get('boards',[]):
+                signs.append((x[0] if x else st['first']-(int(label)-1)*20.3,o,.255))
+            for s,o,width in signs:
+                with self.subTest(station=n,s=s,o=o):
+                    for center in self.offsets(s):
+                        self.assertGreaterEqual(abs(o-center)-width,1.5)
+
+    def test_fixture_clearance(self):
+        for s,o,style,_ in GAME['fixtures']:
+            with self.subTest(s=s,o=o,style=style):
+                for track in self.offsets(s):
+                    self.assertGreaterEqual(abs(track-o),1.8)
+                    if style in ('圓背','圓側','五燈','高柱','五角背','八角背'):
+                        # 向軌道側短臂 53 cm 加上燈盤半寬。
+                        self.assertGreaterEqual(abs(track-o+.53*np.sign(o))-.4,1.5)
 
     def test_companions(self):
         # 新城與永樂兩股中心距略小於 4 m，改量實際外緣至兩側軌道。

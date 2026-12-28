@@ -8,7 +8,18 @@ function rand217(x){
 // 36:06 的兩面標誌與電車線支柱共桿。把最近的一組推估桿拆成左右單臂，
 // 各自對齊原有的牌位，後續懸臂、支柱與接觸線仍由 catenary 產生。
 function masts217(t){
-  if(brOn||t.s[0]!==559200)return;
+  if(brOn)return;
+  const first=window.R3DATA.first217;
+  if(first){
+    const [lo,hi]=t.s;
+    // 使用同一個 S 投影，不依賴相鄰圖磚的載入順序，也不改柱位。
+    if(first[lo]&&t.cat.length&&ptN(t,t.cat[0][0],t.cat[0][1])<lo)t.cat.shift();
+    if(first[hi]){
+      const [x,z,...rest]=first[hi],u=x-t.o[0],v=z-t.o[1];
+      if(ptN(t,u,v)<hi)t.cat.push([u,v,...rest]);
+    }
+  }
+  if(t.s[0]!==559200)return;
   const boards=observedLine.boards.filter(r=>r[3]==='南澳桿');
   const at=t.cat.findIndex(c=>Math.abs(ptN(t,c[0],c[1])-559820)<3);
   if(at<0||boards.length!==2)return;
@@ -67,6 +78,9 @@ function* edges217(t){
       }
       if(type==='網'||type==='牆網'){
         rail9(t,u,e,lateral,base,'fen3',type==='網'?(height||1.5):1.2,green);
+        if(a>526198&&a<526228){
+          for(let v=u;v<e;v+=.47)bar('col',at(v,base),at(v,base+height),.019,green);
+        }
         continue;
       }
       const c=type==='綠欄'?green:type==='鏽欄'||type==='牆欄'?rust:
@@ -145,6 +159,7 @@ function platform217(t){
 // 四層依次為近軌高草、灌木、次生林、坡面樹冠。避開道岔、月台、橋和號誌視線。
 function* verges217(t){
   const bands=observedLine.verges.filter(([a,b])=>a<t.s[1]&&b>t.s[0]);
+  const fixtures=observedLine.fixtures.filter(([s])=>s>=t.s[0]-1&&s<t.s[1]+8);
   const block=observedLine.boards.filter(([s])=>s>=t.s[0]-24&&s<t.s[1]+24);
   const gaps=[...LI.br,...LI.mt,...LI.st.map(st=>st.S)].filter(([a,b])=>a<t.s[1]&&b>t.s[0]);
   let calls=0;
@@ -156,6 +171,8 @@ function* verges217(t){
       for(const band of bands)if(x>=band[0]&&x<=band[1])level=Math.max(level,band[side<0?2:3]);
       if(!level)continue;
       if(side<0&&x>=platformStart217-12&&x<=platformStart217+8)continue; // 設備台與扶手
+      if(x>=526198&&x<526229)continue; // 橋前只留低草與網
+      if(fixtures.some(([s,o])=>o*side>0&&Math.abs(o)<9&&x>s-10&&x<s+1))continue;
       if(side>0&&x>=559805&&x<559826)continue; // 36:06.3～07 碎石空地
       const s=x+R(x+side),seed=Math.floor(x)*side;
       const near=block.some(([v,,o])=>o*side>0&&v>s-1&&v<s+15);
@@ -210,6 +227,9 @@ function ballast217(){
 function* finish217(t){
   if(brOn||t.s[1]<=500608||t.s[0]>=580134)return;
   yield*edges217(t);
+  yield*fixtures217(t);
+  yield*stationEquipment217(t);
+  pointBoards217(t);
   yield*verges217(t);
   clumps217(t);
   // 成批調整石碴與植被面頂點色，材質及貼圖仍與原場景共用。
