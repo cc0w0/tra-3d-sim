@@ -18,7 +18,7 @@ function own(){const e=[];for(const i of H.items)if(i.t=='sig'){let T=H.p2t(i.po
  if(brOn)brSig();SIDX.clear()}
 function signals(t){const seenP=new Set;for(const k of['S','N'])for(const s of SIG[k]){const S=S_of(k,s.s);if(S<t.s[0]||S>=t.s[1])continue;s.lamp=s.lamp2=s.go=s.rv=null;s.pre=[];if(s.kind!='blk'&&S>259800&&S<261600)continue;const q=swp(gat(k,s.s),k,s.s),H_=q.h,ug=H_<-5,b=Math.abs(H_)>.3?H_-.3:GY-.05,y=Math.atan2(-q.dx,-q.dz);
   let o=s.o??(SW(S)>.8?2.9:ug?-2.35:-2.72);const X=o=>q.gx-t.o[0]+q.nx*o,Z=o=>q.gz-t.o[1]+q.nz*o,named=k==='S'&&!brOn&&observedLine.blockPairs.find(r=>r[0]===Math.round(S)),ty=ug?'mid':named?.[1]||s.ty;if(t.s[1]>226000&&altNear(X(o),Z(o),t)<1.75)continue;
-  const measured=k==='S'&&!brOn&&S>=500600&&S<580134;
+  const north=k==='S'&&!brOn&&S>612900,OB_=window.R3DATA.observed,measured=k==='S'&&!brOn&&S>=500600&&S<580134||north,up_=north?(OB_.raise.find(r=>r[0]===Math.round(S))?.[1]||0):0;
   const pair=measured&&window.R3DATA.observed.companions.find(r=>r[0]===Math.round(S));
   const shared=pair&&pair[4]==='共柱';
   const mk=(o,ty)=>{const x=X(o),z=Z(o),n=ty=='hi4'||ty=='dw4'?4:3,dk=[.075,.08,.085],P=[];if(ty==='dw'||ty==='dw4'){
@@ -28,10 +28,10 @@ function signals(t){const seenP=new Set;for(const k of['S','N'])for(const s of S
     // 兩股中間的矮號誌旁箱貼近柱體，避開車輛界限。
     const boxOffset=measured&&Math.abs(o)<2.1?.3:.42;
     box('col',x,b,z,.32,.16,.3,y,dk);box('col',x,b+.14,z,.33,1+extra,.2,y,dk);const m=plane(FCE(n),.32,.98+extra,x-q.dx*.105,b+.65+extra/2,z-q.dz*.105,y);m.castShadow=false;for(let i=0;i<n;i++)P.push([x-q.dx*.17,b+.65+.3+extra-i*.3,z-q.dz*.17]);const f=o<0?1:-1;box('col',x+q.nx*boxOffset*f,b,z+q.nz*boxOffset*f,.05,.28,.05,y,dk);box('col',x+q.nx*boxOffset*f,b+.26,z+q.nz*boxOffset*f,.26,.24,.24,y,[.5,.36,.09]);box('col',x+q.nx*.5*f,b,z+q.nz*.5*f+q.dz*.5,.2,.2,.24,y,[.42,.42,.4])}
-   else{const c=ty=='hi4'?4.05:2.55,hh=ty=='hi4'?1.62:1.3,g=hh*.8/n;if(!shared){cylz('col',x+q.dx*.13,z+q.dz*.13,b,H_+c+hh*.42,.075,.06,dk,8);if(!ug)box('conc',x+q.dx*.13,b-.1,z+q.dz*.13,.55,.34,.55,y,[.42,.41,.39],2)}const m=plane(FCE(n,1),.64,hh,x,H_+c,z,y);m.castShadow=false;box('col',x+q.dx*.05,H_+c-hh*.4,z+q.dz*.05,.36,hh*.8,.09,y,dk);for(let i=0;i<n;i++)P.push([x-q.dx*.1,H_+c+hh*.4-g*(i+.5),z-q.dz*.1]);
+   else{const c=(ty=='hi4'?4.05:2.55)+up_,hh=ty=='hi4'?1.62:1.3,g=hh*.8/n;if(!shared){cylz('col',x+q.dx*.13,z+q.dz*.13,b,H_+c+hh*.42,.075,.06,dk,8);if(!ug)box('conc',x+q.dx*.13,b-.1,z+q.dz*.13,.55,.34,.55,y,[.42,.41,.39],2)}const m=plane(FCE(n,1),.64,hh,x,H_+c,z,y);m.castShadow=false;box('col',x+q.dx*.05,H_+c-hh*.4,z+q.dz*.05,.36,hh*.8,.09,y,dk);for(let i=0;i<n;i++)P.push([x-q.dx*.1,H_+c+hh*.4-g*(i+.5),z-q.dz*.1]);
     if(ty=='hi4'){for(const e of[-.17,.17])bar('steel',[x+q.dx*.36+q.nx*e,b+.4,z+q.dz*.36+q.nz*e],[x+q.dx*.36+q.nx*e,H_+c+.75,z+q.dz*.36+q.nz*e],.028,[.45,.47,.48]);for(let l=0;l<13;l++)bar('steel',[x+q.dx*.36+q.nx*.17,b+.6+l*.33,z+q.dz*.36+q.nz*.17],[x+q.dx*.36-q.nx*.17,b+.6+l*.33,z+q.dz*.36-q.nz*.17],.02,[.45,.47,.48]);box('col',x-q.dx*.02,H_+c-hh*.5-.62,z-q.dz*.02,.2,.55,.02,y,[.75,.75,.73])}}return[P,n]};
   s.dwl=null;if(k=='S'&&Math.abs(S-417655)<1.5){const[P]=mk(o+1.05,'dw');s.dwl=glow(...P[1],0x20ff9a,.55)}   // 玉里：高柱旁邊的矮號誌（使用者截圖）
-  [s.P,s.n4]=mk(o,ty);s.lamp=glow(...s.P[0],0x20ff9a,.8);if(s.n4==4){s.lamp2=glow(...s.P[3],0xffb020,.8);s.lamp2.visible=false}
+  [s.P,s.n4]=mk(o,north&&s.kind==='blk'?(OB_.low.includes(Math.round(S))?'dw':'mid'):ty);s.lamp=glow(...s.P[0],0x20ff9a,.8);if(s.n4==4){s.lamp2=glow(...s.P[3],0xffb020,.8);s.lamp2.visible=false}
   // 對向正線上同方向的反向運轉號誌：平常紅燈
   // 僅套用文字紀錄確認上燈為綠的機位。崇德進站仍是第二顆。
   s.greenTop=measured&&window.R3DATA.observed.greenTop.includes(Math.round(S));
@@ -42,19 +42,20 @@ function signals(t){const seenP=new Set;for(const k of['S','N'])for(const s of S
       signTag217(t,S-.14,o,height,named[2]+'/'+named[3]);
       signTag217(t,S-.14,off,height,named[2]+'/'+named[4]);
     }
-    else if(s.kind==='blk'){
+    else if(s.kind==='blk'&&!north){
       // 對側已辨認的編號。洞內白牌無法辨字，兩側都不補編號。
       const label=observedLine.otherBlockNames.find(b=>b[0]===Math.round(S));
       signTag217(t,S-.14,off,1.48,label?.[1]||'空');
     }
     if(red!=null)s.rv=glow(...points[red],0xff2a1e,.7);
+    if(north){const v=OB_.tag2.find(r=>r[0]===Math.round(S));if(v)signTag217(t,S-.14,off,style==='dw'?.12:1.48,v[1])}
     if(shared){
       const x=X((o+off)/2),z=Z((o+off)/2),c=[.48,.47,.43];
       box('conc',x,b,z,.44,2.45-b,.48,y,c);
       box('col',x,1.78,z,2.05,.19,.9,y,c);
       for(const u of [o,off])box('col',X(u),1.89,Z(u),.18,.45,.2,y,c);
     }
-  }else if(s.own&&!ug&&Math.abs(nOff(S))>2&&!SW(S)&&!(measured&&splS(S)&&mtT(S))){const no=k=='S'?nOff(S):Math.abs(nOff(S)),r0=no>4.3?Math.min(2.3,no/2):no+2.7,r=measured&&Math.abs(r0-o)<1?o+1.05:r0,xz=[X(r),Z(r)];if(!(t.O&&t.O(xz[0],xz[1],.3)&&no<=4.3)){const[P]=mk(r,'dw');s.rv=glow(...P[2],0xff2a1e,.7)}}
+  }else if(!north&&s.own&&!ug&&Math.abs(nOff(S))>2&&!SW(S)&&!(measured&&splS(S)&&mtT(S))){const no=k=='S'?nOff(S):Math.abs(nOff(S)),r0=no>4.3?Math.min(2.3,no/2):no+2.7,r=measured&&Math.abs(r0-o)<1?o+1.05:r0,xz=[X(r),Z(r)];if(!(t.O&&t.O(xz[0],xz[1],.3)&&no<=4.3)){const[P]=mk(r,'dw');s.rv=glow(...P[2],0xff2a1e,.7)}}
   // 開車燈：黑色圓筒單燈，從柱子或雨棚伸臂吊在月台側
   if(s.kind=='dep'&&S<252500&&!(window.R3NL&&window.R3NL(s.own?H.name&&H.name(s.gs):LI.st[s.st]&&LI.st[s.st].n))){const pl=s.own&&H.plat(s.gs),Tg=pl?Math.min(s.s-4,pl[1]-2.5):s.s-14,a=gat(k,Tg),side=s.own&&H.pside&&H.pside(s.gs)>0&&!(Math.abs(nOff(S_of(k,Tg)))>1&&Math.abs(nOff(S_of(k,Tg)))<5.6)?1:-1,oo=side*2.55,gx=a.gx-t.o[0]+a.nx*oo,gz=a.gz-t.o[1]+a.nz*oo,yy=a.h+PY+2.75,ya=Math.atan2(-a.dx,-a.dz),ex=side*.95,dk=[.06,.065,.07];bar('col',[gx,yy-.2,gz],[gx+a.nx*ex,yy-.2,gz+a.nz*ex],.06,dk);bar('col',[gx+a.nx*ex*.2,yy-.2,gz+a.nz*ex*.2],[gx+a.nx*ex,yy+.35,gz+a.nz*ex],.045,dk);if(a.h>-5)cylz('col',gx+a.nx*ex,gz+a.nz*ex,a.h+PY-.05,yy+.4,.055,.055,[.4,.42,.43],8);
    const n=12;for(let i=0;i<n;i++){const u=i/n*6.2832,v=(i+1)/n*6.2832,R=.19,p=(w,d)=>[gx+a.nx*Math.cos(w)*R-a.dx*d,yy+Math.sin(w)*R,gz+a.nz*Math.cos(w)*R-a.dz*d];quad(bl('col',gx,gz),p(u,.26),p(v,.26),p(v,-.1),p(u,-.1),[0,0,1,0,1,1,0,1],[a.nx*Math.cos(u),Math.sin(u),a.nz*Math.cos(u)],dk);quad(bl('col',gx,gz),p(u,.05),p(v,.05),[gx-a.dx*.05,yy,gz-a.dz*.05],[gx-a.dx*.05,yy,gz-a.dz*.05],[0,0,1,0,1,1,0,1],[-a.dx,0,-a.dz],[.03,.12,.1])}

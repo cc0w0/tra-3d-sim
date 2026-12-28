@@ -2,7 +2,7 @@
 const observedLine=window.R3DATA.observed;
 const diamondInk={
   預:['#dda52b','預'],切:['#bc1826','切'],復:['#157047','復'],藍復:['#1b384e','復'],
-  黃框:['#dda52b',''],紅框:['#bc1826',''],綠框:['#157047',''],剝落:['#b5b1a2',''],鳴:['#181a1c','鳴']
+  黃框:['#dda52b',''],紅框:['#bc1826',''],綠框:['#157047',''],剝落:['#b5b1a2',''],鳴:['#181a1c','鳴'],紅預:['#cf4f2c','預'],黑復:['#20231f','復']
 };
 
 // signs.js 的共用 plane 兩面都會印字。此處正面朝 S 減少方向，背面只畫灰板。
@@ -124,7 +124,7 @@ function observedBoard(t,h,[s,face,o,mount]){
       const [up,down]=face.split('/');
       if(up==='黑')circle(top,'','#393a3c');
       else circle(top,up==='空'?'':up,white,red);
-      circle(top-(low?.52:.66),down==='空'?'':down);
+      if(down==='黑')circle(top-(low?.52:.66),'','#393a3c');else circle(top-(low?.52:.66),down==='空'?'':down);
     }else if(face.endsWith('橫')){
       circle(top,'',lean?'#e3d5b6':face==='橫'?white:'#ec9f38',lean?'#902a1d':red,true);
     }else if(face.includes('三角')){
@@ -142,7 +142,7 @@ function observedBoard(t,h,[s,face,o,mount]){
     }else if(/^[紅橘綠]/.test(face)){
       circle(top,'',({紅:red,橘:'#e15e23',綠:'#127348'})[face[0]],white);
       if(face.length>1)rect(top-.53,.46,.32,face.slice(1).replace('空',''),face==='紅空'?'#454541':white);
-    }else circle(top,face==='白'?'':face);
+    }else if(face==='黑')circle(top,'','#393a3c');else circle(top,face==='白'?'':face);
   }
 }
 

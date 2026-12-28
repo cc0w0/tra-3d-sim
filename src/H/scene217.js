@@ -157,10 +157,10 @@ function platform217(t){
 }
 
 // 四層依次為近軌高草、灌木、次生林、坡面樹冠。避開道岔、月台、橋和號誌視線。
-function* verges217(t){
-  const bands=observedLine.verges.filter(([a,b])=>a<t.s[1]&&b>t.s[0]);
-  const fixtures=observedLine.fixtures.filter(([s])=>s>=t.s[0]-1&&s<t.s[1]+8);
-  const block=observedLine.boards.filter(([s])=>s>=t.s[0]-24&&s<t.s[1]+24);
+function* verges217(t,src=observedLine){
+  const bands=src.verges.filter(([a,b])=>a<t.s[1]&&b>t.s[0]);
+  const fixtures=src.fixtures.filter(([s])=>s>=t.s[0]-1&&s<t.s[1]+8);
+  const block=src.boards.filter(([s])=>s>=t.s[0]-24&&s<t.s[1]+24);
   const gaps=[...LI.br,...LI.mt,...LI.st.map(st=>st.S)].filter(([a,b])=>a<t.s[1]&&b>t.s[0]);
   let calls=0;
   const R=rand217;
@@ -225,6 +225,7 @@ function ballast217(){
 }
 
 function* finish217(t){
+  if(!brOn&&t.s[1]>612900){yield*bed217n(t);return}
   if(brOn||t.s[1]<=500608||t.s[0]>=580134)return;
   yield*edges217(t);
   yield*fixtures217(t);

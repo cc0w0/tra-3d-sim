@@ -7,7 +7,7 @@ src=src.replace("core=open('core.js').read();game=open('game.js').read()","core=
 src=src[:src.index("open('app.js','w').write(out)")]
 def ALT_NL():
     return 350975.49392068473  # alt.json 是第 14 批線長時算的；線往北延長後由 altInit 平移
-def GAME():return 'window.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','int8.js','led8.js','north.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
+def GAME():return 'window.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','int8.js','led8.js','north.js','n217.js','sta217n.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
 def r(t,x,y,c=1):
     assert t.count(x)>=1,('找不到',x[:90]);return t.replace(x,y) if c==0 else t.replace(x,y,c)
 def cut(t,a,b):
@@ -28,7 +28,7 @@ const jget=u=>location.protocol=='file:'?jtag(u):fetch(u.replace('.json','.js'))
     c=r(c,"polyTop('ballast',b,-.2,2.6,W1,true)","polyTop('ballast',b,-.2,2.6,brOn&&t.s[0]<580800?[.7,.63,.6]:t.s[0]>=283000?[1.07,.95,.84]:W1,true)");c=r(c,"?.8:.3,2.6,[.92,.92,.92]","?.8:.3,2.6,brOn&&t.s[0]<580800?[.64,.58,.55]:t.s[0]>=283000?[.98,.87,.77]:[.92,.92,.92]")
     c=r(c,"yield*catenary(t,S1,N1);","yield*catenary(t,S1,N1);yield*signBoards(t);CTX.tr=t.R.filter(q=>!q.g).map(q=>q.p);")
     c=r(c,"track(r.p,r.h,r.g,i%9+3);","track(r.q||r.p,r.q?r.qh:r.h,r.g,i%9+3);");c=r(c,"if(i%4==0)yield}","if(i%4==0)yield}yield*swDraw(t);",1)
-    c=r(c,"parkTrains(t);yield*flush()","parkTrains(t);yield*finish217(t);yield*flush()")
+    c=r(c,"parkTrains(t);yield*flush()","parkTrains(t);yield*finish217(t);yield*north217(t);yield*flush()")
     c=r(c,"yield*catenary(t,S1,N1);","cat16(t);catFix(t);masts217(t);yield*catenary(t,S1,N1);yield*streetLamps(t);yield*platLamps(t);")
     i=c.index("const S1=slice(");j=c.index(";",c.index("N1=slice(",i));c=c[:j+1]+"tnFix(t);ugFix25(t);cut18(t);ssFix(t);tsFix(t);btFix(t);pdFix(t);t.S1=S1;t.N1=N1;turnoutTrack217(t);swPrep(t);sane(t);t.H=t.H.filter(h=>!cutB(t,h));if(t.T&&t.T.length&&typeof t.T[0][0]=='number'){const D_=trackDist(t);t.T=t.T.filter(q=>D_(q[0],q[1])>3.6)}t.B=t.B.filter(b=>!cutB(t,b.p[0]));"+c[j+1:]
     c=r(c,"xs:[],sig:[]","xs:[],xsg:[],sig:[]");c=r(c,"t.g.traverse(o=>{","t.g.traverse(o=>{if(o.userData.tx){o.material.map.dispose();o.material.dispose()}")
@@ -108,7 +108,11 @@ def n217(s):
     return round(f['n'][i]+(u-i)*(f['n'][i+1]-f['n'][i]),2)
 shared217=[[n217(a),n217(b),names217['mt'].get(n,n)] for a,b,k,n,kind,*_ in l['mt']
            if 523000<a<580134 and kind in (18,22) and k=='bore']
-D=dict(yard=json.load(open(R3D+'/M/yard217.json')),first217=first217,tn=l['tn'],names217=names217,shared217=shared217,observed=json.load(open(R3D+'/H/ref/route217.json')),mt=l['mt'],br=l['br'],st=[dict(n=s['n'],S=s['S'],N=s['N']) for s in l['st']],SL=L_(l['S'])+(l['dc']['S'][-1] if 'dc' in l else 0),NL=L_(l['N'])+(l['dc']['N'][-1] if 'dc' in l else 0),xr=X2)
+# 頭城以北：217 次影片的號誌併進同一份觀測資料
+OB217=json.load(open(R3D+'/H/ref/route217.json'));N217=json.load(open(R3D+'/H/ref/north217.json'))
+for _k in('blocks','signals','greenTop'):OB217[_k]=OB217[_k]+N217[_k]
+OB217['companions']=OB217['companions']+[r[:4] for r in N217['companions']];OB217['tag2']=[[r[0],r[4]] for r in N217['companions'] if len(r)>4];OB217['low']=N217['low'];OB217['raise']=N217['raise_']
+D=dict(yard=json.load(open(R3D+'/M/yard217.json')),first217=first217,tn=l['tn'],names217=names217,shared217=shared217,observed=OB217,n217={k:N217[k] for k in('boards','plates','fixtures','edges','verges')},mt=l['mt'],br=l['br'],st=[dict(n=s['n'],S=s['S'],N=s['N']) for s in l['st']],SL=L_(l['S'])+(l['dc']['S'][-1] if 'dc' in l else 0),NL=L_(l['N'])+(l['dc']['N'][-1] if 'dc' in l else 0),xr=X2)
 # ---- 3. 原版模擬器 ----
 h=open((R3D+'/tra_sim.html'),encoding='utf8').read()
 if os.environ.get('DBG'):h=h.replace('<head>','<head><link rel="icon" href="data:,">',1)
@@ -130,7 +134,7 @@ h=h.replace(_a,"singleAt(zz))continue;const Z9=/^southlink/.test(CUR.id)?(/~r$/.
 _a="add(zz,{t:'sig',x:-2.5,k:'blk',p:zz,";assert h.count(_a)==1
 h=h.replace(_a,"add(Z9,{t:'sig',x:-2.5,k:'blk',p:Z9,so:Z9==60891?5:Z9==39548?-5:null,")
 # 臺東線：閉塞號誌只放影片看到的（逆行：山里隧道內左綠燈；順行：從背面看到的 4 座）
-h=r(h,"SIGP.push(s.pos+45,s.pos-650);add(s.pos+45,{t:'sig',x:-2.3,k:'dep',st:k,p:s.pos+45,","const dP=r3Sg15(s,'dep')??s.pos+45,hP=r3Sg15(s,'home')??s.pos-650;const nS=!(isTt(CUR.base)||isTt(CUR.id))||!/^(瑞和|林榮新光|豐田|平和)$/.test(s.n);if(nS)SIGP.push(dP,hP);if(nS)add(dP,{t:'sig',x:-2.3,k:'dep',st:k,p:dP,")
+h=r(h,"SIGP.push(s.pos+45,s.pos-650);add(s.pos+45,{t:'sig',x:-2.3,k:'dep',st:k,p:s.pos+45,","const dP=r3Sg15(s,'dep')??s.pos+45,hP=r3Sg15(s,'home')??s.pos-650;const nS=!(isTt(CUR.base)||isTt(CUR.id))||!/^(瑞和|林榮新光|豐田|平和|外澳|大溪|石城|牡丹|暖暖|百福|五堵|汐科|浮洲)$/.test(s.n);if(nS)SIGP.push(dP,hP);if(nS)add(dP,{t:'sig',x:-2.3,k:'dep',st:k,p:dP,")
 h=r(h,"add(s.pos-650,{t:'sig',x:-2.5,k:'home',st:k,p:s.pos-650});","if(nS)add(hP,{t:'sig',x:-2.5,k:'home',st:k,p:hP});")
 _a="  SIGP.sort((a,b)=>a-b);";assert h.count(_a)==1
 h=h.replace(_a,"  r3Blk15(add);\n"+_a)
