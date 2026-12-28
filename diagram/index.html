@@ -111,7 +111,7 @@ const T0=0,T1=27*3600;
 const probe=document.createElement('span');probe.hidden=true;document.body.append(probe);
 function colours(){for(const n of['bg','ink','sub','grid','grid2','side','c0','c1','c2','c3','c4','c5','now']){probe.style.color='var(--'+n+')';C[n]=getComputedStyle(probe).color}draw()}
 const PAD=16;
-function clamp(){const r=rng(),h=r[2]-r[1],ph=H-TOP,pw=W-L;v.sy=Math.max((ph-2*PAD)/h,Math.min(v.sy,60));v.sx=Math.max(pw/(T1-T0),Math.min(v.sx,.6));v.u=Math.max(-PAD/v.sy,Math.min(v.u,h+(PAD-ph)/v.sy));v.t=Math.max(T0,Math.min(v.t,T1-pw/v.sx))}
+function clamp(){const r=rng(),h=r[2]-r[1],ph=H-TOP,pw=W-L;v.sy=Math.max((ph-2*PAD)/h,Math.min(v.sy,60));v.sx=Math.max(pw/(T1-T0),Math.min(v.sx,.6));const sd=$('side'),vph=(sd&&!sd.hidden&&W<760?sd.offsetTop:H)-TOP;v.u=Math.max(-PAD/v.sy,Math.min(v.u,h+(PAD-Math.min(ph,vph))/v.sy));v.t=Math.max(T0,Math.min(v.t,T1-pw/v.sx))}
 function draw(){if(!dirty)dirty=requestAnimationFrame(()=>{dirty=0;paint()})}
 function path(q){g.beginPath();let on=0;for(const s of q.s){if(on)g.lineTo(X(s[1]),Y(s[3]));else g.moveTo(X(s[1]),Y(s[3]));if(s[2]!==s[1])g.lineTo(X(s[2]),Y(s[3]));on=1}}
 const shown=t=>!offK.has(t.k);
