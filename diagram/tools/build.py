@@ -5,11 +5,19 @@
   python3 diagram/tools/build.py --raw 資料夾     # 用本機已下載的 YYYYMMDD.json 測試
 只用 Python 標準函式庫。"""
 import json, re, os, sys, time, heapq, bisect, collections, datetime, urllib.request
+import hashlib
+import shutil
+import tempfile
+from html.parser import HTMLParser
+from http.client import HTTPException
+from urllib.parse import urljoin, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), 'data')
 LIST_URL = 'https://ods.railway.gov.tw/tra-ods-web/ods/download/dataResource/railway_schedule/JSON/list'
-BASE = 'https://ods.railway.gov.tw'
+MIRROR = 'https://ods.trc.com.tw'
+LIST_URLS = (LIST_URL, urljoin(MIRROR, urlsplit(LIST_URL).path))
+HOSTS = {urlsplit(v).hostname for v in LIST_URLS}
 DAYS_AHEAD = 7
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 
@@ -29,7 +37,11 @@ def kname(c):
     return NAMES.get(c) or PREFIX.get(c[:3], '其他')
 
 def sec(x):
+    if not isinstance(x, str):
+        raise ValueError('缺少時刻')
     h, m, s = map(int, x.split(':'))
+    if (h, m, s) != (24, 0, 0) and not (0 <= h < 24 and 0 <= m < 60 and 0 <= s < 60):
+        raise ValueError(f'時刻超出範圍：{x}')
     return h * 3600 + m * 60 + s
 
 # ---------- 路網：車站在哪條軸、第幾公里 ----------
@@ -257,8 +269,13 @@ def events(TT):
                         ty = y[1] if kk == kl else y[2]
                         sn = name[(ax, round(kk, 3))]
                         for P_ in pres.get((ax, round(kk, 3)), []):
-                            if P_[4] == x[3] and P_[2] and P_[1] > P_[0] and P_[0] - y[4] <= ty <= P_[1] + y[4]:
-                                E.append(['待避', sn, x[3], hms(P_[0]), hms(P_[1]), y[3], hms(ty), 0, y[4], ts(ax, sn), '', int(round(t)), kk, ax])
+                            if P_[4] == x[3] and P_[2] and P_[1] > P_[0] and P_[0] <= ty <= P_[1]:
+                                # 待避標記必須同時落在本站的停車線和另一車的通過線上。
+                                # 推算交點落在站外時，保留實際的站間追越交點。
+                                key = (sn, ax, frozenset((x[3], y[3])))
+                                if key not in seen:
+                                    seen.add(key)
+                                    E.append(['待避', sn, x[3], hms(P_[0]), hms(P_[1]), y[3], hms(ty), 0, y[4], ts(ax, sn), '', int(round(ty)), kk, ax])
                                 done = True
                                 break
                         if done:
@@ -269,32 +286,136 @@ def events(TT):
     return E
 
 # ---------- 下載 ----------
-def get(url, tries=4):
+class FileList(HTMLParser):
+    """臺鐵下載頁的連結。支援相對網址、單引號、換行和檔名外的 span。"""
+    def __init__(self, page):
+        super().__init__()
+        self.page = page
+        self.found = {}
+        self.href = ''
+        self.label = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            self.href = dict(attrs).get('href') or ''
+            self.label = []
+
+    def handle_data(self, value):
+        if self.href:
+            self.label.append(value)
+
+    def handle_endtag(self, tag):
+        if tag != 'a' or not self.href:
+            return
+        target = urlsplit(urljoin(self.page, self.href))
+        self.href = ''
+        if target.scheme != 'https' or target.hostname not in HOSTS:
+            return
+        match = re.search(r'(?<!\d)(\d{8})\.json\b', ''.join(self.label), re.I)
+        if match and '/download/' in target.path:
+            self.found[match[1]] = target.geturl()
+
+
+def parse_listing(page, content):
+    parser = FileList(page)
+    parser.feed(content.decode('utf-8-sig', 'replace'))
+    parser.close()
+    if not parser.found:
+        raise ValueError(f'下載清單沒有日期檔名（取得 {len(content)} 位元組）')
+    return parser.found
+
+
+def download(urls, parse, tries=4):
+    # 200 也可能是暫時的說明頁或錯誤頁。解析亦列入重試，兩個臺鐵官方站交替使用。
     for k in range(tries):
+        url = urls[k % len(urls)]
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (tra-diagram updater)'})
-            return urllib.request.urlopen(req, timeout=120).read()
-        except Exception as e:
-            print('下載失敗，重試', k + 1, url, e, file=sys.stderr)
-            time.sleep(10 * (k + 1))
-    raise RuntimeError('下載不到 ' + url)
+            with urllib.request.urlopen(req, timeout=30) as response:
+                return parse(url, response.read())
+        except (OSError, HTTPException, ValueError, KeyError, TypeError) as exc:
+            print(f'第 {k+1} 次讀取 {urlsplit(url).hostname} 失敗，{exc}', file=sys.stderr)
+            if k+1 == tries:
+                raise RuntimeError('無法取得完整的臺鐵時刻資料，保留原有資料') from exc
+            time.sleep(3 * (k+1))
 
-def remote_files():
-    h = get(LIST_URL).decode('utf-8', 'replace')
-    found = {}
-    for href, d in re.findall(r'href="([^"]*exceptionDataResource/[0-9a-fA-F]+)"[^>]*>\s*(\d{8})\.json', h):
-        found[d] = href if href.startswith('http') else BASE + href
-    if not found:
-        raise RuntimeError('清單頁格式變了，找不到 YYYYMMDD.json')
-    return found
 
-def dump(obj, path):
-    s = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
-    old = open(path, encoding='utf-8').read() if os.path.exists(path) else None
-    if old != s:
-        open(path, 'w', encoding='utf-8').write(s)
-        return True
-    return False
+def remote_files(required=()):
+    def read(page, body):
+        files = parse_listing(page, body)
+        if not all(day in files for day in required):
+            raise ValueError('清單缺少未來七天的時刻檔')
+        return files
+    return download(LIST_URLS, read)
+
+
+def write_batch(pending):
+    """先寫妥所有內容，最後更換日期清單。替換失敗便復原前面換過的檔案。"""
+    staging = tempfile.mkdtemp(prefix='.timetable-', dir=DATA)
+    changed = []
+    keep_backup = False
+    try:
+        for name, text in pending.items():
+            path = os.path.join(DATA, name)
+            backup = None
+            if os.path.exists(path):
+                with open(path, encoding='utf-8') as handle:
+                    if handle.read() == text:
+                        continue
+                backup = os.path.join(staging, name + '.old')
+                shutil.copy2(path, backup)
+            tmp = os.path.join(staging, name)
+            with open(tmp, 'w', encoding='utf-8') as handle:
+                handle.write(text)
+                handle.flush()
+                os.fsync(handle.fileno())
+            changed.append((tmp, path, backup))
+        try:
+            for tmp, path, _ in changed:
+                os.replace(tmp, path)
+        except BaseException:
+            # 以暫存檔是否仍在判斷替換已完成，涵蓋兩次替換之間的鍵盤中斷。
+            keep_backup = True
+            for tmp, path, backup in reversed(changed):
+                if os.path.exists(tmp):
+                    continue
+                if backup is None:
+                    os.replace(path, tmp)
+                else:
+                    os.replace(backup, path)
+            keep_backup = False
+            raise
+    finally:
+        if keep_backup:
+            print('復原未完成，原始檔保留於', staging, file=sys.stderr)
+        else:
+            shutil.rmtree(staging)
+
+
+def serialize(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+
+
+def validate_day(data, d, previous):
+    raw = json.loads(data.decode('utf-8-sig'))
+    trains = raw['TrainInfos']
+    if not isinstance(trains, list):
+        raise ValueError(f'{d} 的 TrainInfos 格式錯誤')
+    # 同一份全臺資料平常約 900 班。與同日或前一批相較，少三成就保留完整的舊檔。
+    counts = {q['d']: q['n'] for q in previous.get('days', [])}
+    reference = counts.get(d) or (sum(counts.values())/len(counts) if counts else 0)
+    minimum = max(100, reference*.7)
+    if len(trains) < minimum:
+        raise ValueError(f'{d} 只收到 {len(trains)} 班，前一批約 {reference:.0f} 班')
+    rows = convert(raw)
+    if (len(rows) != len(trains) or
+            any(not isinstance(r[0], str) or not r[0].strip() or '@' in r[0] for r in rows) or
+            len({r[0] for r in rows}) != len(rows)):
+        raise ValueError(f'{d} 有空白或重複車次')
+    if any(len(r[5]) < 2 for r in rows) or sum(bool(r[6]) for r in rows) < minimum:
+        raise ValueError(f'{d} 車次缺少可用停站或路線')
+    return rows
+
 
 NEXT_UNTIL = 8 * 3600  # 隔天清晨這個時間以前出發的車，也接在當天圖的右邊（24:00 以後）
 
@@ -311,6 +432,12 @@ def main():
     args = sys.argv[1:]
     today = datetime.datetime.now(TZ).date()
     want = [(today + datetime.timedelta(days=i)).strftime('%Y%m%d') for i in range(DAYS_AHEAD)]
+    index = os.path.join(DATA, 'days.json')
+    if os.path.exists(index):
+        with open(index, encoding='utf-8') as handle:
+            previous = json.load(handle)
+    else:
+        previous = {}
     if '--raw' in args:
         src = args[args.index('--raw') + 1]
         avail = sorted(f[:8] for f in os.listdir(src) if re.fullmatch(r'\d{8}\.json', f))
@@ -318,54 +445,69 @@ def main():
             want = args[args.index('--dates') + 1].split(',')
         else:
             want = [d for d in want if d in avail] or avail[:DAYS_AHEAD]
-        has = lambda d: d in avail
-        load = lambda d: open(os.path.join(src, d + '.json'), 'rb').read()
+            if len(want) < len(previous.get('days', [])):
+                raise ValueError('原檔日期少於現有資料，保留原有清單。只測部分日期時請指定 --dates')
+        if not want or any(d not in avail for d in want):
+            raise ValueError('找不到指定日期的時刻檔')
+        def load(d):
+            with open(os.path.join(src, d + '.json'), 'rb') as handle:
+                return validate_day(handle.read(), d, previous)
     else:
-        files = remote_files()
-        want = [d for d in want if d in files]
-        if not want:
-            raise RuntimeError('臺鐵網站上沒有今天以後的時刻檔')
-        has = lambda d: d in files
-        load = lambda d: get(files[d])
-    # 各天自己的車（不含跨日接上的）
-    own = {}
-    for d in want:
-        own[d] = convert(json.loads(load(d).decode('utf-8-sig')))
+        files = remote_files(want)
+        avail = files.keys()
+        def load(d):
+            url = files[d]
+            alternate = next(host for host in HOSTS if host != urlsplit(url).hostname)
+            urls = [url, urlsplit(url)._replace(netloc=alternate).geturl()]
+            return download(urls, lambda _, data: validate_day(data, d, previous))
+    # 所有日期（含供跨日顯示的相鄰兩天）全部通過後才開始替換。
+    own = {d: load(d) for d in want}
     nxt = day_after(want[-1])
-    if has(nxt):
-        own[nxt] = convert(json.loads(load(nxt).decode('utf-8-sig')))
+    if nxt in avail:
+        own[nxt] = load(nxt)
     prv = day_after(want[0], -1)
     old = os.path.join(DATA, 't%s.json' % prv)
-    if has(prv):
-        own[prv] = convert(json.loads(load(prv).decode('utf-8-sig')))
-    elif os.path.exists(old):  # 臺鐵網站只留今天以後，前一天用上次存的
-        own[prv] = [q for q in json.load(open(old, encoding='utf-8')) if '@' not in q[0]]
+    if prv in avail:
+        own[prv] = load(prv)
+    elif os.path.exists(old):
+        with open(old, encoding='utf-8') as handle:
+            own[prv] = [q for q in json.load(handle) if '@' not in q[0]]
+    pending = {}
     days = []
+    digest = hashlib.sha256()
     for d in want:
-        TT = list(own[d])
-        n_own = len(TT)
+        tt = list(own[d])
+        n_own = len(tt)
         for q in own.get(day_after(d), []):
             if q[5][0][2] < NEXT_UNTIL:
-                TT.append(shift(q, 86400, '@+1'))
+                tt.append(shift(q, 86400, '@+1'))
         for q in own.get(day_after(d, -1), []):
-            if q[5][-1][1] > 86400:
-                TT.append(shift(q, -86400, '@-1'))
-        E = [e for e in events(TT) if e[11] >= 0]
-        dump(TT, os.path.join(DATA, 't%s.json' % d))
-        dump(E, os.path.join(DATA, 'e%s.json' % d))
-        days.append({'d': d, 'n': n_own, 'e': len(E)})
-        print(d, '列車', n_own, '（含跨日接上的', len(TT), '）交會待避追越', len(E))
-    keep = {'stations.json', 'track.json', 'days.json', 't%s.json' % prv} | {p + x['d'] + '.json' for x in days for p in 'te'}
-    for f in os.listdir(DATA):
-        if re.fullmatch(r'[te]\d{8}\.json', f) and f not in keep:
-            os.remove(os.path.join(DATA, f))
-    info = {'days': days, 'source': '臺鐵每日時刻表（政府資料開放平臺 data.gov.tw/dataset/6138）', 'v': 2}
-    oldi = json.load(open(os.path.join(DATA, 'days.json'), encoding='utf-8')) if os.path.exists(os.path.join(DATA, 'days.json')) else {}
-    if any(oldi.get(k) != v for k, v in info.items()) or 'updated' not in oldi:
-        info['updated'] = datetime.datetime.now(TZ).strftime('%Y-%m-%d %H:%M')
+            # 終點恰好 00:00 到站，或跨午夜仍在停站，都要接到新日。
+            if q[5][-1][2] >= 86400:
+                tt.append(shift(q, -86400, '@-1'))
+        events_today = [e for e in events(tt) if e[11] >= 0]
+        for kind, rows in [('t', tt), ('e', events_today)]:
+            name = f'{kind}{d}.json'
+            pending[name] = serialize(rows)
+            digest.update(name.encode())
+            digest.update(pending[name].encode())
+        days.append({'d': d, 'n': n_own, 'e': len(events_today)})
+        print(d, '列車', n_own, '含跨日', len(tt), '交會待避追越', len(events_today))
+    info = {'days': days, 'source': '臺鐵每日時刻表（政府資料開放平臺 data.gov.tw/dataset/6138）',
+            'v': 2, 'revision': digest.hexdigest()[:20]}
+    if any(previous.get(k) != v for k, v in info.items()) or 'updated' not in previous:
+        info['updated'] = datetime.datetime.now(TZ).strftime('%Y-%m-%d %H:%M:%S')
     else:
-        info['updated'] = oldi['updated']
-    dump(info, os.path.join(DATA, 'days.json'))
+        info['updated'] = previous['updated']
+    pending[os.path.basename(index)] = serialize(info)
+    write_batch(pending)
+    # 線上更新保留前一天供跨日使用。本機指定檔案時不清除其他日期。
+    if '--raw' not in args:
+        keep = set(pending) | {f't{prv}.json', f'e{prv}.json'}
+        for name in os.listdir(DATA):
+            if re.fullmatch(r'[te]\d{8}\.json', name) and name not in keep:
+                os.remove(os.path.join(DATA, name))
+
 
 if __name__ == '__main__':
     main()
