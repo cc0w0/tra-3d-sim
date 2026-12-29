@@ -69,10 +69,47 @@ function*qidu217(t){const a=672402,b=672567;if(b>=t.s[0]&&a<t.s[1]){const l=-13,
    for(const[s,f]of[[a,-1],[b,1]]){const u=f<0?s-.3:s,v=u+.3,r=R(s);lbox(t,'col',u,v,l,r,6,8.2,[.3,.46,.6]);lbox(t,'col',u,v,l,r,8.2,13.4,[.66,.69,.71]);for(let o=l+2;o<r-2;o+=4)lbox(t,'col',u-.03,v+.03,o,o+2.6,9.4,11.4,[.16,.2,.23])}
    for(let s=a+3;s<b;s+=9)for(const c of t.can){let best=null,bd=9;for(const p of c.c){const m=(p[4]+p[5])/2,x=p[0]+p[2]*m,z=p[1]+p[3]*m,S=ptN(t,x,z),d=Math.abs(S-s);if(d<bd){bd=d;best=[x,z,p]}}if(best&&bd<3)box('conc',best[0],PY,best[1],.95,5.1,.95,Math.atan2(-best[2][3],best[2][2]),ti)}yield}
   const u=671436,v=671736;if(v>=t.s[0]&&u<t.s[1]){const O=s=>nOff(s)+13;for(let s=Math.max(u,t.s[0]);s<Math.min(v,t.s[1])-.1;s+=12){const e=Math.min(v,t.s[1],s+12),o=O(s);lbox(t,'corr',s,e,o,o+26,GY,GY+9,[.5,.52,.52],3);lbox(t,'corr',s,e,o-.4,o+26.4,GY+9,GY+9.5,[.4,.42,.43],3);lbox(t,'col',s+1,e-1,o-.05,o,GY+1,GY+3.4,[.32,.34,.35]);lbox(t,'col',s+1,e-1,o-.05,o,GY+5.6,GY+7.6,[.24,.29,.32]);lbox(t,'col',s,s+.35,o-.12,o,GY,GY+9,[.4,.42,.42]);yield}}}
-// 板橋—樹林：左邊緊鄰的高鐵高架，水泥牆＋上面的護網；705430 斜跨到右邊
-function*hsr217(t){const a=703900,b=705430;if(b<t.s[0]||a>=t.s[1])return;for(let s=Math.max(a,t.s[0]);s<Math.min(b,t.s[1])-.1;s+=12){const e=Math.min(b,t.s[1],s+12),f=(s-a)/(b-a),H=1.6+7.2*Math.min(1,f*1.15),g=H>5.4,o=-4.7-(g?1.4:0),v=.9+.15*rand217(s);
-  lbox(t,'conc',s,e,o-11,o,g?H-2.1:-4.5,H,[.3*v,.295*v,.275*v]);lbox(t,'conc',s,e,o-.25,o,H,H+1.1,[.33*v,.325*v,.3*v]);for(const y of[1.7,2.3])bar('col',PT_(t,s,o-.1,H+y),PT_(t,e,o-.1,H+y),.06,[.45,.47,.47]);for(let x=s;x<e;x+=3)bar('col',PT_(t,x,o-.1,H+1.1),PT_(t,x,o-.1,H+2.4),.07,[.45,.47,.47]);
-  if(g&&Math.floor(s/12)%3===0)lbox(t,'conc',s,s+2.2,o-7.5,o-3.5,-1,H-2.1,[.36,.355,.33]);yield}}
+// 板橋—樹林的高鐵：線形是圖資兩股高鐵的中心（M/hsr25.py 產生 ref/hsr25.json：[x, z, 軌面高, 台鐵里程, 橫距]），高度照 217 次影片量
+// 浮洲前後是緊鄰的水泥牆加護網，過大漢溪變成高架（深色胸牆、淺色箱梁、大方柱、門形架），705500 從台鐵頭頂斜跨到右邊離開。橋墩間距 35 公尺為推估
+const HSR25=(window.R3HSR||[]).map((p,i,A)=>{const a=A[Math.max(0,i-1)],b=A[Math.min(A.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[p[0],p[1],p[2],p[3],p[4],-(b[1]-a[1])/l,(b[0]-a[0])/l]});
+// 高架底下和橋面範圍內，圖資撒的樹、草、小房子、停的車拿掉
+function hsFix(t){if(t.hs9||t.s[1]<=703600||t.s[0]>706300)return;t.hs9=1;const O=t.o,Q=HSR25.filter(p=>p[3]>t.s[0]-300&&p[3]<t.s[1]+300),on=(x,z)=>{for(const p of Q)if((p[0]-O[0]-x)**2+(p[1]-O[1]-z)**2<81)return true;return false},F=k=>{if(t[k])t[k]=t[k].filter(q=>typeof q[0]!=='number'||!on(q[0],q[1]))};for(const k of['T','BU','H','car'])F(k);if(t.fields)t.fields=t.fields.filter(f=>!on(f[1],f[2]))}
+const hsNear=(t,x,z)=>{if(t.s[1]<=703600||t.s[0]>706300)return false;const u=x+t.o[0],v=z+t.o[1];for(const p of HSR25)if((p[0]-u)**2+(p[1]-v)**2<81)return true;return false};
+function hsTD(t,f){return !f||t.s[1]<=703600||t.s[0]>706300?f:(x,z)=>hsNear(t,x,z)?0:f(x,z)}
+function*hsr217(t){const n=HSR25.length;if(n<2||t.s[1]<=HSR25[0][3]||t.s[0]>706300)return;const TD=trackDist(t),W=5.75;let k=0;
+  for(let i=0;i<n-1;i++){const A=HSR25[i],B=HSR25[i+1];if(A[3]<t.s[0]||A[3]>=t.s[1]||Math.abs(A[4])>700)continue;
+    const P=(p,o,y)=>[p[0]-t.o[0]+p[5]*o,y,p[1]-t.o[1]+p[6]*o],m=bl('conc',P(A,0,0)[0],P(A,0,0)[2]),v=.94+.12*rand217(i*12.7),K=(c,f=1)=>c.map(x=>x*v*f),N=[A[5],0,A[6]],M=[-A[5],0,-A[6]],
+      fc=(o,a0,a1,b0,b1,h,c)=>quad(m,P(A,o,a0),P(B,o,b0),P(B,o,b1),P(A,o,a1),[0,0,3,0,3,(a1-a0)/4,0,(a1-a0)/4],h,c),fl=(o,u,a,b,h,c)=>quad(m,P(A,o,a),P(A,u,a),P(B,u,b),P(B,o,b),[0,0,2,0,2,3,0,3],h,c),
+      h=A[2],g=B[2],wall=h<4.1,deep=A[3]<704345,dk=[.34,.335,.315],li=[.74,.725,.69],near=Math.abs(A[4])<60;
+    // 橋面、胸牆
+    fl(-W+.3,W-.3,h-.25,g-.25,[0,1,0],K([.42,.415,.4]));
+    for(const d of[-1,1]){const o=W*d,u=(W-.3)*d,out=d>0?N:M,inn=d>0?M:N;fc(o,deep?-6:h-(wall?1.1:1.9),h+1.2,deep?-6:g-(wall?1.1:1.9),g+1.2,out,K(dk,wall?.92:1));if(wall&&!deep){const w=(W-.8)*d;fc(w,-6,h-1.1,-6,g-1.1,out,K(li,.62));fl(Math.min(o,w),Math.max(o,w),h-1.1,g-1.1,[0,-1,0],K(li,.5))}fc(u,h-.25,h+1.2,g-.25,g+1.2,inn,K(dk,1.1));fl(Math.min(o,u),Math.max(o,u),h+1.2,g+1.2,[0,1,0],K(dk,1.15));
+      if(!wall){fl(Math.min(o,4.95*d),Math.max(o,4.95*d),h-1.9,g-1.9,[0,-1,0],K(li,.5));quad(m,P(A,4.95*d,h-1.9),P(B,4.95*d,g-1.9),P(B,4.6*d,g-4.7),P(A,4.6*d,h-4.7),[0,0,3,0,3,.8,0,.8],out,K(li))}}
+    if(!wall)fl(-4.6,4.6,h-4.7,g-4.7,[0,-1,0],K(li,.42));
+    // 擋土牆接高架的端面
+    if(!wall&&i&&HSR25[i-1][2]<4.1)quad(m,P(A,-4.95,-6),P(A,4.95,-6),P(A,4.95,h-1),P(A,-4.95,h-1),[0,0,3,0,3,1.5,0,1.5],[A[6],0,-A[5]],K(li,.5));
+    if(!wall&&i&&HSR25[i-1][2]<4.1)for(const d of[-1,1])for(const r of[1,-1])quad(m,P(A,4.9*d,h-2),P(A,W*d,h-2),P(A,W*d,h-.9),P(A,4.9*d,h-.9),[0,0,1,0,1,.3,0,.3],[A[6]*r,0,-A[5]*r],K(dk));
+    // 鋼軌；每股吊架線、接觸線，兩側桿頂各兩條饋線
+    if(Math.abs(A[4])<250){const wr=(o,y,w=.03)=>bar('col',P(A,o,h+y),P(B,o,g+y),w,[.13,.13,.13]);for(const c of[-2.4,2.4]){if(near)for(const r of[-.72,.72])bar('col',P(A,c+r,h+.02),P(B,c+r,g+.02),.07,[.45,.43,.42]);wr(c,5.3);wr(c,6.5);wr(c*2.3,7.9);wr(c*2.25,7.1);bar('col',P(A,c,h+5.3),P(A,c,h+6.5),.018,[.13,.13,.13])}}
+    // 貼著台鐵的那一側：護網
+    if(wall&&A[3]<704640){const c=[.5,.52,.51],o=(W-.12)*(A[4]<0?1:-1),f=(z,u,y)=>{const q=z[0];return[P(A,o,0)[0]+(P(B,o,0)[0]-P(A,o,0)[0])*u,h+(g-h)*u+y,P(A,o,0)[2]+(P(B,o,0)[2]-P(A,o,0)[2])*u]};for(let q=0;q<5;q++)bar('col',f(A,q/5,1.2),f(A,q/5,2.7),.09,c);bar('col',f(A,0,2.7),f(A,1,2.7),.07,c);for(const y of[1.45,1.7,1.95,2.2,2.45])bar('col',f(A,0,y),f(A,1,y),.022,c)}
+    // 胸牆底下掛的三條管線（2:32:55～2:33:04）
+    if(A[3]>704430&&A[3]<704715){const c=[.56,.55,.51],y0=wall?-1.4:-2.2;for(let q=0;q<3;q++)bar('col',P(A,W-.42,h+y0-q*.17),P(B,W-.42,g+y0-q*.17),.1,c);for(let q=0;q<4;q++){const u=q/4,X=P(A,W-.4,0),Y=P(B,W-.4,0),z=h+(g-h)*u;bar('col',[X[0]+(Y[0]-X[0])*u,z+y0+.3,X[2]+(Y[2]-X[2])*u],[X[0]+(Y[0]-X[0])*u,z+y0-.55,X[2]+(Y[2]-X[2])*u],.12,[.26,.25,.23])}}
+    // 電桿約 48 公尺一座：引道與 704.7 是桁架門形架，浮洲前後是兩側單桿加懸臂，704.8 以後是細門形架
+    if(i%4===1&&Math.abs(A[4])<400){const c=[.6,.63,.64],e=[.33,.35,.36],Z=A[3],ty=Z<704150||Z>704680&&Z<704740?2:Z<704780?1:0,R=ty===2?.2:.13;
+      for(const d of[-1,1]){const p=P(A,5.1*d,0),X=(o,y)=>P(A,o*d,h+y);cylz('col',p[0],p[2],h-.2,h+(ty===1?8.3:7.6),R,R*.9,c,8);
+        if(Math.abs(A[4])<120){bar('col',X(5,6.75),X(2.2,6.6),.06,e);bar('col',X(5,5.35),X(2.3,6.55),.06,e);bar('col',X(3.9,5.75),X(1.6,5.6),.05,e);for(const[a,b]of[[[4.95,6.75],[4.45,6.72]],[[4.95,5.37],[4.5,5.57]]])bar('col',X(...a),X(...b),.15,[.2,.2,.19])}}
+      if(ty===2){for(const y of[7.0,7.6])bar('col',P(A,-5.1,h+y),P(A,5.1,h+y),.11,c);for(let q=0;q<14;q++){const a=-5.1+10.2*q/14,b=a+10.2/14;bar('col',P(A,a,h+(q%2?7.6:7.0)),P(A,b,h+(q%2?7.0:7.6)),.05,c)}}else if(!ty)bar('col',P(A,-5.1,h+7.5),P(A,5.1,h+7.5),.17,c)}
+    // 橋墩：大方柱加帽梁，會壓到台鐵軌道的不放
+    if(!wall&&i%3===0){const p=P(A,0,0),yw=Math.atan2(-A[6],A[5]);let ok=true;for(let a=-4;a<=4&&ok;a+=1)for(let b=-1.6;b<=1.6;b+=1.6){const q=P(A,a,0);if(TD(q[0]-A[6]*b,q[2]+A[5]*b)<3.4){ok=false;break}}
+      if(ok){box('conc',p[0],h-6,p[2],8,1.35,2.9,yw,K(li,.8),0,false);box('conc',p[0],-11,p[2],6,h+5.1,2.5,yw,K(li,.8))}}
+    if(++k%8===7)yield}
+  // 跨越台鐵處的門形橋墩：兩柱立在台鐵兩側，橫梁架在兩股上方（2:33:39，尺寸由畫面換算，誤差約 1 公尺）
+  if(705507>=t.s[0]&&705507<t.s[1]){const c=[.5,.49,.465],a=705505.5,b=705508.7,r=nOff(705507)+2.7;lbox(t,'conc',a,b,-9.4,-6.1,-8,6.1,c);lbox(t,'conc',a,b,r,r+3.4,-8,6.1,c);lbox(t,'conc',a,b,-9.4,r+3.4,6.1,8.85,c)}}
+// 浮洲—樹林過大漢溪：逆行、順行各走一座橋面，中間是矮水泥緣石加檯面，三橫桿欄杆立在檯面上（217 次 2:32:59～2:33:27，橫距用軌距換算）
+function*br704(t){const a=704490,b=705318;if(b<=t.s[0]||a>=t.s[1])return;const c=[.27,.257,.237],r=[.6,.61,.6];for(let s=Math.max(a,t.s[0]);s<Math.min(b,t.s[1])-.1;s+=12){const e=Math.min(b,t.s[1],s+12),v=.93+.14*rand217(s),K=c.map(x=>x*v),w=Math.min(nOff(s),nOff(e))-2.45;
+  lbox(t,'conc',s,e,2.4,w,-.6,.5,K);if(s>704560)lbox(t,'conc',s,e,-4,-2.4,-.6,.5,K);const o=Math.min(4.7,w-.25);for(const y of[.85,1.2,1.55])bar('col',PT_(t,s,o,y),PT_(t,e,o,y),.055,r);for(let x=s;x<e;x+=2.4)bar('col',PT_(t,x,o,.5),PT_(t,x,o,1.58),.07,r);
+  if(s>704560)for(const y of[.05,.17,.29])bar('col',PT_(t,s,-2.34,y),PT_(t,e,-2.34,y),.06,[.6,.6,.57]);yield}}
 // 月台地面：八堵磚紅、汐止磚橘，其他站是灰色水泥
 function floor217(t){for(const c of t.can){const n=LI.st[c.st]?.n,k={八堵:[.42,.24,.17],汐止:[.5,.32,.2]}[n]||(LI.st[c.st]?.S[0]>617000?[.37,.36,.335]:null);if(!k||c.h<-5)continue;const a=c.c;for(let i=0;i<a.length-1;i++){const p=a[i],q=a[i+1],P=(r,o)=>[r[0]+r[2]*o,PY+.018,r[1]+r[3]*o];quad(bl('conc',p[0],p[1]),P(p,p[4]+.95),P(p,p[5]-.95),P(q,q[5]-.95),P(q,q[4]+.95),[0,0,1.5,0,1.5,1.2,0,1.2],[0,1,0],k)}}}
 // 地下五站月台（217 次 2:03～2:31）：方柱、平頂、沿月台邊的燈帶。萬華是米色磚加兩道褐色橫紋
@@ -83,7 +120,7 @@ function*ugsta217(t){for(const c of t.can25||[]){const n=LI.st[c.st].n,U=US217[n
    Q('lamp',P(p,p[4]+.95,PY+.016),P(p,p[5]-.95,PY+.016),P(q,q[5]-.95,PY+.016),P(q,q[4]+.95,PY+.016),[0,1,0],U.f);
    if(i%2===0){const x=P(p,m,0),y=Math.atan2(-p[3],p[2]),w=Math.min(1.1,W*.32);box('lamp',x[0],PY,x[2],w,H-PY,1.05,y,U.p);if(U.b)for(const z of[.75,1.55])box('lamp',x[0],PY+z,x[2],w+.03,.32,1.08,y,U.b);if(i%8===4)nbPut(n,...((v,u)=>[(v[0]+u[0])/2,(v[2]+u[2])/2])(P(p,m,0),P(q,(q[4]+q[5])/2,0)),0,p[2],p[3])}
    if(i%8===7)yield}yield}}
-function*places217n(t,h){const{I}=h;yield*hsr217(t);floor217(t);yield*ugsta217(t);
+function*places217n(t,h){const{I}=h;yield*hsr217(t);yield*br704(t);floor217(t);yield*ugsta217(t);
   for(const K of FB217)yield*foot217(t,K);yield*shed217(t);yield*box217n(t);yield*qidu217(t);
   gate217(t,659861,'斜');gate217(t,660819,'斜');gate217(t,706149,[.5,.52,.52]);
   // 624703 墨綠弧形鋼柵棚，兩側水泥基座

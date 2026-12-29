@@ -78,7 +78,7 @@ function*edge217n(t){for(const[a,b,sd,ty,h0,h1,c,up,far]of N217.edges){const A=M
     if(i%6===5)yield}
   yield}}
 // 橋上已經照影片放了欄杆或隔音牆的地方，不再畫通用護欄
-const near217=(s,g)=>g<0&&s>703880&&s<705440||N217.edges.some(e=>e[2]===(g<0?'L':'R')&&s>=e[0]-3&&s<=e[1]+3);
+const near217=(s,g)=>g<0&&s>703880&&s<705440||g>0&&s>705490&&s<705545||N217.edges.some(e=>e[2]===(g<0?'L':'R')&&s>=e[0]-3&&s<=e[1]+3);
 function rail217n(t,a,b,p,g){for(let u=a;u<b-.05;u+=8){const e=Math.min(b,u+8);if(!near217((u+e)/2,g)){const c=[.5,.51,.5];for(const y of[.35,.75,1.1])bar('col',PT_(t,u,p,y),PT_(t,e,p,y),.05,c);for(let v=u;v<e;v+=2){const z=LF(t,v,p);box('col',z[0],-.2,z[2],.07,1.34,.07,YAW(z[3]),c)}}}}
 const onBr217=s=>(LI.br||[]).some(r=>s>=r[0]&&s<=r[1]);
 // 道碴與軌枕：影片裡是深褐帶鏽色（跟花蓮—蘇澳新同一套調色）

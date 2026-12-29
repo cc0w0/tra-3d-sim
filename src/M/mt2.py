@@ -266,10 +266,12 @@ def farN(fn,X0,X1,Z0,Z1,st):
     y=np.where(isE&sea&(d<1520),-b-2.5,y)
     y=np.round(y).astype(int)
     json.dump(dict(x0=X0,z0=Z0,st=st,nx=len(gx),nz=len(gz),h=y.tolist(),s=''.join('1' if v else '0' for v in sea)),open(fn,'w'),separators=(',',':'));print(fn,y.max(),len(y))
-def far2():farN('t/far2.json',13500,45000,102000,127000,150);farN('t/far3.json',45000,90000,42000,126000,200)
+def far3():farN('t/far3.json',45000,156000,-203100,126000,300)
+def far2():farN('t/far2.json',13500,45000,102000,127000,150);far3()
 if __name__=='__main__':
     import os
-    if not os.environ.get("NOFAR"):far2()
+    # 指定圖磚時只重鋪那些塊，不能用早期南迴的小範圍蓋掉全線遠山。
+    if not sys.argv[1:] and not os.environ.get("NOFAR"):far2()
     import multiprocessing as mp
     with mp.get_context('fork').Pool(int(os.environ.get('JOBS',2))) as p:
         for r in p.imap_unordered(make,[int(v) for v in sys.argv[1:]]):print(r,flush=True)

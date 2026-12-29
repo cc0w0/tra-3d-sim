@@ -21,8 +21,9 @@ function wirePoint217(target,spans,limit=1.2){
 }
 
 function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw],spans){
-  const dir=Math.sign(to-o),grey=[.61,.65,.67],zinc=[.36,.4,.42],brown=[.15,.10,.076];
-  const tube=(a,b,w=.036,c=grey)=>bar('col',a,b,w,c);
+  // 蘇澳新以北（217 次影片全線抽樣 39 處）：管子深灰、比花蓮那段粗，礙子是深灰傘裙
+  const no=q0>580134,dir=Math.sign(to-o),grey=no?[.25,.27,.28]:[.61,.65,.67],zinc=no?[.2,.22,.23]:[.36,.4,.42],brown=no?[.13,.125,.12]:[.15,.10,.076];
+  const tube=(a,b,w=.036,c=grey)=>bar('col',a,b,no?w*1.45:w,c);
   const xy=(x,h)=>P(x,hc+h);
   const centre=xy(to,0),hit=wirePoint217(centre,spans,Math.abs(to)>100?2.5:1.2);
   // 無電車線的側線不加懸臂，也不就近拉到另一股。
@@ -39,7 +40,7 @@ function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw],spans){
     tube(p(.17),p(.68),.078,brown);
     for(let i=0;i<(mob?4:6);i++){
       const u=.21+i*(mob?.132:.082);
-      tube(p(u),p(u+.035),.145,i%2?brown:[.21,.15,.11]);
+      tube(p(u),p(u+.035),no?.115:.145,i%2?brown:no?[.24,.235,.225]:[.21,.15,.11]);
     }
     tube(p(.68),p(.76),.069,zinc);
   }
@@ -76,7 +77,7 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
  const arms=[],spans=[];
  for(let ci=0;ci<t.cat.length;ci++){const[cx,cz,nx,nz,H,g]=t.cat[ci],yaw=Math.atan2(-nz,nx),P=(o,y,e=0)=>[cx+nx*o-nz*e,y+H,cz+nz*o+nx*e],bs_=Math.abs(H)>.3?H-.3:GY-.1;const q0=ptN(t,cx,cz),hc=wh(q0),steel=Math.abs(H)>.3;
   const sp9=q0>523000&&splS(q0)?nOff(q0):0;const tn9=!sp9&&q0>258000&&(mtT(q0)||TR17.some(r=>q0>r[0]&&q0<r[1]));if(H<-5&&TNU(q0))continue;if(H<-5.5||tn9||(q0>181752&&q0<182052)||(q0>211246&&q0<211514)||(q0>226476&&q0<226574)){for(const of of g)for(const o of of){bar('steel',P(o+.9,6.3),P(o+.9,hc+.35),.08,pipe);bar('col',P(o+.85,hc+.45),P(o+.4,hc+.4),.13,ins);bar('steel',P(o+.4,hc+.4),P(o-.1,hc+.1),.04,pipe)}continue}
-  const lat=(brOn&&q0>576840&&q0<576960)||(q0>171580&&q0<171710)||(q0>179530&&q0<179700),top=hc+2.05,mast=(o,own)=>{if(Math.abs(H)<.3||q0>199000)for(const x of[...g.flat(),0,nOff(q0)])if(Math.abs(o-x)<2.05)o=x+(o<x?-2.2:2.2);const p=P(o,0);if(steel&&q0>199000)pole(p[0],p[2],bs_,top+H,.22,.18,[.62,.62,.6]);else if(steel)box('steel',p[0],H<-1.2?hc-.3+H:bs_,p[2],H<-1.2?.4:.25,top+H-(H<-1.2?hc-.3+H:bs_),.25,yaw,gal);else{{const v=.82+((ci*37+(o<0?5:0))%11)*.035,lt=q0>179700&&q0<182200||q0>199000,cc=!brOn&&q0>580134?[.47*v,.45*v,.4*v]:!brOn&&q0>=500608&&q0<580134?[.78*v,.76*v,.69*v]:brOn&&q0<580300?[.3*v,.265*v,.24*v]:q0>410900&&q0<411510||q0>413540&&q0<416350?[.5*v,.53*v,.52*v]:q0>350400?[1.15*v,1.15*v,1.13*v]:q0>252300?[.6*v,.61*v,.61*v]:lt?[.5*v,.49*v,.465*v]:[cc0[0]*v,cc0[1]*v,cc0[2]*v];if(lat){const W=.2,Y0=bs_,Y1=top+H+.15,c=[.2,.225,.225];for(const e of[-1,1])for(const f of[-1,1])bar('steel',P(o+e*W,Y0-H,f*W),P(o+e*W*.9,Y1-H,f*W*.9),.075,c);const m=11;for(let i=0;i<m;i++){const a=Y0+(Y1-Y0)*i/m-H,b=Y0+(Y1-Y0)*(i+1)/m-H,u=i%2?1:-1;for(const f of[-1,1]){bar('steel',P(o-u*W,a,f*W),P(o+u*W,b,f*W),.04,c);bar('steel',P(o+f*W,a,-u*W),P(o+f*W,b,u*W),.04,c)}}}else{pole(p[0],p[2],bs_,top+H,lt?.225:.19,lt?.19:.155,cc);if(!brOn&&(q0>=500608&&q0<580134||q0>580134)){
+  const lat=(brOn&&q0>576840&&q0<576960)||(q0>171580&&q0<171710)||(q0>179530&&q0<179700),top=hc+2.05,mast=(o,own)=>{if(Math.abs(H)<.3||q0>199000)for(const x of[...g.flat(),0,nOff(q0)])if(Math.abs(o-x)<2.05)o=x+(o<x?-2.2:2.2);const p=P(o,0);if(steel&&q0>199000)pole(p[0],p[2],bs_,top+H,.22,.18,[.62,.62,.6]);else if(steel)box('steel',p[0],H<-1.2?hc-.3+H:bs_,p[2],H<-1.2?.4:.25,top+H-(H<-1.2?hc-.3+H:bs_),.25,yaw,gal);else{{const v=.82+((ci*37+(o<0?5:0))%11)*.035,lt=q0>179700&&q0<182200||q0>199000,cc=!brOn&&q0>580134?[.37*v,.35*v,.31*v]:!brOn&&q0>=500608&&q0<580134?[.78*v,.76*v,.69*v]:brOn&&q0<580300?[.3*v,.265*v,.24*v]:q0>410900&&q0<411510||q0>413540&&q0<416350?[.5*v,.53*v,.52*v]:q0>350400?[1.15*v,1.15*v,1.13*v]:q0>252300?[.6*v,.61*v,.61*v]:lt?[.5*v,.49*v,.465*v]:[cc0[0]*v,cc0[1]*v,cc0[2]*v];if(lat){const W=.2,Y0=bs_,Y1=top+H+.15,c=[.2,.225,.225];for(const e of[-1,1])for(const f of[-1,1])bar('steel',P(o+e*W,Y0-H,f*W),P(o+e*W*.9,Y1-H,f*W*.9),.075,c);const m=11;for(let i=0;i<m;i++){const a=Y0+(Y1-Y0)*i/m-H,b=Y0+(Y1-Y0)*(i+1)/m-H,u=i%2?1:-1;for(const f of[-1,1]){bar('steel',P(o-u*W,a,f*W),P(o+u*W,b,f*W),.04,c);bar('steel',P(o+f*W,a,-u*W),P(o+f*W,b,u*W),.04,c)}}}else{pole(p[0],p[2],bs_,top+H,lt?.225:.19,lt?.19:.155,cc);if(!brOn&&(q0>=500608&&q0<580134||q0>580134)){
     const color=[.35,.34,.31];
     pole(p[0],p[2],bs_-.04,bs_+.49,.31,.29,color,6);
     if(Math.abs(o)<8)for(const yy of (mob?[hc+1.3]:[hc+.36,hc+1.3]))pole(p[0],p[2],yy,yy+.07,.224,.224,[.29,.28,.26],6);
@@ -118,7 +119,7 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
    cantilever217(t,arms[i],spans);
    if(i%12===11)yield;
  }
- for(const k of[-1,1])for(let i=0;i<t.cat.length-1;i++){const a=t.cat[i],b=t.cat[i+1],w=Math.abs(a[4])>.3?2.35:2.75,f=c=>{for(const of of c[5])if(of.some(o=>Math.abs(o)<.01))return c[4]<-5.5?null:k<0?of[0]-w:of[of.length-1]+w;return null},hv=j=>SD_[j]&&SD_[j][k<0?0:1],oa=hv(i)&&f(a),ob=hv(i+1)&&f(b);if(oa==null||ob==null||!oa||!ob)continue;const hw=wh(ptN(t,a[0],a[1]));for(const[dy,dx]of[[1.8,.28],[.95,.24]])for(let q=0;q<4;q++){const y=t=>hw+dy+a[4]+(b[4]-a[4])*t-1.9*t*(1-t),p=t=>[a[0]+a[2]*(oa+k*dx)+(b[0]+b[2]*(ob+k*dx)-a[0]-a[2]*(oa+k*dx))*t,y(t),a[1]+a[3]*(oa+k*dx)+(b[1]+b[3]*(ob+k*dx)-a[1]-a[3]*(oa+k*dx))*t];wl(p(q/4),p((q+1)/4))}}
+ for(const k of[-1,1])for(let i=0;i<t.cat.length-1;i++){const a=t.cat[i],b=t.cat[i+1],w=Math.abs(a[4])>.3?2.35:2.75,f=c=>{for(const of of c[5])if(of.some(o=>Math.abs(o)<.01))return c[4]<-5.5?null:k<0?of[0]-w:of[of.length-1]+w;return null},hv=j=>SD_[j]&&SD_[j][k<0?0:1],oa=hv(i)&&f(a),ob=hv(i+1)&&f(b);if(k<0&&t.s[1]>703640&&t.s[0]<705600){const q=ptN(t,(a[0]+b[0])/2,(a[1]+b[1])/2);if(q>703640&&q<705600)continue}/* 緊鄰高鐵這段，左外側沒有饋線（217 次 2:32:30～2:33:45） */if(oa==null||ob==null||!oa||!ob)continue;const hw=wh(ptN(t,a[0],a[1]));for(const[dy,dx]of[[1.8,.28],[.95,.24]])for(let q=0;q<4;q++){const y=t=>hw+dy+a[4]+(b[4]-a[4])*t-1.9*t*(1-t),p=t=>[a[0]+a[2]*(oa+k*dx)+(b[0]+b[2]*(ob+k*dx)-a[0]-a[2]*(oa+k*dx))*t,y(t),a[1]+a[3]*(oa+k*dx)+(b[1]+b[3]*(ob+k*dx)-a[1]-a[3]*(oa+k*dx))*t];wl(p(q/4),p((q+1)/4))}}
  for(const w of t.pw){const dx=w[2]-w[0],dz=w[3]-w[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l;for(const[o,y]of[[4,24],[-4,24],[5,28.5],[-5,28.5],[3.6,33],[-3.6,33],[0,37]])for(let q=0;q<6;q++){const p=t=>[w[0]+dx*t+nx*o,GY+y-l*.12*t*(1-t),w[1]+dz*t+nz*o];wl(p(q/6),p((q+1)/6))}}
  const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(W,3));add(new THREE.LineSegments(g,WIREM))}
 const WIREM=new THREE.LineBasicMaterial({color:0x2c3032,transparent:true,opacity:.85});

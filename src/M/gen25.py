@@ -164,6 +164,14 @@ for n_,j,a,b,w in(('暖暖',0,668331,668564,None),('暖暖',1,668399,668623,None
 # 圖資月台在彎道上畫太直、離軌道 3～6 公尺的：靠軌道那側補到 1.6 公尺（站、第幾座、哪一側、橫距；順行股旁的會被股道淨空切齊）
 for n_,j,e_,o_ in(('汐止',0,2,1.6),('板橋',1,3,-1.6),('五堵',0,2,1.6),('樹林',1,2,None)):
     q=list(PL[n_][j]);q[e_]=[(p[0],o_ if o_ is not None else round(float(NO(p[0]))+1.64,2)) for p in q[e_]];PL[n_][j]=tuple(q)
+# 月台緣改貼著停靠股：站、第幾座、哪一側（2 左 3 右）、那股（'N'＝順行股；(里程, 橫距)＝那附近的側線）。圖資月台多邊形離股道 2～5 公尺，南港取到的是下層高鐵月台
+# 五堵依 217 次影片 1:56:49：逆行股、第一月台 1A／1B、順行股、待避股、第二月台
+def trk(k):
+    if k=='N':return lambda s:float(NO(s))
+    r=min((r for r in L if r[0][0]<=k[0]<=r[-1][0]),key=lambda r:abs(np.interp(k[0],*zip(*r))-k[1]));x,y=zip(*r);assert abs(np.interp(k[0],x,y)-k[1])<1.5,(k,);return lambda s:float(np.interp(s,x,y))
+for n_,j,e_,k in(('五堵',0,3,'N'),('五堵',1,2,(678200,18.3)),('南港',0,2,(685600,-12.6)),('南港',1,2,(685600,6.4)),('南港',1,3,'N'),('板橋',0,2,(701900,14.4)),('板橋',0,3,(701900,28.3)),('板橋',1,2,(701900,-15.4))):
+    f=trk(k);q=list(PL[n_][j]);q[e_]=[(p[0],round(f(p[0])+(1.64 if e_==2 else -1.64),2)) for p in q[e_]];PL[n_][j]=tuple(q)
+q=list(PL['五堵'][1]);q[3]=[(p[0],round(u[1]+5.4,2)) for p,u in zip(q[3],q[2])];PL['五堵'][1]=tuple(q)
 for k in NM:print(k,ST.get(k,(0,0))[1],PL.get(k))
 PF=[]
 for k,q in PL.items():

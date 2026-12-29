@@ -1,0 +1,82 @@
+"""在根目錄正式版用手機橫式觸控，從找車到進入駕駛室。需要先執行 bash src/release.sh。"""
+import functools
+import http.server
+import os
+from pathlib import Path
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def drive(browser, url, no, station):
+    page = browser.new_page(viewport={'width': 844, 'height': 390}, is_mobile=True, has_touch=True)
+    page.set_default_timeout(90000)
+    errors = []
+    tiles = set()
+
+    def response(r):
+        if r.status >= 400:
+            errors.append((r.status, r.url))
+        elif '/t/' in r.url:
+            tiles.add(r.url.split('/')[-1])
+
+    page.on('response', response)
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('requestfailed', lambda r: errors.append((r.url, r.failure)))
+    try:
+        page.goto(url)
+        page.wait_for_function("window.W3 && (W3.ok || W3.fail)", polling=150)
+        assert page.evaluate("W3.ok && !window.__fn && !window.__g"), '正式版 3D 未就緒或混入 DBG'
+        page.fill('#svcQ', no)
+        page.tap('#svcGo')
+        page.wait_for_selector('#btnStart:visible')
+        value = page.eval_on_selector(
+            '#selFrom', '(s,n)=>[...s.options].find(o=>o.textContent.startsWith(n))?.value', station)
+        assert value is not None, (no, station)
+        page.select_option('#selFrom', value)
+        page.tap('#btnStart')
+        for _ in range(240):
+            if errors:
+                raise AssertionError((no, station, errors))
+            ready = page.evaluate("""()=>{
+              const visible=id=>document.getElementById(id).offsetWidth>0;
+              return !visible('menu')&&!visible('w3l')&&visible('gl')&&visible('bView')&&visible('bPause')
+            }""")
+            if ready:
+                break
+            page.wait_for_timeout(250)
+        else:
+            raise RuntimeError((no, station, '駕駛室未開啟', errors))
+        page.tap('#bPause')
+        page.wait_for_selector('#bResume:visible')
+        page.tap('#bResume')
+        page.wait_for_selector('#pause', state='hidden')
+        assert not errors, errors
+        assert {'line.js','far3.js'} <= tiles, tiles
+        assert any(t[:-3].isdigit() for t in tiles), tiles
+        print(no, station, '駕駛室、暫停、繼續正常', sorted(tiles), flush=True)
+    finally:
+        page.close()
+
+
+if __name__ == '__main__':
+    handler = functools.partial(Quiet, directory=str(ROOT))
+    with http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f'http://127.0.0.1:{server.server_port}/index.html'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ['CHROME'],
+                args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+            try:
+                for no, station in [('217','花蓮'),('4521','關山'),('4516','關山')]:
+                    drive(browser, url, no, station)
+            finally:
+                browser.close()
+                server.shutdown()

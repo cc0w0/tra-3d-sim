@@ -184,7 +184,11 @@ def make(i):
         if not mine(a['s']):continue
         x0=int(a['s']/2);sg=[LineString(S[max(0,x0-200):x0+200]),LineString(N[max(0,x0-300):x0+300])]+[LineString(r['p']) for r in RL if not r['main'] and any(abs(s-a['s'])<300 and dd<60 for s,dd in r['sd'][::4]+r['sd'][-1:])]
         for n,p in a['pl']:
-            PU.append(p);h=round(HS(a['s']),2);plat.append(dict(p=pj(p.simplify(.1))[0],h=h))
+            PU.append(p);h=round(HS(a['s']),2)
+            # 南港月台邊有微彎。簡化 10 cm 會在 S685504 切近逆行股，保留至 2 cm。
+            outline=([L2(v) for v in p.simplify(.02).exterior.coords[:-1]]
+                     if a['n']=='南港' else pj(p.simplify(.1))[0])
+            plat.append(dict(p=outline,h=h))
             ne=unary_union([l for l in sg if l.distance(p)<8]) if any(l.distance(p)<8 for l in sg) else None
             if ne is not None:
                 for lo,hi,o in((.72,1.05,tact),(0,.2,edge)):
