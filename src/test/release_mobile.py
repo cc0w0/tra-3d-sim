@@ -25,7 +25,7 @@ def drive(browser, url, no, station):
         if r.status >= 400:
             errors.append((r.status, r.url))
         elif '/t/' in r.url:
-            tiles.add(r.url.split('/')[-1])
+            tiles.add(r.url.split('/')[-1].split('?',1)[0])
 
     page.on('response', response)
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -41,6 +41,16 @@ def drive(browser, url, no, station):
             '#selFrom', '(s,n)=>[...s.options].find(o=>o.textContent.startsWith(n))?.value', station)
         assert value is not None, (no, station)
         page.select_option('#selFrom', value)
+        # 不依賴 DBG。直接記錄遊戲進入駕駛室後交給串流器的第一個位置。
+        page.evaluate("""()=>{
+          const tick=W3.tick;
+          W3.tick=function(t,...args){
+            const result=tick.call(this,t,...args);
+            if(!document.getElementById('menu').offsetWidth&&window.startS==null)
+              window.startS=W3.sOf(t);
+            return result;
+          };
+        }""")
         page.tap('#btnStart')
         for _ in range(240):
             if errors:
@@ -61,7 +71,11 @@ def drive(browser, url, no, station):
         assert not errors, errors
         assert {'line.js','far3.js'} <= tiles, tiles
         assert any(t[:-3].isdigit() for t in tiles), tiles
-        print(no, station, '駕駛室、暫停、繼續正常', sorted(tiles), flush=True)
+        pos=page.evaluate('window.startS')
+        expected={'臺北':694783.6,'樹林':707329.6,'頭城':613643.8}
+        if station in expected:
+            assert abs(pos-expected[station])<250,(no,station,pos)
+        print(no, station, round(pos,1), '駕駛室、暫停、繼續正常', sorted(tiles), flush=True)
     finally:
         page.close()
 
@@ -75,7 +89,8 @@ if __name__ == '__main__':
             browser = pw.chromium.launch(executable_path=os.environ['CHROME'],
                 args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
             try:
-                for no, station in [('217','花蓮'),('4521','關山'),('4516','關山')]:
+                for no, station in [('217','花蓮'),('4521','關山'),('4516','關山'),
+                                    ('22','臺北'),('238','樹林'),('4003','頭城')]:
                     drive(browser, url, no, station)
             finally:
                 browser.close()

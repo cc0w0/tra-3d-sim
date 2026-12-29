@@ -35,6 +35,10 @@ def smp(Z,x,z):
 def smp0(Z,x,z):
     lo,la=INV.transform(np.asarray(x,float)+190000.0,2580000.0-np.asarray(z,float));n=int(Z['n']);A=Z['a'];u=((lo+180)/360*n-int(Z['x0']))*256-.5;v=((1-np.arcsinh(np.tan(np.radians(la)))/math.pi)/2*n-int(Z['y0']))*256-.5
     u=np.clip(u,0,A.shape[1]-2.01);v=np.clip(v,0,A.shape[0]-2.01);a=u.astype(int);b=v.astype(int);f=u-a;g=v-b
+    # 南迴沿海有極低的無效像元。海面與海床另由 mt2.py 產生。
+    if Z is Z14:
+        from coast29 import land_sample
+        return land_sample(A,u,v)
     return (A[b,a]*(1-f)+A[b,a+1]*f)*(1-g)+(A[b+1,a]*(1-f)+A[b+1,a+1]*f)*g
 
 def sea():

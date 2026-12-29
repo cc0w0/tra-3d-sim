@@ -3,18 +3,71 @@
 // 現在：我進單線前要先拿到進路，拿不到＝前方號誌紅燈、ATP 壓速度停車等；我拿到或人在單線裡，對向車就停在另一頭等（它的時刻往後順延）
 const SGK={m:null,L:[]};
 function sgSec(){if(!r3Ln()||!W3.ok||!R3.map)return [];if(SGK.m===R3.map&&SGK.s===STOPS)return SGK.L;const M=R3.map,P=x=>M.t2p(W3.tOf(x)),L=[];
-  for(const[a,c]of SG3){const z0=P(R3.k==='S'?a:c),z1=P(R3.k==='S'?c:a);if(!(z1>z0+50)||z1<0||z0>ROUTE_LEN)continue;let lo=null,hi=null;for(const s of STOPS){if(s.pos<=z0+60)lo=s;if(!hi&&s.pos>=z1-60)hi=s;}
+  for(const[a,c]of SG3){
+    if(a===226950&&G?.dep?.o?.key==='czout')continue;
+    const z0=P(R3.k==='S'?a:c),z1=P(R3.k==='S'?c:a);if(!(z1>z0+50)||z1<0||z0>ROUTE_LEN)continue;let lo=null,hi=null;for(const s of STOPS){if(s.pos<=z0+60)lo=s;if(!hi&&s.pos>=z1-60)hi=s;}
     const near=lo&&z0-lo.pos<700,hn=hi&&hi.pos-z1<1200;// 單線兩端是交會站時，停車等的位置和「出清」都算到兩股拉開的地方
     // 兩股真的拉開 3.5 公尺的地方（道岔口裡面停車會被對向車擦到）：從單線盡頭往站裡找
     const far=(z,d)=>{for(let u=0;u<=700;u+=4)if(Math.abs(W3.nOff(W3.sOf(M.p2t(z+d*u))))>=3.5)return z+d*u;return z+d*15;},f0=far(z0,-1),f1=far(z1,1);
     const la=loops3().find(l=>Math.abs(l.zh-z0)<30),lb=loops3().find(l=>Math.abs(l.zl-z1)<30);let hp=near?Math.min(Math.max(lo.pos+8,Math.min(lo.pos+45,z0-15)),Math.max(lo.pos+8,f0-5)):Math.min(z0-25,f0-5);if(la)hp=Math.min(hp,la.c1-5);
     L.push({z0,z1,lo:near?lo:null,hi:hn?hi:null,hp,hz:lb?Math.max(z1+30,lb.c0+5):Math.max(z1+30,f1+5),ze:la?la.c1:Math.min(z0+5,f0),cz:lb?lb.c0:Math.max(z1,f1)});}
   // 林邊兩方向的停靠車在北端渡線到西副正線岔出處共用西正線。
-  // 以兩端道岔外側為界，只在兩班都停靠時互鎖。
+  // 順行通過股和逆行停靠股也會在兩組渡線之間交叉。只鎖住會走到的部分。
   const lb=STOPS.find(st=>st.n==='林邊');
   if(lb){
-    const rev=R3.k==='N',z0=P(rev?240510:239600),z1=P(rev?239600:240510);
-    L.push({z0,z1,lo:rev?lb:null,hi:rev?null:lb,hp:z0-12,hz:z1+12,ze:z0,cz:z1,lb:true});
+    const rev=R3.k==='N',stop=G.sched.some(q=>q.st.n==='林邊');
+    if(stop||rev&&G.passes.some(q=>q.st.n==='林邊')){
+      const end=stop?240523:239829;
+      const z0=P(rev?end:239584),z1=P(rev?239584:end);
+      L.push({z0,z1,lo:rev&&stop?lb:null,hi:rev?null:lb,hp:z0-12,hz:z1+12,
+              ze:z0,cz:z1,lb:rev&&stop,throat:'林邊'});
+    }
+  }
+  // 潮州出庫時只鎖住實際跨越正線的兩個接近區，中途不讓對向車鑽進來。
+  if(G?.dep?.o?.key==='czout'){
+    const z0=P(227960),z1=P(226864);
+    L.push({z0,z1,hp:z0-22,hz:z1+18,ze:z0,cz:z1,lo:null,hi:null,throat:'潮州出庫'});
+  }
+  if(isSu(CUR.id)){
+    // 支線兩股在蘇澳新南端及新馬端分別收攏。轉轍器、列車長度都要在出清點內。
+    const station=STOPS.find(s=>s.n==='蘇澳新');
+    for(const [a,b] of [[579358,579516],[580207,580505]]){
+      const [z0,z1]=[P(a),P(b)].sort((u,v)=>u-v);
+      L.push({z0,z1,hp:z0-18,hz:z1+18,ze:z0,cz:z1,throat:'蘇澳新',
+              lo:station.pos<z0?station:null,hi:station.pos>z1?station:null});
+    }
+  }
+  if(/^taitung/.test(CUR.id)&&r3XS().length){
+    // 玉里站外兩組渡線中間短暫共用同一股。離開岔區後不影響站內交會。
+    const [z0,z1]=[P(416825),P(417192)].sort((a,b)=>a-b);
+    L.push({z0,z1,hp:z0-14,hz:z1+14,ze:z0,cz:z1,lo:R3.k==='N'?STOPS.find(s=>s.n==='玉里'):null,
+            hi:null,throat:'玉里'});
+  }
+  // 新營順行待避用 1B，逆行改經 2A。嘉義逆行待避也會借用對向股。
+  // 另有數站在進出側線的短區間借用對向正線。只有實際選用側線才保護。
+  // 外緣包括轉轍器及兩股中心距不足 3.5 m 的區段，放行一律等車尾出清。
+  if(G&&(CUR.id==='south'||CUR.id==='south~r')){
+    for(const [name,k,first,last] of [
+      ['新營','N',[105685,106363],[104832,105074]],
+      ['嘉義','S',[81882,82092],[82804,82988]],
+      ['南靖','S',[91142,91325],[91911,92144]],
+      ['田中','S',[27208,27511],[28013,28238]],
+      ['後壁','S',[97302,97502],[98007,98087]],
+      ['永康','S',[136759,136946],[137615,137799]],
+      ['花壇','S',[7592,7750],[8254,8453]],
+      ['彰化','S',[1165,1349],[1920,2648]],
+      ['隆田','N',[118297,118496],[117445,117862]],
+      ['林鳳營','N',[112698,112893],[111945,112128]],
+      ['善化','N',[125137,125321],[124455,124608]]
+    ]){
+      const st=STOPS.find(x=>x.n===name);
+      if(k!==R3.k||!st||!G.sidings.some(x=>x.p===st.pos))continue;
+      for(const span of [first,last]){
+        const [z0,z1]=span.map(P).sort((a,b)=>a-b);
+        const exit=span===last;
+        L.push({z0,z1,hp:z0-14,hz:z1+14,ze:z0,cz:z1,lo:exit?st:null,hi:exit?null:st,throat:name});
+      }
+    }
   }
   SGK.m=R3.map;SGK.s=STOPS;return SGK.L=L.sort((a,b)=>a.z0-b.z0);}
 // 單線中間的交會站：兩個方向共用同一股正線，會車時一列走正線、一列走待避股（c），第三列走另一側那股（x）。
@@ -28,10 +81,29 @@ function loops3(){if(!r3Ln()||!W3.ok||!R3.map)return [];if(LPK.m===R3.map&&LPK.s
     const X=R3SIDE['Xf|'+s.n],xf=[];
     // 富源第三股中段只有約 3.3 m。用兩端實際拉開處判斷列車是否出清。
     if(X)X[1].forEach((v,j)=>{if(Math.abs(v)>=320)xf.push(P(X[0]+j*4));});
-    // 進、出站都只用各股共同拉開的區間，避免車尾停在第三股的道岔上。
+    // 第三股比正線和待避股短。只有追越或另有待避車要共用站場時才收窄，
+    // 以免已完整進入兩股交會區的車（富里等）被當成仍然佔用站外單線。
+    const when=G&&sgSched(st.pos),mine=G?.sched.find(e=>e.st.i===st.i);
+    const third=mine?.taihi||G&&RT.F?.some(R=>R.A.some(a=>a.st===st&&a.s&&
+      a.a-15<=when&&when<a.d&&waitsForUs(R,a)));
+    // 兩班對向車同時待避時也需要第三股，例如關山 4516 和 406。
+    const visits=[];
+    if(X&&G)for(const R of RT.L){
+      if(R.t0>when+660||R.t1<when-660)continue;
+      const stop=R.A.find(q=>q.st===st&&q.s);
+      if(stop){
+        if(stop.a<=when+660&&stop.d>=when-660)visits.push(stop);
+      }else if(R.A[0].z>st.pos&&R.A[R.A.length-1].z<st.pos){
+        // 富里一車待避、一車通過也會同時佔用兩股，不可只計算表定停靠。
+        const t=rtWhen(R,st.pos);
+        if(t!=null&&Math.abs(t-when)<660)visits.push({a:t,d:t+R.len/12.5});
+      }
+    }
+    const overlap=visits.some((a,i)=>visits.some((b,j)=>j>i&&b.a<a.d+45&&a.a<b.d+45));
+    if(!third&&!overlap)xf.length=0;
     const c0=Math.max(Math.min(...q),xf.length?Math.min(...xf):-Infinity);
     const c1=Math.min(Math.max(...q),xf.length?Math.max(...xf):Infinity);
-    L.push({n:s.n,st,zl:Math.min(...z),zh:Math.max(...z),c0,c1,x:!!xf.length});}
+    L.push({n:s.n,st,zl:Math.min(...z),zh:Math.max(...z),c0,c1,x:!!X});}
   LPK.m=R3.map;LPK.s=STOPS;return LPK.L=L;}
 // 對向車在交會站走哪一股：'m' 正線、'c' 待避股、'x' 第三股。先到先選，選定就不換
 const loopMine=l=>G.sidings.some(q=>q.p===l.st.pos);
@@ -81,10 +153,17 @@ function passLimit(O,head,v,h){
 }
 // 月台只貼著側線、正線是通過線的站：停車一律走側線那股（月台與股道橫距取自圖資，test/berthcheck.py 可以重查）
 const BERTH={'Tr|板橋':1,'Tf|海端':1,'Tr|海端':1,'Tr|永樂':1,'Wr|新市':1,'Wf|二水':1},berthKey=(R,z)=>{if(!r3Ln())return null;for(const k in BERTH){const[d,n]=k.split('|'),me=sideK(n);if(me[0]!==d[0]||me[1]===d[1]||!(window.R3SIDE||{})[k])continue;const s=STOPS.find(q=>q.n===n);if(s&&Math.abs(z-s.pos)<800&&R.A.some(a=>a.s&&a.st&&a.st.n===n)&&!loops3().some(l=>l.n===n))return k;}return null;};
+function westBypass(){
+  const n=R3.k==='N'?'新營':'嘉義';
+  return G.wt?.n===n||sgSec().some(s=>s.throat===n);
+}
 // 畫對向車用：車身有一截在交會站裡，就給那股的橫移表
 function loopDraw(R,z){
   if(CUR.id==='south'||CUR.id==='south~r'){
-    if(Math.abs(W3.sOf(R3.map.p2t(z))-240500)<1500){
+    const S=W3.sOf(R3.map.p2t(z));
+    if(R3.k==='N'&&Math.abs(S-105370)<1400&&westBypass())return 'Wf|新營';
+    if(R3.k==='S'&&Math.abs(S-82350)<1300&&westBypass())return 'Wr|嘉義';
+    if(Math.abs(S-240500)<1500){
       const stop=R?.A.some(a=>a.s&&a.st?.n==='林邊');
       // 兩車都通過時也必須分股，不能同時走第一月台旁那股。
       if(R3.k==='S')return stop?'Wr|林邊':G.sched.some(e=>e.st.n==='林邊')?'Wp|林邊':null;
@@ -94,46 +173,168 @@ function loopDraw(R,z){
   const bk=R&&berthKey(R,z);if(bk)return bk;const g=G.sg;if(!g||!g.path||!R)return null;for(const l of loops3()){if(z>l.zh+30||z+R.len<l.zl-30)continue;const w=loopPath(R,l,g);if(!w||w==='m')return null;return w==='x'?(R3.k==='S'?'~':'')+loopKey(l.n,'f',1):loopKey(l.n,R3.k==='S'?'r':'f');}return null;}
 // 這班對向車有沒有整段走過這個單線
 const sgUse=(R,s)=>R.A[0].z>=s.z1-40&&R.A[R.A.length-1].z<=s.z0+40&&
-  (!s.lb||G.sched.some(e=>e.st.n==='林邊')&&R.A.some(a=>a.s&&a.st?.n==='林邊'));
+  (!s.lb||R.A.some(a=>a.s&&a.st?.n==='林邊'));
 const sgDone=(R,s)=>{const q=rtAt(R,G.clock);return !q||q[0]+R.len<=s.ze;};
 // 我照時刻表什麼時候到 z（停靠站用表定，中間照里程內插）
 function sgSched(z){let a=null,b=null;for(const e of G.sched){if(e.st.dep)continue;const t0=e.arr??e.dep,t1=e.dep??e.arr;if(e.st.pos<=z)a=[e.st.pos,t1];else if(!b){b=[e.st.pos,t0];}}if(!a)return b?b[1]:G.clock;if(!b)return a[1]+(z-a[0])/20;return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]);}
-function sgStep(h){const S=sgSec();if(!S.length||!RT.L.length){G.sg=null;return;}
+function sgStep(h){
+  // 入庫及出庫沿獨立路徑行駛。客運終點清車時也不申請下一段正線進路。
+  if(G.shunt&&G.dep?.o?.key!=='czout'||depOn()||G.dep?.i&&G.doors&&G.atIdx===G.dep.i.gi){G.sg=null;return}
+  const S=sgSec();if(!S.length||!RT.L.length){G.sg=null;return;}
   const g=G.sg||(G.sg={own:-1,wait:null,t:0,ord:new Map,path:new Map}),p=G.pos,tail=p-G.T.len,now=G.clock;
   g.occ=-1;for(let i=0;i<S.length;i++)if(p>(g.own===i?S[i].hp+2:Math.max(S[i].hp+2,S[i].z0-5))&&tail<S[i].cz){g.occ=i;break;}
   if(g.own>=0&&(tail>=S[g.own].cz||p<S[g.own].hp-9000))g.own=-1;if(g.occ>=0)g.own=g.occ;
   // 對向車：快到進不去的單線就減速停在外面，停多久時刻就順延多久
   for(const R of RT.L){if(R.skip)continue;const q=rtAt(R,now);if(!q){continue;}const d=q[0]-p;if(d<-3000||d>26000)continue;let go=1e9;
-    for(let i=0;i<S.length;i++){const s=S[i],e=q[0]-s.hz;if(e<-1||e>2600||!sgUse(R,s))continue;let no=g.own===i||G.ovt?.go&&G.ovt.z+G.ovt.len>s.hp&&G.ovt.z<s.cz;
-      if(!no&&p<s.hp){const o=sgOrd(R,s,g);if(o>0){const at=G.doors&&G.atIdx>=0?G.sched.find(x=>x.st.i===G.atIdx):null,eta=now+Math.max(0,s.hp-p)/20+(at&&isFinite(G.dwellEnd)?Math.max(0,G.dwellEnd-now):0);if(s.hp-p<12000&&eta<now+e/Math.max(8,q[1])+240)no=true;}}
+    // 本步先加時鐘，再補上扣車的時間。步長改變時，尚在紅燈前的車可能
+    // 被預算到號誌另一側。以扣車前的實際車頭判斷，不能因預算位置解鎖。
+    const last=R.wt?rtAt(R,now-h)?.[0]:null;
+    for(let i=0;i<S.length;i++){
+      const s=S[i],e=q[0]-s.hz;
+      if(e>2600||(last??q[0])<s.hz-1||!sgUse(R,s))continue;
+      let no=g.own===i||G.ovt?.go&&G.ovt.z+G.ovt.len>s.hp&&G.ovt.z<s.cz;
+      if(!no&&p<s.hp){const o=sgOrd(R,s,g);if(o>0){const at=G.doors&&G.atIdx>=0?G.sched.find(x=>x.st.i===G.atIdx):null,eta=now+Math.max(0,s.hp-p)/20+(at&&isFinite(G.dwellEnd)?Math.max(0,G.dwellEnd-now):0);if(R.ty==='freight'&&!G.T.freight||s.hp-p<12000&&eta<now+e/Math.max(8,q[1])+240)no=true;}}
       if(no)go=Math.min(go,e);}
     // 前面有同一方向（對我來說是對向）的車停著等：保持距離
     for(const Q of RT.L){if(Q===R||Q.skip||!(Q.wt>0))continue;const u=rtAt(Q,now);if(!u)continue;const e=q[0]-(u[0]+Q.len)-120;if(e>-60&&e<2600)go=Math.min(go,Math.max(0,e));}
     // 走拐股限 45，尾車出了拐股才加速
     let cap=1e9;if(d<6000&&d>-1500)for(const l of loops3()){
-      const e=q[0]-l.zh;if(e>2600||q[0]+R.len<l.zl)continue;
+      const e=q[0]-l.zh;if(e>2600||q[0]+R.len<l.zl-10)continue;
       const path=loopPath(R,l,g);
       if(!path)go=Math.min(go,Math.max(0,e-120));
       if(path!=='m')cap=Math.min(cap,Math.sqrt(156.25+Math.max(0,e-8)));
+    }
+    if(/^south(~r)?$/.test(CUR.id)&&d<6000&&d>-1500&&westBypass()){
+      const [x,y]=(R3.k==='N'?[105000,105775]:[82875,81970]).map(s=>R3.map.t2p(W3.tOf(s)));
+      if(q[0]+R.len>=y&&q[0]-x<2600)cap=Math.min(cap,Math.sqrt(156.25+Math.max(0,q[0]-x-8)));
     }
     const v=q[1],prev=cap<1e8?rtAt(R,now-h)?.[1]||0:0,al=Math.min(cap/Math.max(.3,v,prev),go>1e8?1:v>.3?Math.min(1,Math.sqrt(2*.55*Math.max(0,go-1))/v):go<3?0:1),r0=R.rt??1;let r=al<r0?al:Math.min(al,r0+h*.4/Math.max(4,v));R.wt=go<30&&r<.02?1:0;if(v<=.3&&go<3)r=0;R.rt=r;R.dl=(R.dl||0)+h*(1-r);}
   // 我：接近單線（或停在前一站準備開）要進路
   g.wait=null;g.lim=999;const at=G.atIdx>=0&&G.doors?G.sched.find(e=>e.st.i===G.atIdx):null;
   // 停在單線中間的站（瑞和、山里等）：這段已經是我的，不能佔著它等後面那段，會跟對向車互等到死；先開到下一個交會站再等
-  for(let i=0;i<S.length;i++){const s=S[i],e=s.hp-p;if(e<-2&&(g.own===i||p>=s.z0-5))continue;/* 溜過停車點、還沒碰到單線：照樣是紅燈 */if(e>3500||at&&g.occ>=0&&i!==g.occ)break;if(g.own===i)continue;if(g.own>=0&&g.own!==i&&g.occ<0)continue;
-    const b=sgBlock(s,g,e);if(!b){if(at?(!G.itl||G.itl.ph>=1)&&now>G.dwellEnd-45:e<2600){g.own=i;if(g.red===i){g.red=-1;if(!at)msg('號誌開通','單線淨空，可以進入','#9be7a1',4);}}continue;}
+  for(let i=0;i<S.length;i++){const s=S[i],e=s.hp-p;if(e<-2&&(g.own===i||p>=s.z0-5))continue;/* 溜過停車點、還沒碰到單線：照樣是紅燈 */if(e>3500||at&&g.occ>=0&&i!==g.occ)break;
+    // 發車只查到下一個有能力等車的站，不在豐田就扣住壽豐出站的進路。
+    if(at&&s.throat&&!s.lo)break;
+    if(at&&s.lo&&s.lo.i>at.st.i&&G.sched.some(q=>q.st.i>at.st.i&&q.st.i<=s.lo.i))break;
+    if(G.dep?.i&&s.hp>G.dep.i.P)break;
+    // 進站前不搶先鎖住月台另一端的渡線，讓會車先進另一股。
+    const next=G.sched[G.k];
+    if(!at&&s.throat&&s.lo&&next?.st.i===s.lo.i&&next.st.pos-soAt(next.st)<s.ze-3)break;
+    if(g.own===i)continue;if(g.own>=0&&g.own!==i&&g.occ<0)continue;
+    const b=sgBlock(s,g,e);if(!b){if(at?(!G.itl||G.itl.ph>=1)&&now>G.dwellEnd-45:e<(G.shunt?480:2600)){g.own=i;if(g.red===i){g.red=-1;if(!at)msg('號誌開通',s.throat?'進路已出清，可以進入':'單線淨空，可以進入','#9be7a1',4);}}continue;}
     g.wait={R:b,s,i,e};if(!at){g.lim=Math.max(e>14?9:0,Math.sqrt(2*.5*Math.max(0,e-12))*3.6);G.lateOK=(G.lateOK||0)+(Math.abs(G.v)<.3?h:0);}
-    if(g.red!==i){g.red=i;if(!at)msg('前方號誌險阻','單線有對向 '+b.nm+' '+b.no+' 次，在'+(s.lo?s.lo.n+'站':'號誌機')+'前停車等會車','#ffb74d',7);}break;}
+    if(g.red!==i){g.red=i;if(!at)msg('前方號誌險阻',(s.throat?'岔區有對向 ':'單線有對向 ')+b.nm+' '+b.no+' 次，在'+(s.lo?s.lo.n+'站':'號誌機')+'前停車等會車','#ffb74d',7);}break;}
   // 冒進
   if(g.wait&&!at&&g.wait.e<1.5&&G.v>.2){G.v=0;G.notch=-9;updateLever();if(!g.hit){g.hit=1;G.score-=100;G.atpN=(G.atpN||0)+1;msg('冒進號誌！','ATP 緊急制動，等對向車通過　−100','#ff3b30',5);sfx('atp');}}else if(!g.wait)g.hit=0;}
-// 照時刻表誰先進這段單線：>0＝我先、<0＝對向先（兩種排法裡等待總時間比較少的那個）
-function sgOrd(R,s,g){const k=R.no+'|'+Math.round(s.z0);let o=g.ord.get(k);if(o!=null)return o;const d=R.dl||0,a=R.adv||0;R.dl=0;let ti=rtWhen(R,s.hz),to=rtWhen(R,s.ze-R.len);R.dl=d;if(ti==null||to==null){g.ord.set(k,1);return 1;}
-  const m0=sgSched(s.hp),m1=sgSched(s.z1)+G.T.len/20,w=Math.round((m0-ti)/86400)*86400;ti+=w;to+=w;o=Math.max(0,m1-ti)<=Math.max(0,to-m0)?1:-1;g.ord.set(k,o);return o;}
+// 比對單線兩端的表定到開。對向若正在遠端站讓車，必須等本車到站
+// （或按表推算的通過時刻）後才能佔用。已進入區間的列車仍優先出清。
+function sgOrd(R,s,g){
+  const k=R.no+'|'+Math.round(s.z0);
+  if(g.ord.has(k))return g.ord.get(k);
+  const d=R.dl||0;
+  R.dl=0;
+  let ti=rtWhen(R,s.hz),to=rtWhen(R,s.ze-R.len);
+  R.dl=d;
+  const remember=x=>{g.ord.set(k,x);return x};
+  if(ti==null||to==null)return remember(1);
+  const at=(list,st)=>st&&list.find(q=>q.st?.i===st.i);
+  const lo=at(G.sched,s.lo),hi=at(G.sched,s.hi);
+  const theirs=at(R.A,s.hi),exit=at(R.A,s.lo);
+  const m0=lo?.dep??sgSched(s.hp),m1=hi?.arr??sgSched(s.hi?.pos??s.z1);
+  const w=Math.round((m0-ti)/86400)*86400;
+  ti+=w;to+=w;
+  // 推算的貨列可以在進入前等客車，但不為相隔甚遠的班次封鎖。
+  if(R.ty==='freight'&&!G.T.freight&&to+30>=m0&&ti<=m1+60)return remember(1);
+  // 對向跨多站不停、沒有表定進出時分時，長停的交會站優先作為交會點。
+  // 仍須留出對方到下一個表定停站的行車時間，且不搶已經佔用的區間。
+  if(!s.throat&&lo?.dep!=null&&hi?.arr!=null&&hi.dep-hi.arr>=180&&
+     !theirs&&!exit&&ti<m1&&to>m0&&R.ty!=='freight'){
+    const next=R.A.find(q=>q.s&&q.z<s.ze);
+    if(next&&next.a+w-m1>=(s.hz-next.z)/25+60)return remember(1);
+  }
+  if(theirs?.s&&theirs.d+w>=m1&&theirs.a+w<m1)return remember(1);
+  if(lo?.dep!=null&&exit?.s&&exit.a+w<=m0&&exit.d+w>m0)return remember(-1);
+  return remember(Math.max(0,m1+G.T.len/20-ti)<=Math.max(0,to-m0)?1:-1);
+}
 // 擋住我的對向車（沒有＝可以進）
 function sgBlock(s,g,e){const now=G.clock,at=G.doors&&isFinite(G.dwellEnd)?Math.max(0,G.dwellEnd-now):0,t0=now+at+Math.max(0,e)/22,t1=t0+(s.z1-s.hp+G.T.len)/18+25;let b=null;
   for(const R of RT.L){if(R.skip||!sgUse(R,s))continue;const q=rtAt(R,now);if(!q)continue;const z=q[0];if(z+R.len<=s.ze||z>s.hz+16000)continue;
     if(z<s.hz-3){b=R;break;}   // 已經在單線裡
     if(sgOrd(R,s,g)>0)continue;const ti=rtWhen(R,s.hz);if(ti==null)continue;const w=Math.round((now-ti)/86400)*86400;if(ti+w>t1+40)continue;if(!b)b=R;}
   return b;}
+// 對向車兩個表定停車站之間，若沿途通過好幾站，整段等速推算有時會
+// 錯過交會窗口（週末 3067 次林邊等 2 次）。只改兩站間的速度曲線。
+// 先以正常加速度及可行巡航速度出清，之後降到第二個巡航速度，按表到站。
+// 不更動有表定時刻的點，時分不夠仍由聯鎖擋車。
+function planMeet(sections){
+  for(const R of RT.L)R.pace=null;
+  if(!G.cfg.svc||G.T.freight)return;
+  for(const sec of sections){
+    if(!sec.lo||sec.throat)continue;
+    const at=G.sched.find(e=>e.st.i===sec.lo.i);
+    if(at?.arr==null||at.dep==null||at.dep-at.arr<100)continue;
+    for(const R of RT.L){
+      if(R.ty==='freight'||R.pace||!sgUse(R,sec))continue;
+      const z=sec.ze-R.len;
+      const i=R.A.findIndex(a=>a.z<z);
+      if(i<=0)continue;
+      const p=R.A[i-1],n=R.A[i];
+      if(!p.s||!n.s||p.z<=sec.hz||n.z>=sec.lo.pos-800)continue;
+      const T=n.a-p.d,D=p.z-n.z;
+      if(T<1200||D<20000)continue;
+      const out=rtWhen(R,z);
+      if(out==null)continue;
+      const aim=at.dep-38+Math.round((out-at.dep)/86400)*86400;
+      if(out<=aim+35||out>aim+210)continue;
+      const x=aim-p.d,y=p.z-z,ac=.55,disc=x*x-2*y/ac;
+      if(x<200||T-x<200||disc<=0)continue;
+      const v=ac*(x-Math.sqrt(disc)),w=(D-y-v*v/(2*ac))/(T-x-v/ac);
+      if(!(v<23&&v>w&&w>=11&&T-x>v/ac))continue;
+      R.pace={i,x,y,v,w};
+    }
+  }
+}
+
+function meetAt(plan,z,T,D,x,ac){
+  const {x:a,y:b,v,w}=plan;
+  const t0=v/ac,t1=(v-w)/ac,t2=T-w/ac;
+  if(x<t0)return [z-ac*x*x/2,ac*x];
+  if(x<=a)return [z-b+(a-x)*v,v];
+  if(x<a+t1){
+    const t=x-a;
+    return [z-b-v*t+ac*t*t/2,v-ac*t];
+  }
+  if(x<t2)return [z-D+w*(T-x-w/(2*ac)),w];
+  return [z-D+ac*(T-x)**2/2,ac*(T-x)];
+}
+
 // 開局、接續時：對向車如果剛好排在我已經佔用的單線裡，退回去另一頭等
-function sgInit(){G.sg=null;G.lateOK=0;for(const R of RT.L){R.dl=0;R.rt=1;R.wt=0;R.skip=0;}const S=sgSec(),p=G.pos,tl=p-G.T.len;for(const s of S){if(!(p>s.hp+2&&tl<s.cz))continue;for(const R of RT.L){if(!sgUse(R,s))continue;const q=rtAt(R,G.clock);if(q&&q[0]<s.hz&&q[0]+R.len>s.z0){const t=rtWhen(R,s.hz+3);if(t==null)R.skip=1;else{const w=Math.round((G.clock-t)/86400)*86400;R.dl+=Math.max(0,G.clock-(t+w));}}}}}
+function sgInit(){
+  G.sg=null;G.lateOK=0;
+  for(const r of RT.L){r.dl=0;r.rt=1;r.wt=0;r.skip=0}
+  const S=sgSec(),p=G.pos,tl=p-G.T.len;
+  planMeet(S);
+  const last=G.sched.filter(e=>!e.st.dep).pop();
+  const goal=last?last.st.pos-soAt(last.st):p;
+  const priority={ord:new Map};
+  for(const R of RT.L){
+    const q=rtAt(R,G.clock);
+    if(!q)continue;
+    for(const s of S){
+      if(!sgUse(R,s)||q[0]>=s.hz||q[0]+R.len<=s.ze)continue;
+      const occupied=p>s.hp+2&&tl<s.cz;
+      // 有些推算貨車開局前就被排進尚未走到的單線（內獅在單線中段）。
+      // 在第一次顯示前排到前一個交會點，行駛中不把已進入區間的列車移走。
+      const yieldFreight=R.ty==='freight'&&!G.T.freight&&p<s.hp&&goal>s.hp&&sgOrd(R,s,priority)>0;
+      if(!occupied&&!yieldFreight)continue;
+      // 首次更新會先前進一個時間步。留出煞停距離，不能在第一幀就跨進區間。
+      const t=rtWhen(R,s.hz+14);
+      if(t==null)R.skip=1;
+      else{
+        const w=Math.round((G.clock-t)/86400)*86400;
+        R.dl+=Math.max(0,G.clock-t-w);R.rt=0;
+      }
+      break;
+    }
+  }
+}

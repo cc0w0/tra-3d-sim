@@ -18,13 +18,17 @@ function pidDraw(m,tick){const{a,b,k,n}=m,W=640,H=236,dk=m.dk,R=window.R3PID?win
  // 點陣縫
  for(const g of[a,b]){g.fillStyle='rgba(0,0,0,.34)';const G=(x0,y0,w,h)=>{for(let x=x0;x<x0+w;x+=3)g.fillRect(x,y0,1,h);for(let y=y0;y<y0+h;y+=3)g.fillRect(x0,y,w,1)};for(const[x,w]of[[140,100],[256,128],[396,104],[512,112]]){G(x,52,w,46);G(x,116,w,46)}G(14,176,612,50)}
  m.A.needsUpdate=m.B.needsUpdate=true}
-const PIDP=[];   // 看板位置，近的才更新
+// 跨圖磚月台的看板共用畫布。最後一塊卸載後才會從快取移除。
+function useDisplay(s,board){
+  board.uses=(board.uses||0)+1;
+  (CTX.displays??=[]).push([s,board]);
+}
 function*pidBoards(t){for(const c of t.can){const s=LI.st[c.st],D=PIDS[s.n];if(!D)continue;const a=c.c,m=a.length;if(m<14)continue;
   for(const f of[.5,.72]){const i=Math.round((m-1)*f),p=a[i],S=offS(t,[p[0],p[1]])[0],n=nOff(S),ug=c.h<-4,cv=ug||underCan(t,p[0]+p[2]*(p[4]+p[5])/2,p[1]+p[3]*(p[4]+p[5])/2,s.n,S);if(!cv)continue;
    const E=[];for(const[k,o]of[['S',0],['N',n]]){if(Math.abs(p[5]-(o-1.6))<.75)E.push([k,p[5]-1.75]);else if(Math.abs(p[4]-(o+1.6))<.75)E.push([k,p[4]+1.75])}
    for(const[k,o]of E){const M=pidMat(s.n,k),q=LF(t,S,o),y=c.h+PY+2.5,yw=YAW(q[3]),fc=M.dk?[.1,.11,.12]:[.8,.79,.75];box('lamp',q[0],y-.03,q[2],1.98,.78,.2,yw,fc);
     for(const g of[1,-1]){const G=new THREE.Mesh(PIDG,M.mat);G.position.set(q[0]+q[3].dx*.108*g,y+.36,q[2]+q[3].dz*.108*g);G.rotation.y=Math.atan2(q[3].dx*g,q[3].dz*g);G.updateMatrix();G.castShadow=false;add(G)}
-    for(const e of[-.6,.6])bar('steel',[q[0]+q[3].nx*e,y+.74,q[2]+q[3].nz*e],[q[0]+q[3].nx*e,y+(ug?1.5:1.2),q[2]+q[3].nz*e],.045,[.5,.52,.53]);PIDP.push([S,M])}}
+    for(const e of[-.6,.6])bar('steel',[q[0]+q[3].nx*e,y+.74,q[2]+q[3].nz*e],[q[0]+q[3].nx*e,y+(ug?1.5:1.2),q[2]+q[3].nz*e],.045,[.5,.52,.53]);useDisplay(S,M)}}
   yield}}
-const PIDG=new THREE.PlaneGeometry(1.9,.7);let pidT=0,pidN=0;W3.pid=PIDM;
-function pidTick(S,dt){pidT+=dt||.016;if(pidT<.28)return;pidT=0;pidN++;const seen=new Set;for(const[s,m]of PIDP){const d=Math.abs(s-S);if(d<170&&!seen.has(m)){seen.add(m);(m.d||pidDraw)(m,pidN)}}}
+const PIDG=new THREE.PlaneGeometry(1.9,.7);PIDG.keep=1;let pidT=0,pidN=0;W3.pid=PIDM;
+function pidTick(S,dt){pidT+=dt||.016;if(pidT<.28)return;pidT=0;pidN++;const seen=new Set;for(const t of TILES.values())for(const[s,m]of t.displays||[]){const d=Math.abs(s-S);if(d<170&&!seen.has(m)){seen.add(m);(m.d||pidDraw)(m,pidN)}}}

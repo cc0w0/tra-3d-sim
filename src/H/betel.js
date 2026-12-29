@@ -13,7 +13,7 @@
  // 邊緣補色避免白邊
  const D=g.getImageData(0,0,1024,512),d=D.data;for(let i=0;i<d.length;i+=4)if(d[i+3]<8){d[i]=74;d[i+1]=100;d[i+2]=44;d[i+3]=0}g.putImageData(D,0,0);
  const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;T.premultiplyAlpha=false;M.btl=L({map:T,alphaTest:.32,side:THREE.DoubleSide});NOCAST.add('btl')}
-function btl9(x,y,z,h,two){const w=h*.5,v=rnd()*4|0,f=rnd()<.5,u0=(v+(f?.996:.004))/4,u1=(v+(f?.004:.996))/4,k=.7+rnd()*.34,c=[k*(.95+rnd()*.12),k,k*.9],a0=vAx()+(rnd()-.5)*.9;for(let t=0;t<(two?2:1);t++){const a=a0+t*1.57,X=Math.cos(a)*w/2,Z=Math.sin(a)*w/2;quad(bl('btl',x,z),[x-X,y-.1,z-Z],[x+X,y-.1,z+Z],[x+X,y+h,z+Z],[x-X,y+h,z-Z],[u0,0,u1,0,u1,1,u0,1],null,c,VN)}}
+function btl9(x,y,z,h,two){const w=h*.5,v=rnd()*4|0,f=rnd()<.5,u0=(v+(f?.996:.004))/4,u1=(v+(f?.004:.996))/4,k=.7+rnd()*.34,c=[k*(.95+rnd()*.12),k,k*.9],a0=vAx()+(rnd()-.5)*.9;if(sideClear.plant(x,y,z,w,h))return;for(let t=0;t<(two?2:1);t++){const a=a0+t*1.57,X=Math.cos(a)*w/2,Z=Math.sin(a)*w/2;quad(bl('btl',x,z),[x-X,y-.1,z-Z],[x+X,y-.1,z+Z],[x+X,y+h,z+Z],[x-X,y+h,z-Z],[u0,0,u1,0,u1,1,u0,1],null,c,VN)}}
 const BTL=window.R3BTL||[[],[]],BTD=62;
 const btIn=(s,o)=>{const n=nOff(s),d=o<0?-o:o-n;if(d<4||d>BTD+6)return false;for(const g of BTL[0])if(s>g[0]-6&&s<g[1]+6&&(o<0)==(g[2]<0))return true;return false};
 function btFix(t){if(t.bt9||t.s[1]<213000||t.s[0]>261000)return;t.bt9=1;if(!t.fields||!t.fields.length)return;for(const f of t.fields){const[s,o]=offS(t,[f[1],f[2]]);if(btIn(s,o))f[0]='soil'}}

@@ -12,7 +12,7 @@ def cols(r,f):
     if len(r)>7 and r[7]:a,b=np.array(r[7][2],float),np.array(r[7][3],float);return a+(b-a)*f
     return np.r_[-OF[::-1],r[3]+(r[4]-r[3])*f+OF]
 N_=[int(v) for v in sys.argv[1:] if v.isdigit()];Z0,Z1=(N_+[0,400])[:2] if len(N_)>1 else (0,400)
-J={i:json.load(open(f'{T}{i}.json')) for i in range(Z0-1,Z1+1) if _o.path.exists(f'{T}{i}.json')};PT={}
+J={i:json.load(open(f'{T}{i:02d}.json')) for i in range(Z0-1,Z1+1) if _o.path.exists(f'{T}{i:02d}.json')};PT={}
 # 全部側線取樣，依里程分到各塊（側線會伸到隔壁塊）
 for i,j in J.items():
     O=np.array(j['o'],float)
@@ -61,7 +61,7 @@ for i in range(Z0,Z1):
                 t=st[k];f=(a-t[0])/((t[1]-t[0]) or 1);cc=cols(t,f);y=float(np.interp(b,cc,np.array(t[5][:len(cc)],float)*(1-f)+np.array(t[6][:len(cc)],float)*f))
                 if y<q[4]-.05:q[4]=round(y,1)
     tot+=bur;rep.append((i,round(bur*2.5),'公尺 S',round(min(w[0] for w in wh)),'~',round(max(w[0] for w in wh)),'最近橫距',round(float(min(w[1] for w in wh)),1),'最高',round(float(max(w[2] for w in wh)),2)))
-    if not DRY:json.dump(j,open(f'{T}{i}.json','w'),ensure_ascii=False,separators=(',',':'))
+    if not DRY:json.dump(j,open(f'{T}{i:02d}.json','w'),ensure_ascii=False,separators=(',',':'))
 print('地形蓋過側線',round(tot*2.5),'公尺，圖磚',len(rep))
 for r in rep:print(*r)
 for k,v in high.items():print('太高不動',k,len(v),'點',v[len(v)//2])

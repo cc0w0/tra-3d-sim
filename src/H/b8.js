@@ -54,7 +54,7 @@ const TNM={
  wv:k=>pane('tnwv'+k,220,300,(c,w,h)=>{c.fillStyle='#9d9fa2';c.fillRect(0,0,w,h);c.strokeStyle='#ece9e2';c.lineWidth=46;c.beginPath();c.moveTo(-10,h*.42);c.bezierCurveTo(w*.3,h*.34,w*.5,h*.72,w+10,h*.56);c.stroke();c.lineWidth=3;for(const[x,y,r,q]of k?[[w*.62,h*.24,36,'#a8785e'],[w*.24,h*.74,30,'#c9a13b']]:[[w*.3,h*.2,32,'#c0694a'],[w*.72,h*.8,34,'#86888c']]){c.fillStyle=q;c.globalAlpha=.55;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=1;c.strokeStyle=q;c.beginPath();c.arc(x,y,r+7,0,7);c.stroke();c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke()}},1),
  nb:()=>pane('tnnb',400,400,(c,w,h)=>{c.fillStyle='#24272c';c.fillRect(0,0,w,h);c.fillStyle='#f5f5f2';c.fillRect(9,9,w-18,h-18);tx_(c,'臺南',w/2,120,104,'#17191c');tx_(c,'Tainan',w/2,205,42,'#17191c',600);c.fillStyle='#1d47a5';c.fillRect(9,248,w-18,34);tx_(c,'大橋',96,320,38,'#17191c');tx_(c,'Daqiao',96,356,22,'#17191c',600);tx_(c,'保安',w-96,320,38,'#17191c');tx_(c,"Bao'an",w-96,356,22,'#17191c',600)},1)};
 const TNc1=143929,TNcs=n=>TNc1-(n-.5)*20.3;
-function*tnSta(t,c,sq,{P,Q4,lft}){const a=c.c,m=a.length,h=c.h,L='lamp',f=lft?1:-1,e=r=>lft?r[5]-.04:r[4]+.04,b=r=>lft?r[4]:r[5],S0=Math.min(sq[0],sq[m-1]),S1=Math.max(sq[0],sq[m-1]),gm=[.47,.475,.485],bg=[.53,.49,.41];
+function*tnSta(t,c,sq,{P,Q4,lft}){const a=c.c,m=a.length,h=c.h,L='lamp',f=lft?1:-1,e=r=>lft?r[5]-.04:r[4]+.04,b=r=>lft?r[4]+.16:r[5]-.16,S0=Math.min(sq[0],sq[m-1]),S1=Math.max(sq[0],sq[m-1]),gm=[.47,.475,.485],bg=[.53,.49,.41];
  const er=s=>{let k=0;while(k<m-2&&(sq[k+1]-s)*(sq[0]-s)>0)k++;const u=(s-sq[k])/((sq[k+1]-sq[k])||1),q=Math.max(0,Math.min(1,u));return[e(a[k])+(e(a[k+1])-e(a[k]))*q,Math.abs(a[k][5]-a[k][4])]},O=(s,d)=>er(s)[0]-f*d,B_=(s0,s1,d0,d1,y0,y1,k)=>{const M=(s0+s1)/2,u=O(M,d0),v=O(M,d1);if(M<t.s[0]||M>t.s[1])return;lbox(t,L,s0,s1,Math.min(u,v),Math.max(u,v),h+y0,h+y1,k)};
  const pl=(mt,w,hh,s,d,y,fc)=>{const p=LF(t,s,O(s,d),h+y),q=p[3],yaw=fc=='t'?Math.atan2(q.nx*f,q.nz*f):fc=='n'?Math.atan2(-q.dx,-q.dz):Math.atan2(q.dx,q.dz);plane(mt,w,hh,p[0],p[1],p[2],yaw)},both=(mt,w,hh,s,d,y,dep=.12)=>{pl(mt,w,hh,s-dep/2-.01,d,y,'n');pl(mt,w,hh,s+dep/2+.01,d,y,'s')};
  for(let i=0;i<m-1;i++){const p=a[i],q=a[i+1],n=[p[2]*f,0,p[3]*f],S=(sq[i]+sq[i+1])/2,G=(r,d)=>e(r)-f*Math.min(d,Math.abs(r[5]-r[4])-.1);if(Math.abs(p[5]-p[4])<1.6)continue;
@@ -70,7 +70,7 @@ function*tnSta(t,c,sq,{P,Q4,lft}){const a=c.c,m=a.length,h=c.h,L='lamp',f=lft?1:
   if(!en&&S>143685&&S<143905&&i%2==0)for(const[k,d]of[[[.92,.66,.12],.95]]){const u=e(p)-f*d,v=P(p,u,PY+.018);box(L,v[0],v[1],v[2],.09,.006,2.2,Math.atan2(-p[3],p[2]),k)}
   if(i%8==0)yield}
  // 兩端轉角牆
- B_(143907.6,143908,3.3,8.2,PY,4.1,[.6,.59,.55]);B_(143680,143680.4,3.3,8.2,PY,4.1,[.6,.59,.55]);yield;
+ B_(143907.6,143908,3.3,6.9,PY,4.1,[.6,.59,.55]);B_(143680,143680.4,3.3,6.9,PY,4.1,[.6,.59,.55]);yield;
  // 立柱
  const stz=[[143842,143868],[143786,143822],[143730,143756],[143768,143782]],free=s=>!stz.some(z=>s>z[0]-1.6&&s<z[1]+1.6);let k=0;
  for(let s=143900;s>143686;s-=9.6){if(!free(s))continue;const wh=s>143884||s<143692;k++;if(wh){B_(s-.5,s+.5,3,4,PY,4.1,[.66,.65,.61]);continue}B_(s-1.15,s+1.15,2.9,4.7,PY+.16,4.1,gm);B_(s-1.17,s+1.17,2.88,4.72,PY,PY+.16,[.1,.1,.105]);for(const y of[1.35,2.95])B_(s-1.16,s+1.16,2.89,4.71,PY+y,PY+y+.02,[.36,.365,.375]);

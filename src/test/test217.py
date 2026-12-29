@@ -98,6 +98,12 @@ class Conversion(unittest.TestCase):
     def test_verified_scenery(self):
         plaques={n:title.strip() for n,title,*_ in GAME['plaques']}
         self.assertEqual(plaques['南澳隧道'],'道隧澳南')
+        names=['柑坪隧道','龍鎮隧道','龍潭隧道']
+        source=json.loads((SRC/'M/b25cfg.json').read_text())
+        for key in ['TUN','TUNN']:
+            self.assertEqual([r[3] for r in source[key] if 660050<r[0]<660600],names)
+        for name in names:
+            self.assertEqual(plaques[name],name[::-1])
         for n in ('新武塔隧道','新東澳隧道'):
             self.assertEqual(plaques[n],'')
         self.assertIn([579063,'公里1',7.4],GAME['boards'])

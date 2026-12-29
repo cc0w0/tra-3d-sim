@@ -1,0 +1,199 @@
+"""正式版長途資源實繪。預設至少 420 秒，--smoke 只驗一次換線。
+
+使用單一分頁和正式版 W3 的圖磚串流、繪圖介面。快速移到各個觀測點，
+不改正式版內容。回到相同區段後比較貼圖、幾何及受追蹤的存活畫布。
+"""
+import argparse
+import functools
+import http.server
+import json
+import os
+import threading
+import time
+
+from release_mobile import Quiet, ROOT, sync_playwright
+
+
+INIT = """(()=>{
+ const stats=window.soak={canvases:[],frames:0,lost:0};
+ const create=document.createElement;
+ document.createElement=function(tag,...args){
+   const e=create.call(this,tag,...args);
+   if(tag==='canvas')stats.canvases.push(new WeakRef(e));
+   return e;
+ };
+ // Three.js 的觀測事件會提供實際繪圖器，無須在正式版保留除錯介面。
+ window.__THREE_DEVTOOLS__=new EventTarget();
+ __THREE_DEVTOOLS__.addEventListener('observe',e=>{
+   if(e.detail.isWebGLRenderer)stats.renderer=new WeakRef(e.detail);
+ });
+ let t=1000,frame;
+ requestAnimationFrame=f=>{frame=f;return 1};
+ stats.step=()=>{if(frame)frame(t+=24)};
+ document.addEventListener('webglcontextlost',()=>stats.lost++,true);
+})()"""
+
+START = """async east=>{
+ const $=k=>document.getElementById(k);
+ const change=(k,v)=>{
+   const e=$(k);e.value=v;
+   if(e.value!==v)throw Error('無選項 '+k+' '+v);
+   e.dispatchEvent(new Event('change'));
+ };
+ const station=(key,name)=>{
+   const o=[...$(key).options].find(x=>x.textContent.startsWith(name));
+   if(!o)throw Error('無站 '+name);
+   change(key,o.value);
+ };
+ if(!soak.paint){
+   soak.paint=W3.draw.bind(W3);
+   W3.draw=o=>{soak.view=o};
+ }else{
+   $('bToMenu').click();
+   if(!$('menu').offsetWidth)throw Error('無法回到選單');
+ }
+ soak.view=null;
+ if(east){$('svcQ').value='217';$('svcGo').click()}
+ change('selLine',east?'taitung':'south');
+ change('selDir','f');
+ if(east)change('selSvc','217');
+ else{change('selSvc','');change('selTrain','local')}
+ station('selFrom',east?'花蓮':'彰化');
+ station('selTo',east?'樹林':'枋寮');
+ change('selWx',east?'clear':'heavy');
+ change('selTod',east?'day':'night');
+ for(const id of ['chkObs','chkDepot','chkThru'])$(id).checked=false;
+ $('btnStart').click();
+ const until=performance.now()+90000;
+ for(let i=0;performance.now()<until;i++){
+   soak.step();
+   if(soak.view&&!$('w3l').offsetWidth&&!$('menu').offsetWidth){
+     if(!soak.renderer?.deref())throw Error('未取得正式版繪圖器');
+     if(soak.lost)throw Error('繪圖環境中斷');
+     return $('selSvc').value;
+   }
+   if(i%4===0)await new Promise(r=>setTimeout(r,5));
+ }
+ throw Error('開車逾時 '+$('w3status').innerText);
+}"""
+
+DRAW = """async s=>{
+ const T=W3.tOf(s),until=performance.now()+70000;
+ const ren=soak.renderer.deref(),gl=ren.getContext(),pixel=new Uint8Array(4);
+ for(let i=0;performance.now()<until;i++){
+   W3.tick(T,40,0,.09);
+   if(i>3&&W3.ready(T)&&W3.prog(T)>.999)break;
+   if(i%3===0)await new Promise(r=>setTimeout(r,4));
+ }
+ if(!W3.ready(T)||W3.prog(T)<.999||W3.tileMessage(T))throw Error('載入逾時 '+s+' '+W3.tileMessage(T));
+ const o={...soak.view,onc:null,onc2:null,wt:null,ovt:null,obs:[],alarm:[],v:25,dt:.024};
+ if(Math.abs(W3.sOf(T)-s)>1)throw Error('里程換算異常 '+s);
+ // 雨天還會另外畫水珠。統計整幀，以免只記到最後一道合成。
+ const before=ren.info.render.frame,auto=ren.info.autoReset;
+ ren.info.autoReset=false;ren.info.reset();
+ try{soak.paint(o)}finally{ren.info.autoReset=auto}
+ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+ if(soak.lost||gl.isContextLost()||ren.info.render.frame<=before||ren.info.render.triangles<10000)
+   throw Error('未完整繪圖 '+s);
+ soak.frames++;
+ return {s,frames:soak.frames,triangles:ren.info.render.triangles,draws:ren.info.render.calls};
+}"""
+
+MEM = """()=>{
+ const ren=soak.renderer.deref(),alive=[];
+ let bytes=0;
+ for(const ref of soak.canvases){
+   const c=ref.deref();
+   if(c){bytes+=c.width*c.height*4;alive.push(ref)}
+ }
+ soak.canvases=alive;
+ return {...ren.info.memory,canvasMiB:+(bytes/1048576).toFixed(2),canvases:alive.length,
+   programs:ren.info.programs.reduce((n,p)=>n+p.usedTimes,0),lost:soak.lost};
+}"""
+
+
+def run(browser, url, seconds, smoke):
+    page=browser.new_page(viewport={'width':568,'height':320},is_mobile=True,has_touch=True)
+    page.set_default_timeout(100000)
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)[:240]))
+    page.on('response',lambda r: errors.append((r.status,r.url)) if r.status>=400 else None)
+    page.add_init_script(INIT)
+    page.goto(url)
+    page.wait_for_function("window.W3?.ok&&document.getElementById('selTo').options.length>0",polling=100)
+    assert page.evaluate('!window.__fn&&!window.__g&&!window.__rl')
+    cdp=page.context.new_cdp_session(page)
+    east=[500540,503752,522002,528721,532119,540041,542121,557352,560674,568925,574906,
+          576418,579974,589581,602430,660812,668743,706440]
+    west=[3240,105426,144600,190440,225300]
+    if smoke:
+        east=[500540,706440]
+        west=[190440]
+    results=[]
+    trip=0
+    start=None
+    print('正式版單頁繪圖',flush=True)
+    while True:
+        route=trip%2==0
+        no=page.evaluate(START,route)
+        assert no==('217' if route else ''), no
+        if start is None:
+            start=time.monotonic()
+        trip+=1
+        for s in east if route else west:
+            r=page.evaluate(DRAW,s)
+            r['gc']=s in (500540,706440,190440)
+            if r['gc']:
+                cdp.send('HeapProfiler.collectGarbage')
+            r.update(page.evaluate(MEM))
+            heap=cdp.send('Runtime.getHeapUsage')
+            r['heapMiB']=round(heap['usedSize']/1048576,2)
+            # JS 堆包含編譯資料。分開記錄 ArrayBuffer 等外部儲存、頁面節點和監聽器。
+            if 'backingStorageSize' in heap:
+                r['backingMiB']=round(heap['backingStorageSize']/1048576,3)
+            if r['gc']:
+                r.update(cdp.send('Memory.getDOMCounters'))
+            r.update(trip=trip,seconds=round(time.monotonic()-start,2))
+            results.append(r)
+            print(json.dumps(r),flush=True)
+            assert not errors and not r['lost'],errors[:4]
+            if not smoke and time.monotonic()-start>=seconds:
+                break
+        if (smoke and trip>=3) or (not smoke and time.monotonic()-start>=seconds):
+            break
+    elapsed=time.monotonic()-start
+    page.close()
+    print('實繪秒數',round(elapsed,2),'繪圖次數',len(results),'換線次數',trip-1,flush=True)
+    assert smoke or elapsed>=seconds
+    if seconds>=420 or smoke:
+        assert trip>=3 and len(results)>=5
+    for s in (500540,706440,190440):
+        rows=[r for r in results if r['s']==s]
+        if len(rows)<2:
+            continue
+        columns=('canvasMiB','heapMiB','geometries','textures','programs','backingMiB','nodes','jsEventListeners')
+        print('同位置複查',s,[[r.get(k) for k in columns] for r in rows])
+        # 第一趟可能還有首次使用的全線共用材質，第二趟以後不應每次再增加。
+        if len(rows)>2:
+            for k,delta in [('canvasMiB',1),('geometries',4),('textures',3),('programs',4)]:
+                assert rows[-1][k]<=rows[1][k]+delta,(s,k,rows)
+            if 'backingMiB' in rows[1]:
+                assert rows[-1]['backingMiB']<=rows[1]['backingMiB']+1,(s,'外部儲存',rows)
+            assert rows[-1]['jsEventListeners']<=rows[1]['jsEventListeners']+1,(s,'監聽器',rows)
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--seconds',type=int,default=420)
+    cli.add_argument('--smoke',action='store_true')
+    opt=cli.parse_args()
+    handler=functools.partial(Quiet,directory=str(ROOT))
+    with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.environ['CHROME'],
+                args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+            try:
+                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke)
+            finally:
+                browser.close()

@@ -112,6 +112,8 @@ function low217(t,s,o,kind,tag){
 
 // 號誌後方沿軌道排的灰褐色設備箱，斜頂蓋。
 function cases217(t,s,o,n){
+  // 岔出時末一只箱子會比第一只更靠近軌道。整排等量橫移。
+  for(const u of [s+.55,s+(n-1)*1.75+.55])o=sideClear.place(t,gat('S',u),o,.64);
   for(let i=0;i<n;i++){
     const a=s+i*1.75,h=GY+(i%2?1.15:1.28);
     lbox(t,'conc',a-.04,a+1.14,o-.42,o+.42,GY-.3,GY+.08,[.45,.44,.41]);
@@ -120,7 +122,16 @@ function cases217(t,s,o,n){
   }
 }
 
+// 與同站的待避股交叉核對後修正器材的模型橫距。原觀測表仍保留判讀值。
+const lateral217=new Map([
+  [504928,-2.92],[505284,8.12],[511802,17.11],[511806,-4.34],[522245,-6.91],
+  [531888,-3.22],[531889,-3.27],[539715,-6.91],[540420,-6.18],[540423,-6.16],[557034,-6.06]
+]);
 function fixture217(t,[s,o,kind,tag]){
+  // 景美 07:20 看見五角形背板和短臂，支座在左側線與本線中間。
+  if(!brOn&&s===511422&&kind==='高背')kind='五角背';
+  if(!brOn&&lateral217.has(s)&&
+     (s!==511806||kind==='地三')&&(s!==531888||kind==='夾箱'))o=lateral217.get(s);
   if(kind==='方板')return board217(t,s,o);
   if(/^(低單|方單|座單|方背|地三|地背|夾箱|七孔|細單|柱背)/.test(kind))return low217(t,s,o,kind,tag);
   if(kind.startsWith('箱'))return cases217(t,s,o,+kind.slice(1));
@@ -134,7 +145,9 @@ function fixture217(t,[s,o,kind,tag]){
   const head=short?(kind==='地背'?.34:kind==='單燈'?1.22:1.03):
     striped?4.68:crossing?4.3:kind==='黑背'?2.13:kind==='三燈'?3.3:3.87;
   const arm=striped||crossing;
-  const off=arm?-side*.53:0;
+  // 04:26 北埔月台外。順行正線與待避進路相距約 4.09 m，八角背板靠柱安裝。
+  const beipuBack=!brOn&&s===505284&&kind==='八角背';
+  const off=arm?-side*(beipuBack?.046:.53):0;
   const base=kind==='圓盤白'&&s>559950&&s<559980?-.13:GY;
   const cap=arm?head+.52:head;
   if(!short)lbox(t,'conc',s-.21,s+.21,o-.2,o+.2,base-.48,base+.17,[.43,.42,.4]);
@@ -147,7 +160,7 @@ function fixture217(t,[s,o,kind,tag]){
     beam(at(off,head-.46),at(off,cap),.062,black);
     if(crossing||side<0){
       // 外側踏板與小扶手，36:02.25 左側可見。
-      const x=side*.42;
+      const x=side*(beipuBack?.323:.42);
       beam(at(0,head-.96),at(x,head-.96),.049,silver);
       beam(at(x,head-.96),at(x,head+.07),.029,silver);
       beam(at(x,head+.07),at(0,head+.07),.025,silver);

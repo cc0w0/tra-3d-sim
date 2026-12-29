@@ -84,12 +84,30 @@ function observedBoard(t,h,[s,face,o,mount]){
     });
   }
   if(face.startsWith('公里')){
+    if(!brOn&&s===522947){
+      // 13:31 里程牌在右側柱腳前，與「56／28」共桿。
+      o=3;s-=.22;
+      linkLine.number(t,s,o,1.795,'56/28');
+      rect(base+1.82,.53,.4,face.slice(2),'#125194',white);
+      return;
+    }
     const y=wall?top:base+1.82;
     support(y);rect(y,.53,.4,face.slice(2),'#125194',white);
   }else if(face==='半'){
-    const y=base+1.38;
-    support(y);
-    panel(y,.44,.44,'half',(c,W,H)=>{
+    const y=base+1.38,cd=!brOn&&s===523444;
+    if(cd){
+      // 14:33.12～.48 半公里圓牌下方白板可辨 60，上方綠圓有白邊與直條。
+      support(y+.28);
+      panel(y+.202,.623,.623,'cdGreen',(c,w,h)=>{
+        for(const [k,f] of [[.489,white],[.44,'#247348']]){
+          c.fillStyle=f;c.beginPath();c.arc(w/2,h/2,w*k,0,Math.PI*2);c.fill();
+        }
+        c.fillStyle='#afb3a7';c.fillRect(w*.413,h*.054,w*.174,h*.89);
+      });
+      rect(y-.357,.292,.244,'60');s-=.034;
+    }else support(y);
+    const w=cd?.301:.44;
+    panel(y,w,w,cd?'halfCd':'half',(c,W,H)=>{
       c.fillStyle='#164789';c.beginPath();c.arc(W/2,H/2,W*.49,0,2*Math.PI);c.fill();
       c.fillStyle=white;c.fillRect(W*.22,H*.48,W*.56,H*.04);
       tx_(c,'1',W/2,H*.285,H*.38,white);tx_(c,'2',W/2,H*.755,H*.38,white);
@@ -113,6 +131,10 @@ function observedBoard(t,h,[s,face,o,mount]){
       if(text)tx_(c,text,W/2,H*.52,H*.38,edge,800);
     });
   }else if(face==='注意前方速限'){
+    if(!brOn&&(s===579339||s===579344)){
+      linkLine.vertical(t,579349.5,o<0?-3:nOff(579349.5)+3,2.62,face,'','#231f1d');
+      return;
+    }
     support(top+.3);
     panel(top-.5,.4,1.9,face,(c,W,H)=>{
       c.fillStyle=white;c.fillRect(0,0,W,H);
@@ -128,6 +150,16 @@ function observedBoard(t,h,[s,face,o,mount]){
     }else if(face.endsWith('橫')){
       circle(top,'',lean?'#e3d5b6':face==='橫'?white:'#ec9f38',lean?'#902a1d':red,true);
     }else if(face.includes('三角')){
+      if(!brOn&&(s===580121||s===580126)){
+        // 46:35.75、46:36.0 三塊分開的白菱形，保留 60 下牌。
+        for(const [d,y] of [[0,.196],[-.189,-.132],[.189,-.132]])
+          observedPanel(t,s-.021,o+d,top+y,.381,.385,'saDiamond',(c,W,H)=>{
+            c.beginPath();c.moveTo(W*.5,0);c.lineTo(W,H*.5);c.lineTo(W*.5,H);c.lineTo(0,H*.5);
+            c.closePath();c.fillStyle=white;c.fill();
+          });
+        rect(top-.58,.528,.345,'60');
+        return;
+      }
       panel(top,nan?.58:.72,nan?.51:.63,'triangle'+face.startsWith('白'),(c,W,H)=>{
         const triangle=(x,y,r,color)=>{
           c.fillStyle=color;c.beginPath();c.moveTo(W*x,H*y);
@@ -179,19 +211,17 @@ function* observedScenery(t,h){
     if(start>=end)continue;
     if(type!=='橫桿'){
       // 只覆蓋 S 股的石碴貼面，保留原鋼軌和橋身。
-      lbox(t,'conc',start,end,-2.27,2.27,-.22,-.158,[.53,.52,.48]);
-      for(let u=start+.2;u<end-.12;u+=.62)
-        lbox(t,'conc',u-.11,u+.11,-1.1,1.1,-.156,-.111,[.41,.395,.36]);
+      linkQing.deck(t,start,end,type==='桁架');
       yield;
     }
     if(type==='桁架')continue;
     const [,lo,hi]=observedLine.railLimits.find(r=>r[0]===a)||[a,a,b];
     const from=Math.max(h.A0,lo),to=Math.min(h.B0,hi);
-    const vertical=type==='直條',c=[.62,.63,.61];
+    const vertical=type==='直條',c=a===522693?[.098,.084,.078]:vertical?[.295,.259,.187]:[.62,.63,.61];
     for(const o of [-3,3]){
-      for(const y of [.38,.9])bar('col',h.F(from,o,y),h.F(to,o,y),.065,c);
+      for(const y of vertical?[.087,.762]:[.38,.9])bar('col',h.F(from,o,y),h.F(to,o,y),vertical?.044:.065,c);
       for(let u=from;u<to;u+=vertical?.32:2.4)
-        bar('col',h.F(u,o,-.42),h.F(u,o,.92),vertical?.04:.1,c);
+        bar('col',h.F(u,o,-.42),h.F(u,o,vertical?.784:.92),vertical?.032:.1,c);
       yield;
     }
   }
@@ -205,8 +235,9 @@ function observedPlaque(t,r,s){
   const center=dbl?Math.max(nOff(s),3.8)/2:0;
   const font='"Noto Serif TC9","Songti TC9","DFKai-SB",serif';
   const width=arch?5.5:style==='棚'?2.7:style==='方'?5.1:(text.length||5)*.86;
-  const y=arch?6.7:style==='棚'?6.08:dbl?9.3:7.88;
-  observedPanel(t,s-.13,center,y,width,arch?1.75:style==='棚'?.45:.81,'portal'+name,(c,w,h)=>{
+  const frame=style==='框';
+  const y=arch?6.7:frame?8.44:style==='棚'?7.29:dbl?9.3:7.88;
+  observedPanel(t,s-(frame?.36:.195),center,y,width,arch?1.75:style==='棚'?.45:.81,'portal'+name,(c,w,h)=>{
     if(arch){
       // 拱圈外緣半徑 3.75，內緣 3.05。沿兩者中線逐字排，數字看不清的格子空著。
       for(let i=0;i<text.length;i++){
@@ -223,8 +254,7 @@ function observedPlaque(t,r,s){
     const n=text.length||5;
     if(style==='框'){
       c.strokeStyle='#bdb6a7';c.lineWidth=4;
-      if(!text)c.strokeRect(2,h*.19,w-4,h*.62);
-      else for(let i=0;i<n;i++)c.strokeRect(w*(i+.27)/n,h*.26,w*.46/n,h*.48);
+      for(let i=0;i<n;i++)c.strokeRect(w*(i+.27)/n,h*.26,w*.46/n,h*.48);
       return;
     }
     const bg=({黑:'#232529',褐:'#43332a',灰:'#605b53',棚:'#181918',方:'#463e37'})[style];

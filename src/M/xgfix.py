@@ -13,6 +13,9 @@ A_,C_=L['S'];TT={};mv=0;mmx=0
 for f in glob.glob(T+'[0-9]*.json'):TT[int(f.split('/')[-1][:-5])]=json.load(open(f))
 MVD=[]
 for i,t in TT.items():
+    # 217 次 06:18.5～06:20.1、臺鐵北迴線平交道表。這筆圖資只見路旁田地及號誌。
+    if i==212:
+        t['XG']=[g for g in t['XG'] if g['n']!='無名' or abs(g['s']-509282.3)>2]
     o=np.array(t['o'][:2])
     for g in list(t.get('XG',[])):
         p=np.array(g['p'])+o;d=np.hypot(*(ND-p).T);k=int(d.argmin())
