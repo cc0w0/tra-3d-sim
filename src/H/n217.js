@@ -5,7 +5,10 @@ function place217(t,s,o){const g=Math.sign(o)||1,on=q=>{const p=LF(t,s,q);return
   if(Math.abs(o)>2.55)for(let i=0;i<30;i++){const p=LF(t,s,q);if(t.TD(p[0],p[2])>=2.05)break;q=o+g*.35*(i+1)}
   return[+q.toFixed(2),on(q)]}
 function*boards217n(t,h){let n=0;
-  for(const[s,face,o,mount]of N217.boards)if(h.I(s)){const[q,on]=Math.abs(o)<2.6?[o,false]:place217(t,s,o),tun=mtT(s);observedBoard(t,h,[s,face,q,mount||(tun&&tun[4]!==31?'壁':on?'月台':undefined)]);if(++n%6===0)yield}
+  for(const[s,face,o,mount]of N217.boards)if(h.I(s)){
+    // 46:23.5 兩批重疊的是同一面低牌。保留 route217 所量的矮座，不處理行車限速。
+    if(!brOn&&s===579847&&face==='120/95')continue;
+    const[q,on]=Math.abs(o)<2.6?[o,false]:place217(t,s,o),tun=mtT(s);observedBoard(t,h,[s,face,q,mount||(tun&&tun[4]!==31?'壁':on?'月台':undefined)]);if(++n%6===0)yield}
   // 直式牌：邊坡防護起終點、站名、距離預告。貼在電桿或矮柱上
   for(const[s,o,text,y0,bg]of N217.plates)if(h.I(s)){const[q,on]=place217(t,s,o),[w,km]=bg?[text]:text.split(' '),y=(on?PY-.4:0)+y0-.35,blue=!/^邊坡|^嚴禁|^注意/.test(w),H=Math.min(1.75,.3+.2*w.length+(km?.14:0));h.post(s,q,y+H/2-(on?PY:GY),[.6,.61,.6],on?PY:GY-.1);
     observedPanel(t,s-.06,q,y,.36,H,'直'+text,(c,W,Q)=>{c.fillStyle=bg?'#1b57a6':'#eceade';c.fillRect(0,0,W,Q);const m=km?Q*.1:0,k=(Q-m)/(w.length+.3);[...w].forEach((v,i)=>tx_(c,v,W/2,k*(i+.72),Math.min(W*.8,k*.9),bg?'#f2f4f4':blue?'#1c4f9c':'#1b1c1c',700));if(km)tx_(c,km,W/2,Q*.94,W*.19,'#1b1c1c',700)});if(++n%6===0)yield}}
@@ -47,7 +50,9 @@ const FX217={
   灰箱(t,s,o,b,n){for(let i=0;i<n;i++){const p=LF(t,s+i*1.5,o),w=YAW(p[3]);box('conc',p[0],b-.3,p[2],.95,.42,1.05,w,[.46,.45,.42]);box('col',p[0],b+.12,p[2],.82,1.25,1,w,[.44,.43,.4]);box('col',p[0],b+1.37,p[2],.92,.07,1.12,w,[.36,.35,.33])}},
   桿箱(t,s,o,b){const p=GX217.pole(t,s,o,5.4,[.68,.69,.67],b,.1),q=p[3],w=YAW(q);for(const[e,y,h]of[[-.38,3.5,1.1],[.4,3.8,.75],[-.35,2.6,.5]])box('col',p[0]+q.nx*e,b+y,p[2]+q.nz*e,.42,h,.32,w,[.74,.75,.7]);bar('col',[p[0]-q.nx*.6,b+3.4,p[2]-q.nz*.6],[p[0]+q.nx*.6,b+3.4,p[2]+q.nz*.6],.05,[.6,.61,.6])},
   屋(t,s,o,b){const g=Math.sign(o);lbox(t,'conc',s,s+2.6,Math.min(o,o+g*2.2),Math.max(o,o+g*2.2),b-.4,b+2.3,[.4,.385,.35]);lbox(t,'conc',s-.25,s+2.85,Math.min(o-g*.25,o+g*2.45),Math.max(o-g*.25,o+g*2.45),b+2.3,b+2.45,[.33,.32,.29]);lbox(t,'col',s+.8,s+1.7,o-g*.02-.02,o-g*.02+.02,b+.95,b+1.75,[.08,.09,.09])}};
-function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){if(s<t.s[0]||s>=t.s[1])continue;const[q,on]=place217(t,s,o),b=on?PY:GY,m=kind.match(/^(銀箱|灰箱|箱)(\d)$/),big=/^(箱|屋|桿箱|銀箱|灰箱)/.test(kind);if(on&&big)continue;if(mtT(s)&&![30,31].includes(mtT(s)[4])&&!/^(菱背|圓背)/.test(kind))continue;
+function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){
+    if(!brOn&&kind==='告示直'&&(s===579896||s===580173))continue;
+    if(s<t.s[0]||s>=t.s[1])continue;const[q,on]=place217(t,s,o),b=on?PY:GY,m=kind.match(/^(銀箱|灰箱|箱)(\d)$/),big=/^(箱|屋|桿箱|銀箱|灰箱)/.test(kind);if(on&&big)continue;if(mtT(s)&&![30,31].includes(mtT(s)[4])&&!/^(菱背|圓背)/.test(kind))continue;
   if(m&&m[1]!=='箱')FX217[m[1]](t,s,q,b,+m[2]);else if(FX217[kind])FX217[kind](t,s,q,b);else fixture217(t,[s,q,kind,tag||'']);if(++n%5===0)yield}}
 // 路旁欄杆、擋牆、隔音牆。[起,迄,側,樣式,高,迄高,顏色,上面加的,再往外多少]
 // 樹林站內影片走最左股，左邊的柵欄從那股往外算

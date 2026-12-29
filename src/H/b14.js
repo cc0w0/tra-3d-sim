@@ -16,7 +16,7 @@ function*photoExtra14(t){if(t.s[1]<319900||!t.mt)return;const A0=t.s[0],B0=t.s[1
  const boxes=(s,o,n,k=[.44,.42,.385])=>{for(let i=0;i<n;i++){const p=LF(t,s+i*1.75,o);box('conc',p[0],GY-.3,p[2],1,.5,1.5,YAW(p[3]),[.5,.49,.46]);box('col',p[0],GY+.2,p[2],.9,1.5,1.4,YAW(p[3]),k)}};
  const seq=(a,b,st,f)=>{const[u,v]=cl(a,b);for(let s=u;s<v-.1;s+=st)f(s,Math.min(v,s+st))};
  // ---- 公路跨越橋 ----
- for(const q of t.mt.ov||[]){const n=q.p.length,w=q.w/2+.5,red=Math.abs(q.s-330242)<40||q.s>613950&&q.s<614200,c=[.52,.505,.46],u=red?[.3,.1,.085]:[.4,.385,.35];ribbon(q.k==2?'road2':'asph',q.p,q.y,.02,-w+.5,w-.5,q.k==2?[1,14]:[1,5]);for(let i=0;i<n-1;i++){const p=q.p[i],r=q.p[i+1],dx=r[0]-p[0],dz=r[1]-p[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,Q=(a,y,o)=>[a[0]+nx*o,y,a[1]+nz*o],th=red?1.5:1.15,k=bl('conc',p[0],p[1]);
+ for(const q of t.mt.ov||[]){if(linkBridges.groundRoad(t,q))continue;if(linkBridges.viaduct(t,q)){yield;continue}const n=q.p.length,w=q.w/2+.5,red=Math.abs(q.s-330242)<40||q.s>613950&&q.s<614200,c=[.52,.505,.46],u=red?[.3,.1,.085]:[.4,.385,.35];ribbon(q.k==2?'road2':'asph',q.p,q.y,.02,-w+.5,w-.5,q.k==2?[1,14]:[1,5]);for(let i=0;i<n-1;i++){const p=q.p[i],r=q.p[i+1],dx=r[0]-p[0],dz=r[1]-p[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,Q=(a,y,o)=>[a[0]+nx*o,y,a[1]+nz*o],th=red?1.5:1.15,k=bl('conc',p[0],p[1]);
    if(q.y[i]-q.g[i]>1.6){quad(k,Q(p,q.y[i]-th,-w),Q(p,q.y[i]-th,w),Q(r,q.y[i+1]-th,w),Q(r,q.y[i+1]-th,-w),[0,0,2,0,2,l/4,0,l/4],[0,-1,0],u)}
    for(const g of[-1,1]){const H=Math.max(0,q.y[i]-q.g[i])>1?th:.4;for(const f of[0,1])quad(k,Q(p,q.y[i]-H,g*(w-f*.25)),Q(r,q.y[i+1]-H,g*(w-f*.25)),Q(r,q.y[i+1]+.85,g*(w-f*.25)),Q(p,q.y[i]+.85,g*(w-f*.25)),[0,0,l/4,0,l/4,.5,0,.5],[nx*g*(f?-1:1),0,nz*g*(f?-1:1)],c);quad(k,Q(p,q.y[i]+.85,g*w),Q(r,q.y[i+1]+.85,g*w),Q(r,q.y[i+1]+.85,g*(w-.25)),Q(p,q.y[i]+.85,g*(w-.25)),[0,0,l/4,0,l/4,.1,0,.1],[0,1,0],c)}
    if(i%3==1&&q.y[i]-q.g[i]>3.4&&(!TDG||TDG(p[0],p[1])>4.6)){const h=q.y[i]-th;box('conc',p[0],q.g[i]-2,p[1],q.k==2?2.2:1.2,h-q.g[i]+2,q.k==2?1.8:1.2,Math.atan2(-nz,nx),[.5,.485,.44],5);if(q.k==2)box('conc',p[0],h-1.1,p[1],q.w*.82,1.1,1.9,Math.atan2(-nz,nx),[.51,.495,.45],5)}}yield}
@@ -33,7 +33,9 @@ function*photoExtra14(t){if(t.s[1]<319900||!t.mt)return;const A0=t.s[0],B0=t.s[1
    for(let k=0;k<4;k++)for(let j=0;j<4;j++){const e=[[-R,-R],[R,-R],[R,R],[-R,R]],a=e[k],d=e[(k+1)%4],x=a[0]+(d[0]-a[0])*j/4,z=a[1]+(d[1]-a[1])*j/4;bar('col',[c0[0]+U.dx*x+U.nx*z,g0+1.25,c0[2]+U.dz*x+U.nz*z],[c0[0]+U.dx*x+U.nx*z,g0+2.75,c0[2]+U.dz*x+U.nz*z],j?.035:.06,cg)}
    for(const e of[-.2,.2])bar('col',[c0[0]+U.nx*e,g0,c0[2]+U.nz*e],[c0[0]+U.nx*e,g0+1.3,c0[2]+U.nz*e],.045,cg);for(let y=.25;y<1.3;y+=.3)bar('col',[c0[0]-U.nx*.2,g0+y,c0[2]-U.nz*.2],[c0[0]+U.nx*.2,g0+y,c0[2]+U.nz*.2],.035,cg);
    if(guess)for(const e of[1,-1])plane(tag14(),.62,.27,p[0]+U.dx*.2*e,g0+1.12,p[2]+U.dz*.2*e,Math.atan2(U.dx*e,U.dz*e))};
-  for(const id of ok)pole(id,0);yield;for(const id of gs)pole(id,1);yield;
+  for(const id of ok)pole(id,0);yield;
+  if(linkCross.site(X.s))continue;
+  for(const id of gs)pole(id,1);yield;
   // 桁架限高門架（跟鐵路平行，跨在馬路上），柱腳黃黑斜條、紅字幕機、白燈
   for(const sd of[-1,1]){if(nof)break;const o=sd*11.5+(sd>0?dO:0),H=5.3,sA=at(o,-hw-1.5),sB=at(o,hw+1.5),st=[.36,.39,.41];if(t.O&&0)continue;let y0=GY-.1;
    for(const s of[sA,sB]){for(const e of[-.33,.33])for(const f of[-.33,.33]){const p=LF(t,s+f,o+e);box('col',p[0],y0,p[2],.13,H,.13,YAW(p[3]),st)}for(let y=0;y<H-.5;y+=.75){const k=(y/.75|0)%2?1:-1;for(const e of[-.33,.33]){bar('col',F(s-.33*k,o+e,y0+y),F(s+.33*k,o+e,y0+y+.75),.07,st);bar('col',F(s+e,o-.33*k,y0+y),F(s+e,o+.33*k,y0+y+.75),.07,st)}}
@@ -58,7 +60,7 @@ function*photoExtra14(t){if(t.s[1]<319900||!t.mt)return;const A0=t.s[0],B0=t.s[1
  if(I(322640)){const y=G(322640,30);ant9(t,322640,30,y-1,y+30);const p=LF(t,322640,30);cylz('col',p[0],p[2],y+24,y+24.4,2.2,2.2,[.6,.62,.62],14);cylz('col',p[0],p[2],y+20,y+20.3,1.9,1.9,[.6,.62,.62],14);yield}
  if(I(324020)){for(const[s,o]of[[324010,-86],[324034,-78]]){const p=LF(t,s,o),y=G(324020,-60);cylz('conc',p[0],p[2],y-3,y+27,4,4,[.55,.55,.53],18);box('conc',p[0],y+27,p[2],5,5,5,.3,[.6,.6,.58])}yield}
  // ---- 太麻里：帆布倒傘形雨棚（左深藍架橘柱、右橘黃架藍柱） ----
- if(I(326250)||I(326190)||I(326370)){const U=12.4,un=[.96,.86,.68],tp=[.82,.76,.64];for(let k=0;k<15;k++){const s=326196+k*U;if(!I(s))continue;for(const[om,fr,pc,h]of[[-4.1,[.085,.12,.17],[.78,.42,.05],2.62],[9.06+nOff(s)-4.4,[.86,.5,.07],[.07,.13,.24],0]]){const w=h||3.15,hy=(u,v)=>3.35+1.75*Math.pow(Math.max(Math.abs(u),Math.abs(v)),1.15)*(.62+.38*Math.abs(u*v)),pt=(u,v,d=0)=>F(s+u*U/2,om+v*w,hy(u,v)+d),p=LF(t,s,om);
+ if(I(326250)||I(326190)||I(326370)){const U=12.4,un=[.96,.86,.68],tp=[.82,.76,.64];for(let k=0;k<15;k++){const s=326196+k*U;if(!I(s))continue;for(const[om,fr,pc,h]of[[-4.1,[.085,.12,.17],[.78,.42,.05],2.23],[9.06+nOff(s)-4.4,[.86,.5,.07],[.07,.13,.24],0]]){const w=h||3.15,hy=(u,v)=>3.35+1.75*Math.pow(Math.max(Math.abs(u),Math.abs(v)),1.15)*(.62+.38*Math.abs(u*v)),pt=(u,v,d=0)=>F(s+u*U/2,om+v*w,hy(u,v)+d),p=LF(t,s,om);
      cylz('col',p[0],p[2],PY,3.3,.17,.17,pc,12);cylz('col',p[0],p[2],3.15,3.5,.22,.42,fr,12);
      const N=4;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=-1+2*i/N,b=-1+2*(i+1)/N,c=-1+2*j/N,d=-1+2*(j+1)/N,q=[pt(a,c),pt(b,c),pt(b,d),pt(a,d)];quad(bl('tent',q[0][0],q[0][2]),...q,[0,0,1,0,1,1,0,1],[0,-1,0],un);const r=[pt(a,c,.05),pt(b,c,.05),pt(b,d,.05),pt(a,d,.05)];quad(bl('tent',q[0][0],q[0][2]),...r,[0,0,1,0,1,1,0,1],[0,1,0],tp)}
      for(const u of[-1,1])for(const v of[-1,1]){let a=F(s,om,3.25);for(const e of[.35,.7,1.04]){const b=[...F(s+u*e*U/2,om+v*e*w,0)];b[1]=hy(u*e,v*e)-.12+(e>1?.12:0);bar('col',a,b,.17,fr);a=b}}

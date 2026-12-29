@@ -34,6 +34,10 @@ def spans(ids,f):   # 路徑上符合條件的里程段
     return r
 isT=lambda t:t.get('tunnel') not in(None,'no','building_passage');isB=lambda t:t.get('bridge') not in(None,'no') and not isT(t)
 TS,TN=spans(J['li'],isT),spans(J['ri'],isT);BS,BN=spans(J['li'],isB),spans(J['ri'],isB)
+# 217 次 1:43:39.8、1:43:43.7 的洞額，按逆行順序。原圖資第一洞誤標龍鎮，第二洞漏名。
+for spans_ in (TS,TN):
+    ganping,longzhen = [r for r in spans_ if 660060 < r[0] < 660320]
+    ganping[2],longzhen[2] = '柑坪隧道','龍鎮隧道'
 nmT=lambda n:n.split('（')[0] if '隧道' in n else ''
 K=dict(np=1,rim=1,W=5,T=8.5)
 UG=[r for r in TS if r[1]-r[0]>12000];ug=lambda s:any(a<=s<=b for a,b,_ in UG);print('地下段',[[round(a),round(b)] for a,b,_ in UG])

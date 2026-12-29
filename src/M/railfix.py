@@ -5,7 +5,7 @@ import json,sys,numpy as np
 from scipy.spatial import cKDTree
 T=R3D+'/H/site/t/';DRY='只看' in sys.argv;J={};EX=set()
 for i in range(256):
-    if _o.path.exists(f'{T}{i}.json'):J[i]=json.load(open(f'{T}{i}.json'))
+    if _o.path.exists(f'{T}{i:02d}.json'):J[i]=json.load(open(f'{T}{i:02d}.json'))
 L=json.load(open(T+'line.json'));M=[np.array(L[k],float).reshape(-1,2).cumsum(0)/50 for k in 'SN'];KM=[cKDTree(m) for m in M]
 class R:pass
 A=[]
@@ -87,4 +87,4 @@ if not DRY:
             x.r['p']=[[round(float(a),2),round(float(b),2)] for a,b in x.q-O];
             if x.h is not None:x.r['h']=[round(float(v),2) for v in x.h]
             if x.new:j['R'].append(x.r)
-        json.dump(j,open(f'{T}{i}.json','w'),ensure_ascii=False,separators=(',',':'))
+        json.dump(j,open(f'{T}{i:02d}.json','w'),ensure_ascii=False,separators=(',',':'))

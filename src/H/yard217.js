@@ -7,6 +7,11 @@ function yardSigns217(t,n,station){
   const supports=new Set();
   const anchor=(s,o,y,mount)=>{
     if(mount==='橫架')return;
+    // 北埔既有的 8、7、4 車序已貼近雨棚圓柱，四輛停車標由柱側短臂支撐。
+    if(n==='北埔'&&mount==='柱'){
+      if(o<3)for(const h of [y-.287,y+.29])bar('col',PT_(t,s,o,h),PT_(t,s,3.55,h),.043,steel);
+      return;
+    }
     const key=s+'|'+o;
     if(supports.has(key))return;
     // 和仁同里程分屬兩座月台，不跨線共架。
@@ -32,14 +37,20 @@ function yardSigns217(t,n,station){
     for(const y of [PY+2.26,PY+2.8])bar('col',PT_(t,s,a,y),PT_(t,s,b,y),.035,steel);
   }
   for(const [,o,num,mount,ss] of station.boards||[]){
-    const s=ss??station.first-(+num-1)*20.3;
+    // 南澳 36:52.3，「3」架在四輛停標後方的燈柱。只偏移裝飾牌，停標與停點不動。
+    const s=n==='南澳'&&mount==='橫架'&&num==='3'&&ss===561121?561129.7:ss??station.first-(+num-1)*20.3;
     if(!inside(s))continue;
-    const y=PY+2.5,red=n==='和仁'||n==='漢本';
-    anchor(s,o,y,mount);
-    observedPanel(t,s-.12,o,y,.51,.66,'car217'+n+num,(c,w,h)=>{
+    const pillar=n==='東澳'&&mount==='柱',paired=n==='東澳'&&num==='9'&&mount==='橫架';
+    const y=PY+(pillar?2.28:2.5),red=n==='和仁'||n==='漢本'||pillar&&num==='6'||paired&&o< -5.57;
+    if(pillar){
+      // 40:39.68～41.4，數字牌從月台實柱向靠軌側伸出，不再另外立一根矮柱。
+      const {B}=linkArt.frame(t);
+      B(s-.29,o,y-.287,.352,.574,.167,ink);
+    }else anchor(s,o,y,mount);
+    observedPanel(t,s-(pillar?.282:.12),o,y,pillar?.328:.51,pillar?.548:.66,'car217'+n+num+(paired&&red?'r':''),(c,w,h)=>{
       c.fillStyle='#eeeede';c.fillRect(0,0,w,h);
       if(red||n==='和平'||n==='東澳')tx_(c,n,w/2,h*.17,w*.22,'#232323',700);
-      tx_(c,num,w/2,h*.61,w*(num.length>1?.69:.82),red?'#9d201d':'#16191b',800);
+      tx_(c,num,w/2,h*.61,w*(num.length>1?.69:.82),red?'#9d201d':paired?'#223b67':'#16191b',800);
     },false);
   }
   for(const [,o,num,mount,s] of station.stops||[]){
@@ -47,7 +58,7 @@ function yardSigns217(t,n,station){
     const stacked=station.stops.filter(a=>a[1]===o&&a[4]===s).length>1;
     const y=PY+(stacked?(num==='4'?1.96:2.8):2.55);
     anchor(s,o,stacked?PY+2.8:y,mount);
-    if(n==='新城'){
+    if(n==='新城'&&o>0){
       const a=8;
       for(const z of [y-.26,y+.26])bar('col',PT_(t,s,a,z),PT_(t,s,o,z),.035,steel);
     }
@@ -123,7 +134,7 @@ function turnoutTrack217(t){
   const point=(s,o)=>{const [x,,z]=LF(t,s,o);return [x,z]};
   if(t.s[0]===556800){
     // 武塔北端：原側線直伸到隧道裡。34:48 右側向正線合併，OSM 北端兩個節點。
-    const track=t.R.find(r=>r.p.length>2&&Math.abs(ptN(t,...r.p.at(-1))-557631)<3);
+    const track=t.R.find(r=>r.p.length>2&&Math.abs(ptN(t,...r.p[r.p.length-1])-557631)<3);
     if(track){
       const keep=track.p.findIndex(p=>ptN(t,...p)>557435);
       if(keep>0){

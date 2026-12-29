@@ -5,7 +5,7 @@
 // 影片設施的里程（用進出站時間換算，誤差約 5～10 m）。看不清楚或沒拍到的不放。
 let KHD=null,KHB=null,KHF=null,KHL_=0;
 const KHN=new Map;   // LED 看板
-const khA=(k,w,h,f)=>cmat[k]??=(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;return new THREE.MeshBasicMaterial({map:T,transparent:true,alphaTest:.4,side:2,color:0xb8b8b8})})();
+const khA=(k,w,h,f)=>panelCache()[k]??=(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;return new THREE.MeshBasicMaterial({map:T,transparent:true,alphaTest:.4,side:2,color:0xb8b8b8})})();
 const KHX={L:[[386,441],[543,613],[655,693]],R:[[398,457],[561,618]]},khNo=(S,l)=>KHX[l?'L':'R'].some(q=>S>190000+q[0]&&S<190000+q[1]);
 const khIn=s=>s>190352&&s<190744;
 const AR='Arial,sans-serif';
@@ -44,7 +44,7 @@ function*kh3(t){if(!t.k1)return;const h=gat('S',190500).h,K1=t.k1.map(r=>[r[0],r
    S4(L,s,s+4,E(.98),PY+.012,E(1.06),PY+.012,2,[.72,.6,.4]);S4(L,s,s+4,E(1.08),PY+.012,E(1.42),PY+.012,2,[.27,.27,.265]);
    for(const u of[.9,2.6]){const X=P(s+u,e(s+u)+f*.3,PY);disc9(L,X,.12,.012,[.2,.2,.2]);disc9(r.L,X,.085,.024,W1)}
    const cr=[.92,.2,.15],q0=P(s,e(s)-f*.06,CT-.05),q1=P(s+4,e(s+4)-f*.06,CT-.05),z=y=>[[q0[0],h+y,q0[2]],[q1[0],h+y,q1[2]]];{const a=z(CT-.05),b=z(6.2);quad(bl(r.G,a[0][0],a[0][2]),a[0],a[1],b[1],b[0],[0,0,0,0,0,.62,0,.62],null,cr)}
-   {const a=P(s,e(s),PY+.02),b=P(s+4,e(s+4),PY+.02),c=P(s+4,e(s+4)+f*1.3,PY+.02),d=P(s,e(s)+f*1.3,PY+.02);quad(bl(r.G,a[0],a[2]),a,b,c,d,[0,.45,0,.45,0,1,0,1],null,[.9,.45,.42])}
+   {const a=P(s,e(s)+f*.28,PY+.02),b=P(s+4,e(s+4)+f*.28,PY+.02),c=P(s+4,e(s+4)+f*1.3,PY+.02),d=P(s,e(s)+f*1.3,PY+.02);quad(bl(r.G,a[0],a[2]),a,b,c,d,[0,.45,0,.45,0,1,0,1],null,[.9,.45,.42])}
    {const a=P(s,e(s)-f*.05,6.16),b=P(s+4,e(s+4)-f*.05,6.16),c=P(s+4,e(s+4)-f*3.2,6.16),d=P(s,e(s)-f*3.2,6.16);quad(bl(r.G,a[0],a[2]),a,b,c,d,[0,0,0,0,0,1,0,1],null,[.72,.1,.075])}};
   for(const[e,f]of[[khE.m1,-1],[khE.m2,1]]){const E=k=>x=>e(t,x)+f*k;S4(L,s,s+4,E(.52),PY+.014,E(.6),PY+.014,2,[.72,.6,.4])}A(eA,1,rA,0);A(eB,-1,rB,1);S4(L,s,s+4,wL,6.2,x=>eA(x)+.1,6.2,-2,[.1,.098,.094]);S4(L,s,s+4,x=>eB(x)-.1,6.2,wR,6.2,-2,[.1,.098,.094]);if((s-190364)%80==0)yield}
  // 車門位置地貼（照片：藍＝區間車候車線、黃＝小心月台間隙、藍色五角形＝先下後上）
@@ -71,9 +71,9 @@ function*kh3(t){if(!t.k1)return;const h=gat('S',190500).h,K1=t.k1.map(r=>[r[0],r
  for(const o of[-7.55,-6.45]){B2(190596.4,o,PY,1.02,1.86,.8,[.12,.42,.2]);W(pane('khvm',120,210,(c,w,h)=>{c.fillStyle='#1f8a3f';c.fillRect(0,0,w,h);c.fillStyle='#e8f2ea';c.fillRect(10,14,w-20,112);for(let r=0;r<3;r++)for(let i=0;i<7;i++){c.fillStyle=['#c2413a','#2d6fb0','#e0a92e','#3b8a55','#7a4a8c'][(r*3+i)%5];c.fillRect(15+i*13,20+r*36,9,24)}c.fillStyle='#134f26';c.fillRect(14,152,w-28,34)},1),190595.98,o,PY+.93,1,1.82,fN(190596))}
  const seat=(s,o,n)=>{for(let i=0;i<n;i++){const x=s+i*.58;B2(x,o,PY+.42,.46,.035,.5,[.62,.64,.65]);B2(x,o+.24,PY+.47,.035,.4,.5,[.62,.64,.65])}B2(s+(n-1)*.29,o,PY+.34,.06,.06,n*.58,[.4,.42,.43]);for(const e of[0,n-1])B2(s+e*.58,o,PY,.4,.34,.05,[.45,.47,.48])};
  seat(190533,-6.4,6);seat(190538.6,-6.4,6);seat(190586,-4.8,6);seat(190624,-6.6,4);seat(190645,-8.2,4);
- const lbd=(s,o,a,b,w=4.2)=>{W(khDir(a,b),s-.06,o,PY+3.02,w,w*.141,fN(s));W(khDir(b,a),s+.06,o,PY+3.02,w,w*.141,fN(s)+Math.PI);B2(s,o,PY+3.02-w*.07,w,w*.14,.1,[.08,.085,.09]);for(const e of[-w*.4,w*.4])hang(s,o+e,3.02+w*.07);for(const[q,e]of[[a,-w*.24],[b,w*.24]]){const m=khLed(q);for(const g of[1,-1]){const p=P(s-g*.075,o+e,PY+2.42),x=plane(m.mat,1.5,.475,p[0],p[1],p[2],fN(s)+(g<0?Math.PI:0));x&&(x.castShadow=false)}B2(s,o+e,PY+2.18,1.54,.49,.13,[.62,.6,.57]);PIDP.push([s,m])}};
+ const lbd=(s,o,a,b,w=4.2)=>{W(khDir(a,b),s-.06,o,PY+3.02,w,w*.141,fN(s));W(khDir(b,a),s+.06,o,PY+3.02,w,w*.141,fN(s)+Math.PI);B2(s,o,PY+3.02-w*.07,w,w*.14,.1,[.08,.085,.09]);for(const e of[-w*.4,w*.4])hang(s,o+e,3.02+w*.07);for(const[q,e]of[[a,-w*.24],[b,w*.24]]){const m=khLed(q);for(const g of[1,-1]){const p=P(s-g*.075,o+e,PY+2.42),x=plane(m.mat,1.5,.475,p[0],p[1],p[2],fN(s)+(g<0?Math.PI:0));x&&(x.castShadow=false)}B2(s,o+e,PY+2.18,1.54,.49,.13,[.62,.6,.57]);useDisplay(s,m)}};
  lbd(190617,-6.4,'1A','1B');W(khSm('1A'),190647,eA(190647)+3.1,PY+2.95,.8,.52,fN(190647));hang(190647,eA(190647)+3.1,3.2);
- {const s=190535;W(khNight(),s,eA(s)+2.4,PY+2.75,1.1,.34,fN(s));W(khNight(),s+.05,eA(s)+2.4,PY+2.75,1.1,.34,fN(s)+Math.PI);hang(s,eA(s)+2.4,2.92);const m=khLed('1A'),s2=190530,o=eA(s2)+4.4;for(const g of[0,Math.PI])W(m.mat,s2+(g?.07:-.07),o,PY+2.75,1.5,.475,fN(s2)+g);B2(s2,o,PY+2.51,1.54,.49,.13,[.62,.6,.57]);hang(s2,o,3);PIDP.push([s2,m])}
+ {const s=190535;W(khNight(),s,eA(s)+2.4,PY+2.75,1.1,.34,fN(s));W(khNight(),s+.05,eA(s)+2.4,PY+2.75,1.1,.34,fN(s)+Math.PI);hang(s,eA(s)+2.4,2.92);const m=khLed('1A'),s2=190530,o=eA(s2)+4.4;for(const g of[0,Math.PI])W(m.mat,s2+(g?.07:-.07),o,PY+2.75,1.5,.475,fN(s2)+g);B2(s2,o,PY+2.51,1.54,.49,.13,[.62,.6,.57]);hang(s2,o,3);useDisplay(s2,m)}
  // 直立資訊牌（黑框）三片、柱子、端部機房
  for(let i=0;i<3;i++)B2(190623.6+i*1.5,-8.4,PY,.12,2.05,.95,[.06,.062,.066]);const kif=pane('khif',120,240,(c,w,h)=>{c.fillStyle='#17191c';c.fillRect(0,0,w,h);c.fillStyle='#d9dde0';c.fillRect(10,40,w-20,h-60);c.fillStyle='#7f8b93';for(let i=0;i<9;i++)c.fillRect(20,60+i*18,w-40-(i%3)*14,6)},1);W(kif,190652,-9.1,PY+1.1,.95,2.1,fN(190652));for(let i=0;i<3;i++)W(kif,190623.6+i*1.5,-8.47,PY+1.05,.9,1.95,fO(190623)+Math.PI);B2(190652.1,-9.1,PY,1,2.15,.1,[.06,.062,.066]);
  box3(190661,190690,-9.4,-4.4,4.9,gr);W(pane('khdr',110,230,(c,w,h)=>{c.fillStyle='#8c908d';c.fillRect(0,0,w,h);c.strokeStyle='#4c4f4e';c.lineWidth=5;c.strokeRect(4,4,w-8,h-4);c.fillStyle='#c3202c';c.beginPath();c.arc(w/2,86,22,0,7);c.fill();c.fillStyle='#fff';c.fillRect(w/2-16,82,32,8)},1),190660.95,-7.2,PY+1.05,1,2.1,fN(190661));yield;

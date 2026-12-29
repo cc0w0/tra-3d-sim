@@ -1,0 +1,30 @@
+@media (orientation:landscape) {
+  #ctrl{
+    --panel-height:100vh;
+    right:max(8px,env(safe-area-inset-right));
+    bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)));
+    max-height:calc(min(100vh,var(--panel-height)) - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)));
+  }
+  #ctrl .row{flex-shrink:0}
+  #ctrl #lever{min-height:0;height:300px!important;flex-shrink:1}
+  #scRow{
+    right:calc(max(8px,env(safe-area-inset-right)) + 112px);
+    bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)));
+  }
+  #ctrl.compact{gap:3px}
+  #ctrl.compact .btn{height:27px}
+  #ctrl.compact .row{gap:3px}
+  /* 小螢幕下方兩排移到已預留的側邊按鈕區，讓 EB 到最後一格都可碰到。 */
+  #ctrl.compact #viewRow,#ctrl.compact #helpRow,#ctrl.short #wxRow,#ctrl.shorter #hornRow{
+    position:fixed;
+    width:110px;
+    right:calc(max(8px,env(safe-area-inset-right)) + 112px)
+  }
+  #ctrl.compact #viewRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + 30px)}
+  #ctrl.compact #helpRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + 60px)}
+  body.nosc #ctrl.compact #viewRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)))}
+  body.nosc #ctrl.compact #helpRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + 30px)}
+  #ctrl.short #wxRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + var(--side-offset))}
+  #ctrl.shorter #hornRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + var(--side-offset) + 30px)}
+}
+#w3back{margin-top:9px;width:100%}

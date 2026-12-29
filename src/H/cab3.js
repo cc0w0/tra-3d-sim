@@ -76,9 +76,33 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
  const CAB={},rnd9=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
 //@@CABS
  // ---- 建造 ----
- function free(){if(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.keep){o.material.map&&o.material.map.dispose();o.material.dispose()}});sc.remove(root)}}
- function build(st){free();if(!envT)mkEnv();GC.clear();const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;aC=cv.getContext('2d');aX=aY=2;aR=0;aM=new Map;const T=new THREE.CanvasTexture(cv);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=an;
-  const S=(o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,envMap:envT},o));m.keep=1;return m};if(mats){for(const k in mats)mats[k].dispose();at&&at.dispose()}at=T;
+ // 返回選單後不再 render 駕駛室。螢幕、貼圖冊、儀表和燈具都屬於這一組，
+ // 同批按鈕及錶面有共用幾何與材質。環境貼圖 envT 仍由所有車種共用。
+ function free(){
+  if(!root)return;
+  sc.remove(root);
+  const geometries=new Set(),materials=new Set(Object.values(mats)),textures=new Set([at]);
+  root.traverse(o=>{
+   if(o.geometry)geometries.add(o.geometry);
+   if(o.material)materials.add(o.material);
+  });
+  for(const m of materials)if(m.map)textures.add(m.map);
+  for(const x of geometries)x.dispose();
+  for(const x of materials)x.dispose();
+  for(const x of textures)x.dispose();
+  GC.clear();
+  root=mats=at=aM=aC=hole=pw=null;
+  cur=vk='';upd=[];scr=[];
+ }
+ function reset(){
+  if(!root)return;
+  free();TT=[];
+  if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}
+  // 上一次 render 保留的可見物件清單，要到下一次繪製同場景才會被覆寫。
+  ren.renderLists.dispose();
+ }
+ function build(st){free();if(!envT)mkEnv();const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;aC=cv.getContext('2d');aX=aY=2;aR=0;aM=new Map;const T=at=new THREE.CanvasTexture(cv);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=an;
+  const S=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,envMap:envT},o));
   mats={pl:S({roughness:.58,envMapIntensity:.55}),gl:S({roughness:.24,envMapIntensity:.75}),me:S({roughness:.34,metalness:.88,envMapIntensity:1.05}),wa:S({roughness:.82,envMapIntensity:.5}),at0:S({roughness:.7,envMapIntensity:.3}),at:S({map:T,transparent:true,depthWrite:false,roughness:.7,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1}),gf:S({map:T,vertexColors:false,roughness:.75,envMapIntensity:.3,emissive:0xffffff,emissiveMap:T,emissiveIntensity:0}),gs:S({transparent:true,opacity:.1,depthWrite:false,roughness:.06,envMapIntensity:1.6,color:0xffffff})};
   root=new THREE.Group;root.matrixAutoUpdate=true;upd=[];scr=[];bk={};hole=null;view={dy:0};(CAB[st]||CAB.emu800)(st);flush(bk,root);bk=null;root.traverse(o=>{if(o.isMesh&&!o.material.transparent&&!o.material.isMeshBasicMaterial)o.castShadow=o.receiveShadow=true});sc.add(root);cur=st;dirty=2;vk=''}
  let rr=0,vk='',pw=null,ff=1;
@@ -93,4 +117,4 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
   for(const f of upd)f(o.s);const now=performance.now();let b=0;if(!o.portrait)for(let i=0;i<scr.length;i++){const s=scr[(rr+i)%scr.length];if(!s.first&&(now<s.next||b>1))continue;b++;if(b==2)rr=(rr+i+1)%scr.length;s.first=0;s.next=now+s.ms;const g=s.c.getContext('2d');g.setTransform(s.q*1,0,0,s.q*1,0,0);g.clearRect(0,0,s.W,s.H);const f=o.scr[s.name];if(f)f(g,s.W,s.H);s.t.needsUpdate=true}
   const br=n||t>.5?.82:1;for(const s of scr)s.M.material.color.setScalar(br);
   {const h=o.sh;/* 頭跟車體不是黏在一起：車體晃得比頭多，儀表台會相對視線微微移動 */if(h){cc.position.set(-.32*h.x,cc._y-.34*h.y,0);cc.rotation.set(-.3*h.p-.45*h.b,-.3*h.w,-.28*h.r)}}ren.autoClear=false;ren.clearDepth();if(Q>0&&dirty){ren.shadowMap.needsUpdate=true;dirty--}else ren.shadowMap.needsUpdate=false;ren.render(sc,cc);ren.autoClear=true;return pw}
- return{frame,_scr:()=>scr,has:s=>!!CAB[s],win:()=>pw}})();
+ return{frame,reset,_scr:()=>scr,has:s=>!!CAB[s],win:()=>pw}})();

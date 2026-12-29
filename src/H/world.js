@@ -1,10 +1,13 @@
 // ============= 3D 世界：只負責畫面，操作全部由原版模擬器決定 =============
 const st={k:'S',s:0,v:0,view:0,run:true,ox:-1e6,ov:0};let trip={k:'S',stops:[]},demoS=0,shT=null,H=null;
-const note=()=>{};const bellNear=()=>{};
+const bellNear=()=>{};
 let tf=0,okp=false,look=[0,0];
 const W3=window.W3={ok:false,fail:null,view:0,
  kOf:s=>H.kOf(s),sOfK:k=>H.sOfK(k),p2t:p=>H.p2t(p),items:()=>H.items,curves:()=>H.curves,
- line(h){H=h;okp=false;st.k=trip.k=h.k;for(const[k,t]of[...TILES])drop(k,t);job=null;if(LI)own()},
+ resetTrip(){tileFailures.clear();clearTrains();this.cab?.reset?.();SIDX.clear();altA=[];altO=[];altM=0;slow=0;fps=40;st.ox=-1e6;st.ov=0;},
+ tileMessage,
+ crosses(k,a,b){return Math.abs(SW(a,k)-SW(b,k))>1},
+ line(h){this.resetTrip();H=h;okp=false;st.k=trip.k=h.k;for(const[k,t]of[...TILES])drop(k,t);job=null;if(LI)own()},
  tick(T,ms,ext,dt){st.s=Math.max(20,Math.min(PA[st.k].L-20,T));st.view=ext?2:0;recenter(S_of(st.k,st.s));if((wT+=Math.max(dt,.008))>.35||!TILES.size){wT=0;want()}pump(ms)},
  ready(T){return ready(S_of(st.k,Math.max(20,Math.min(PA[st.k].L-20,T))))},
  prog(T){const L=needKey(S_of(st.k,T));return(L.filter(j=>TILES.get(j)?.state=='on').length+.4)/(L.length+.4)},
@@ -45,8 +48,8 @@ function sideOf(key,Tstop,a,nm){let r=SIDX.get(key);if(r!==undefined&&(r||a==nul
  SIDX.set(key,out);return out}
 const sideAt=T=>{for(const m of SIDX.values())if(m){const v=sideSample(m,T);if(v!=null)return v}return 0};
 // 列車
-const TR_=new Map;function train(slot,key,opt){let r=TR_.get(slot);if(r&&r.key==key)return r;if(r)r.cars.forEach(c=>scene.remove(c));r=trainOf(key.split('|')[0],opt||{});r.key=key;r.cars.forEach(c=>scene.add(c));const gl=(p,col,x,y,z,s)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:col,depthWrite:false,transparent:true,fog:false,blending:THREE.AdditiveBlending}));m.position.set(x,y,z);m.scale.setScalar(s);p.add(m);return m};
- const f=r.cars[0],b=r.cars[r.cars.length-1],[lx,ly,lq]=lampPos(f.userData.key||'emu800'),lz=f.userData.L/2+lq;r.hl=[gl(f,0xfff4cf,-lx,ly,lz,1),gl(f,0xfff4cf,lx,ly,lz,1)];const bz=b.userData.flip?b.userData.L/2+.06:-b.userData.L/2-.06;r.tl=[gl(b,0xff2418,-.8,ly,bz,.7),gl(b,0xff2418,.8,ly,bz,.7)];lamp9(r,gl,f,b);TR_.set(slot,r);return r}
+const TR_=new Map;function train(slot,key,opt){let r=TR_.get(slot);if(r&&r.key==key)return r;if(r)releaseTrain(r);r=trainOf(key.split('|')[0],opt||{});r.key=key;r.cars.forEach(c=>scene.add(c));const base=r.cars.map(c=>c.children.length);const gl=(p,col,x,y,z,s)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:col,depthWrite:false,transparent:true,fog:false,blending:THREE.AdditiveBlending}));m.position.set(x,y,z);m.scale.setScalar(s);p.add(m);return m};
+ const f=r.cars[0],b=r.cars[r.cars.length-1],[lx,ly,lq]=lampPos(f.userData.key||'emu800'),lz=f.userData.L/2+lq;r.hl=[gl(f,0xfff4cf,-lx,ly,lz,1),gl(f,0xfff4cf,lx,ly,lz,1)];const bz=b.userData.flip?b.userData.L/2+.06:-b.userData.L/2-.06;r.tl=[gl(b,0xff2418,-.8,ly,bz,.7),gl(b,0xff2418,.8,ly,bz,.7)];lamp9(r,gl,f,b);r.lights=r.cars.flatMap((c,i)=>c.children.slice(base[i]));TR_.set(slot,r);return r}
 function placeTrain(r,k,T,off,cull=2600){const c0=cam.position,nw=performance.now()/1000;if(r.pt!=null&&nw-r.pt>.2){const sp=Math.abs(T-r.pv)/(nw-r.pt);if(sp<60)r.spd=(r.spd||0)*.6+sp*.4;r.pv=T;r.pt=nw}else if(r.pt==null){r.pv=T;r.pt=nw;r.spd=0}for(const c of r.cars){const u=c.userData,s=T-u.d;if(s<4||s>PA[k].L-4){c.visible=false;continue}const q=at(k,s),o=off?off(s):0,X=q.x+q.nx*o,Z=q.z+q.nz*o;c.visible=Math.abs(X-c0.x)+Math.abs(Z-c0.z)<cull;if(!c.visible)continue;const a=at(k,Math.min(PA[k].L-2,s+u.L*.35)),b=at(k,Math.max(2,s-u.L*.35)),oa=off?off(s+u.L*.35):0,ob=off?off(s-u.L*.35):0,dx=a.x+a.nx*oa-b.x-b.nx*ob,dz=a.z+a.nz*oa-b.z-b.nz*ob;c.position.set((a.x+a.nx*oa+b.x+b.nx*ob)/2,(a.h+b.h)/2,(a.z+a.nz*oa+b.z+b.nz*ob)/2);let rl=0;const tm=/^(taroko|puyuma)/.exec(r.key);if(tm){const p1=at(k,Math.min(PA[k].L-2,s+45)),p0=at(k,Math.max(2,s-45)),w=p0.dx*p1.dz-p0.dz*p1.dx,vv=r.pv&&r.pt!=null?r.spd||0:0;rl=Math.sign(w)*Math.min(tm[1]=='puyuma'?2:5,vv*vv*Math.abs(w)/90/.9*5)*Math.PI/180}u.rl=(u.rl||0)+(rl-(u.rl||0))*.06;/* 上下坡車體跟著軌道傾（以前每節都水平，坡道上會變階梯） */const pt=Math.atan2(a.h-b.h,Math.hypot(dx,dz)),sv=Math.min(35,r.spd||0),ks=off?Math.max(-.012,Math.min(.012,(off(s+5)-2*o+off(s-5))/25)):0,tw=ks*sv*sv*.02+.0032*Math.min(1,sv/25)*(Math.sin(s/4.1+u.d)+.6*Math.sin(s/2.7));u.sw=(u.sw||0)+(tw-(u.sw||0))*.14;c.rotation.set((u.flip?1:-1)*pt,Math.atan2(dx,dz)+(u.flip?Math.PI:0),(u.flip?-1:1)*(u.rl-u.sw),'YXZ')}}
 const hideTrain=s=>{const r=TR_.get(s);if(r)r.cars.forEach(c=>c.visible=false)};
 // 光線與天色
@@ -73,7 +76,7 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  let dyn=false;altM=1;
  if(o.onc){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc.T));st.ox=HT;const r=train('on',o.onc.ty+'|'+o.onc.n,o.onc.ty=='freight'?{loco:'r200',kind:'cont',n:o.onc.n}:{n:o.onc.n});placeTrain(r,ot,HT,o.onc.k?sdOff(o.onc.k):null,2600);dyn=Math.abs(o.onc.T-T)<170||(o.onc.T<T&&o.onc.T+r.len>T-60)}else{hideTrain('on');st.ox=-1e6}
  if(o.onc2){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc2.T)),r=train('on2',o.onc2.ty+'|'+o.onc2.n,{n:o.onc2.n});placeTrain(r,ot,HT,o.onc2.k?sdOff(o.onc2.k):null,2600);dyn=dyn||Math.abs(o.onc2.T-T)<170}else hideTrain('on2');
- if(o.ovt&&(oq||o.khs)){const r=train('ov',o.ovt.ty,o.ovt.ty=='freight'?{loco:'r200',kind:'cont',n:16}:{n:o.ovt.n});placeTrain(r,k,o.ovt.T,null,2600);dyn=true}else hideTrain('ov');
+ if(o.ovt&&(oq||o.khs||o.ovt.k)){const r=train('ov',o.ovt.ty,o.ovt.ty=='freight'?{loco:'r200',kind:'cont',n:16}:{n:o.ovt.n});placeTrain(r,k,o.ovt.T,o.ovt.k?sdOff(o.ovt.k):null,2600);dyn=true}else hideTrain('ov');
  if(o.wt){const r=train('wt',o.wt.ty,{n:o.wt.n});placeTrain(r,k,o.wt.T,sdOff(o.wt.k));dyn=dyn||Math.abs(o.wt.T-T)<260}else hideTrain('wt');
  altM=0;if(o.ext&&o.self){const r=train('me',o.self.key,o.self);placeTrain(r,k,T,off);r.hl.forEach(m=>m.visible=!!o.hl);in8(r,o);dyn=true}else hideTrain('me');
  // 平交道障礙車
@@ -83,4 +86,4 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  if(o.run){fps+=(1/Math.max(o.dt,.004)-fps)*.03;if(fps<19){slow+=o.dt;if(slow>5&&Q>0){slow=0;setQ(Q-1)}}else slow=0}}
 let fps=40,slow=0;
 function setQ(q){Q=q;sun.castShadow=q>0;sun.shadow.mapSize.setScalar(q>1?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}shT=null;for(const k in M)M[k].needsUpdate=true;vs=''}
-(async()=>{try{const[l,f,f2,f3]=await Promise.all([jget('t/line.json'),jget('t/far.json'),jget('t/far2.json'),jget('t/far3.json')]);LI=l;LI.mt=window.R3DATA.mt;LI.tn=window.R3DATA.tn;LI.H=l.H.map(hRamp);PA={S:decode(l.S),N:decode(l.N)};if(l.dc)for(const k of['S','N']){const p=PA[k],D=l.dc[k];for(let i=0;i<p.n;i++){const j=Math.min(D.length-2,Math.floor(i/250)),f=Math.min(1,i/250-j);p.c[i]+=D[j]+(D[j+1]-D[j])*f}for(let i=1;i<p.n;i++)if(p.c[i]<=p.c[i-1])p.c[i]=p.c[i-1]+1e-4;p.L=p.c[p.n-1]}LI.L=[PA.S.L,PA.N.L];altInit();buildFar(f);buildFar2(f2);buildFar2(f3);while(loaded<pend)await new Promise(r=>setTimeout(r,40));initBld();setQ(Q);era=window.R3ERA||'old';if(W3.brW)W3.br(true);if(H)own();W3.ok=true;W3._=()=>({NOSE,noseGeo:d=>noseGeo(d),TILES,scene,ren,cam,SIG,XS,gat,at,S_of,T_of,PA,LI,trainOf,carOf,THREE,SIDX,st,sideOf,M})}catch(e){W3.fail=String(e&&e.message||e);console.warn('3D',e)}})();
+(async()=>{try{const[l,f,f2,f3]=await Promise.all([initialData('t/line.json'),initialData('t/far.json'),initialData('t/far2.json'),initialData('t/far3.json')]);LI=l;LI.mt=window.R3DATA.mt;LI.tn=window.R3DATA.tn;LI.H=l.H.map(hRamp);PA={S:decode(l.S),N:decode(l.N)};if(l.dc)for(const k of['S','N']){const p=PA[k],D=l.dc[k];for(let i=0;i<p.n;i++){const j=Math.min(D.length-2,Math.floor(i/250)),f=Math.min(1,i/250-j);p.c[i]+=D[j]+(D[j+1]-D[j])*f}for(let i=1;i<p.n;i++)if(p.c[i]<=p.c[i-1])p.c[i]=p.c[i-1]+1e-4;p.L=p.c[p.n-1]}LI.L=[PA.S.L,PA.N.L];altInit();buildFar(f);buildFar2(f2);buildFar2(f3);while(loaded<pend)await new Promise(r=>setTimeout(r,40));initBld();setQ(Q);era=window.R3ERA||'old';if(W3.brW)W3.br(true);if(H)own();W3.ok=true;W3._=()=>({NOSE,noseGeo:d=>noseGeo(d),TILES,scene,ren,cam,SIG,XS,gat,at,S_of,T_of,PA,LI,trainOf,carOf,THREE,SIDX,st,sideOf,M})}catch(e){W3.fail=String(e&&e.message||e);console.warn('3D',e)}})();

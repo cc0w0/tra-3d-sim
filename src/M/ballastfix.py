@@ -7,7 +7,7 @@ from shapely.strtree import STRtree
 from shapely import points
 from scipy.spatial import cKDTree
 T=R3D+'/H/site/t/';DRY='只看' in sys.argv;L=json.load(open(T+'line.json'));p=np.array(L['S'],float).reshape(-1,2).cumsum(0)/50;c=np.r_[0,np.hypot(*np.diff(p,axis=0).T).cumsum()]+np.interp(np.arange(len(p))/250,np.arange(len(L['dc']['S'])),L['dc']['S']);K=cKDTree(p[::5])
-X=[(r[0]-6,r[1]+6) for k in('br','mt','tn','brn') for r in L[k]];J={i:json.load(open(f'{T}{i}.json')) for i in range(400) if _o.path.exists(f'{T}{i}.json')};B=[]
+X=[(r[0]-6,r[1]+6) for k in('br','mt','tn','brn') for r in L[k]];J={i:json.load(open(f'{T}{i:02d}.json')) for i in range(400) if _o.path.exists(f'{T}{i:02d}.json')};B=[]
 for i,j in J.items():
     O=np.array(j['o'],float)
     for q in j['bal']:
@@ -24,10 +24,10 @@ for i,j in J.items():
             while e+1<len(w) and not hit[e+1]:e+=1
             a,b=max(0,k-1),min(len(w)-1,e+1);d,z=K.query(w[(k+e)//2]);S=c[min(len(c)-1,z*5)];k=e+1
             if any(x<S<y for x,y in X) or b-a<1:continue
-            if u[b]-u[a]>60:far.append((round(float(S)),round(float(u[b]-u[a])),i));continue
+            if u[b]-u[a]>60 and not r.get('join29'):far.append((round(float(S)),round(float(u[b]-u[a])),i));continue
             g=LineString(w[a:b+1]).simplify(.05).buffer(2.35,cap_style=2)
             if g.geom_type!='Polygon':continue
             j['bal'].append([[[round(float(x-O[0]),1),round(float(y-O[1]),1)] for x,y in list(g.exterior.coords)[:-1]]]);n+=1;m+=u[b]-u[a];C.add(i)
 print('補',n,'段',round(m),'公尺，圖磚',len(C),'；太長沒補',len(far),far[:20])
 if not DRY:
-    for i in C:json.dump(J[i],open(f'{T}{i}.json','w'),ensure_ascii=False,separators=(',',':'))
+    for i in C:json.dump(J[i],open(f'{T}{i:02d}.json','w'),ensure_ascii=False,separators=(',',':'))

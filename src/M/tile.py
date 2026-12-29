@@ -447,6 +447,12 @@ def make(i):
     out=dict(o=[ox,oz],s=[s0,round(s1,1)],n=[round(LN.project(Point(off(s,Noff(s)))),1) for s in(s0,s1)],an=round(an,4),R=RR,bal=[pj(p) for p in bal],sec=sec if any(sec) else [],road=[dict(p=[L1(q) for q in r['p']],h=r['h'] and [round(v,1) for v in r['h']],w=r['w'],k=r['k'],f=1 if r['hw']=='footway' else(2 if r['hw']=='track' else 0)) for r in RD],
       pier=pier,B=[dict(p=[L1(q) for q in b['p']],h=b['h'],k=b['k'],d=int(b['D']),**({'n':b['n']} if re.search('TSMC|Fab22',b['n']) else {})) for b in bb],H=H,SB=[dict(p=[L1(q) for q in b['p']],n=b['n'],a=round(b['P'].area),h=round(HS(b['s']),1)) for b in sb],scol=scol,
       ground=ground,water=[pj(p) for p in water],bridge=bridges,bank=bank,bed=[pj(p) for p in bedp],green=[pj(p.simplify(.6))[0] for _,p in green],urban=urban,fields=fields,fence=fence,T=TR,BU=BU,car=car,plat=plat,tact=tact,edge=edge,can=can,cat=cat,XG=XG,tw=tw,pw=pw,hill=None if HM is None else [[round(float(v)) for v in r] for r in HM])
+    for station in st:
+        if station['n']=='汐止' and mine(station['s']):
+            from platform217 import trim_xizhi
+            x,z,*_=frame(station['s'])
+            north=np.asarray(segN)
+            trim_xizhi(out,north[np.hypot(north[:,0]-x,north[:,1]-z)<450])
     json.dump(out,open(f'{OUT}/{i:02d}.json','w'),separators=(',',':'),ensure_ascii=False)
     return i,os.path.getsize(f'{OUT}/{i:02d}.json')//1000,len(H),len(bb),len(TR),len(BU),len(fields),len(XG),[a['n'] for a in STN if mine(a['s'])]
 WT=STRtree(WG);LT=STRtree([p for _,p in LU])

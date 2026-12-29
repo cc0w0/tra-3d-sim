@@ -46,7 +46,7 @@ if __name__=='__main__':
             ts.append((n,)+d)
     print('3D 車次',R,'端點缺',len(miss),miss[:12]);print('停站差',len(ts),ts[:60])
     s2=lambda x:int(x[:2])*3600+int(x[2:4])*60+int((x[4:6] or 0));f2=lambda t:(lambda t:'%02d%02d'%(t//3600,t//60%60)+('' if t%60==0 else '%02d'%(t%60)))(int(round(t))%86400)
-    NEW=[];M1={'1002':('普通','區間快 EMU700（逢週六、日及例假日停駛）','emu700','樹林→七堵','north:樹林:七堵'),'2011':('普通','區間車 EMU800','local','三義→彰化','north:三義:彰化'),'2012':('普通','區間車 EMU800','local','彰化→三義','north~r:彰化:三義')}
+    NEW=[];M1={'1002':('普通','區間快 EMU700（逢週六、日及例假日停駛）','emu700','樹林→七堵','north~r:樹林:七堵'),'2011':('普通','區間車 EMU800','local','三義→彰化','north:三義:彰化'),'2012':('普通','區間車 EMU800','local','彰化→三義','north~r:彰化:三義')}
     idx={r[0]:i for i,r in enumerate(OLD)}
     for n,m,T,S in sorted(out,key=lambda q:idx.get(q[0],9999)):
         S=S.replace('臺北-環島','臺北');o=old.get(n);X=[x.split(' ') for x in S.split(',')]

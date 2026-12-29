@@ -4,6 +4,13 @@ const SWG=.5685,SWR=243.2,SWT=6.6;
 function swArc(p){const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return c}
 function swAt(T,v){const c=T.c,n=c.length,u=Math.max(0,Math.min(c[n-1],v));let l=0,h=n-1;while(h-l>1){const m=(l+h)>>1;c[m]<=u?l=m:h=m}const a=T.p[l],b=T.p[h],L=c[h]-c[l]||1,f=(u-c[l])/L,i0=Math.max(0,l-1),i1=Math.min(n-1,h+1),t=(i,j)=>{const x=T.p[j][0]-T.p[i][0],z=T.p[j][1]-T.p[i][1],q=Math.hypot(x,z)||1;return[x/q,z/q]},A=t(i0,h),B=t(l,i1);let dx=A[0]*(1-f)+B[0]*f,dz=A[1]*(1-f)+B[1]*f;const q=Math.hypot(dx,dz)||1;dx/=q;dz/=q;const ex=v-u;return{x:a[0]+(b[0]-a[0])*f+dx*ex,z:a[1]+(b[1]-a[1])*f+dz*ex,dx,dz,h:T.h?T.h[l]+(T.h[h]-T.h[l])*f:0}}
 function swFoot(T,x,z,a=0,b=1e9){let m=1e18,r=null;const p=T.p,c=T.c;for(let i=0;i<p.length-1;i++){if(c[i+1]<a||c[i]>b)continue;const X=p[i+1][0]-p[i][0],Z=p[i+1][1]-p[i][1],l=X*X+Z*Z||1,u=Math.max(0,Math.min(1,((x-p[i][0])*X+(z-p[i][1])*Z)/l)),d=(p[i][0]+X*u-x)**2+(p[i][1]+Z*u-z)**2;if(d<m){m=d;const L=Math.sqrt(l);r={d:Math.sqrt(d),v:c[i]+u*L,dx:X/L,dz:Z/L,o:((x-p[i][0])*-Z+(z-p[i][1])*X)/L}}}return r}
+// 行車時只需要這組道岔的路徑，避免閉包帶著 swPrep 的整塊原始圖資。
+function swPath(s){
+  const {toe,u0,H,R,m,sd}=s;
+  s.off=u=>u<=toe?0:u<u0+H?(u-toe)**2/2/R:m*(u-u0);
+  const G2=2*SWG;s.uf=m*H>G2?toe+Math.sqrt(2*R*G2):u0+G2/m;
+  s.P=(u,o,yy=0)=>{const q=swAt(s.Q,s.v0+s.f*u),k=s.f*sd;return[q.x-q.dz*k*o,q.h+yy,q.z+q.dx*k*o]};
+}
 function swPrep(t){if(t.SW)return;t.SW=[];if(!t.R.length)return;const TR=[{p:t.S1.p,h:t.S1.h,k:'S'}];if(t.N1.p.some((p,i)=>i%3==0&&t.S1.p.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2>2)))TR.push({p:t.N1.p,h:t.N1.h,k:'N'});
  for(const r of t.R)if(!r.g&&!r.old&&r.p.length>1)TR.push({p:r.p,h:r.h&&r.h.length==r.p.length?r.h:null,r});for(const T of TR){T.c=swArc(T.p);T.L=T.c[T.c.length-1];T.x0=1e9;T.x1=-1e9;T.z0=1e9;T.z1=-1e9;for(const p of T.p){T.x0=Math.min(T.x0,p[0]);T.x1=Math.max(T.x1,p[0]);T.z0=Math.min(T.z0,p[1]);T.z1=Math.max(T.z1,p[1])}}
  const J=[];
@@ -15,7 +22,7 @@ function swPrep(t){if(t.SW)return;t.SW=[];if(!t.R.length)return;const TR=[{p:t.S
    const y=W.filter(a=>Math.abs(a[1])>.5&&Math.abs(a[1])<3.4);if(y.length<2)continue;const a=y[0],b=y[y.length-1];if(b[0]-a[0]<3)continue;const sd=Math.sign(b[1]);let m=(b[1]-a[1])*sd/(b[0]-a[0]);// 永樂順行進出待避股的南端分岔角度較小，側線、圖資節點及 43:29.7 同位置。
    const shallow=!brOn&&t.s[0]===573600&&B.Q.k==='N'&&Math.abs(ptN(t,...E)-574745)<3;
    if(!(m>(shallow?.018:.03)))continue;m=Math.min(.22,m);const u0=Math.max(-14,Math.min(16,a[0]-Math.abs(a[1])/m)),H=Math.max(5,Math.min(m*SWR/2,17)),R=2*H/m,toe=u0-H;if(B.f.v+B.sg*toe<1||B.f.v+B.sg*toe>B.Q.L-1)continue;
-   const s={Q:B.Q,T,e,room:!brOn&&t.s[0]>=499200&&t.s[0]<580800?B.room:undefined,v0:B.f.v,f:B.sg,sd,m,u0,H,R,toe,W};s.off=u=>u<=toe?0:u<u0+H?(u-toe)**2/2/R:m*(u-u0);const G2=2*SWG;s.uf=m*H>G2?toe+Math.sqrt(2*R*G2):u0+G2/m;s.P=(u,o,yy=0)=>{const q=swAt(B.Q,s.v0+s.f*u),k=s.f*sd;return[q.x-q.dz*k*o,q.h+yy,q.z+q.dx*k*o]};s.ug=swAt(B.Q,s.v0).h<-5;J.push(s)}}
+   const s={Q:B.Q,T,e,room:!brOn&&t.s[0]>=499200&&t.s[0]<580800?B.room:undefined,v0:B.f.v,f:B.sg,sd,m,u0,H,R,toe,W};swPath(s);s.ug=swAt(B.Q,s.v0).h<-5;J.push(s)}}
  // 圖資折線 → 圓弧起步
  for(const T of TR){const js=J.filter(s=>s.T==T);if(!js.length)continue;let P=T.p.map((p,i)=>[p[0],p[1],T.h?T.h[i]:0,T.c[i]]);for(const s of js){const W=s.W,ub=Math.max(s.u0+s.H,s.uf+1.8),wm=W[W.length-1][0],last=Math.min(ub+16,wm-.5),act=u=>{let i=0;while(i<W.length-2&&W[i+1][0]<u)i++;const a=W[i],b=W[i+1],f=Math.max(0,Math.min(1,(u-a[0])/((b[0]-a[0])||1)));return Math.abs(a[1]+(b[1]-a[1])*f)};let w=T.L;for(const a of W)if(a[0]>last){w=a[2];break}if(w>=T.L*.8)w=T.L*.5;const pre=[];for(let u=s.toe;u<last;u+=1.5){const k=Math.max(0,Math.min(1,(u-ub)/Math.max(4,last-ub))),q=s.P(u,s.off(u)*(1-k*k*(3-2*k))+act(u)*k*k*(3-2*k));pre.push([q[0],q[2],q[1],-1])}s.n=pre.length;
    P=s.e?[...P.filter(p=>p[3]<0||p[3]<T.L-w),...pre.reverse()]:[...pre,...P.filter(p=>p[3]<0||p[3]>w)]}

@@ -49,7 +49,7 @@ def remenu(h):
     miss=[i for i in set(re.findall(r'id="([^"]+)"',C)) if 'id="%s"'%i not in n];assert not miss,miss
     h=h[:a]+n+h[b:]
     i=h.index('</style>');h=h[:i]+CSS+h[i:]
-    k='fillSvc();fillFrom();syncVol();';assert h.count(k)==1;h=h.replace(k,k+'\n'+open((R3D+'/H/runlog.js'),encoding='utf8').read()+JS+'\n'+open((R3D+'/H/rot.js'),encoding='utf8').read())
+    k='fillSvc();fillFrom();syncVol();';assert h.count(k)==1;h=h.replace(k,k+'\n'+open((R3D+'/H/runlog.js'),encoding='utf8').read()+'\n'+open(R3D+'/H/lifecycle.js',encoding='utf8').read()+'\n'+JS+'\n'+open((R3D+'/H/rot.js'),encoding='utf8').read())
     def r(p,q):
         nonlocal h
         assert h.count(p)==1,(p[:60],h.count(p));h=h.replace(p,q)
@@ -59,12 +59,14 @@ def remenu(h):
     r("if(ks.length>1){cfg=Object.assign({},cfg,{thruI:0,segs:ks,cfg0:cfg});if(CUR.id!==ks[0])loadLine(ks[0]);}","if(ks.length>1){const i0=Math.max(0,ks.indexOf(cfg.ln));cfg=Object.assign({},cfg,{thruI:i0,segs:ks,cfg0:cfg});if(CUR.id!==ks[i0])loadLine(ks[i0]);}")
     r("+ks.map(k=>LINES[k].name.split('｜')[0]).join(' → ')+'（從 '+sv.st.split(' ')[0]+' 開始）</span>'","+ks.slice(Math.max(0,ks.indexOf(CUR.id))).map(k=>LINES[k].name.split('｜')[0]).join(' → ')+'</span>'")
     # 運轉紀錄（H/runlog.js）
-    r("{thruI:i,carry,depot:false}","{thruI:i,carry,depot:false,svRng:null}")
+    r("{thruI:i,carry,depot:false}","{thruI:i,carry,depot:false,svRng:null,serviceDay:G.serviceDay}")
     r("  else sched=buildSched(T,cfg.from,cfg.to,tod.t0+40);","  else sched=buildSched(T,cfg.from,cfg.to,cfg.t1||tod.t0+40);")
     r("msg('跨線接續　'+CUR.name","msg((C.res?'接著上次開　':'跨線接續　')+CUR.name")
     r("  document.getElementById('ctrl').style.display='flex';\n}\n// ---- 26L","  document.getElementById('ctrl').style.display='flex';\n  rlStart(cfg);\n}\n// ---- 26L")
     r("  render();audioUpdate();","  render();audioUpdate();rlTick();")
-    r("  const sc=Math.round(G.score);\n  let prev=null;","  const sc=Math.round(G.score);rlDone(rank,max);\n  let prev=null;")
+    r("""  const stops=G.sched.length-1,max=(stops+(G.carryStops||0))*150,r=G.score/max;
+  const rank=r>=0.9?'S':r>=0.75?'A':r>=0.55?'B':r>=0.35?'C':'D';""",
+      "  const {stops,max,r,rank}=rlGrade();rlSave(true);")
     r("$('bToMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);","$('bToMenu').addEventListener('click',()=>toMenu());$('bMenu2').addEventListener('click',()=>toMenu());")
     h=h.replace('<script','<script defer src="t/ui.js"></script>\n<script',1)
     return h

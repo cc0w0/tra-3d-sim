@@ -6,7 +6,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 from scipy.spatial import cKDTree
 T=R3D+'/H/site/t/';DRY='只看' in sys.argv;L=json.load(open(T+'line.json'));p=np.array(L['S'],float).reshape(-1,2).cumsum(0)/50;c=np.r_[0,np.hypot(*np.diff(p,axis=0).T).cumsum()]+np.interp(np.arange(len(p))/250,np.arange(len(L['dc']['S'])),L['dc']['S']);K=cKDTree(p[::5])
-J={i:json.load(open(f'{T}{i}.json')) for i in range(400) if _o.path.exists(f'{T}{i}.json')};R=[]
+J={i:json.load(open(f'{T}{i:02d}.json')) for i in range(400) if _o.path.exists(f'{T}{i:02d}.json')};R=[]
 for i,j in J.items():
     O=np.array(j['o'],float)
     for r in j['R']:
@@ -28,4 +28,4 @@ for i,j in J.items():
 print('圍牆橫過側線',n,'處，圖磚',sorted(C))
 for o in sorted(out):print('S',o[0],'離逆行股',o[1],'塊',o[2])
 if not DRY:
-    for i in C:json.dump(J[i],open(f'{T}{i}.json','w'),ensure_ascii=False,separators=(',',':'))
+    for i in C:json.dump(J[i],open(f'{T}{i:02d}.json','w'),ensure_ascii=False,separators=(',',':'))

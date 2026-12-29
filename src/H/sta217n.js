@@ -61,8 +61,6 @@ function*shed217(t){const a=654155,b=654255;if(b<t.s[0]||a>=t.s[1])return;const 
 // 大里—石城：濱海公路橋底下的箱形通道（左實牆、右柱）
 function*box217n(t){const a=631543,b=631597;if(b<t.s[0]||a>=t.s[1])return;const c=[.4,.39,.36];for(let s=a;s<b-.05;s+=9){const e=Math.min(b,s+9),r=nOff(s)+3.9;lbox(t,'conc',s,e,-4.6,r+.8,6.2,7.3,[.33,.325,.3]);lbox(t,'conc',s,e,-4.6,-3.9,-.6,6.2,c)}
   for(let s=a+.5;s<b;s+=4.5){const r=nOff(s)+3.9;lbox(t,'conc',s,s+1,r,r+.8,-.6,6.2,c)}yield}
-// 平交道限高門架
-function gate217(t,s,c){if(s<t.s[0]||s>=t.s[1])return;const l=-6.5,r=nOff(s)+6.5,P=(o,y)=>PT_(t,s,o,y),K=i=>c==='斜'?(i%2?[.05,.05,.05]:[.85,.42,.05]):c;for(const o of[l,r])for(let i=0;i<8;i++)bar('col',P(o,GY-.2+i*.75),P(o,GY+.55+i*.75),.2,K(i));const n=Math.round((r-l)/1.1);for(let i=0;i<n;i++){const a=l+(r-l)*i/n,b=l+(r-l)*(i+1)/n;for(const y of[5.55,6.05])bar('col',P(a,y),P(b,y),.12,K(i));bar('col',P(a,i%2?5.55:6.05),P(b,i%2?6.05:5.55),.08,K(i+1))}}
 // 七堵：跨站站房（藍白外牆）蓋在月台上，底下是米黃磁磚方柱；八堵側右邊的檢修庫
 function*qidu217(t){const a=672402,b=672567;if(b>=t.s[0]&&a<t.s[1]){const l=-13,R=s=>nOff(s)+34,ti=[.55,.5,.38];
    for(let s=a;s<b-.1;s+=11){const e=Math.min(b,s+11);lbox(t,'conc',s,e,l,R(s),5.9,6.7,[.2,.2,.19]);lbox(t,'col',s,e,l-.1,l+.2,6.7,13,[.62,.66,.69]);lbox(t,'col',s,e,R(s)-.2,R(s)+.1,6.7,13,[.62,.66,.69]);lbox(t,'col',s,e,l,R(s),13,13.4,[.45,.47,.48]);yield}
@@ -122,7 +120,8 @@ function*ugsta217(t){for(const c of t.can25||[]){const n=LI.st[c.st].n,U=US217[n
    if(i%8===7)yield}yield}}
 function*places217n(t,h){const{I}=h;yield*hsr217(t);yield*br704(t);floor217(t);yield*ugsta217(t);
   for(const K of FB217)yield*foot217(t,K);yield*shed217(t);yield*box217n(t);yield*qidu217(t);
-  gate217(t,659861,'斜');gate217(t,660819,'斜');gate217(t,706149,[.5,.52,.52]);
+  // 明燈路、逢甲路、俊英街各自跨道路的限高架由 linkCross 按平交道角度產生。
+  linkRoads.frontage(t);yield;
   // 624703 墨綠弧形鋼柵棚，兩側水泥基座
   if(I(624703)){const c=[.06,.2,.14],n=9;for(let s=624693;s<=624713;s+=2.5){const w=nOff(s)/2,W=w+4.6;for(let i=0;i<n;i++){const f=u=>[w-W*Math.cos(Math.PI*u),1+6.6*Math.sin(Math.PI*u)],[a,b]=f(i/n),[x,y]=f((i+1)/n);bar('col',PT_(t,s,a,b),PT_(t,s,x,y),.14,c)}}
     for(let i=0;i<=n;i++){const s=624693,w=nOff(s)/2,W=w+4.6,o=w-W*Math.cos(Math.PI*i/n),y=1+6.6*Math.sin(Math.PI*i/n);bar('col',PT_(t,s,o,y),PT_(t,s+20,o,y),.08,c)}for(const g of[0,1]){const o=g?nOff(624703)+4.4:-4.9;lbox(t,'conc',624692,624714,o,o+.5,-.6,1.1,[.42,.41,.38])}yield}
@@ -131,7 +130,7 @@ function*places217n(t,h){const{I}=h;yield*hsr217(t);yield*br704(t);floor217(t);y
   // 大里右月台施工：黃色鋼管圍欄、深灰新鋼柱（2026/10 影片）
   if(I(630119)){for(let s=630076;s<630160;s+=6)bar('col',PT_(t,s,3.6,PY),PT_(t,s,3.6,4.6),.24,[.2,.21,.22]);for(const y of[.5,1])bar('col',PT_(t,630076,2.7,PY+y),PT_(t,630160,2.7,PY+y),.06,[.82,.62,.06]);for(let s=630076;s<=630160;s+=3)bar('col',PT_(t,s,2.7,PY),PT_(t,s,2.7,PY+1),.06,[.82,.62,.06])}
   // 七堵、八堵一帶與其他零星房舍（位置看得到，尺寸約估）
-  for(const[s,o,w,d,H,c]of[[654010,-9,14,5,3.2,[.62,.62,.58]],[654120,9,9,4,3.4,[.5,.5,.47]],[661556,-9,8,5,3,[.4,.4,.38]],[667950,-10,22,6,3.4,[.66,.66,.63]],[670550,-9,9,5,3.4,[.38,.2,.15]],[673686,10,10,5,3.4,[.4,.22,.17]],[709540,9,3.5,3.5,5,[.4,.24,.18]]])if(I(s)){const g=Math.sign(o),b=g>0?nOff(s)+o-4:o,p=LF(t,s+w/2,b+g*d/2);if(t.TD(p[0],p[2])<d/2+2.2)continue;lbox(t,'conc',s,s+w,Math.min(b,b+g*d),Math.max(b,b+g*d),GY-.3,H,c);lbox(t,'conc',s-.3,s+w+.3,Math.min(b-g*.3,b+g*(d+.3)),Math.max(b-g*.3,b+g*(d+.3)),H,H+.2,c.map(v=>v*.7))}
+  for(const[s,o,w,d,H,c]of[[654010,-9,14,5,3.2,[.62,.62,.58]],[654120,9,9,4,3.4,[.5,.5,.47]],[667950,-10,22,6,3.4,[.66,.66,.63]],[670550,-9,9,5,3.4,[.38,.2,.15]],[673686,10,10,5,3.4,[.4,.22,.17]],[709540,9,3.5,3.5,5,[.4,.24,.18]]])if(I(s)){const g=Math.sign(o),b=g>0?nOff(s)+o-4:o,p=LF(t,s+w/2,b+g*d/2);if(t.TD(p[0],p[2])<d/2+2.2)continue;lbox(t,'conc',s,s+w,Math.min(b,b+g*d),Math.max(b,b+g*d),GY-.3,H,c);lbox(t,'conc',s-.3,s+w+.3,Math.min(b-g*.3,b+g*(d+.3)),Math.max(b-g*.3,b+g*(d+.3)),H,H+.2,c.map(v=>v*.7))}
   // 站名牌：每座月台前、中、後各一面
   for(const c of t.can){const n=LI.st[c.st],a=c.c;if(!n||n.S[0]<N217A||a.length<8||c.h<-5)continue;for(const u of[.14,.5,.86]){const p=a[Math.floor(a.length*u)],m=(p[4]+p[5])/2;if(p[5]-p[4]<1.6)continue;nbPut(n.n,p[0]+p[2]*m,p[1]+p[3]*m,0,p[2],p[3])}}
   yield}

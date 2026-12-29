@@ -31,7 +31,7 @@ function*photo24(t,h){const{A0,B0,I,F,G,win,seq,boxes,roof2,bush9,tree,palm,lamp
   for(let s=576612;s<576880;s+=21)if(I(s)){const p=Y9(s,3.36);quad(bl('col',p[0],p[2]),F(s-.95,3.2,PY+.024),F(s+.95,3.2,PY+.024),F(s+.95,3.5,PY+.024),F(s-.95,3.5,PY+.024),[0,0,1,0,1,1,0,1],[0,1,0],[.84,.56,.1])}yield;
   // 圓柱貼淺綠色小方磚
   const col=(s,o,top)=>{if(!I(s))return;const p=LF(t,s,o),b=bl('gt24',p[0],p[2]),n=12,r=.3;for(let i=0;i<n;i++){const a=i/n*6.2832,e=(i+1)/n*6.2832,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(e),Math.sin(e)];quad(b,[p[0]+A[0]*r,PY,p[2]+A[1]*r],[p[0]+B[0]*r,PY,p[2]+B[1]*r],[p[0]+B[0]*r,top,p[2]+B[1]*r],[p[0]+A[0]*r,top,p[2]+A[1]*r],[i/n*3.8,0,(i+1)/n*3.8,0,(i+1)/n*3.8,5.8,i/n*3.8,5.8],[A[0]+B[0],0,A[1]+B[1]],[1,1,1])}};
-  for(let s=576764;s<576848;s+=9.6)col(s,3.74,3.75);for(let s=576670;s<576757;s+=9.6){col(s,3.5,4);col(s,11.2,4)}for(let s=576670;s<576757;s+=9.6)if(I(s))lbox(t,'conc',s-.2,s+.2,1.4,13.2,3.72,4,[.56,.57,.54]);yield;
+  for(let s=576764;s<576848;s+=9.6)col(s,3.74,3.75);for(let s=576670;s<576757;s+=9.6){col(s,3.5,4);col(s,11.2,4)}for(let s=576670;s<576757;s+=9.6)if(I(s))lbox(t,'conc',s-.2,s+.2,1.66,13.2,3.72,4,[.56,.57,.54]);yield;
   // 站名牌：白底綠條、深灰銅色框、兩腳，跟軌道平行
   for(const[s,o]of[[576866,3.74],[576642,3.3],[576718,3.5]])if(I(s)){const p=LF(t,s,o),q=p[3],c=[.24,.21,.18];for(const f of[1,-1])plane(nb24(f<0),1.86,1.09,p[0]+q.nx*.05*f,PY+1.5,p[2]+q.nz*.05*f,Math.atan2(q.nx*f,q.nz*f));lbox(t,'col',s-1,s+1,o-.035,o+.035,PY+.9,PY+2.1,c);for(const e of[-.98,.93])lbox(t,'col',s+e,s+e+.06,o-.06,o+.06,PY,PY+2.14,c);for(const y of[.9,2.08])lbox(t,'col',s-.98,s+.98,o-.06,o+.06,PY+y,PY+y+.06,c)}
   // 停車位置牌（白底紅字，柱上）：影片與現況看得到 2～10

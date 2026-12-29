@@ -116,7 +116,13 @@ function tubeGeo(L,key){const O=outline(.95,3.95,30,key),P=[],N=[],U=[],I=[];con
 const LAMB=o=>new THREE.MeshLambertMaterial(o);
 // key 車型；head 1=帶車頭；panto 集電弓。車頭朝 +z，中心在原點，全長 L
 const SINGLE=new Set;
-function carOf(key,head,panto,opt_){const id=key+(head?'H':'')+(panto?'P':'')+(opt_||'');if(tC[id])return tC[id].clone();UMAT??=LAMB({vertexColors:true});
+const carTemplateKey=(key,head,panto,opt_)=>key+(head?'H':'')+(panto?'P':'')+(opt_||'');
+function carOf(key,head,panto,opt_){const id=carTemplateKey(key,head,panto,opt_);
+ if(tC[id]){
+  if(!paintingTile)yardTemplates.delete(id);
+  return tC[id].clone();
+ }
+ UMAT??=LAMB({vertexColors:true});
  const g=new THREE.Group,base=key.startsWith('emu3000')?'emu3000':key=='emu800b'?'emu800':key,loco=LOCO.has(base),L=(head&&HLEN[base])||LEN[base]||19.75,shell=m=>{m.castShadow=true;g.add(m);return m};EDGE=EDGC[key]||EDGE;
  if(base=='flat'){const P=[],N=[],C=[],I=[],q=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};const b=panto;vbox(P,N,C,I,-1.3,1.3,.98,1.12,-L/2+.2,L/2-.2,q(0x3a3d40));
   if(key=='flat'&&b!=1){const col=q([0xd9dad6,0xd9dad6,0x2f5d8a,0xcfd1cc][Math.floor(Math.random()*4)]);vbox(P,N,C,I,-1.22,1.22,1.12,3.7,-L/2+.4,L/2-.4,col)}const gm=new THREE.BufferGeometry;gm.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gm.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));gm.setAttribute('color',new THREE.Float32BufferAttribute(C,3));gm.setIndex(I);shell(new THREE.Mesh(gm,UMAT));shell(new THREE.Mesh(underGeo('flat',L,0,0),UMAT));g.L=L;g.userData.L=L;return tC[id]=g,g.clone()}

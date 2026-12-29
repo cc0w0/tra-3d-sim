@@ -51,7 +51,7 @@ $('nMain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('nBack').addEventListener('click',back);$('nSet').addEventListener('click',()=>go('set'));
 $('nStp').addEventListener('click',e=>{const l=e.target.closest('li');if(l&&!l.classList.contains('no')&&!l.classList.contains('on'))go(l.dataset.g);});
 $('nQ').addEventListener('submit',e=>{e.preventDefault();});
-const q=()=>{if(selSvc.value&&selSvc.value===$('svcQ').value.trim().replace(/[^0-9]/g,'')){mode='svc';$('svcMsg').textContent='';$('svcQ').blur();go('go');}};$('svcGo').addEventListener('click',q);$('svcQ').addEventListener('keydown',e=>{if(e.key==='Enter')setTimeout(q,0);});
+const q=()=>{if(selSvc.value&&selSvc.value===$('svcQ').value.trim().replace(/[^0-9]/g,'')){mode='svc';$('svcMsg').textContent='';$('svcQ').blur();go('go');}};$('svcGo').addEventListener('click',q);
 new MutationObserver(()=>{$('svcMsg').className=/^查無/.test($('svcMsg').textContent)?'':'ok';}).observe($('svcMsg'),{childList:true});$('svcMsg').className='ok';
 selTrain.addEventListener('change',()=>{if(M.dataset.p==='go')ready();});
 const u0=updRouteInfo;updRouteInfo=function(){u0();const el=$('routeInfo'),h=el.innerHTML,i=h.search(/<br><span style="color: ?#8c9aab/);if(i>0){$('mMore').innerHTML=h.slice(i+4);el.innerHTML=h.slice(0,i);}else $('mMore').innerHTML='';};
