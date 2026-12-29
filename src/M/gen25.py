@@ -79,7 +79,12 @@ main=set(J['li'])|set(J['ri']);L=[];X=[]
 for (t,i),e in W.items():
     tg=T(e)
     if t!='way' or i in main or tg.get('railway')!='rail' or tg.get('gauge')!='1067' or 'geometry' not in e:continue
-    q=geo(e);ln=LineString(q);dm=min(l.distance(Point(z)) for z in q)
+    q=geo(e)
+    while len(q)>2:   # 圖資有亂跳的節點（跳出去又折回來），拿掉
+        d_=np.diff(np.array(q),axis=0);b_=[k+1 for k in range(len(d_)-1) if d_[k]@d_[k+1]<0 and min(np.hypot(*d_[k]),np.hypot(*d_[k+1]))>5]
+        if not b_:break
+        k=max(b_,key=lambda k:np.hypot(*d_[k-1])+np.hypot(*d_[k])-np.hypot(*(np.array(q[k+1])-np.array(q[k-1]))));print('拿掉亂跳節點',i,k);q=q[:k]+q[k+1:]
+    ln=LineString(q);dm=min(l.distance(Point(z)) for z in q)
     if dm>300 or ln.length<1.5:continue   # 小涵洞上的短軌（9 公尺左右）也要留，不然側線會斷
     if tg.get('usage')!='main' and not isT(tg) and dm>40:continue   # 這種 line.py 會自己留
     k=max(2,int(ln.length//9)+1);S=[so((z.x,z.y)) for z in(ln.interpolate(v,normalized=True) for v in np.linspace(0,1,k))]
@@ -101,6 +106,15 @@ for r in [r for r in L if r[-1][0]-r[0][0]<12]:
         if q is r:continue
         if abs(q[-1][0]-r[0][0])<.2 and abs(q[-1][1]-r[0][1])<.2:q+=r[1:];L.remove(r);break
         if abs(q[0][0]-r[-1][0])<.2 and abs(q[0][1]-r[-1][1])<.2:q[:0]=r[:-1];L.remove(r);break
+# 同一股被圖資拆成好幾段的併成一條，平滑時接頭才不會有折角。三條以上交會的（道岔）不併
+def _same(u,v):return abs(u[0]-v[0])<.25 and abs(u[1]-v[1])<.25
+_go=True
+while _go:
+    _go=False
+    for q in L:
+        n_=[r for r in L if r is not q and _same(q[-1],r[0])]
+        if len(n_)==1 and not any(r is not q and r is not n_[0] and (_same(r[0],q[-1]) or _same(r[-1],q[-1])) for r in L):
+            q+=n_[0][1:];L.remove(n_[0]);_go=True;break
 L.sort(key=lambda r:r[0][0])
 # 車站、月台
 NM=['雙溪','牡丹','三貂嶺','猴硐','瑞芳','四腳亭','暖暖','八堵','七堵','百福','五堵','汐止','汐科','南港','松山','臺北','萬華','板橋','浮洲','樹林','南樹林'];ST={}

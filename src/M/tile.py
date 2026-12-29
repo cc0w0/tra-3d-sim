@@ -43,6 +43,7 @@ def runs(p,sd,h,i,dmax):
     if c:o.append(c)
     return [([p[k] for k in c],[h[k] for k in c] if h else None,[sd[k][0] for k in c]) for c in o]
 CITY=[(s['s'],1300 if s['n'] in('彰化','員林','斗六','嘉義','新營','臺南','岡山','楠梓','新左營','高雄','善化','永康','斗南','田中','鳳山','屏東','潮州','枋寮','林邊','民族','科工館','正義','花蓮') else 900 if s['n']=='吉安' else 480) for s in STN]
+BRS=[(r[0],r[1]) for r in json.load(open(os.path.join(os.path.dirname(os.path.abspath('tile.py')),'../H/site/t/line.json')))['br']]
 def make(i):
     rnd=random.Random(1000+i);R_=rnd.random;s0,s1=i*TL,min(SL,(i+1)*TL);sm=(s0+s1)/2
     ox,oz=[round(v) for v in frame(sm)[:2]]
@@ -50,7 +51,11 @@ def make(i):
     a0,b0=off(s0 if i else 0,-1500),off(s0 if i else 0,1500);a1,b1=off(s1,-1500),off(s1,1500)
     if i==0:x,z,dx,dz=frame(0);a0=(a0[0]-dx*2500,a0[1]-dz*2500);b0=(b0[0]-dx*2500,b0[1]-dz*2500)
     if i==NT-1:x,z,dx,dz=frame(SL);a1=(a1[0]+dx*2500,a1[1]+dz*2500);b1=(b1[0]+dx*2500,b1[1]+dz*2500)
-    cell=Polygon([a0,b0,b1,a1]).buffer(0);cc=cell.buffer(30)
+    cell=Polygon([a0,b0,b1,a1]).buffer(0)
+    if i>=256:   # 大彎時四角連線會斜切到軌道旁（八堵–七堵），沿線左右 150 公尺一定要在範圍內
+        bd=unary_union([Polygon([off(u,-150),off(u,150),off(min(u+50,s1),150),off(min(u+50,s1),-150)]).buffer(0) for u in np.arange(s0,s1,50.)])
+        if not cell.buffer(1.).contains(bd):cell=cell.union(bd).buffer(0);print('範圍補齊',i,round(bd.difference(cell.buffer(1.)).area))
+    cc=cell.buffer(30)
     mine=lambda s:s0<=s<s1 or(i==0 and s<s0) or(i==NT-1 and s>=s1)
     seg=S[int(max(0,s0/2-60)):int(min(len(S),s1/2+60))];segN=N[int(max(0,s0/2-110)):int(min(len(N),s1/2+110))]
     LSt=LineString(seg).simplify(.05)
@@ -164,7 +169,11 @@ def make(i):
     # 軌道地基
     bal=[]
     if not railU.is_empty:
-        b=railU.buffer(2.35,cap_style=2).buffer(3.0).buffer(-3.0).difference(WU.buffer(-.5)).intersection(cell).simplify(.12);bal=polys(b)
+        b=railU.buffer(2.35,cap_style=2).buffer(3.0).buffer(-3.0);wh=WU.buffer(-.5)
+        # 窄水溝（4.8 公尺以下）穿過路基是涵洞，道碴照鋪；有橋的地方才挖開。只改頭城以北，舊路段不動
+        if i>=256 and not wh.is_empty:
+            wh=unary_union([q for q in polys(wh.intersection(b)) if not q.buffer(-1.9).is_empty or any(u-3<SI(q.centroid)<v+3 for u,v in BRS)])
+        b=b.difference(wh).intersection(cell).simplify(.12);bal=polys(b)
     ring=lambda r:[L1(q) for q in list(r.coords)[:-1]];pj=lambda p:[ring(p.exterior)]+[ring(h) for h in p.interiors if Polygon(h).area>2]
     # 月台
     st=[a for a in STN if a['S'] and (mine(a['s']) or mine(a['S'][0]) or mine(a['S'][1]))]
