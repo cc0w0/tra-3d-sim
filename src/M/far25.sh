@@ -6,5 +6,5 @@ s=open('far16.py').read();i=s.index("e=lambda x,z:O2N");j=s.index("# nfix");exec
 P
 python3 -W ignore -c "
 import sys;sys.argv=['x']
-from mt2 import *
-farN('t/far3.json',45000,156000,-203100,126000,300)"
+from mt2 import far3
+far3()"

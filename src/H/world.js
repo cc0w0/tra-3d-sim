@@ -24,8 +24,14 @@ const altNear=(x,z,t)=>{let m=99;x+=t.o[0];z+=t.o[1];for(const n in ALTP){const 
 function altAt(k,T){for(const a of altM?altO:altA){if(a.k!=k||T<a.T0-a.ext0||T>a.T1+a.ext1)continue;const n=a.X.length,ix=t=>{const A=(t-a.T0)/(a.T1-a.T0)*a.C[n-1];if(A<=0||A>=a.C[n-1])return A<=0?A/2:n-1+(A-a.C[n-1])/2;let l=0,h=n-1;while(h-l>1){const m=(l+h)>>1;a.C[m]<=A?l=m:h=m}return l+(A-a.C[l])/(a.C[h]-a.C[l])},u=ix(T),g=v=>{if(v<0||v>n-1.001){const e=v<0?0:n-1.001,b=v<0?6:n-7,q=g(e),r=g(b),m=(v-e)/(b-e);return[q[0]+(r[0]-q[0])*m,q[1]+(r[1]-q[1])*m]}const i=Math.floor(v),f=v-i;return[a.X[i]+(a.X[i+1]-a.X[i])*f,a.Z[i]+(a.Z[i+1]-a.Z[i])*f]},p=g(u),b=g(u-1.5),c=g(u+1.5);let dx=c[0]-b[0],dz=c[1]-b[1];const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const w=Math.max(0,Math.min(a.s.length-1.001,u/10)),i=Math.floor(w),S=a.s[i]+((a.s[i+1]??a.s[i])-a.s[i])*(w-i);return{gx:p[0],gz:p[1],dx,dz,nx:-dz,nz:dx,h:HhS(S),x:p[0]-OO[0],z:p[1]-OO[1]}}return null}
 // 待避線：從圖資的真實側線算橫移量
 const SIDX=new Map;
-const SDT=new Map;function sdt(n){let m=SDT.get(n);if(m===undefined){const q=(window.R3SIDE||{})[n];m=null;if(q){m=new Map;const V=q[1];for(let i=0;i<V.length;i++){m.set(q[0]/2+i*2,V[i]/100);if(i<V.length-1)m.set(q[0]/2+i*2+1,(V[i]+V[i+1])/200)}m.ok=[q[3]==1]}SDT.set(n,m)}return m}
-const sdOff=n=>{const m=sdt(n);return m?T=>{const i=Math.floor(T/2),u=m.get(i)??0,v=m.get(i+1)??0;return u+(v-u)*(T/2-i)}:null};
+const SDT=new Map;function sdt(n){let m=SDT.get(n);if(m===undefined){const q=(window.R3SIDE||{})[n];m=null;if(q){m=new Map;m.start=q[0]/2;const V=q[1];for(let i=0;i<V.length;i++){m.set(m.start+i*2,V[i]/100);if(i<V.length-1)m.set(m.start+i*2+1,(V[i]+V[i+1])/200)}m.ok=[q[3]==1]}SDT.set(n,m)}return m}
+// 每格 2 m，但第三股起點可能在奇數公尺。要從該表的起點取整，否則整條路徑都會讀成 0。
+function sideSample(m,T){
+ const t=T/2,start=m.start??0,i=start+Math.floor(t-start),a=m.get(i),b=m.get(i+1);
+ if(a==null&&b==null)return;
+ return (a??0)*(1-(t-i))+(b??0)*(t-i);
+}
+const sdOff=n=>{if(n[0]==='~'){const f=sdOff(n.slice(1)),A=n[2]==='f'?'S':'N',B=A==='S'?'N':'S';return f?T=>-f(T_of(A,S_of(B,T))):null}const m=sdt(n);return m?T=>sideSample(m,T)??0:null};
 function sideOf(key,Tstop,a,nm){let r=SIDX.get(key);if(r!==undefined&&(r||a==null))return r;if(nm&&sdt(nm)){SIDX.set(key,sdt(nm));return sdt(nm)}const S0=S_of(st.k,Tstop),i0=Math.floor((S0-520)/LI.TL),i1=Math.floor((S0+520)/LI.TL),ts=[];for(let i=i0;i<=i1;i++){const t=TILES.get(i);if(!t||t.state!='on')return null;ts.push(t)}
  const seg=[];for(const t of ts)for(const p of t.tr||[])for(let i=0;i<p.length-1;i++)seg.push([p[i][0]+t.o[0],p[i][1]+t.o[1],p[i+1][0]+t.o[0],p[i+1][1]+t.o[1]]);
  const cand=T=>{const q=gat(st.k,T),o=[];for(const[x0,z0,x1,z1]of seg){if(Math.abs(x0-q.gx)>70||Math.abs(z0-q.gz)>70)continue;const u=(x0-q.gx)*q.dx+(z0-q.gz)*q.dz,v=(x1-q.gx)*q.dx+(z1-q.gz)*q.dz;if(u*v>0||u==v)continue;const f=u/(u-v),X=x0+(x1-x0)*f,Z=z0+(z1-z0)*f;o.push((X-q.gx)*q.nx+(Z-q.gz)*q.nz)}return o};
@@ -37,7 +43,7 @@ function sideOf(key,Tstop,a,nm){let r=SIDX.get(key);if(r!==undefined&&(r||a==nul
    for(let q=0;q<2;q++){const A=R.slice();for(let i=1;i<R.length-1;i++){let a=0,w=0;for(let j=-4;j<=4;j++){const g=5-Math.abs(j);a+=g*(A[i+j]??(i+j<0?A[0]:0));w+=g}R[i]=a/w}}
    R.forEach((x,i)=>out.set(Math.round((Tstop-60+d*i*2)/2),x));R.ok=ok;return ok};out.ok=[walk(1),walk(-1)];
  SIDX.set(key,out);return out}
-const sideAt=T=>{for(const m of SIDX.values())if(m){const i=Math.floor(T/2),a=m.get(i),b=m.get(i+1);if(a!=null||b!=null){const u=a??0,v=b??0;return u+(v-u)*(T/2-i)}}return 0};
+const sideAt=T=>{for(const m of SIDX.values())if(m){const v=sideSample(m,T);if(v!=null)return v}return 0};
 // 列車
 const TR_=new Map;function train(slot,key,opt){let r=TR_.get(slot);if(r&&r.key==key)return r;if(r)r.cars.forEach(c=>scene.remove(c));r=trainOf(key.split('|')[0],opt||{});r.key=key;r.cars.forEach(c=>scene.add(c));const gl=(p,col,x,y,z,s)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:col,depthWrite:false,transparent:true,fog:false,blending:THREE.AdditiveBlending}));m.position.set(x,y,z);m.scale.setScalar(s);p.add(m);return m};
  const f=r.cars[0],b=r.cars[r.cars.length-1],[lx,ly,lq]=lampPos(f.userData.key||'emu800'),lz=f.userData.L/2+lq;r.hl=[gl(f,0xfff4cf,-lx,ly,lz,1),gl(f,0xfff4cf,lx,ly,lz,1)];const bz=b.userData.flip?b.userData.L/2+.06:-b.userData.L/2-.06;r.tl=[gl(b,0xff2418,-.8,ly,bz,.7),gl(b,0xff2418,.8,ly,bz,.7)];lamp9(r,gl,f,b);TR_.set(slot,r);return r}
@@ -66,6 +72,7 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  env(o,S);spot.position.set(bx+q.dx*.5,q.h+2.4,bz+q.dz*.5);spot.target.position.set(bx+q.dx*60,q.h-1.2,bz+q.dz*60);spot.target.updateMatrixWorld();
  let dyn=false;altM=1;
  if(o.onc){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc.T));st.ox=HT;const r=train('on',o.onc.ty+'|'+o.onc.n,o.onc.ty=='freight'?{loco:'r200',kind:'cont',n:o.onc.n}:{n:o.onc.n});placeTrain(r,ot,HT,o.onc.k?sdOff(o.onc.k):null,2600);dyn=Math.abs(o.onc.T-T)<170||(o.onc.T<T&&o.onc.T+r.len>T-60)}else{hideTrain('on');st.ox=-1e6}
+ if(o.onc2){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc2.T)),r=train('on2',o.onc2.ty+'|'+o.onc2.n,{n:o.onc2.n});placeTrain(r,ot,HT,o.onc2.k?sdOff(o.onc2.k):null,2600);dyn=dyn||Math.abs(o.onc2.T-T)<170}else hideTrain('on2');
  if(o.ovt&&(oq||o.khs)){const r=train('ov',o.ovt.ty,o.ovt.ty=='freight'?{loco:'r200',kind:'cont',n:16}:{n:o.ovt.n});placeTrain(r,k,o.ovt.T,null,2600);dyn=true}else hideTrain('ov');
  if(o.wt){const r=train('wt',o.wt.ty,{n:o.wt.n});placeTrain(r,k,o.wt.T,sdOff(o.wt.k));dyn=dyn||Math.abs(o.wt.T-T)<260}else hideTrain('wt');
  altM=0;if(o.ext&&o.self){const r=train('me',o.self.key,o.self);placeTrain(r,k,T,off);r.hl.forEach(m=>m.visible=!!o.hl);in8(r,o);dyn=true}else hideTrain('me');

@@ -55,6 +55,8 @@ shutil.copy(R3D+'/M/t/far3.json',T+'far3.json')
 s=json.load(open(SK));d=new['L'][1]-b['L'][1]
 for k in s:
     if k.split('|')[0].endswith('r'):s[k][0]=int(round(s[k][0]+d))
+    # 林邊順行通過股也從順行端起算，side_toucheng 仍保留 side22.py 的線長。
+    if k=='Wp|林邊':s[k][0]=int(round(s[k][0]+new['L'][1]-580257.6572642921))
 s.update(json.load(open(R3D+'/M/side217.json')))  # 樹林最左股（217 次停的 1A）
 json.dump(s,open(R3D+'/H/ref/side.json','w'),ensure_ascii=False,separators=(',',':'));print('順行側線平移',round(d,1))
 print([(q['n'],q['S'],q['N']) for q in new['st'][-30:]][::6])

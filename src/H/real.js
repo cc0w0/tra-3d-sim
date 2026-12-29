@@ -18,6 +18,8 @@ function veg(x,y,z,k,s,_,one){if(TDG&&TDG(x,z)<(k==5?2.6:k==4?3.4:Math.max(4.2,V
 const cylz=(m,x,z,y0,y1,r0,r1,c,n=10)=>{const b=bl(m,x,z);for(let i=0;i<n;i++){const a=i/n*6.2832,e=(i+1)/n*6.2832,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(e),Math.sin(e)],sh=m=='lamp'?.78+.22*Math.cos(a-.8):1;quad(b,[x+A[0]*r0,y0,z+A[1]*r0],[x+B[0]*r0,y0,z+B[1]*r0],[x+B[0]*r1,y1,z+B[1]*r1],[x+A[0]*r1,y1,z+A[1]*r1],[0,0,1,0,1,1,0,1],[A[0]+B[0],0,A[1]+B[1]],[c[0]*sh,c[1]*sh,c[2]*sh])}};
 let LF=(t,s,o,y=0)=>{const q=gat('S',s);return[q.gx-t.o[0]+q.nx*o,y,q.gz-t.o[1]+q.nz*o,q]};
 let nOff=s=>{const q=gat('S',s);let n=s2n(s),p=ptF(PA.N,n);if(s>569500&&s<574700)for(let i=0;i<4;i++){const a=(p[0]-q.gx)*q.dx+(p[1]-q.gz)*q.dz;if(Math.abs(a)<.05)break;n-=a*Math.max(.5,p[2]*q.dx+p[3]*q.dz);p=ptF(PA.N,n)}return(p[0]-q.gx)*q.nx+(p[1]-q.gz)*q.nz};
+// 單線聯鎖要在開局時量兩股的實際橫距，正式版與測試版使用同一支函式。
+W3.nOff=nOff;
 const YAW=q=>Math.atan2(-q.nz,q.nx);
 // 線路座標的長方體：s0–s1、o0–o1、y0–y1
 function lbox(t,m,s0,s1,o0,o1,y0,y1,c,us=4,bot=true){const n=Math.max(1,Math.round((s1-s0)/24));for(let i=0;i<n;i++){const a=s0+(s1-s0)*i/n,b=s0+(s1-s0)*(i+1)/n,A=LF(t,a,o0,y0),B=LF(t,a,o1,y0),C=LF(t,b,o1,y0),D=LF(t,b,o0,y0),q=A[3],k=bl(m,A[0],A[2]),U=p=>[p[0],y1,p[2]],P=p=>[p[0],p[1],p[2]],w=(o1-o0)/us,l=(b-a)/us,h=(y1-y0)/us,f=(p,r,n,L)=>quad(k,P(p),P(r),U(r),U(p),[0,0,L,0,L,h,0,h],n,c);

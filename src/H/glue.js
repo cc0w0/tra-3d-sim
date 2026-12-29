@@ -138,8 +138,8 @@ const SGKH={home:190042,blk:188188};
 // 拐股限速區：只壓在真的走過轉轍器岔出去的那一段（側線橫移有在變的地方），直走的不壓
 // 玉里南端換股的兩組渡線：順行、逆行都會拐股，一樣壓 45
 const r3XS=()=>r3Ln()&&isSu(CUR.id)?[{x18:CUR.rev?[[580470,580215]]:[[580262,580478]]}]:r3Ln()&&/^taitung/.test(CUR.id)?[{x18:CUR.rev?[[417180,417100]]:[[416835,416915]]}]:[];
-function r3Zone(q){if(q.nm)return [];if(q.x18){const M=R3.map;return q.x18.map(([a,b])=>[a,b].map(S=>M.t2p(CUR.rev?(isSu(CUR.id)?R3.D.NL-R3.nS(S):r3TN(S)):S)));}const D=[[q.p-470,q.p-300],[q.p+30,q.p+200]];if(!r3Ln())return D;const M=R3.map,z=[];if(q.kh){const A=G.kh&&G.kh.n!=='main'?W3.altOf(G.kh.n):null;if(A)z.push([A.T0-8,A.T0+90],[A.T1-90,A.T1+8]);else z.push([190228,190318],[190786,190868]);}
-  else{const s=STOPS.find(s=>s.pos===q.p),V=s&&(window.R3SIDE||{})[sideK(s.n)];if(!V)return D;
+function r3Zone(q){if(q.x18){const M=R3.map;return q.x18.map(([a,b])=>[a,b].map(S=>M.t2p(CUR.rev?(isSu(CUR.id)?R3.D.NL-R3.nS(S):r3TN(S)):S)));}const D=[[q.p-470,q.p-300],[q.p+30,q.p+200]];if(!r3Ln())return D;const M=R3.map,z=[];if(q.kh){const A=G.kh&&G.kh.n!=='main'?W3.altOf(G.kh.n):null;if(A)z.push([A.T0-8,A.T0+90],[A.T1-90,A.T1+8]);else z.push([190228,190318],[190786,190868]);}
+  else{const s=STOPS.find(s=>s.pos===q.p),V=s&&(window.R3SIDE||{})[q.nm||sideK(s.n)];if(!V)return D;
     if(R3.DA.yard[s.n]&&!isSu(CUR.id)){
       // 實際待避路徑進出正線的兩端。停在平行股道中段或直行不另壓速。
       const [start,offsets]=V;
@@ -256,11 +256,10 @@ function departure217(){
 function draw3D(vw,vh,tod,cloudK){const T=r3T(),o={vw,vh,foc:FOC*.8,hz:HZ,camX,camY:camY-trackY(camZ),sh:r3Shake(),roll:ROLL,ext:G?EXT:0,light:tod.light,top:tod.top,bot:tod.bot,night:!!tod.night,cloud:cloudK,fogD:tod.fogD,hl:HL.on?HL.k:0,dt:0.016,run:!!G&&!G.paused&&!R3.wait,len:G?G.T.len:160};
   const M=R3.map;
   o.sta=R3.sta&&R3.sta.k===M?R3.sta.v:(R3.sta={k:M,v:Object.values(M.pl).map(a=>[a.p,a.q])}).v;o.hw=G?['emu500','emu600','emu700','taroko','pp','dr3100','dr1000','chukuang'].includes(G.T.comp||G.T.id)||!!(G.T.ge||(G.T.freight&&G.cfg.floco!=='e500'&&G.cfg.floco!=='r200')):false;
-  if(G){if(G.onc)o.onc={T:ocT(M.p2t(G.onc.z)),ty:G.onc.ty,n:G.onc.cars};
-    if(G.ovt)o.ovt={T:M.p2t(G.ovt.z+(G.ovt.len||0)),ty:G.ovt.ty,n:G.ovt.cars};if(G.wt)o.wt={T:M.p2t(G.wt.z),ty:G.wt.ty,n:G.wt.cars,k:sideK(G.wt.n)};if(G.onc&&R3.k&&Math.abs(W3.sOf(o.onc.T)-307090)<900)o.onc.k=R3.k==='S'?'Lr|瀧溪':'Lf|瀧溪';if(EXT)o.self=r3Self();if(EXT>=5&&!o.self.key.startsWith('emu800')){EXT=o.ext=0;$('bView').textContent='視角';}
-    if(o.ext>=5)o.in8=e8In();if(o.self&&o.self.key.startsWith('emu800'))o.self.l8=e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n);for(const[a,b]of[[o.onc,G.onc],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu800/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l8=m?e8Info(m[0]):{};}
+  if(G){if(G.onc)o.onc={T:ocT(M.p2t(G.onc.z)),ty:G.onc.ty,n:G.onc.cars,k:loopDraw(G.onc.rt,G.onc.z)};if(G.onc2)o.onc2={T:M.p2t(G.onc2.z),ty:G.onc2.ty,n:G.onc2.cars,k:loopDraw(G.onc2.rt,G.onc2.z)};
+    if(G.ovt)o.ovt={T:M.p2t(G.ovt.z+(G.ovt.len||0)),ty:G.ovt.ty,n:G.ovt.cars};if(G.wt)o.wt={T:M.p2t(G.wt.z),ty:G.wt.ty,n:G.wt.cars,k:sideK(G.wt.n)};if(G.onc&&!G.onc.rt&&R3.k&&Math.abs(W3.sOf(o.onc.T)-307090)<900)o.onc.k=R3.k==='S'?'Lr|瀧溪':'Lf|瀧溪';if(EXT)o.self=r3Self();if(EXT>=5&&!o.self.key.startsWith('emu800')){EXT=o.ext=0;$('bView').textContent='視角';}
+    if(o.ext>=5)o.in8=e8In();if(o.self&&o.self.key.startsWith('emu800'))o.self.l8=e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n);for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu800/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l8=m?e8Info(m[0]):{};}
     o.khs=!!G.kh;o.khu=khU();o.khl=khLt();o.sidings=G.sidings.filter(g=>!g.kh).map(g=>({key:g.p,T:M.p2t(g.p-42),a:g.a,n:g.nm||sideK((STOPS.find(s=>s.pos===g.p)||{}).n)}));
-    if(G.onc&&o.onc&&!o.onc.k&&Math.abs(W3.sOf(o.onc.T)-240500)<1500){const st=G.onc.rt&&G.onc.rt.A&&G.onc.rt.A.some(a=>a.s&&a.st&&a.st.n==='林邊');o.onc.k=R3.k==='S'?(st?'Wr|林邊':'Wp|林邊'):st?'Wf|林邊':undefined;}
     o.rain=FL[segOfZ(G.pos)]&F_TUN?0:G.rain;o.rainB=G.rainBase;o.drops=DROPS;o.film=GF;{const c=covAt();o.cov=o.ext?0:(c[0]+c[1]*2+c[2])/4;}o.v=G.v*(G.dir<0?-1:1);
     o.obs=G.xev.filter(e=>e.sp&&!e.sp.gone).map(e=>({T:M.p2t(e.z),x:e.sp.x,c:e.sp.c||e.sp.col||'#c3c8cd'}));o.alarm=G.xev.filter(e=>e.st==='alarm'||e.st==='stopped').map(e=>e.z);
     const nx=G.sched[G.k];o.sig=s=>r3Asp(s,nx);o.go=lampOn;o.departure217=departure217();}
@@ -304,7 +303,10 @@ function rtBuild(){const base=CUR.base||CUR.id,rid=CUR.id.endsWith('~r')?base:ba
   const d=r3Day(),me=self&&TT.find(x=>x[0]===self);if(me)for(let i=0;i<7&&!rtDay(me[2],d);i++)d.setDate(d.getDate()+1);
   for(const fw of [0,1])for(const r of TT){const sg=r[5].split(';').map(p=>p.split(':')).find(p=>r3Sm(p[0],fw?CUR.id:rid));if(!sg||r[0]===self||!rtDay(r[2],d))continue;let day=0,pt=0,on=false;const cars=rtCars(r),len=cars*20,A=[];
     for(const x of r[6].split(',')){const p=x.split(' ');let a=hm(p[1])+day,e=hm(p[2])+day;if(a<pt-3600){day+=86400;a+=86400;e+=86400;}if(e<a)e+=86400;pt=e;if(p[0]===sg[1])on=true;if(on){const S=STOPS.find(q=>q.n===p[0]);
-        if(S){const m=R3.map&&R3.map.pl[S.n],c=m?R3.map.t2p((m.p+m.q)/2):S.pos-130;let z0=c-len/2;if(m&&!/^(local|semi|emu|dr1000|freight)/.test(r[3])){const c1=r3Car(R3.k,m),l=/^pp/.test(r[3])?LOCO:0;z0=R3.map.t2p(R3.k==='S'?c1+l-len:c1-l);}if(fw)z0=-(m&&!/^(local|semi|emu|dr1000|freight)/.test(r[3])?R3.map.t2p(r3Car(R3.k,m)):c+len/2);if(m&&base==='taitung'&&R3.DA.yard[S.n]&&e-a>=15){
+        if(S){const m=R3.map&&R3.map.pl[S.n],c=m?R3.map.t2p((m.p+m.q)/2):S.pos-130;let z0=c-len/2;if(m&&!/^(local|semi|emu|dr1000|freight)/.test(r[3])){const c1=r3Car(R3.k,m),l=/^pp/.test(r[3])?LOCO:0;z0=R3.map.t2p(R3.k==='S'?c1+l-len:c1-l);}if(fw)z0=-(m&&!/^(local|semi|emu|dr1000|freight)/.test(r[3])?R3.map.t2p(r3Car(R3.k,m)):c+len/2);
+        // 順行對號車的一車端在車尾。進交會站的追越車要跟自駕一樣把整列停進站內。
+        if(fw&&m&&LOOPN.includes(S.n)&&e-a>=15)z0=-R3.map.t2p(r3Head(R3.k,m,r[3],len));
+        if(m&&base==='taitung'&&R3.DA.yard[S.n]&&e-a>=15){
           const id=r[3],target=yardHead217('S',m,id,len);
           if(fw&&R3.k==='S'&&target!=null)z0=-R3.map.t2p(target);
           if(!fw&&R3.k==='N'){
@@ -336,7 +338,7 @@ function ttOvertake(self,st,t0,t1,free){const id=CUR.id,d=svcDay(self),K=id+'|'+
   let b=null;const A=[];for(const q of L){if(q.r[0]===self)continue;const ok=q.s&&!free?q.a>t0+20&&q.d<t1+20:q.a>t0+15&&q.a<t1-(q.s?60:20);if(ok)A.push(q);}
   A.sort((x,y)=>x.d-y.d);const mk=b=>({no:(b.r[2].split(/[ （(]/)[0]||'列車')+' '+b.r[0]+' 次',t:Math.round(b.d),a:Math.round(b.a),k:b.r[0],stop:!!b.s});if(!A.length)return null;b=mk(A[0]);if(!free&&A.length>1)b.more=A.slice(1).map(mk);return b;}
 // 站外下一段單線（遊戲座標）。3D 路段照 OSM 的單線範圍，其他線用原本的單線設定
-function sgNext(z){if(r3Ln()&&W3.ok&&R3.map){const M=R3.map,s=W3.sOf(M.p2t(z)),P=x=>M.t2p(W3.tOf(x));let b=null;for(const[a,c]of SG3){const e=R3.k==='S'?a-s:s-c;if(e>-90&&e<1500&&(!b||e<b.e))b={e,z0:P(R3.k==='S'?a:c),z1:P(R3.k==='S'?c:a)};}return b;}
+function sgNext(z){if(r3Ln()&&W3.ok&&R3.map){const M=R3.map,s=W3.sOf(M.p2t(z)),P=x=>M.t2p(W3.tOf(x));let b=null;for(const[a,c]of SG3){const e=R3.k==='S'?a-s:s-c;if(e>-90&&e<1500&&(!b||e<b.e))b={e,z0:P(R3.k==='S'?a:c),z1:P(R3.k==='S'?c:a)};}if(b){const q=sgSec().find(q=>Math.abs(q.z0-b.z0)<5);if(q)b.z0=Math.min(b.z0,q.ze);}return b;}
   if(!CUR.single||!singleAt(z+1200))return null;let a=z,b=z+1200;while(a<b&&!singleAt(a))a+=20;while(b<ROUTE_LEN&&singleAt(b))b+=20;
   const nx=STOPS.find(s=>s.pos>z+600&&(s.lay||s.side==='I'));return {e:a-z,z0:a,z1:nx?Math.min(b,nx.pos-300):b};}
 function rtWhen(R,z){const o_=(R.dl||0)-(R.adv||0);let a=R.t0+o_,b=R.t1+o_;const f=t=>(rtAt(R,t)||[R.A[R.A.length-1].z])[0];if(f(a)<=z)return a;if(f(b)>z)return null;for(let i=0;i<34;i++){const m=(a+b)/2;if(f(m)>z)a=m;else b=m;}return b;}
@@ -344,11 +346,18 @@ function rtWhen(R,z){const o_=(R.dl||0)-(R.adv||0);let a=R.t0+o_,b=R.t1+o_;const
 function sgWait(e,now){const sg=sgNext(e.st.pos),D=Math.max(e.dep||0,now+20);if(!sg||e.dep==null)return [];const o=[];
   for(const R of RT.L){if(R.ty==='freight')continue;/* 起點就在單線另一頭以外的車（例：2244 從嘉義開）根本沒走這段，不能拿來等（玩家回報 2026-12-26） */if(R.A[0].z<=sg.z0+20)continue;const tin=rtWhen(R,sg.z1),out=rtWhen(R,sg.z0-R.len);if(tin==null&&!(R.A[0].z<sg.z1&&R.t0<D))continue;if(out==null)continue;const day=Math.round((now-out)/86400)*86400,ti=(tin==null?R.t0:tin)+day,to=out+day;if(ti<D&&to>now-10&&to<(ti<D-120?D+260:D+100))o.push({R,t:to,no:R.nm+' '+R.no+' 次'});}
   return o.sort((a,b)=>a.t-b.t);}
+// 開局後才排進側線的站（交會讓道、BERTH、217 次樹林）：拐股限速 45 補壓一次。同一格只備份一次，下一局才還原得回來
+function sdLim(){for(const b of LIMBAK.slice().reverse()){LIM[b[0]]=b[1];LIMT[b[0]]=b[2];LIMO[b[0]]=b[3];LIMF[b[0]]=b[4];}LIMBAK=[];const S=new Set;
+  for(const q of G.sidings.concat(r3XS()))for(const[a,b]of r3Zone(q))for(let i=Math.max(0,segOfZ(a));i<=segOfZ(b);i++){if(S.has(i))continue;S.add(i);LIMBAK.push([i,LIM[i],LIMT[i],LIMO[i],LIMF[i]]);LIM[i]=Math.min(LIM[i],45);LIMT[i]=Math.min(LIMT[i],45);LIMO[i]=Math.min(LIMO[i],45);LIMF[i]=Math.min(LIMF[i],45);}}
 function itlInit(){rtBuild();for(const R of RT.L)R.adv=0;sgInit();G.itl=null;G.itlK=-1;G.hold=new Set();if(G.T.freight&&!G.cfg.svc)return;
-  for(const e of G.sched){if(e.dep==null)continue;const w=sgWait(e,(e.arr==null?e.dep-240:e.arr)+5);if(w.length){const q=w[w.length-1];if(q.t>e.dep-32){q.R.adv=(q.R.adv||0)+q.t-e.dep+32;q.t=e.dep-32;}e.meet={no:q.no,t:Math.round(q.t),k:q.R.no};}}
+  for(const e of G.sched){if(e.dep==null)continue;const w=sgWait(e,(e.arr==null?e.dep-240:e.arr)+5);if(w.length){const q=w[w.length-1];if(q.t>e.dep-32){q.R.adv=(q.R.adv||0)+q.t-e.dep+32;q.t=e.dep-32;}e.meet={no:q.no,t:Math.round(q.t),k:q.R.no};
+    // 交會站：我停車、對向車全部通過不停 → 我進待避股，正線讓給通過的車
+    const l=loops3().find(l=>l.n===e.st.n);if(l&&e.arr!=null&&!e.taihi&&e.st.lay&&!loopMine(l)&&!loopHeld(l,e.arr,e.dep)&&w.every(q=>!q.R.A.some(a=>a.s&&a.st&&a.st.n===e.st.n))){const V=(window.R3SIDE||{})[sideK(e.st.n)];if(V){e.st=Object.assign({},e.st,{side:V[2],lay:Object.assign({},e.st.lay,{stop:-1})});G.sidings.push({p:e.st.pos,a:8});}}}}
   // 217 次在樹林停最左邊那股（1A，月台在右；2026/10/29 影片）。其他車沒有資料，照走正線
   if(R3.k==='S'&&CUR.id==='taitung'&&String(G.cfg.svc||'')==='217'){const e=G.sched.find(e=>e.st.n==='樹林');if(e&&e.st.lay){e.st=Object.assign({},e.st,{side:'I',lay:Object.assign({},e.st.lay,{stop:-1})});G.sidings.push({p:e.st.pos,a:8});}}
+  for(const e of G.sched){const k=r3Ln()&&sideK(e.st.n);if(!k||!BERTH[k]||e.st.dep||!e.st.lay||!(window.R3SIDE||{})[k]||G.sidings.some(q=>q.p===e.st.pos))continue;e.st=Object.assign({},e.st,{side:R3SIDE[k][2],lay:Object.assign({},e.st.lay,{stop:-1})});G.sidings.push({p:e.st.pos,a:8});}
   if(R3.k==='N'){const p=G.passes.find(p=>p.st.n==='林邊');if(p)G.sidings.push({p:p.st.pos,a:-4.4,nm:'Wp|林邊'});}
+  if(r3Ln())sdLim();
   if(!r3Ln())return;for(const e of G.sched){if(G.kh&&e.st.i===G.kh.i){e.st=Object.assign({},e.st,{side:G.kh.n==='main'?'L':'I'});continue}if(!e.taihi&&!(e.st.lay&&e.st.lay.stop!==0))continue;const s=(window.R3SIDE||{})[sideK(e.st.n)];if(s&&e.taihi)e.st=Object.assign({},e.st,{side:s[2]});}}
 const sideK=n=>(isSu(CUR.id)&&n==='蘇澳新'?'X':'')+(CUR.id.replace('taitung','T').replace('suao','T').replace('southlink','L').replace(/^south/,'W').replace('~r','')+(CUR.id.endsWith('~r')?'r':'f')+'|'+n);
 // 流程：等的車走了 → 轉轍器轉換 → 鎖錠（定位）→ 號誌開通 → 關門 → 開車
@@ -376,12 +385,15 @@ function itlStep(h){sgStep(h);switchStep217();const at=G.atIdx>=0&&G.doors?G.sch
   if(e&&!G.ovt&&G.ovtDone!==e.st.i){const R=RT.F.find(r=>r.no===e.taihi.k);let q=R&&rtF(R,G.clock);if(R&&q&&q[0]>G.pos-5200)G.ovt={rt:R,z:q[0]-R.len,v:q[1],dl:0,cars:R.cars,len:R.len,ty:R.ty,no:R.nm+' '+R.no+' 次',i:e.st.i,p:e.st.pos,stop:e.taihi.stop};}
   if(G.ovt){const O=G.ovt,q=rtF(O.rt,G.clock-O.dl);if(!q)G.ovt=null;else{let f=q[0];const lim=O.p-1900;
       if(!O.go){if(at&&at.st.i===O.i&&Math.abs(G.v)<.05)O.go=1;else if(f>lim){O.dl+=h;f=rtF(O.rt,G.clock-O.dl)[0];}}
-      const b=O.z+O.len;O.z=f-O.len;O.v=q[1];
+      const b=O.z+O.len;
+      O.rate=passLimit(O,b,q[1],h);
+      if(O.rate<1){O.dl+=h*(1-O.rate);f=rtF(O.rt,G.clock-O.dl)[0];}
+      O.z=f-O.len;O.v=q[1]*O.rate;
       if(O.go&&!O.w&&f>G.pos-1500){O.w=1;msg('待避中','後方 '+O.no+(O.stop?' 進站':' 即將通過'),'#9fd3ff',4);}
       if(b<=G.pos&&f>G.pos&&O.v>8)G.passQ=true;
       if(O.z>O.p+1100)O.clr=true;if(O.z>G.pos+3200){G.ovt=null;if(e&&e.taihi.more&&e.taihi.more.length)e.taihi=Object.assign({},e.taihi.more[0],{more:e.taihi.more.slice(1)});else G.ovtDone=O.i;}}}
   // 我追過的車：時刻表上這時候停在前面站側線待避的同向車
-  if((G.wtN=(G.wtN||0)+1)%30===0||G.wt&&G.wt.p<G.pos-900){if(G.wt&&G.wt.p<G.pos-900)G.wt=null;if(!G.wt&&!(at&&at.taihi)&&r3Ln())for(const R of RT.F){if(R.ty==='freight')continue;const a=R.A.find(a=>a.s&&a.d-a.a>=150&&a.st&&canTai(a.st)&&a.st.pos>G.pos+300&&a.st.pos<G.pos+3600&&G.clock>a.a-15&&G.clock<a.d);if(a&&!(nx&&nx.taihi&&nx.st.n===a.st.n)&&(window.R3SIDE||{})[sideK(a.st.n)]){G.wt={p:a.st.pos,z:-a.z,ty:R.ty,cars:R.cars,len:R.len,no:R.nm+' '+R.no+' 次',n:a.st.n};break;}}}
+  if((G.wtN=(G.wtN||0)+1)%30===0||G.wt&&G.wt.p<G.pos-900){if(G.wt&&G.wt.p<G.pos-900)G.wt=null;if(!G.wt&&!(at&&at.taihi)&&r3Ln())for(const R of RT.F){if(R.ty==='freight')continue;const a=R.A.find(a=>a.st&&a.st.pos>G.pos+300&&a.st.pos<G.pos+3600&&G.clock>a.a-15&&G.clock<a.d&&waitsForUs(R,a));if(a&&!(nx&&nx.taihi&&nx.st.n===a.st.n)&&(window.R3SIDE||{})[sideK(a.st.n)]){G.wt={p:a.st.pos,z:-a.z,ty:R.ty,cars:R.cars,len:R.len,no:R.nm+' '+R.no+' 次',n:a.st.n};break;}}}
   if(G.wt&&!G.wt.m&&G.pos>G.wt.p-R3WT){G.wt.m=1;msg('追越',G.wt.n+'　'+G.wt.no+' 待避中','#9fd3ff',4);}
   // 聯鎖
   if(!at){if(G.itl){G.itl=null;G.hold.clear();}return;}
@@ -403,8 +415,10 @@ function rtMeet(O){if(O.mm||(G.rtM=(G.rtM||0)+1)%10||G.msgs.length>1)return;cons
   const S=G.atIdx>=0&&G.doors?STOPS[G.atIdx]:STOPS.reduce((b,q)=>{const m=G.pos+d*Math.abs(G.v)/Math.max(1,Math.abs(G.v)+O.v),e=Math.abs(q.pos-m);return e<350&&(!b||e<Math.abs(b.pos-m))?q:b;},null);if(!S||S.pos<G.pos-400||O.z+O.len<S.pos-200)return;
   O.mm=1;const a=O.rt.A.find(a=>a.s&&a.st===S),t=x=>{const q=((Math.round(x/60)%1440)+1440)%1440;return String(q/60|0).padStart(2,'0')+':'+String(q%60).padStart(2,'0');};
   msg('會車　'+O.nm+' '+O.no+' 次',S.n+'站'+(a?'停靠，'+(a===O.rt.A[O.rt.A.length-1]?t(a.a)+' 到':t(a.d)+' 開'):'通過'),'#9fd3ff',4);}
-function rtStep(prevPos=G.pos){rtBuild();if(!RT.L.length)return false;const O=G.onc;if(O&&O.rt&&O.rt.skip){G.onc=null;return true;}
-  if(O&&O.rt){const q=rtAt(O.rt,G.clock);if(!q||q[0]>G.pos+5200)G.onc=null;else{const b=O.z-prevPos;O.z=q[0];O.v=q[1];if(b>0&&O.z-G.pos<=0)G.passQ=true;rtMeet(O);if(O.z+O.len<G.pos-(EXT?900:140))G.onc=null;}return true;}
+// 交會站有兩列對向車時，第二列也要畫出來
+function onc2(){const O=G.onc;G.onc2=null;if(!O||!O.rt||!r3Ln())return;const l=loops3().find(l=>G.pos>l.zl-3600&&G.pos-G.T.len<l.zh+300);if(!l)return;for(const R of RT.L){if(R===O.rt||R.skip)continue;const q=rtAt(R,G.clock);if(!q||q[0]>l.zh+900||q[0]+R.len<l.zl-300||q[0]+R.len<G.pos-300)continue;G.onc2={rt:R,z:q[0],v:q[1]*(R.rt??1),cars:R.cars,len:R.len,ty:R.ty,no:R.no};return;}}
+function rtStep(prevPos=G.pos){rtBuild();if(!RT.L.length)return false;onc2();const O=G.onc;if(O&&O.rt&&O.rt.skip){G.onc=null;return true;}
+  if(O&&O.rt){const q=rtAt(O.rt,G.clock);if(!q||q[0]>G.pos+5200)G.onc=null;else{const b=O.z-prevPos;O.z=q[0];O.v=q[1]*(O.rt.rt??1);if(b>0&&O.z-G.pos<=0)G.passQ=true;rtMeet(O);if(O.z+O.len<G.pos-(EXT?900:140))G.onc=null;}return true;}
   if(O)return false;if((G.rtN=(G.rtN||0)+1)%12)return true;let B=null;for(const R of RT.L){if(R.skip)continue;const q=rtAt(R,G.clock);if(!q)continue;const d=q[0]-G.pos;if(d<-R.len||d>3600)continue;if(!B||d<B.d)B={R,d,z:q[0],v:q[1]};}
   if(B)G.onc={rt:B.R,z:B.z,v:B.v,cars:B.R.cars,len:B.R.len,ty:B.R.ty,no:B.R.no,nm:B.R.nm,lc:LIVERY[B.R.ty]&&LIVERY[B.R.ty].loco?1:0};return true;}
 
