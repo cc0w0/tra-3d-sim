@@ -294,12 +294,11 @@ h=r(h,"  for(const b of LIMBAK){","  khInit(cfg,sched);\n  for(const b of LIMBAK
 h=r(h,"G.dOpen=G.clock;G.bellDone=false;G.closeDone=false;G.sndQ.push('open');\n  const last","{const w=khW(s.st.i);G.dOpen=G.clock+w;G.khO=w>0;if(!w)G.sndQ.push('open');}G.bellDone=false;G.closeDone=false;\n  const last")
 h=r(h,"Math.max(s.dep,G.clock+12);","Math.max(s.dep,G.clock+(kh2(s.st.i)?56:12));")
 h=r(h,"const cdur=closeRecDur();\n","const cdur=closeRecDur()+khL();if(G.khO&&G.clock>=G.dOpen){G.khO=false;G.sndQ.push('open');}\n")
-h=r(h,"G.clock>=G.dwellEnd-3.2)||(G.dOpen!=null&&G.clock-G.dOpen<2.8))","G.clock>=G.dwellEnd-khL()-3.2&&G.clock<G.dwellEnd-khL()+.2)||(G.dOpen!=null&&G.clock>=G.dOpen&&G.clock-G.dOpen<2.8))")
+h=r(h,"((G.closeDone&&G.clock>=G.dwellEnd-3.2)||(G.dOpen!=null&&G.clock-G.dOpen<2.8))","doorOp()<1")
 h=r(h,"&&G.doors?(closing?'#ffb300':'#e53935')","&&G.doors&&!khS2()?(closing?'#ffb300':'#e53935')")
 h=r(h,"const allClosed=!G.doors&&!closing;","const allClosed=(!G.doors||khS2())&&!closing;")
 h=r(h,"(G.doors?'目前開啟：'","(G.doors&&!khS2()?'目前開啟：'")
 h=r(h,"G.clock<G.dwellEnd-closeRecDur()-13","G.clock<G.dwellEnd-closeRecDur()-khL()-13")
-h=r(h,"G.clock-G.dClose)/2.8:0):G.doors?Math.min(1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):","G.clock-G.dClose)/2.8:0):G.doors?Math.min(khL()?Math.max(0,1-(G.clock-G.dwellEnd+khL())/2.8):1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):")
 # 資訊框、時刻表可關（記住選擇）；點面板也能收
 h=r(h,'<button class="btn" id="bTT">時刻</button><button class="btn" id="bTC">TCMS</button>','<button class="btn" id="bTT">時刻</button><button class="btn" id="bInf">資訊</button><button class="btn" id="bTC">TCMS</button>')
 h=r(h,"TTon=true,","TTon=(()=>{try{return localStorage.getItem('hud_tt')!=='0';}catch(e){return true;}})(),INFOon=(()=>{try{return localStorage.getItem('hud_info')!=='0';}catch(e){return true;}})(),")
