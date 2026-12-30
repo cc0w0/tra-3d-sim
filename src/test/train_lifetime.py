@@ -18,12 +18,12 @@ CHECK="""()=>{
      const r=train('on',key,{n:4});
      if(want.size)throw Error(key+' 上一班未釋放 '+want.size);
      if(!r.lights.length)throw Error('未掛頭尾燈');
-     const extra=new Set(r.lights);
+     const extra=new Set(r.lights),seen=new Set;
      for(const p of r.lights){
        const track=x=>{want.add(x);x.addEventListener('dispose',()=>{
          if(!want.delete(x))throw Error('重複釋放');reclaimed++;
        })};
-       track(p.material);
+       if(p.material.keep)watch(p.material);else if(!seen.has(p.material)){seen.add(p.material);track(p.material)}
        if(p.isSprite||p.geometry.keep)watch(p.geometry);
        else track(p.geometry);
      }
@@ -33,7 +33,7 @@ CHECK="""()=>{
      if(r.l8){
        const id=String(3000+frames);
        const t=dot8(id,'#ff3a2a',[id]);
-       r.l8[0][0].material.map=t;
+       r.l8[0].material.map=t;
        let lost=false;
        t.addEventListener('dispose',()=>{if(TR_.get('on')===r)lost=true});
        for(let i=1;i<26;i++)dot8(id+'_'+i,'#ff3a2a',[id+' '+i]);

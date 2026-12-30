@@ -89,7 +89,7 @@ for(const k in NOSE)NOSE[k].id=k;const NIMG={};for(const k in window.NTX||{}){pe
 // ---------- 網格 ----------
 const nzP=(d,u)=>Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs(u)),d.p)),1/d.p);
 function nzTap(d,y,P){const t=d.taper;if(!t||y>=t[0])return[1,0];const q=Math.min(1,(t[0]-y)/(t[0]-d.yb));return[1-t[1]*(t[3]?q:Math.pow(q,1.7))*(t[3]?1:.3+.7*P),t[2]*q*q*P]}
-const noseZ=(d,x,y)=>{const P=nzP(d,x/Math.max(.01,d.w(y)));return d.zf(y)*P-nzTap(d,y,P)[1]};
+const noseZ=(d,x,y)=>{if(d.plan)return d.plan.z(x,y);const P=nzP(d,x/Math.max(.01,d.w(y)));return d.zf(y)*P-nzTap(d,y,P)[1]};
 const noseGeo2=noseGeo;noseGeo=function(d){if(!d.zf)return noseGeo2(d);if(d.cache)return d.cache;const BK=window.NTX&&NTX[d.id]&&!window.NOBAKE;
  // 超橢圓弧長參數：側面也分得到貼圖
  const M_=400,arc=[],Lr=Math.max(.3,d.L*.8);let s=0,px=-1,pz=0;const raw=[];for(let i=0;i<=M_;i++){const t=i/M_*Math.PI,c=Math.cos(t),sn=Math.sin(t),x=-Math.sign(c)*Math.pow(Math.abs(c),2/d.p),z=Math.pow(Math.max(0,sn),2/d.p);if(i)s+=Math.hypot((x-px)*1.45,(z-pz)*Lr);px=x;pz=z;raw.push([s,x,z])}

@@ -4,56 +4,7 @@ const cg8=(P,N,C,I)=>{const g=new THREE.BufferGeometry;g.setAttribute('position'
  li8=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]},
  // 直立圓筒
  cy8=(P,N,C,I,x,z,r,y0,y1,c,n=12,r1=r)=>{const b=P.length/3;for(let i=0;i<=n;i++){const a=i/n*6.2832,u=Math.cos(a),v=Math.sin(a);P.push(x+u*r,y0,z+v*r,x+u*r1,y1,z+v*r1);N.push(u,0,v,u,0,v);C.push(...c,...c)}for(let i=0;i<n;i++){const k=b+i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}const t=P.length/3;P.push(x,y1,z);N.push(0,1,0);C.push(...c);for(let i=0;i<=n;i++){const a=i/n*6.2832;P.push(x+Math.cos(a)*r1,y1,z+Math.sin(a)*r1);N.push(0,1,0);C.push(...c)}for(let i=0;i<n;i++)I.push(t,t+2+i,t+1+i)};
-{const I=cvs(cur9([[0,1.40],[.35,1.445],[.66,1.565],[.82,1.72],[.96,1.93],[1.12,2.24],[1.25,2.55],[1.345,2.9],[1.395,3.2],[1.42,3.45],[1.46,3.9]])),O=cvs(cur9([[0,1.06],[.4,1.115],[.745,1.275],[.98,1.51],[1.135,1.735],[1.285,2.06],[1.375,2.42],[1.42,2.85],[1.437,3.2],[1.4448,3.42],[1.46,4]])),
-  W=[[0,2.26],[.9,2.26],...cur9([[.97,2.28],[1.02,2.36],[1.17,2.95],[1.175,3.04],[1.12,3.085]]),[0,3.105]],Wi=[[0,2.32],[.89,2.32],...cur9([[.935,2.335],[.97,2.39],[1.11,2.95],[1.112,3.0],[1.08,3.03]]),[0,3.05]];
- // 車頭側面「800」騎車字樣：筆畫座標
- const LG=[[[500,215,9],[420,218,9],[345,300,15],[332,350,22],[390,420,24],[395,480,20],[350,560,12],[250,612,9],[182,600,11],[178,540,14],[250,450,9],[420,360,8],[500,270,10],[512,235,10],[500,215,9]],[[600,325,8],[620,352,9],[570,450,8],[490,530,8],[452,520,8],[470,430,8],[540,350,8],[600,325,8]],[[870,260,9],[855,340,9],[790,440,9],[720,480,9],[695,450,9],[700,380,9],[760,290,8],[830,250,8],[870,260,9]],[[665,300,22],[740,240,18],[805,188,15]],[[690,290,30],[680,335,24],[640,430,13],[618,455,12]],[[800,190,12],[815,245,11]],[[832,165,13],[885,132,12]]];
- const logo=(p,q)=>{for(const s of LG)for(let i=0;i<s.length-1;i++){const[a,b,w]=s[i],[c,d,v]=s[i+1],l=(c-a)**2+(d-b)**2,t=Math.max(0,Math.min(1,((p-a)*(c-a)+(q-b)*(d-b))/l));if(Math.hypot(p-a-(c-a)*t,q-b-(d-b)*t)<w+(v-w)*t+1)return 1}return 0};
- const bz=x=>x; // 前視鏡面
- const F8=(A,B,no)=>(x,y,z)=>{const a=Math.abs(x);
-  if(y>I(a)&&(a<1.2||y>3.3||y>I(a))){
-   if(inR(a,y,.77,3.315,.265,.175,.09)){if(!inR(a,y,.77,3.315,.235,.147,.075))return'#0b0c0e';const r=Math.hypot(a-.765,y-3.312);return r<.078?'#fff3cf':r<.1?'#d9cfae':r<.118?'#5d6063':y>3.4?'#26231f':'#3b3630'}
-   if(inR(x,y,0,3.3,.325,.165,.09)){if(!inR(x,y,0,3.3,.295,.137,.075))return'#0b0c0e';if(inR(x,y,0,3.3,.25,.092,.01))return'#1d1513';return'#3b3630'}
-   if(pol(a,y,W)){if(!pol(a,y,Wi))return'#08090b';if(TXT(x,y,no,-1.03,-.6,2.94,3.02))return'#f3f5f4';if(x<-1.03&&x>-1.08&&y>2.905&&y<2.92)return'#dfe3e2';const s=x*.7-(y-2.7);return y<2.44?'#4c575e':y>2.95?'#3a444b':s>.3&&s<.46?'#5b6972':s>.02&&s<.1?'#3d4a53':'#303b43'}
-   if(Math.hypot(x,y-2.19)<.014)return'#14161a';
-   return lam(a,y,.707,1.915,.178,'#101114','#62696f','#8d959a',.52)||lam(a,y,.32,1.845,.178,'#101114','#8b9398','#eef2f1',.34)||A}
-  if(y>O(a))return B;
-  // 車鉤蓋：黑色縫線、中縫、四條散熱孔
-  if(a<.98&&y<1.6&&y>.26){const t=Math.max(0,a-.6)/.35,u=Math.max(0,.64-y)/.36,d=Math.hypot(t,u),q=Math.max(0,a-.81)/.14,v=Math.max(0,y-1.42)/.16,e=Math.hypot(q,v);if((y<.64&&a>.6&&d>.95&&d<1.01)||(y>1.42&&a>.81&&e>.88&&e<1.04)||(a>.934&&a<.952&&y>=.64&&y<=1.42)||(y<.297&&y>.28&&a<.6)||(y>1.563&&y<1.582&&a<.81))return'#15171a'}
-  if(a<.006&&y<1.57&&y>.28)return'#2b2c2c';if(inR(a,y,.567,.6,.125,.098,.01)&&((y-.502)/.049%1)<.55)return'#17181a';
-  // 側面：三角窗、800 字樣
-  if(a>.95){if(z<1.12&&y>2.2&&y<3.13){const e=1.02-(y-2.24)*.735;if(z<e+.035&&y>2.205&&y<3.125){if(z<e-.012&&y>2.24&&y<3.09)return y<2.4?'#2f3b43':'#1d272e';return'#101214'}}
-   if(y<2.24&&y>1.4&&z>.2&&z<1.5){const p=x>0?1266-z*865:530+(z-.85)*865,q=(2.33-y)*866;if(p>90&&p<920&&q>90&&q<740){if(logo(p,q))return'#2d53b8';if(q>676&&q<722&&TXT(p,-q,'Taiwan Railways Administration',118,852,-722,-676,'italic 600 92px serif'))return'#5a719f'}}
-   if(z<.012)return'#8b8c88'}
-  return y<.34?'#8f8c85':'#b7b6b1'};
- Object.assign(HLEN,{emu800:21.325});ROOFC.emu800=0x6d6b67;SECT.emu800b=SECT.emu800;
- const Z=[[.18,1.95],[.35,2.15],[.81,2.42],[1.2,2.33],[1.5,2.13],[1.86,1.83],[2.52,1.33],[3.12,.84],[3.5,.46],[3.6,.3],[3.65,0]],o={taper:[.9,.09,.12]},BL='#4767cf',YL='#f4c61c';
- NOSE.emu800=N3('emu800',2.42,.18,4.4,Z,{...o,id:'emu800',f:F8(BL,YL,'ED837')});NOSE.emu800b=N3('emu800',2.42,.18,4.4,Z,{...o,id:'emu800b',f:F8(YL,'#3557c4','ED888')});
- HLP.emu800=HLP.emu800b=[.765,3.312]}
-// ---- 車側 ----
-const DX8=(H,L)=>H?[4.11,9.35,14.5]:[.235,.505,.775].map(v=>v*L),WX8=(H,L,p)=>H?[6.05,7.42,11.24,12.61,L-1.4]:[.33,.4,.603,.67,.93].map(v=>v*L).concat(p?[]:[.07*L]);
-{const YL='#f0b31c',BL='#3553b4';SIDE_.emu800=q=>{const{R,L,c}=q,H=q.head,P=PN8;
-  R(0,SY0,L,3,'#bab9b3');q.noise(110,.03);R(0,.9,L,.13,'#a8a49b');for(let i=0;i<L*3;i++)R(i/3+.05,.99,.012,.012,'#8d8a83');
-  R(0,3.4,L,.08,YL);R(0,3.48,L,.14,'#5d5a55');
-  const w1=YB8?.131:.0875,w0=YB8?.044:.0875,wb=(x,w)=>{R(x,1.73+w0,w,w1,YL);R(x,1.73,w,w0,BL)};wb(0,L);if(YB8)R(0,3.335,L,.065,BL);
-  const win=(x,w,bar)=>{q.win(x,w,2.09,.71,.2);if(bar){R(x-w/2+.06,2.5,w-.12,.035,'#e8ebea');c.strokeStyle='#dfe3e2';c.lineWidth=.022*SPX;c.beginPath();c.roundRect(q.X(x-w/2+.05),q.Y(2.76),(w-.1)*SPX,.25*SPX,[.14*SPX,.14*SPX,0,0]);c.stroke()}};
-  const W=WX8(H,L,P);W.forEach((x,i)=>win(x,1.22,i%2));if(!H&&P){R(.095*L-.33,2.25,.66,.44,'#4a4e50',.2);R(.095*L-.295,2.285,.59,.37,'#7d949b',.17);WL9(q,.095*L-.29,2.29,.58,.36)}
-  const led=x=>{R(x-.25,3.1,.5,.19,'#77787a',.03);R(x-.22,3.125,.44,.14,'#3a3433',.02);R(x-.18,3.17,.36,.05,'#5a4240')};led((H?6.75:.365*L));led(H?11.95:.637*L);
-  for(const x of DX8(H,L)){
-   // 門外框、上緣弧形門楣、凹進去的陰影
-   R(x-.705,1.0,.014,2.4,'#8b8a86');R(x+.69,1.0,.014,2.4,'#8b8a86');c.strokeStyle='#8f8d88';c.lineWidth=.016*SPX;c.beginPath();c.moveTo(q.X(x-.69),q.Y(3.2));c.quadraticCurveTo(q.X(x),q.Y(3.34),q.X(x+.69),q.Y(3.2));c.stroke();
-   R(x-.66,1.07,1.32,2.05,'#55564f',.05);R(x-.625,1.1,1.25,1.98,'#a7a58d',.03);R(x-.625,1.1,1.25,.62,'#9c9c7e');R(x-.625,3.0,1.25,.08,'#d9bb3f');R(x-.625,3.05,1.25,.05,'rgba(20,18,12,.45)');
-   wb(x-.625,1.25);R(x-.625,1.1,.05,1.98,'rgba(20,20,14,.25)');R(x-.013,1.1,.026,1.98,'#33352f');
-   for(const s of[-1,1]){const u=x+s*.315;R(u-.235,2.075,.47,.8,'#1b1d1e',.12);R(u-.2,2.11,.4,.73,C_.gls,.09);WL9(q,u-.2,2.11,.4,.73);R(u-.15,2.5,.12,.26,'rgba(150,175,190,.14)',.03)}R(x-.62,1.06,1.24,.05,'#d5d6d2');
-   // 黃底黑字車廂號碼、藍色標誌
-   const n=x-.86;R(n-.1,2.9,.2,.2,'#e9e04a');R(n-.1,2.28,.2,.21,'#2f7fd0');R(n-.07,2.41,.14,.035,'#eef4fa');R(n-.07,2.32,.09,.05,'#cfe2f4')}
-  // 藍色臺鐵圓形標誌和車號
-  const ex=H?12.0:.602*L;(window.__em9)(q,ex,1.42,'#3a55a8');
-  if(H){// 駕駛室側窗、乘務員門
-   R(0,2.21,1.08,.91,'#101214',.1);R(-.1,2.24,.4,.85,'#1d272e');R(.42,2.26,.62,.8,'#c9cccb',.08);R(.45,2.29,.56,.74,C_.gls,.07);WL9(q,.45,2.29,.56,.74);R(.3,2.24,.1,.85,'#0c0e10');
-   const x=1.66;R(x-.4,1.05,.8,2.13,'#85857f',.04);R(x-.355,1.08,.71,2.06,'#a7a58d',.02);wb(x-.355,.71);R(x-.2,2.16,.4,.76,'#1b1d1e',.08);R(x-.17,2.19,.34,.7,C_.gls,.06);WL9(q,x-.17,2.19,.34,.7);R(x-.24,1.93,.1,.03,'#5b5c58');for(let i=0;i<3;i++)R(x-.2,1.2+i*.05,.4,.018,'#77765f');for(const s of[-.45,.43])R(x+s,1.25,.025,1.5,'#dfe0dc')}
-  R(L-.03,SY0,.03,3,'#7d7b76')};MIR.add('emu900')}
-let PN8=0,YB8=0;{const c8=carOf;carOf=function(k,h,p,...r){PN8=p;YB8=k=='emu800b';const g=c8(k,h,p,...r);return g}}
+// EMU800 的車頭、車側、車頂、車底、編組在 e800n.js；這裡留跟太魯閣、EMU700 共用的零件
 // ---- 車頂、轉向架、車底 ----
 const ac8=(G,z,s,o)=>{const{B,V,cy}=G,d=o.d||[.045,.04,.035];// s：機組朝向；o：顏色
  V(1.08,1.02,3.5,3.66,z-2.2,z+2.2,.12,d);V(.98,.7,3.6,o.h-.03,z-2.1,z+2.1,.62,o.hood);V(1.0,.9,3.62,o.h,z-1.36,z+1.36,.06,o.box);
@@ -74,7 +25,7 @@ const pan8=({B,V,cy},rod,Z)=>{const st=li8(0xb9bdbd),rb=li8(0x15140f);const T_=5
   if(key=='emu700'){// 冷氣：米灰本體、兩端橘褐斜坡、頂上兩個風扇、側面百葉
    const g=u8(key,L,panto,loco,fc,...r),p=g.attributes.position,I=[],ix=g.index.array,pz=L/2-3.2,z0=L*.27;for(let i=0;i<ix.length;i+=3){let h=1;for(let j=0;j<3;j++){const y=p.getY(ix[i+j]),z=Math.abs(p.getZ(ix[i+j]));if(!(y>3.42&&y<4.05&&z>z0-2.4&&z<z0+2.4))h=0}if(h&&panto){let k=1;for(let j=0;j<3;j++){const z=p.getZ(ix[i+j]);if(z<pz-.95||z>pz+.9)k=0}if(k)h=0}if(!h)I.push(ix[i],ix[i+1],ix[i+2])}
    const P=[...p.array],N=[...g.attributes.normal.array],C=[...g.attributes.color.array],G={B:(...a)=>vbox(P,N,C,I,...a),V:(...a)=>vtr(P,N,C,I,...a),cy:(...a)=>cy8(P,N,C,I,...a)},o={h:4.06,hood:li8(0x8c6046),box:li8(0xc2b9a4)};ac8(G,z0-(fc?.6:0),1,o);ac8(G,panto?-z0:-z0,-1,o);return cg8(P,N,C,I)}
-  const TK=key=='taroko';if(key!='emu800'&&!TK)return u8(key,L,panto,loco,fc,...r);const NL=TK?4.2:2.42,AX=TK?1.08:1.15;
+  const TK=key=='taroko';if(!TK)return u8(key,L,panto,loco,fc,...r);const NL=TK?4.2:2.42,AX=TK?1.08:1.15;
   const P=[],N=[],C=[],I=[],B=(...a)=>vbox(P,N,C,I,...a),V=(...a)=>vtr(P,N,C,I,...a),cy=(...a)=>cy8(P,N,C,I,...a),rod=(a,b,w,c)=>prism(P,N,C,I,a,b,w,c),G={B,V,cy},H=fc>0,Z=d=>L/2-(H?NL:0)-d,
    g1=li8(TK?0x51463c:0x6b6d68),g2=li8(TK?0x3f362e:0x54564f),g3=li8(TK?0x665c50:0x747670),dk=li8(0x1f1e1b),rb=li8(0x15140f),st=li8(TK?0x8a8378:0xb9bdbd),rs=li8(TK?0x4a3a30:0x6a4a3a),lg=li8(TK?0x6b6257:0x7f807b),bk=li8(0x262521);
   B(-1.3,1.3,.9,1.03,-L/2+.1,L/2-.1-fc,dk);
@@ -95,29 +46,20 @@ const pan8=({B,V,cy},rod,Z)=>{const st=li8(0xb9bdbd),rb=li8(0x15140f);const T_=5
    // 端部箱子、踏梯、軟管
    if(!H)B(e*1.1-.2,e*1.1+.14,.42,.88,L/2-.95,L/2-.4,g3);B(e*1.1-.2,e*1.1+.14,.42,.88,-L/2+.35,-L/2+.85,g3);for(const y of[.35,.6])B(e*1.3-.03,e*1.3+.05,y,y+.03,e0-.05,e0+.3,g3);for(const f of[-.05,.3])B(e*1.3-.02,e*1.3+.02,.33,.95,e0+f-.012,e0+f+.012,g3)}
   B(-.16,.16,.72,1.02,-L/2-.4,-L/2+.1,rs);B(-.09,.09,.8,.96,-L/2,-L/2+.7,dk);if(!H){B(-.16,.16,.72,1.02,L/2-.1,L/2+.12,rs)}
-  if(TK){tkRoof(P,N,C,I,L,H,panto,Z,rod,G);return cg8(P,N,C,I)}
-  // 車頂：米灰冷氣兩台、中間鏽紅褐色
-  const o={h:4.1,hood:li8(0x84705f),box:li8(0xc9c3b4)},za=H?Z(3.2):L/2-.29*L,zb=H?-L/2+2.75:L/2-.873*L;ac8(G,za,1,o);ac8(G,zb,1,o);
-  V(.98,.9,3.56,3.672,zb+2.2,za-2.2,.05,li8(0x75503f));for(let z=zb+3;z<za-2.4;z+=1.55)B(-.92,.92,3.67,3.682,z,z+.03,li8(0x5a3a2d));
-  if(H){V(.62,.5,3.6,3.72,Z(.95),Z(.05),.2,li8(0x5f5d58));B(-.2,.2,3.7,3.8,Z(.62),Z(.42),dk)}
-  if(panto)pan8(G,rod,Z);
-  return cg8(P,N,C,I)}}
-// 車端：灰黑色風琴伸縮棚、淺灰外框、黑色方塊緩衝、小把手
-{const e8=endGeo;endGeo=function(key,tail){if(key!='emu800')return e8(key,tail);const P=[],N=[],C=[],I=[],B=(...a)=>vbox(P,N,C,I,...a),fr=li8(0xa5a6a2),k=li8(0x1a1918),k2=li8(0x2e2c2a),w=li8(0xcfd0cc);
-  B(-.66,.66,.98,3.2,-.02,.02,li8(0x2a2a29));for(const e of[-1,1]){B(e*.72-.05,e*.72+.05,.98,3.3,0,.07,fr);for(let i=0;i<4;i++){B(e*.62-.06,e*.62+.06,1.02,3.2,.05+i*.06,.085+i*.06,k);B(e*.6-.045,e*.6+.045,1.02,3.18,.085+i*.06,.11+i*.06,k2)}B(e*1.36-.05,e*1.36+.05,.98,3.35,0,.05,fr);for(const y of[1.3,2.32])B(e*1.33-.09,e*1.33+.09,y,y+.38,.03,.2,k);for(const y of[1.05,1.85,2.85]){B(e*1.2-.09,e*1.2+.09,y,y+.02,.05,.07,w);for(const s of[-1,1])B(e*1.2+s*.09-.01,e*1.2+s*.09+.01,y,y+.02,0,.07,w)}}
-  B(-.72,.72,3.2,3.3,0,.07,fr);for(let i=0;i<4;i++)B(-.62,.62,3.12,3.24,.05+i*.06,.09+i*.06,k);B(-.6,.6,.96,1.03,0,.28,k2);return cg8(P,N,C,I)}}
-// 車頭立體零件：兩支大雨刷、排障板
-{const f8=frontGeo;frontGeo=function(key){if(key!='emu800'&&key!='emu800b')return f8(key);const d=NOSE.emu800,P=[],N=[],C=[],I=[],B=(...a)=>vbox(P,N,C,I,...a),k=[.012,.013,.015],Z=(x,y)=>noseZ(d,x,y),rod=(a,b,w,c)=>prism(P,N,C,I,a,b,w,c);
-  const wp=(x0,y0,x1,y1,w,h=.04)=>{const n=6,q=t=>{const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;return[x,y,Z(x,y)+h]};for(let i=0;i<n;i++)rod(q(i/n),q((i+1)/n),w,k)};
-  for(const x of[0,.74]){wp(x,2.215,x-.4,2.345,.017,.06);wp(x+.02,2.2,x-.36,2.325,.012,.06);wp(x-.8,2.4,x-.12,2.31,.013,.035);B(x-.045,x+.045,2.16,2.24,Z(x,2.2)-.02,Z(x,2.2)+.07,k)}
-  B(-.85,.85,.06,.24,1.45,1.6,li8(0x2a2825));for(const e of[-1,1])B(e*.7-.2,e*.7+.2,.1,.4,.3,.9,li8(0x232220));return cg8(P,N,C,I)}}
+  tkRoof(P,N,C,I,L,H,panto,Z,rod,G);return cg8(P,N,C,I)}}
 // ---- 頭燈：近燈＝上面兩顆；遠燈＝上面兩顆＋中下方一起亮（使用者 2026-12-25 指定） ----
 // 沒列在這裡的（R200、GE E200–E400、柴電、DR1000）還不確定，維持原樣，等使用者確認
-const HB8={emu500:{lo:[.15,3.565,.12],hi:[[.77,1.61]]},emu600:{lo:[.15,3.565,.12],hi:[[.77,1.61]]},emu700:{lo:[.15,3.35],hi:[[.615,1.86]]},emu800:{lo:[.765,3.312],hi:[[.32,1.845]]},emu800b:{lo:[.765,3.312],hi:[[.32,1.845]]},emu3000:{lo:[.15,3.385],hi:[[.78,2.0]],w:1,c:1},taroko:{lo:[.125,3.44,.6],hi:[[.86,2.1]]},puyuma:{lo:[.776,3.45],hi:[[.79,2.04]]},e1000:{lo:[.09,3.16],hi:[[.6,1.25]],c:1},e500:{lo:[.155,3.77],hi:[[.945,2.045]]},r200:{lo:[.058,3.73],hi:[[1.1,2.09]]}};
+// 黃光燈泡：中間亮、外圈琥珀黃，近燈遠燈都是（EMU800：使用者 2026-12-30 指定，ED838 夜間照、ED871 日間照）
+let YL8=null;const LZ8=[];const yl8=m=>{YL8??=ctex(128,128,c=>{const g=c.createRadialGradient(64,64,0,64,64,64);for(const[p,f]of[[0,'rgba(255,250,224,1)'],[.17,'rgba(255,233,160,1)'],[.3,'rgba(255,196,84,.96)'],[.4,'rgba(255,170,56,.5)'],[.6,'rgba(255,150,40,.16)'],[1,'rgba(255,140,30,0)']])g.addColorStop(p,f);c.fillStyle=g;c.fillRect(0,0,128,128)});const q=m.material;q.map=YL8;q.blending=THREE.NormalBlending;q.toneMapped=false;q.color.setHex(0xffffff);m.userData.y=1};
+const HB8={emu500:{lo:[.15,3.565,.12],hi:[[.77,1.61]]},emu600:{lo:[.15,3.565,.12],hi:[[.77,1.61]]},emu700:{lo:[.15,3.35],hi:[[.615,1.86]]},emu800:{lo:[.765,3.312],hi:[[.32,1.845]],y:1},emu800b:{lo:[.765,3.312],hi:[[.32,1.845]],y:1},emu3000:{lo:[.15,3.385],hi:[[.78,2.0]],w:1,c:1},taroko:{lo:[.125,3.44,.6],hi:[[.86,2.1]]},puyuma:{lo:[.776,3.45],hi:[[.79,2.04]]},e1000:{lo:[.09,3.16],hi:[[.6,1.25]],c:1},e500:{lo:[.155,3.77],hi:[[.945,2.045]]},r200:{lo:[.058,3.73],hi:[[1.1,2.09]]}};
 for(const k in HB8)HLP[k]=HB8[k].lo.slice(0,2);
 // 尾燈：放在各車車頭自己那顆紅燈上；ck＝莒光客車車尾兩個紅燈、貨車放車架兩側
 const TL8={emu500:[1.08,1.61],emu600:[1.08,1.61],emu700:[.89,1.86],emu800:[.707,1.915],emu800b:[.707,1.915],emu3000:[.64,1.86],taroko:[.58,2.02],puyuma:[.47,1.99],e500:[.71,2.045],e1000:[.8,1.25],dr3100:[1.12,1.52],dr1000:[1,1.43],ck:[1.1,1.55]};
-{const l9=lamp9;lamp9=function(r,gl,f,b){l9(r,gl,f,b);{const kb=b.userData.key||'',kt=kb.startsWith('emu3000')?'emu3000':kb,q=r.type=='freight'?[1.05,1.02]:TL8[kt],d=b.userData.flip&&(NOSE[kb]||NOSE[kt]);if(q)r.tl.forEach((m,i)=>m.position.set((i?1:-1)*q[0],q[1],d?b.userData.L/2+noseZ(d,q[0],q[1])-d.L+.12:m.position.z))}const k0=f.userData.key||'',k=k0.startsWith('emu3000')?'emu3000':k0,h=HB8[k];if(!h)return;const d=NOSE[k0]||NOSE[k];if(h.lo[2])r.hl.forEach(m=>m.position.z+=h.lo[2]);if(h.lo[0]<.2)r.hl.forEach(m=>m.userData.k=.58);if(h.c)r.hl.forEach(m=>m.userData.c=1);r.hi=[];for(const e of[-1,1])for(const[x,y]of h.hi){const m=gl(f,0xfff4cf,e*x,y,f.userData.L/2+noseZ(d,x,y)-d.L+.2,.8);m.userData.k=h.hi.length>1?1.2:1.6;m.userData.w=h.w;r.hi.push(m)}
-  if(k0.startsWith('emu800'))led8init(r,d);
+{const l9=lamp9;lamp9=function(r,gl,f,b){l9(r,gl,f,b);{const kb=b.userData.key||'',kt=kb.startsWith('emu3000')?'emu3000':kb,q=r.type=='freight'?[1.05,1.02]:TL8[kt],d=b.userData.flip&&(NOSE[kb]||NOSE[kt]);if(q)r.tl.forEach((m,i)=>m.position.set((i?1:-1)*q[0],q[1],d?b.userData.L/2+noseZ(d,q[0],q[1])-d.L+.12:m.position.z))}const k0=f.userData.key||'',k=k0.startsWith('emu3000')?'emu3000':k0,h=HB8[k];if(!h)return;const d=NOSE[k0]||NOSE[k];if(h.lo[2])r.hl.forEach(m=>m.position.z+=h.lo[2]);if(h.lo[0]<.2)r.hl.forEach(m=>m.userData.k=.58);if(h.c)r.hl.forEach(m=>m.userData.c=1);if(h.y)r.hl.forEach(yl8);r.hi=[];for(const e of[-1,1])for(const[x,y]of h.hi){const m=gl(f,0xfff4cf,e*x,y,f.userData.L/2+noseZ(d,x,y)-d.L+.2,.8);m.userData.k=h.hi.length>1?1.2:1.6;m.userData.w=h.w;if(h.y)yl8(m);r.hi.push(m)}
+  if(k0.startsWith('emu800')){led8init(r,d);
+   // 亮燈時整個燈罩都亮（ED838 遠燈、ED836、ED872 近燈照片）：貼著車頭曲面的發亮片，[0] 上面兩顆、[1] 中下兩顆；光暈每格往鏡頭方向挪 0.7 公尺（light.js），斜看也對準燈罩、不會被車頭切掉
+   for(const m of[...r.hl,...r.hi])m.userData.p0=[m.position.x,m.position.y,f.userData.L/2-d.L+noseZ(d,m.position.x,m.position.y)];const z0=f.userData.L/2-d.L;r.lz=[[.77,3.315,.21,.127,.06],[.32,1.845,.143,.143,.143]].map(([x0,y0,hw,hh,rr],n)=>{const P=[],U=[],I=[];for(const e of[-1,1]){const b=P.length/3;for(let j=0;j<=2;j++)for(let i=0;i<=4;i++){const x=e*x0+(i/2-1)*hw,y=y0+(j-1)*hh;P.push(x,y,z0+noseZ(d,x,y)+.014);U.push(i/4,1-j/2)}for(let j=0;j<2;j++)for(let i=0;i<4;i++){const a=b+j*5+i;I.push(a,a+1,a+5,a+1,a+6,a+5)}}
+    const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
+    const m=new THREE.Mesh(g,LZ8[n]??=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,map:ctex(128,Math.round(128*hh/hw),(c,w,h)=>{c.beginPath();c.roundRect(1,1,w-2,h-2,rr/hw*w/2-1);c.clip();const q=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.52);for(const[p,k]of n?[[0,'#fffdf0'],[.45,'#fff3cc'],[.8,'#ffd98c'],[1,'#e9a44c']]:[[0,'#fffbe6'],[.35,'#ffe9a8'],[.62,'#ffc866'],[1,'#b8742c']])q.addColorStop(p,k);c.fillStyle=q;c.fillRect(0,0,w,h)})}));m.material.keep=1;m.visible=false;m.renderOrder=2;f.add(m);return m})}
   
   }}
