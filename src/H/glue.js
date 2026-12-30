@@ -470,7 +470,7 @@ function e8Info(no,end){const key=no?String(no):'-'+end;let i=E8I.get(key);if(i)
 // A 接近＝那一站的進站號誌機；遊戲裡沒有那座號誌機才用停車點前 650 m。音樂＋到站廣播、LED 站名閃、開門側綠燈閃
 // B 月台頭＝月台起點的實際位置；沒有才用停車點前 290 m。只給自強號（太魯閣、普悠瑪、EMU3000）播開門側，使用者印象、未確認
 // S 即將停妥（LED 跳成本站）＝出發號誌機前 150 m（C）或 30 m（D），要落在停車點前 sMin～sMax 才跟影片「停車前一兩秒」對得上；多半的站 C 是停車前 63 m、D 已經過了停車點，都對不上，就用停車點前 stop（照影片調的）
-const LED8P={near:650,nearMin:300,nearMax:1500,plat:290,dep:[150,30],sMin:.8,sMax:4,stop:2.5,leave:2,full:10,fullN:19};// full、fullN：開車後滿版報站至少放幾秒、放到關門後幾秒（蓋過「下一站」廣播）。影片沒拍到滿版那一段，秒數未確認
+const LED8P={near:650,nearMin:300,nearMax:1500,plat:290,dep:[150,30],sMin:.8,sMax:4,stop:2.5,leave:2};
 const SNS={g:null,k:-1,q:null,a:0,s:0,f:null};
 function sensOf(e,p){const x=e.st.pos-soAt(e.st),P=LED8P,q={A:e.st.pos-P.near,B:e.st.pos-P.plat,S:x-P.stop,src:['650','290','影片']};
   if(R3.on&&R3.map){const M=R3.map,Z=k=>W3.sigs()[R3.k].filter(v=>v.kind===k&&v.gs===e.st.i).map(v=>M.t2p(v.s)),h=Z('home').find(z=>e.st.pos-z>=P.nearMin&&e.st.pos-z<=P.nearMax),a=M.pl[e.st.n];
@@ -490,14 +490,18 @@ function annSens(){const s=G.sched[G.k];if(!s||G.shunt||G.doors)return;const d=s
   if(G.annArrDone!==G.k&&N.a&&d>0&&G.v>.3){if(G.mult<=2){G.annArrDone=G.k;if(e8)G.annDoorDone=G.k;annArrive(e8);}else if(G.pos>=q.B)G.annArrDone=G.k;}
   if(tz&&G.annDoorDone!==G.k&&G.pos>=q.B&&d>-12&&G.v>.3){G.annDoorDone=G.k;if(G.mult<=2)annDoor();}}
 // ----- 歡迎廣播（使用者 2026-12-29 的規則，只有 EMU800）-----
-// 區間車：只在這班車真正的始發站播，說車次、終點、沿途各站皆有停靠。區間快：始發站和中途站都播，念出還沒到的停靠站（真的時刻表）。
+// 區間車、區間快都只在這班車真正的始發站播一次，中間站不播；詞和斷句是使用者 2026-12-30 給的（一個逗號＝他念的時候停一下）。
 // 排在關門提示音前面放完；時間不夠先拿掉英文，再不夠就不播，不延後發車。播的時候停站自動快轉（6 倍）先停，遊戲時鐘的發車時刻不變。
-const WEL={chr:3.8,wd:2.3,gap:5,lead:6},zhNo=s=>[...String(s)].map(c=>'〇一二三四五六七八九'[c]??c).join('');
+const WEL={chr:3.8,wd:2.3,gap:5,lead:6};
 const annCan=()=>annOn&&soundOn&&annVol>0&&'speechSynthesis' in window;
-function annWelTxt(){const at=G.sched.find(e=>e.st.i===G.atIdx);if(!at||G.k>=G.sched.length)return null;const I=e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),st=I.stops||G.sched.map(e=>e.st.n),j=st.indexOf(at.st.n),r=j<0?[]:st.slice(j+1);if(!r.length||j>0&&!I.kq)return null;
-  const en=r.map(n=>EN8(n)||n),b=I.en||en[en.length-1],nz=I.no?zhNo(I.no)+'次':'',ne=I.no?' Train No. '+[...I.no].join(' '):' train';
-  return I.kq?['歡迎搭乘本列車。本列車是'+nz+'區間快車，開往'+I.to+'。沿途停靠：'+r.join('、')+'。','Welcome aboard. This is Fast Local'+ne+' bound for '+b+', stopping at '+en.slice(0,-1).join(', ')+(en.length>1?' and ':'')+en[en.length-1]+'.']
-    :['歡迎搭乘本列車。本列車是'+nz+'區間車，開往'+I.to+'，沿途各站皆有停靠。','Welcome aboard. This is Local'+ne+' bound for '+b+', stopping at all stations.'];}
+function annWelTxt(){const at=G.sched.find(e=>e.st.i===G.atIdx);if(!at||G.k>=G.sched.length)return null;return welTxt(G.cfg.svc,G.sched,at);}
+// 始發站提早多久開始：停靠站多的區間快要念得完（至少 40 秒）。只提早開始，發車時刻不變
+function welLead(T,sv,sched){const x=T.id==='local'&&annOn&&soundOn&&annVol>0?welTxt(sv,sched,sched[0]):null;return x?Math.max(40,Math.ceil(welSec(x[0])+20)):40;}
+function welTxt(sv,sched,at){const I=e8Info(sv,sched[sched.length-1].st.n),st=I.stops||sched.map(e=>e.st.n),j=st.indexOf(at.st.n),r=j<0?[]:st.slice(j+1);if(!r.length||j>0)return null;
+  const en=r.map(n=>EN8(n)||n),b=I.en||en[en.length-1],ne=I.no?' Train No. '+[...I.no].join(' '):' train';
+  const hd='各位旅客您好，歡迎您的光臨，本列車，是，'+(I.no?[...I.no].map(c=>'零一二三四五六七八九'[c]??c).join('，')+'次，':'')+'開往，'+I.to+'，的，',bye='，祝您旅途愉快。',wish=' We wish you a pleasant journey.';
+  return I.kq?[hd+'區間快車，沿途停靠，'+r.join('、')+bye,'Welcome aboard. This is Fast Local'+ne+' bound for '+b+', stopping at '+en.slice(0,-1).join(', ')+(en.length>1?' and ':'')+en[en.length-1]+'.'+wish]
+    :[hd+'區間車，沿途各站皆有停靠'+bye,'Welcome aboard. This is Local'+ne+' bound for '+b+', stopping at all stations.'+wish];}
 const welSec=(z,e)=>{const c=z.replace(/[，。、：]/g,'').length;return c/WEL.chr+(z.length-c)*.28+(e?e.split(/\s+/).length/WEL.wd+.8:0)+.8;};
 let annWelSay=(z,e)=>announce(z,false,e);
 function annWel(cdur){if(!e8Is()||G.shunt)return;const end=G.dwellEnd-cdur-6.8-1.2,W=G.wel&&G.wel.i===G.atIdx?G.wel:(G.wel={i:G.atIdx,on:0,done:0,T:annWelTxt(),t:0});
@@ -511,7 +515,6 @@ const e8Is=()=>R3.on&&r3Self().key.startsWith('emu800');
 function e8Led(st){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,p=G.sched[G.k-1],n=G.sched[G.k],mk=(ph,c,lamp)=>{const j=st.indexOf(c.st.n),r=j>=0?st.slice(j+1,j+3):[n&&n!==c?n.st.n:''],a=r[0]||'',b=r[1]||'';return{ph,lamp:!!lamp,id:c.st.n,c:c.st.n,cE:EN8(c.st.n),n1:a,n1E:a&&EN8(a),n2:b,n2E:b&&EN8(b)};};
   if(at)return mk(1,at);if(!n)return p?mk(1,p):null;if(G.shunt)return mk(1,n);
   const N=sensNow(),mv=Math.abs(G.v)>.02;if(N.s)return mk(mv?4:1,n,mv);if(!p)return mk(2,n);if(Math.abs(G.pos-p.st.pos+soAt(p.st))<LED8P.leave)return mk(1,p);
-  if(!N.a&&G.dClose!=null){N.f??=G.clock;if(G.clock<Math.max(N.f+LED8P.full,G.dClose+LED8P.fullN))return mk(5,p);}
   return mk(N.a?3:2,p,N.a);}
 function e8In(){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,k=G.sched.indexOf(at),nx=G.sched[G.k],cu=at||G.sched[Math.max(0,G.k-1)],en=G.sched[G.sched.length-1],I=e8Info(G.cfg.svc,en&&en.st.n),st=I.stops||G.sched.map(e=>e.st.n),j=cu?st.indexOf(cu.st.n):-1,s=at||nx,op=!at?0:G.doors?Math.min(1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):Math.max(0,1-(G.dClose==null?9:(G.clock-G.dClose)/2.8));
   const rest=j>=0?st.slice(j+1):[],show=at&&G.doors?at.st.n:rest[0]||(nx?nx.st.n:cu?cu.st.n:'');
@@ -710,7 +713,7 @@ function depInit(cfg,sched,tod,C){G.dep=null;if(!r3Ln()||!W3.ok)return;khAlt([])
     // 出庫是駛往始發站，到站後尚須辦理乘降、待避。勿用表定開車時刻倒推抵站。
     const first=cfg.svc&&TT.find(r=>r[0]===String(cfg.svc))?.[6].split(',').find(x=>x.split(' ')[0]===n0)?.split(' ');
     const dwell=first?(hm(first[2])-hm(first[1])+86400)%86400:0;
-    const need=(T-T0)/5.2+Math.max(75,dwell+40);D.o={key:K.o,P,T,z:depZone(K.o,A,len),st:n0};use.push(K.o);G.sidings=G.sidings.filter(q=>q.p!==st.pos);
+    const need=(T-T0)/5.2+Math.max(75,dwell+welLead(G.T,cfg.svc,sched));D.o={key:K.o,P,T,z:depZone(K.o,A,len),st:n0};use.push(K.o);G.sidings=G.sidings.filter(q=>q.p!==st.pos);
     if(K.o==='czout')sched[0].st=Object.assign({},st,{side:'L'});
     if(!cfg.depot){G.k=0;G.doors=false;G.shunt=true;G.dwellEnd=Infinity;G.notch=-8;G.boot={name:DEPN[K.o],done:true,hide:true,batt:true,panto:true,eng:true,vcb:true,air:true,btest:2,ready:true,t:0};G.clock=sched[0].dep-need;}else{G.clock-=need;G.boot.name=DEPN[K.o];}
     G.pos=P-(T-T0);G.atIdx=-1;G.msgs=G.msgs.filter(m=>JSON.stringify(m).indexOf('準備發車')<0);msg('自'+DEPN[K.o]+'出庫',cfg.depot?'先照右上清單整備，調車號誌開放後開往 '+n0+' 站':'開往 '+n0+' 站停車位置，'+fmtT(sched[0].dep)+' 發車；注意場內速限','#ffd54f',8);}

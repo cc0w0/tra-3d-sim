@@ -7,33 +7,28 @@
 //  終點站沒有下一站，只放本站頁（未確認）。紅框數字是車廂號（使用者已確認），1～8 車各顯示自己的
 const DS8={t:0,k:'',p0:0,rt:3,last:null},LWD=240,LHD=32;// 全列車共用同一個時鐘，換車廂看也接得上；暫停時鐘就停
 function disp8Tick(o,q){const n=q.tn==null?performance.now()/1000:q.tn,d=DS8.last==null?0:n-DS8.last;DS8.last=n;if(o.run&&d>0)DS8.t+=Math.min(.25,d);const L=q.led||{},k=L.ph+'|'+L.id;if(k!==DS8.k){DS8.k=k;DS8.p0=DS8.t}}
-const en8L=s=>s==='美術館'?'K.M.F.A':null;// 影片看得到的寫法
+const EN8S={美術館:'K.M.F.A',科工館:'N.S.T.M'},en8L=s=>EN8S[s]||null;// 車內顯示器用縮寫，最後沒有點：美術館看影片，科工館看照片 n04、n06（高雄 → 民族 →→ 科工館）
 const txt8=(A,s,x,y,k,w,col)=>{for(const ch of s){const g=gl8(k,ch,w,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i]){const X=x+i,Y=y+j;if(X>=0&&X<LWD&&Y>=0&&Y<LHD)A[Y*LWD+X]=col}x+=w}return x};
 const ARW8=['....##.....','...##......','..##.......','.##........','###########','###########','.##........','..##.......','...##......','....##.....'];
-const arw8=(A,x,y,n,dir,col,off=0)=>{for(let c=0;c<n;c++)ARW8.forEach((r,j)=>{for(let i=0;i<11;i++)if(r[dir>0?10-i:i]=='#'){let u=2+i+dir*off;u=((u%16)+16)%16;const X=x+c*16+u;if(X>=0&&X<LWD)A[(y+j)*LWD+X]=col}})};
+const arw8=(A,x,y,n,dir,col,off=0,cw=16)=>{for(let c=0;c<n;c++)ARW8.forEach((r,j)=>{for(let i=0;i<11;i++)if(r[dir>0?10-i:i]=='#'){let u=(cw-11>>1)+i+dir*off*cw/16;u=((Math.round(u)%cw)+cw)%cw;const X=x+c*cw+u;if(X>=0&&X<LWD)A[(y+j)*LWD+X]=col}})};
 // 路線頁：L＝[[中文,英文,顏色]…]（照行車順序），ac＝箭頭顏色，dir＝這一面看過去車往左（−1）或往右（1），hide＝閃滅的那一站
-function route8(A,L,ac,dir,off,hide){const S=L.map(v=>8),W=()=>L.map((v,i)=>Math.max(v[0].length*16,v[1].length*S[i])),sum=()=>W().reduce((a,b)=>a+b,0)+(L.length>1?16:0)+(L.length>2?32:0);
+function route8(A,L,ac,dir,off,hide){const S=L.map(v=>8),W=()=>L.map((v,i)=>Math.max(v[0].length*16,v[1].length*S[i])),sum=()=>W().reduce((a,b)=>a+b,0)+(L.length>1?cw:0)+(L.length>2?cw*2:0);let cw=16;
  // 放不下就把英文最長的那站改小字（影片裡 Sankuaicuo 就是這樣），還是放不下就不放第三站
- while(sum()>LWD){let b=-1;S.forEach((s,i)=>{if(s==8&&(b<0||L[i][1].length>L[b][1].length))b=i});if(b<0){if(L.length>2){L=L.slice(0,2);S.length=2;continue}break}S[b]=6}
- const w=W(),I=[];L.forEach((v,i)=>{I.push({w:w[i],n:i});if(i<L.length-1)I.push({w:(i+1)*16,a:i+1})});if(dir<0)I.reverse();const gap=I.length>1?Math.max(0,(LWD-sum())/(I.length-1)):0;let x=I.length>1?0:(LWD-sum())/2;
- for(const t of I){const X=Math.round(x);if(t.a)for(const y of[3,19])arw8(A,X,y,t.a,dir,ac[t.a-1],t.a==1?off:0);else if(t.n!==hide){const v=L[t.n],s=S[t.n];txt8(A,v[0],X+((t.w-v[0].length*16)>>1),0,'m',16,v[2]);txt8(A,v[1],X+((t.w-v[1].length*s)>>1),16,s==8?'b':'s',s,v[2])}x+=t.w+gap}}
-function stop8(A,zh,en,n,on){txt8(A,'本站：',32,0,'m',16,1);txt8(A,'This Stop:',0,16,'b',8,1);if(on){txt8(A,(zh.length<6?zh+'車站':zh).slice(0,7),82,0,'m',16,2);const e=en.length+8<=20?en+' Station':en;txt8(A,e.slice(0,20),82,16,'s',6,2)}
+ while(sum()>LWD){let b=-1;S.forEach((s,i)=>{if(s==8&&(b<0||L[i][1].length>L[b][1].length))b=i});if(b<0){if(cw>13){cw=13;continue}/* 箭頭格收窄（林榮新光差 6 點） */if(L.length>2){L=L.slice(0,2);S.length=2;continue}break}S[b]=6}
+ // 兩站都用小字還放不下（目前只有長榮大學）：縮寫沒看過，不自己編，先不放那站的英文
+ while(sum()>LWD){let b=0;L.forEach((v,i)=>{if(v[1].length>L[b][1].length)b=i});if(!L[b][1])break;L=L.map((v,i)=>i==b?[v[0],'',v[2]]:v)}
+ const w=W(),I=[];L.forEach((v,i)=>{I.push({w:w[i],n:i});if(i<L.length-1)I.push({w:(i+1)*cw,a:i+1})});if(dir<0)I.reverse();const gap=I.length>1?Math.max(0,(LWD-sum())/(I.length-1)):0;let x=I.length>1?0:(LWD-sum())/2;
+ for(const t of I){const X=Math.round(x);if(t.a)for(const y of[3,19])arw8(A,X,y,t.a,dir,ac[t.a-1],t.a==1?off:0,cw);else if(t.n!==hide){const v=L[t.n],s=S[t.n];txt8(A,v[0],X+((t.w-v[0].length*16)>>1),0,'m',16,v[2]);txt8(A,v[1],X+((t.w-v[1].length*s)>>1),16,s==8?'b':'s',s,v[2])}x+=t.w+gap}}
+function stop8(A,zh,en,n,on){txt8(A,'本站：',32,0,'m',16,1);txt8(A,'This Stop:',0,16,'b',8,1);if(on){txt8(A,(zh.length<6?zh+'車站':zh).slice(0,7),82,0,'m',16,2);const e=en.length+8<=20?en+' Station':en.length<=20?en:'';txt8(A,e,82,16,'s',6,2)}
  for(let j=0;j<30;j++)for(let i=0;i<30;i++){const e=Math.min(i,j,29-i,29-j),c=Math.min(i,29-i)+Math.min(j,29-j);if(e<3&&c>3&&!(e==2&&c>12&&0))A[(j+1)*LWD+209+i]=2}const g=gl8('h',String(n),12,24);if(g)for(let j=0;j<24;j++)for(let i=0;i<12;i++)if(g[j*12+i])A[(j+4)*LWD+218+i]=2}
-// 開車後的滿版報站：整面只放下一站的中文和英文。使用者說「直接切滿版報站」，影片沒拍到這一段；字用影片同一套點陣放大一倍，紅字（影片裡下一站是紅字），版面是自己排的（未確認）
-function full8(A,zh,en){const big=(s,x,y,k,w,m)=>{for(const ch of s){const g=gl8(k,ch,w,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i])for(let a=0;a<m;a++)for(let b=0;b<m;b++){const X=x+i*m+a,Y=y+j*m+b;if(X>=0&&X<LWD&&Y>=0&&Y<LHD)A[Y*LWD+X]=2}x+=w*m}return x};
- const zw=zh.length*32,rm=LWD-zw-12;let L=[en],m=2;if(en.length*16>rm){m=1;if(en.length*8>rm){const q=en.split(' ');let a=q.shift();while(q.length&&(a+' '+q[0]).length*8<=rm)a+=' '+q.shift();L=q.length?[a,q.join(' ')]:[a]}}
- // 英文真的放不下（長榮大學）：改成上排中文加寬、下排英文小字
- if(L.some(s=>s.length*6*m>rm)){const T=new Uint8Array(LWD*LHD);txt8(T,zh,0,0,'m',16,2);const zw1=zh.length*16,o=(LWD-zw1*2)>>1;for(let j=0;j<16;j++)for(let i=0;i<zw1;i++)if(T[j*LWD+i])A[j*LWD+o+i*2]=A[j*LWD+o+i*2+1]=2;const e=en.slice(0,40);txt8(A,e,(LWD-e.length*6)>>1,16,'s',6,2);return}
- const w=Math.max(...L.map(s=>s.length*(s.length*8>rm?6:8)*m)),x0=Math.max(0,Math.round((LWD-zw-12-w)/2));big(zh,x0,0,'m',16,2);const X=x0+zw+12;L.forEach((s,i)=>{const n=s.length*8*m>rm&&m==1,e=(n?6:8)*m*s.length;big(s,X+((w-e)>>1),m==2?0:L.length>1?i*16:8,n?'s':'b',n?6:8,m)})}
 const LDP=4,LBK=()=>T8M.ldb??=(()=>{const c=document.createElement('canvas');c.width=256*LDP;c.height=34*LDP;const x=c.getContext('2d');x.fillStyle='#17191b';x.beginPath();x.roundRect(0,0,c.width,c.height,10);x.fill();x.fillStyle='#2f2c28';x.fillRect(14*LDP,LDP,LWD*LDP,LHD*LDP);x.fillStyle='#4a463f';for(let j=0;j<LHD;j++)for(let i=0;i<LWD;i++){x.beginPath();x.arc((14.5+i)*LDP,(1.5+j)*LDP,LDP*.3,0,7);x.fill()}
  x.fillStyle='#d8dadb';x.textAlign='center';x.textBaseline='middle';x.font='600 15px '+LCF8;['故障','電源','滅屏'].forEach((s,i)=>x.fillText(s,27,[14,52,122][i]));for(const[y,f]of[[33,'#4a1a1c'],[71,'#7dff2a'],[90,'#0d0e0f'],[104,'#3a3c3e']]){x.fillStyle=f;x.beginPath();x.arc(27,y,5,0,7);x.fill()}return c})();
 const DOT8=()=>T8M.dot??=['#8dff2e','#ff3f52'].map(f=>{const c=document.createElement('canvas');c.width=c.height=LDP;const x=c.getContext('2d');x.fillStyle=f;x.beginPath();x.arc(LDP/2,LDP/2,LDP*.52,0,7);x.fill();return c});
 function drawHd8(u,q){const L=q.led;if(!L||!L.c)return;const t=DS8.t-DS8.p0,ph=L.ph,two=!!L.n1,en=(z,e)=>en8L(z)||e||'';let page='R',on=1,off=0,hide=-1;
  if(ph==1){const T=DS8.rt+3,r=two?t%T:DS8.rt+t%3;if(r>=DS8.rt){page='S';on=(r-DS8.rt)%1>=.5?1:0}}
- else if(ph==5&&L.n1)page='F';
  else if(ph<4){const r=DS8.t%1.4;off=r<.4?0:Math.min(15,Math.floor((r-.4)*16));if(ph==3&&DS8.t%1>=.5)hide=1}
  for(const e of[-1,1]){const dir=e*(q.fl||1)>0?1:-1,h=u.HD[e],k=[page,ph,L.id,on,off,hide,q.n,dir].join();if(h.k===k)continue;h.k=k;const A=new Uint8Array(LWD*LHD);
-  if(page=='F')full8(A,L.n1,en(L.n1,L.n1E));else if(page=='S')stop8(A,L.c,en(L.c,L.cE),q.n,on);
+  if(page=='S')stop8(A,L.c,en(L.c,L.cE),q.n,on);
   else{const mv=ph==2||ph==3,N=[[L.c,en(L.c,L.cE),mv?1:2]];if(L.n1)N.push([L.n1,en(L.n1,L.n1E),mv?2:1]);if(L.n2)N.push([L.n2,en(L.n2,L.n2E),1]);route8(A,N,[mv?2:1,1],dir,mv?off:0,hide)}
   const c=h.c.getContext('2d'),D=DOT8();c.clearRect(0,0,h.c.width,h.c.height);c.drawImage(LBK(),0,0);for(let j=0;j<LHD;j++)for(let i=0;i<LWD;i++){const a=A[j*LWD+i];if(a)c.drawImage(D[a-1],(14+i)*LDP,(1+j)*LDP)}h.t.needsUpdate=true}}
 const lampOn8=(q,e,sd)=>!!(q.led&&q.led.lamp)&&e==sd&&DS8.t%1<.5;
