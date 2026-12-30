@@ -160,6 +160,8 @@ function releaseTrain(r){
   if(r.lt8)r.lt8.dispose();
   // EMU900 每列車自己的顯示器和車號圖（l9init）
   for(const m of r.m9||[])m.map.dispose();
+  // 路上已經沒有別的 EMU900：車身和車頭貼圖整組放掉，下次來再畫
+  if(r.l9){let more=false;for(const o of TR_.values())if(o!==r&&o.l9)more=true;if(!more)X9.free?.()}
   for(const h of r.hl2||[])h.material.dispose();
   const used=new Set;// 同一列車各節共用的材質只釋放一次
   for(const part of r.lights){
