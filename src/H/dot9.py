@@ -25,7 +25,7 @@ def zh(f,cs,box,w=0):# 直接轉黑白點陣（字型微調會把筆畫對齊到
     return o
 A=''.join(chr(c) for c in range(65,91))+''.join(chr(c) for c in range(97,123))+"'-. "
 G={}
-G['e17']=en('Regular',17,A);G['b17']=en('Bold',17,A);G['b14']=en('Bold',14,A);G['b12']=en('Bold',12,'FastLocalTrin ');G['s10']=en('Regular',10,A)
+G['e17']=en('Regular',17,A);G['b17']=en('Bold',17,A);G['b14']=en('Bold',14,A);G['b13']=en('Bold',13,'FastLocalTrin ');G['s10']=en('Regular',10,A)
 D8=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/ref/dot8.json'))
 cs=''.join(sorted((set(D8['z'])|set(D8['m']))-set('：')))+'台'
 G['z24']=zh(tc(N%('Sans','Medium'),22),cs,24)
