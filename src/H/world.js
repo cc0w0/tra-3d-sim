@@ -2,6 +2,12 @@
 const st={k:'S',s:0,v:0,view:0,run:true,ox:-1e6,ov:0};let trip={k:'S',stops:[]},demoS=0,shT=null,H=null;
 const bellNear=()=>{};
 let tf=0,okp=false,look=[0,0];
+// 車外視角的搖桿：上下拉近拉遠、左右平移；跟著車走。不會鑽進地面或車身
+const XC={f:0,r:0,t:0};
+function extMove(k,T,ext,L){const n=performance.now(),dt=Math.min(.1,(n-XC.t)/1000);XC.t=n;if(WK.sx||WK.sy){const v=11*dt,m=Math.hypot(WK.sx,WK.sy);XC.f=Math.max(-70,Math.min(60,XC.f+WK.sy*m*v));XC.r=Math.max(-90,Math.min(90,XC.r+WK.sx*m*v))}if(!XC.f&&!XC.r)return;
+ const p=cam.position,y=cam.rotation.y,q=cam.rotation.x,c=Math.cos(q);p.x+=-Math.sin(y)*c*XC.f+Math.cos(y)*XC.r;p.y+=Math.sin(q)*XC.f;p.z+=-Math.cos(y)*c*XC.f-Math.sin(y)*XC.r;
+ let t=T,g=null;for(let i=0;i<4;i++){g=at(k,Math.max(5,Math.min(PA[k].L-5,t)));const e=at(k,Math.max(5,Math.min(PA[k].L-5,t))+1),dx=e.x-g.x,dz=e.z-g.z,l=Math.hypot(dx,dz)||1;t+=((p.x-g.x)*dx+(p.z-g.z)*dz)/l}
+ p.y=Math.max(g.h+.9,Math.min(g.h+45,p.y));const o=(p.x-g.x)*g.nx+(p.z-g.z)*g.nz;if(t<T+3.5&&t>T-L-3.5&&Math.abs(o)<2.35&&p.y<g.h+5.6){const s=(o<0?-2.35:2.35)-o;p.x+=g.nx*s;p.z+=g.nz*s}}
 const W3=window.W3={ok:false,fail:null,view:0,
  kOf:s=>H.kOf(s),sOfK:k=>H.sOfK(k),p2t:p=>H.p2t(p),items:()=>H.items,curves:()=>H.curves,
  resetTrip(){tileFailures.clear();clearTrains();this.cab?.reset?.();SIDX.clear();altA=[];altO=[];altM=0;slow=0;fps=40;st.ox=-1e6;st.ov=0;},
@@ -12,7 +18,7 @@ const W3=window.W3={ok:false,fail:null,view:0,
  ready(T){return ready(S_of(st.k,Math.max(20,Math.min(PA[st.k].L-20,T))))},
  prog(T){const L=needKey(S_of(st.k,T));return(L.filter(j=>TILES.get(j)?.state=='on').length+.4)/(L.length+.4)},
  covers(T){return true},
- drag(x,y){look[0]-=x*.004;look[1]=Math.max(-.7,Math.min(.8,look[1]+y*.003))},nolook(){look=[0,0]},
+ drag(x,y){look[0]-=x*.004;look[1]=Math.max(-.7,Math.min(.8,look[1]+y*.003))},nolook(){look=[0,0];WK.x=WK.z=0;XC.f=XC.r=0},stick(x,y){WK.sx=x;WK.sy=y},walkAt(){return[WK.x,WK.z]},
  alt(l,o){const f=l=>(l||[]).map(n=>ALTP[n]).filter(Boolean);altA=f(l);altO=f(o)},altOf:n=>ALTP[n],sOf:T=>S_of(st.k,T),tOf:s=>T_of(st.k,s),side(q){return sideAt(q)},hasSide:s=>{const m=SIDX.get(s);return m?(m.ok||true):false},draw,era:setEra,sigs:()=>SIG,tun:()=>tf};
 let wT=0;
 // 入出庫：終點站到車輛基地／機九的實際股道（圖資配線），行駛時取代正線位置
@@ -71,7 +77,7 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  for(const g of o.sidings||[])if(Math.abs(g.T-T)<1500)sideOf(g.key,g.T,g.a,g.n);
  const off=SIDX.size?sideAt:null,oq=off?off(T):0,f=at(k,Math.min(PA[k].L-1,T+40)),of=off?off(T+40):0;const bx=q.x+q.nx*oq,bz=q.z+q.nz*oq;let yaw=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz))*.5+0,ya=Math.atan2(-q.dx,-q.dz),yb=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz));let d=yb-ya;d=Math.atan2(Math.sin(d),Math.cos(d));yaw=ya+d*.5;const pit=(f.h-q.h)/42;
  if(!o.ext){{const h=o.sh||{x:0,y:0,r:0,p:0,w:0,b:0},X=o.camX+h.x;cam.position.set(bx+q.nx*X,q.h+o.camY+h.y,bz+q.nz*X);cam.rotation.set(pit+h.p+h.b*.7,yaw+h.w,o.roll+h.r,'YXZ')}}
- else{const L=o.len,V=[null,[8.5,4.2,-10,-.5],[0,9.5,24,0],[5.2,2.2,-38,0],[2.2,4.6,L+22,0]][o.ext]||[0,9.5,24,0];const u=at(k,o.ext==3||o.ext==1?Math.min(PA[k].L-5,T-V[2]):Math.max(5,T-V[2])),uo=off?off(T):0;let h=V[1],x=V[0];if(u.h<-5&&h>5){h=4.5;x=2.1}if(u.h<-5)x=Math.max(-2.2,Math.min(6,x));cam.position.set(u.x+u.nx*(x+uo),u.h+h,u.z+u.nz*(x+uo));const tg=at(k,o.ext==2?Math.min(PA[k].L-5,T+45):o.ext==4?Math.max(5,T-L*.5):Math.max(5,T-14)),to=off?off(T):0;const ax=tg.x+tg.nx*to-cam.position.x,az=tg.z+tg.nz*to-cam.position.z;cam.rotation.set(Math.atan2(tg.h+1.9-cam.position.y,Math.hypot(ax,az))+look[1],Math.atan2(-ax,-az)+look[0],0,'YXZ')}
+ else{const L=o.len,V=[null,[8.5,4.2,-10,-.5],[0,9.5,24,0],[5.2,2.2,-38,0],[2.2,4.6,L+22,0]][o.ext]||[0,9.5,24,0];const u=at(k,o.ext==3||o.ext==1?Math.min(PA[k].L-5,T-V[2]):Math.max(5,T-V[2])),uo=off?off(T):0;let h=V[1],x=V[0];if(u.h<-5&&h>5){h=4.5;x=2.1}if(u.h<-5)x=Math.max(-2.2,Math.min(6,x));cam.position.set(u.x+u.nx*(x+uo),u.h+h,u.z+u.nz*(x+uo));const tg=at(k,o.ext==2?Math.min(PA[k].L-5,T+45):o.ext==4?Math.max(5,T-L*.5):Math.max(5,T-14)),to=off?off(T):0;const ax=tg.x+tg.nx*to-cam.position.x,az=tg.z+tg.nz*to-cam.position.z;cam.rotation.set(Math.atan2(tg.h+1.9-cam.position.y,Math.hypot(ax,az))+look[1],Math.atan2(-ax,-az)+look[0],0,'YXZ');extMove(k,T,o.ext,L)}
  env(o,S);spot.position.set(bx+q.dx*.5,q.h+2.4,bz+q.dz*.5);spot.target.position.set(bx+q.dx*60,q.h-1.2,bz+q.dz*60);spot.target.updateMatrixWorld();
  let dyn=false;altM=1;
  if(o.onc){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc.T));st.ox=HT;const r=train('on',o.onc.ty+'|'+o.onc.n,o.onc.ty=='freight'?{loco:'r200',kind:'cont',n:o.onc.n}:{n:o.onc.n});placeTrain(r,ot,HT,o.onc.k?sdOff(o.onc.k):null,2600);dyn=Math.abs(o.onc.T-T)<170||(o.onc.T<T&&o.onc.T+r.len>T-60)}else{hideTrain('on');st.ox=-1e6}

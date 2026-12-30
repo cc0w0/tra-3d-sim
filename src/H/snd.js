@@ -43,7 +43,7 @@ function sndPost(){const A=AU.ctx;if(!A||!AU.buf||!AU.master)return;if(!AU.x3){t
   if(!live){for(const g of[S.rg,S.snd,S.d1,S.d2,S.wp])st(g.gain,0,.06);passMotor(S.on,null,0,0,false,t);passMotor(S.ov,null,0,0,false,t);TNS.p=null;return;}
   const v=Math.abs(G.v),k=v*3.6,[f,sh]=tunF(G.pos),sp=clamp(k/110,0,1.2),p0=TNS.p,jump=p0==null||Math.abs(G.pos-p0)>60;TNS.p=G.pos;S.dbg=[f,sh];
   // 隔音：每一種車都是關著窗的駕駛室。[低通 Hz, 高頻衰減 dB, 音量]
-  {const T=G.T,q=EXT?[15000,0,1]:T.ge||T.de||T.diesel?[1700,-7,.86]:/^(express|puyuma|taroko)$/.test(T.id)?[1250,-10,.74]:[1450,-9,.8];st(S.il.frequency,q[0],.1);st(S.ih.gain,q[1],.1);st(S.ig.gain,q[2],.1);}
+  {const T=G.T,q=EXT>4?(G.doors?[4200,-4,.95]:[1550,-8,.86])/* 坐在車內：關著門窗，跟駕駛室一樣悶，開門才透進來 */:EXT?[15000,0,1]:T.ge||T.de||T.diesel?[1700,-7,.86]:/^(express|puyuma|taroko)$/.test(T.id)?[1250,-10,.74]:[1450,-9,.8];st(S.il.frequency,q[0],.1);st(S.ih.gain,q[1],.1);st(S.ig.gain,q[2],.1);}
   // 走行音：洞裡變大、變悶，沒有風切
   const w=f*sh;st(S.rg.gain,Math.pow(sp,1.15)*(.17+.24*w),.09);S.r2.frequency.setTargetAtTime(170+k*.95,t,.1);S.r1.frequency.setTargetAtTime(110+k*.5,t,.1);S.l1.frequency.setTargetAtTime(Math.max(.2,v/10.2),t,.15);S.l2.frequency.setTargetAtTime(Math.max(.13,v/6.7),t,.15);
   st(AU.ng.gain,Math.min(1,k/90)*.15*(1-.45*w),.09);AU.nf.frequency.setTargetAtTime(230+k*4.6-w*k*1.6,t,.1);

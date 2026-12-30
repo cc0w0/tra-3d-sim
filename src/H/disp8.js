@@ -5,21 +5,21 @@
 //  3 接近：同 2，紅字站名開始閃，要開門那側的綠燈也閃（各 0.5 秒）
 //  4 停車前一兩秒：版面跳一格，把這一站當本站；停妥接 1
 //  終點站沒有下一站，只放本站頁（未確認）。紅框數字是車廂號（使用者已確認），1～8 車各顯示自己的
-const DS8={t:0,k:'',p0:0,rt:3,last:null},LWD=240,LHD=32;// 全列車共用同一個時鐘，換車廂看也接得上；暫停時鐘就停
-function disp8Tick(o,q){const n=q.tn==null?performance.now()/1000:q.tn,d=DS8.last==null?0:n-DS8.last;DS8.last=n;if(o.run&&d>0)DS8.t+=Math.min(.25,d);const L=q.led||{},k=L.ph+'|'+L.id;if(k!==DS8.k){DS8.k=k;DS8.p0=DS8.t}}
-const EN8S={美術館:'K.M.F.A',科工館:'N.S.T.M'},en8L=s=>EN8S[s]||null;// 車內顯示器用縮寫，最後沒有點：美術館看影片，科工館看照片 n04、n06（高雄 → 民族 →→ 科工館）
-const txt8=(A,s,x,y,k,w,col)=>{for(const ch of s){const g=gl8(k,ch,w,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i]){const X=x+i,Y=y+j;if(X>=0&&X<LWD&&Y>=0&&Y<LHD)A[Y*LWD+X]=col}x+=w}return x};
+const DS8={t:0,k:'',p0:0,xk:'',x0:0,x1:null,rt:3,last:null},LWD=240,LHD=32;// 全列車共用同一個時鐘，換車廂看也接得上；暫停時鐘就停
+function disp8Tick(o,q){const n=q.tn==null?performance.now()/1000:q.tn,d=DS8.last==null?0:n-DS8.last;DS8.last=n;if(o.run&&d>0)DS8.t+=Math.min(.25,d);const L=q.led||{},k=L.ph+'|'+L.id;if(k!==DS8.k){DS8.k=k;DS8.p0=DS8.t}if(!L.xs)DS8.xk='';else{if(DS8.xk!==L.id){DS8.xk=L.id;DS8.x0=DS8.t;DS8.x1=null}if(L.xs==2&&DS8.x1==null)DS8.x1=DS8.t}}
+const EN8S={美術館:'K.M.F.A',科工館:'N.S.T.M',長榮大學:'C.J.C.U',林榮新光:'L.R.S.K'},en8L=s=>EN8S[s]||null;// 車內顯示器用縮寫，最後沒有點：美術館看影片，科工館看照片 n04、n06（高雄 → 民族 →→ 科工館），長榮大學、林榮新光是使用者說的
+const txt8=(A,s,x,y,k,w,col)=>{for(const ch of s){const g=gl8(k,ch,w,16)||k=='m'&&gl8('q',ch,w,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i]||k=='m'&&i&&g[j*w+i-1]/* 中文直畫 2 點 */){const X=x+i,Y=y+j;if(X>=0&&X<LWD&&Y>=0&&Y<LHD)A[Y*LWD+X]=col}x+=w}return x};
 const ARW8=['....##.....','...##......','..##.......','.##........','###########','###########','.##........','..##.......','...##......','....##.....'];
 const arw8=(A,x,y,n,dir,col,off=0,cw=16)=>{for(let c=0;c<n;c++)ARW8.forEach((r,j)=>{for(let i=0;i<11;i++)if(r[dir>0?10-i:i]=='#'){let u=(cw-11>>1)+i+dir*off*cw/16;u=((Math.round(u)%cw)+cw)%cw;const X=x+c*cw+u;if(X>=0&&X<LWD)A[(y+j)*LWD+X]=col}})};
 // 路線頁：L＝[[中文,英文,顏色]…]（照行車順序），ac＝箭頭顏色，dir＝這一面看過去車往左（−1）或往右（1），hide＝閃滅的那一站
 function route8(A,L,ac,dir,off,hide){const S=L.map(v=>8),W=()=>L.map((v,i)=>Math.max(v[0].length*16,v[1].length*S[i])),sum=()=>W().reduce((a,b)=>a+b,0)+(L.length>1?cw:0)+(L.length>2?cw*2:0);let cw=16;
  // 放不下就把英文最長的那站改小字（影片裡 Sankuaicuo 就是這樣），還是放不下就不放第三站
  while(sum()>LWD){let b=-1;S.forEach((s,i)=>{if(s==8&&(b<0||L[i][1].length>L[b][1].length))b=i});if(b<0){if(cw>13){cw=13;continue}/* 箭頭格收窄（林榮新光差 6 點） */if(L.length>2){L=L.slice(0,2);S.length=2;continue}break}S[b]=6}
- // 兩站都用小字還放不下（目前只有長榮大學）：縮寫沒看過，不自己編，先不放那站的英文
+ // 兩站都用小字還放不下：不自己編縮寫，先不放那站的英文
  while(sum()>LWD){let b=0;L.forEach((v,i)=>{if(v[1].length>L[b][1].length)b=i});if(!L[b][1])break;L=L.map((v,i)=>i==b?[v[0],'',v[2]]:v)}
  const w=W(),I=[];L.forEach((v,i)=>{I.push({w:w[i],n:i});if(i<L.length-1)I.push({w:(i+1)*cw,a:i+1})});if(dir<0)I.reverse();const gap=I.length>1?Math.max(0,(LWD-sum())/(I.length-1)):0;let x=I.length>1?0:(LWD-sum())/2;
- for(const t of I){const X=Math.round(x);if(t.a)for(const y of[3,19])arw8(A,X,y,t.a,dir,ac[t.a-1],t.a==1?off:0,cw);else if(t.n!==hide){const v=L[t.n],s=S[t.n];txt8(A,v[0],X+((t.w-v[0].length*16)>>1),0,'m',16,v[2]);txt8(A,v[1],X+((t.w-v[1].length*s)>>1),16,s==8?'b':'s',s,v[2])}x+=t.w+gap}}
-function stop8(A,zh,en,n,on){txt8(A,'本站：',32,0,'m',16,1);txt8(A,'This Stop:',0,16,'b',8,1);if(on){txt8(A,(zh.length<6?zh+'車站':zh).slice(0,7),82,0,'m',16,2);const e=en.length+8<=20?en+' Station':en.length<=20?en:'';txt8(A,e,82,16,'s',6,2)}
+ for(const t of I){const X=Math.round(x);if(t.a)for(const y of[3,19])arw8(A,X,y,t.a,dir,ac[t.a-1],t.a==1?off:0,cw);else if(t.n!==hide){const v=L[t.n],s=S[t.n];txt8(A,v[0],X+((t.w-v[0].length*16)>>1),0,'m',16,v[2]);txt8(A,v[1],X+((t.w-v[1].length*s)>>1),16,s==8?'v':'s',s,v[2])}x+=t.w+gap}}
+function stop8(A,zh,en,n,on){txt8(A,'本站：',32,0,'m',16,1);txt8(A,'This Stop:',0,16,'v',8,1);if(on){txt8(A,(zh.length<6?zh+'車站':zh).slice(0,7),82,0,'m',16,2);const e=en.length+8<=20?en+' Station':en.length<=20?en:'';txt8(A,e,82,16,'s',6,2)}
  for(let j=0;j<30;j++)for(let i=0;i<30;i++){const e=Math.min(i,j,29-i,29-j),c=Math.min(i,29-i)+Math.min(j,29-j);if(e<3&&c>3&&!(e==2&&c>12&&0))A[(j+1)*LWD+209+i]=2}const g=gl8('h',String(n),12,24);if(g)for(let j=0;j<24;j++)for(let i=0;i<12;i++)if(g[j*12+i])A[(j+4)*LWD+218+i]=2}
 const LDP=4,LBK=()=>T8M.ldb??=(()=>{const c=document.createElement('canvas');c.width=256*LDP;c.height=34*LDP;const x=c.getContext('2d');x.fillStyle='#17191b';x.beginPath();x.roundRect(0,0,c.width,c.height,10);x.fill();x.fillStyle='#2f2c28';x.fillRect(14*LDP,LDP,LWD*LDP,LHD*LDP);x.fillStyle='#4a463f';for(let j=0;j<LHD;j++)for(let i=0;i<LWD;i++){x.beginPath();x.arc((14.5+i)*LDP,(1.5+j)*LDP,LDP*.3,0,7);x.fill()}
  x.fillStyle='#d8dadb';x.textAlign='center';x.textBaseline='middle';x.font='600 15px '+LCF8;['故障','電源','滅屏'].forEach((s,i)=>x.fillText(s,27,[14,52,122][i]));for(const[y,f]of[[33,'#4a1a1c'],[71,'#7dff2a'],[90,'#0d0e0f'],[104,'#3a3c3e']]){x.fillStyle=f;x.beginPath();x.arc(27,y,5,0,7);x.fill()}return c})();
@@ -27,10 +27,19 @@ const DOT8=()=>T8M.dot??=['#8dff2e','#ff3f52'].map(f=>{const c=document.createEl
 function drawHd8(u,q){const L=q.led;if(!L||!L.c)return;const t=DS8.t-DS8.p0,ph=L.ph,two=!!L.n1,en=(z,e)=>en8L(z)||e||'';let page='R',on=1,off=0,hide=-1;
  if(ph==1){const T=DS8.rt+3,r=two?t%T:DS8.rt+t%3;if(r>=DS8.rt){page='S';on=(r-DS8.rt)%1>=.5?1:0}}
  else if(ph<4){const r=DS8.t%1.4;off=r<.4?0:Math.min(15,Math.floor((r-.4)*16));if(ph==3&&DS8.t%1>=.5)hide=1}
+ // 轉乘站：開車後廣播一開始念就跑，念完而且第一遍跑完就回路線頁；廣播還沒念完就接著跑第二遍（影片也是頭尾相接）
+ if(ph==2&&L.xs){const X=xf8(L.n1,en(L.n1,L.n1E));if(X){const S=stp8(...xfTx(X,'：')),s=Math.floor((DS8.t-DS8.x0)*32)*2,s1=DS8.x1==null?1e9:(DS8.x1-DS8.x0)*64;if(s<LWD+S.w||s1>1e8){for(const e of[-1,1]){const h=u.HD[e],k='X'+S.k+s;if(h.k===k)continue;h.k=k;const c=h.c.getContext('2d');c.clearRect(0,0,h.c.width,h.c.height);c.drawImage(LBK(),0,0);c.save();c.beginPath();c.rect(14*LDP,0,LWD*LDP,h.c.height);c.clip();let x=LWD-s;for(let i=0;i<8;i++){const[v,w]=S.s[i&1];if(i>1&&(i>>1)*S.w>s1)break;if(x<LWD&&x+w>0)c.drawImage(v,(14+x)*LDP,9*LDP);x+=w}c.restore();h.t.needsUpdate=true}return}}}
  for(const e of[-1,1]){const dir=e*(q.fl||1)>0?1:-1,h=u.HD[e],k=[page,ph,L.id,on,off,hide,q.n,dir].join();if(h.k===k)continue;h.k=k;const A=new Uint8Array(LWD*LHD);
   if(page=='S')stop8(A,L.c,en(L.c,L.cE),q.n,on);
   else{const mv=ph==2||ph==3,N=[[L.c,en(L.c,L.cE),mv?1:2]];if(L.n1)N.push([L.n1,en(L.n1,L.n1E),mv?2:1]);if(L.n2)N.push([L.n2,en(L.n2,L.n2E),1]);route8(A,N,[mv?2:1,1],dir,mv?off:0,hide)}
   const c=h.c.getContext('2d'),D=DOT8();c.clearRect(0,0,h.c.width,h.c.height);c.drawImage(LBK(),0,0);for(let j=0;j<LHD;j++)for(let i=0;i<LWD;i++){const a=A[j*LWD+i];if(a)c.drawImage(D[a-1],(14+i)*LDP,(1+j)*LDP)}h.t.needsUpdate=true}}
+// 轉乘跑馬燈。句子照實拍：900 板橋、高雄，800 板橋（單行，先中後英，每秒 64 點，頭尾相接）。實拍過的站：板橋、高雄、新烏日；其他站是同一句換站名和「高鐵／捷運／輕軌」（使用者說的）
+const HSR8=['高鐵','Taiwan High Speed Rail'],MRT8=['捷運','MRT'],LRT8=['輕軌','Light Rail'],XF8={南港:[HSR8,['捷運板南線','Bannan Line MRT']],松山:[['捷運松山新店線','Songshan-Xindian Line MRT']],台北:[HSR8,['捷運淡水信義線','Tamsui-Xinyi Line MRT'],['板南線','Bannan Line MRT'],['機場線','Taoyuan Airport MRT']],板橋:[HSR8,['捷運板南線','Bannan Line MRT'],['環狀線','Circular Line MRT']],六家:[HSR8],豐富:[HSR8],松竹:[MRT8],大慶:[MRT8],新烏日:[HSR8],沙崙:[HSR8],岡山:[MRT8],橋頭:[MRT8],新左營:[HSR8,MRT8],美術館:[LRT8],高雄:[MRT8]},
+ xf8=(z,e)=>{const n=(z||'').replace('臺','台'),t=XF8[n];if(!t||!e)return null;const E=t.map(v=>v[1]),l=E.pop();return{n,e,a:t.map(v=>v[0]).join('、'),b:(E.length?E.join(', ')+' or ':'')+l}},
+ xfTx=(X,c='')=>['下一站'+c+X.n+'，搭乘'+X.a+'的旅客，請在'+X.n+'站換車。','Next stop: '+X.e+'. Passengers for '+X.b+', please transfer at '+X.e+' Station.'],// 廣播和門上的字共用
+ // 一段字先畫成一長條，跑的時候只搬圖。只留最近一條
+ stp8=(z,e)=>{const k=z+e,S=stp8.c||(stp8.c={});if(S.k===k)return S;S.k=k;const D=DOT8()[1];S.s=[[z,'m',16],[e,'v',8]].map(([t,f,w])=>{const c=document.createElement('canvas'),W=t.length*w;c.width=W*LDP;c.height=16*LDP;const x=c.getContext('2d');[...t].forEach((ch,n)=>{const g=gl8(f,ch,w,16)||f=='m'&&gl8('q',ch,w,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i]||f=='m'&&i&&g[j*w+i-1])x.drawImage(D,(n*w+i)*LDP,j*LDP)});return[c,W]});S.w=S.s[0][1]+S.s[1][1];return S};
+window.R3XF={xf8,xfTx};// 廣播在 3D 程式外面，從這裡拿同一份
 const lampOn8=(q,e,sd)=>!!(q.led&&q.led.lamp)&&e==sd&&DS8.t%1<.5;
 // 天花板液晶（889、第 8 車照片）：左上黃綠框車廂號，下面是設施圖示（1、8 車）或直排「他車有廁所」（其他車），左下時間，下面一行捲動字。
 // 中間使用者說都在播臺鐵的廣告；這裡換成自己畫的 6 段輪播，每段 8 秒、換段時淡入 0.6 秒，全列車同一秒播同一段。捲動字的站名寫法是推的（照片只拍到「…during phone calls either」）

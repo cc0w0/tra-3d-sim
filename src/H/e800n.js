@@ -1,5 +1,6 @@
 // ===== EMU800 精細化（2026-12-29）：外觀看使用者自己拍的照片（ED801、819、829、831、837、838、848、864、871、873、884～887、890、891），
 // 門窗、冷氣、車底設備的位置用整節正側面照（ED847～ED848 八節）的比例推：轉向架中心距 14.3 m、軸距 2.3 m、車寬 2.89 m 是原廠規格，其餘公尺數都是推的 =====
+const X8={};// EMU900 借用的零件產生器
 // s：從兩個轉向架的中點算，往車尾為正；L／R：面向車頭時的左、右側
 // 台鐵路徽：圓圈上緣有缺口、中間鋼軌斷面、兩道橫桿（照車側 ED848 和門玻璃的照片自己畫）。原點在圓心、半徑 1、y 往下
 window.GL8??=1;
@@ -214,7 +215,7 @@ const L8S=t=>t=='ED'?[-3.1,3.75]:[-3.57,3.57],E8S=(t,R)=>t=='ED'?(R?-1.57:2.2):(
    else{const s0=e>0?D[0]+.9:D[1]-.9-4*SP;bx(e*1.08,e*1.28,.42,1.1,s0,s0+4*SP,bu);bench(e,D[1]+.9,4,()=>1);bx(e*.42,e*.8,.001,.006,D[1]+.7,D[1]+.9+4*SP,yl)}}
   for(const d of D)G.rod([0,F,-d],[0,CE,-d],.018,sv);if(t=='EP')for(const e of[-1,1])q([[e*.5,F,-(D[2]+2.0)],[e*HW,F,-(D[2]+2.0)],[e*HW,CE,-(D[2]+2.0)],[e*.5,CE,-(D[2]+2.0)]],wl);if(ED)q([[-HW,F,-(D[2]+.8)],[.35,F,-(D[2]+.8)],[.35,CE,-(D[2]+.8)],[-HW,CE,-(D[2]+.8)]],wl);
   for(const s of[a,b])q([[-HW,F,-s],[HW,F,-s],[HW,CE,-s],[-HW,CE,-s]],wl);return G.geo()})();
- const cache={},car8=(key,t)=>{const id=key+t;if(cache[id])return cache[id].clone();UMAT??=LAMB({vertexColors:true});const ED=t=='ED',yb=key=='emu800b',{Lb,cx}=T8[t],L=ED?21.325:19.75,bz=ED?-1.21:0,cz=bz+Lb/2-cx,g=new THREE.Group,sh=m=>{m.castShadow=true;g.add(m);return m},M=r=>{const m=SLAM(side8(t,r,yb));m.alphaTest=window.GL8?.05:.5;if(window.GL8)m.transparent=true;return m};
+ X8.mk=mk;const cache={},car8=(key,t)=>{const id=key+t;if(cache[id])return cache[id].clone();UMAT??=LAMB({vertexColors:true});const ED=t=='ED',yb=key=='emu800b',{Lb,cx}=T8[t],L=ED?21.325:19.75,bz=ED?-1.21:0,cz=bz+Lb/2-cx,g=new THREE.Group,sh=m=>{m.castShadow=true;g.add(m);return m},M=r=>{const m=SLAM(side8(t,r,yb));m.alphaTest=window.GL8?.05:.5;if(window.GL8)m.transparent=true;return m};
   const tb=new THREE.Mesh(tubeGeo(Lb,'emu800'),[M(0),car8.rf??=LAMB({color:ROOFC.emu800}),M(1)]);tb.position.z=bz;if(window.GL8)tb.renderOrder=-5;sh(tb);
   for(const e of[1,-1])for(const sx of[1,-1]){const m=new THREE.Mesh(leaf8(t,e,sx,cz),LM8[+yb]??=(()=>{const q=SLAM(LF8[+yb]);q.polygonOffset=true;q.polygonOffsetFactor=2;q.polygonOffsetUnits=2;/* 門板往後讓一點，門上黃條才不會閃，也不會透出車側 */if(window.GL8){q.transparent=true;q.alphaTest=.05}return q})());m.name='dr';m.userData={e,s:-sx};if(window.GL8)m.renderOrder=-6;m.add(doorTop8(t,cz,e,sx));g.add(m)}
   {const m=new THREE.Mesh(shell8(t,yb),SHM8);m.name='sh';m.visible=!!window.GL8;m.position.z=cz;g.add(m)}
@@ -226,4 +227,4 @@ const L8S=t=>t=='ED'?[-3.1,3.75]:[-3.57,3.57],E8S=(t,R)=>t=='ED'?(R?-1.57:2.2):(
  {const t0=trainOf;trainOf=function(type,opt={}){if(type!='emu800'&&type!='emu800b')return t0(type,opt);const n=opt.n||8,Q=['ED','EMA','EP','EMB'],L=[];for(let i=0;i<n;i++){const j=Math.min(i,n-1-i);L.push(car8(type,Q[Math.min(3,j)]))}let d=0;L.forEach((c,i)=>{const u=c.userData,l=u.L;c.userData={key:u.key,t8:u.t8,L:l,d:d+l/2,flip:i>0&&i>=n/2};d+=l+.55});return{cars:L,len:d-.55,type}}}}
 // 車內、顯示器共用的門窗位置（離車體前端的距離）
 const DX8=(H,L)=>{const t=H?'ED':'EMA';return D8S(t).map(s=>T8[t].cx+s)},WX8=(H,L,p)=>{const t=H?'ED':'EMA';return W8S[t].R.map(v=>T8[t].cx+v[0])};
-const door8t=(c,on,dt)=>{const d=c.d8o??={1:0,[-1]:0},L=c.l8d??=c.children.filter(m=>m.name=='dr'||m.name=='sh');for(const e of[1,-1]){const t=on(e)?1:0;if(d[e]!=t)d[e]=t?Math.min(1,d[e]+dt/2.4):Math.max(0,d[e]-dt/2.6)}for(const m of L)if(m.name=='sh')m.visible=!!window.GL8||d[1]>0||d[-1]>0;else{const t=d[m.userData.e];m.position.z=m.userData.s*.585*t*t*(3-2*t)}};
+const door8t=(c,on,dt)=>{const q0=performance.now(),jump=!(q0-(c.dAt??0)<700);c.dAt=q0;/* 剛才沒在畫（人在駕駛室）：門直接是現在該有的樣子，不要切出來才慢慢關 */const d=c.d8o??={1:0,[-1]:0},L=c.l8d??=c.children.filter(m=>m.name=='dr'||m.name=='sh');for(const e of[1,-1]){const t=on(e)?1:0;if(jump)d[e]=t;else if(d[e]!=t)d[e]=t?Math.min(1,d[e]+dt/2.4):Math.max(0,d[e]-dt/2.6)}for(const m of L)if(m.name=='sh')m.visible=!!window.GL8||d[1]>0||d[-1]>0;else{const t=d[m.userData.e];m.position.z=m.userData.s*.585*t*t*(3-2*t)}};

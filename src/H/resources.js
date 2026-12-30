@@ -142,21 +142,32 @@ function releaseTile(t){
   // 從場景移除群組不會切斷子物件的 parent。
   t.g.clear();
   releaseYard(t);
+  if(t.has9){t.has9=0;free900(t)}
   releaseRegion(t);
   clearBuildData(t);
 }
 
 // 車體是由車型樣板 clone 出來，共用外殼、底盤、輪軸。頭尾燈及車次顯示器
 // 是裝上去的附屬物。換車時只回收這一列新增的材質和幾何。
+// EMU900 的車體不走 tC，規矩跟上面的停車場樣板一樣：只在停車場出現過的，最後一塊圖磚走了就整組放掉；
+// 有行駛中的列車用過（X9.keep），就留給後面的列車共用。
+function free900(gone){
+  if(X9.keep)return;
+  for(const o of TILES.values())if(o!==gone&&o.has9)return;
+  X9.free?.();
+}
 function releaseTrain(r){
   for(const car of r.cars){
     if(IN8&&IN8.parent===car){car.remove(IN8);IN8=null}
+    if(IN9&&IN9.parent===car){car.remove(IN9);IN9=null}
     scene.remove(car);
   }
   // glowT 首次繪圖才加上光斑和第二層光暈。保留共用的 POOL 與 GLOW。
   if(r.pool)r.pool.geometry.dispose();
   // EMU800 每列車自己的車號圖
   if(r.lt8)r.lt8.dispose();
+  // EMU900 每列車自己的顯示器和車號圖（l9init）
+  for(const m of r.m9||[])m.map.dispose();
   for(const h of r.hl2||[])h.material.dispose();
   const used=new Set;// 同一列車各節共用的材質只釋放一次
   for(const part of r.lights){
