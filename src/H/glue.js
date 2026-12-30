@@ -417,14 +417,15 @@ function draw3D(vw,vh,tod,cloudK){const T=r3T(),o={vw,vh,foc:FOC*.8,hz:HZ,camX,c
   const M=R3.map;
   o.sta=R3.sta&&R3.sta.k===M?R3.sta.v:(R3.sta={k:M,v:Object.values(M.pl).map(a=>[a.p,a.q])}).v;o.hw=G?['emu500','emu600','emu700','emu800','emu800b','taroko','pp','dr3100','dr1000','chukuang'].includes(G.T.comp||G.T.id)||!!(G.T.ge||(G.T.freight&&G.cfg.floco!=='e500'&&G.cfg.floco!=='r200')):false;
   if(G){if(G.onc)o.onc={T:ocT(M.p2t(G.onc.z)),ty:G.onc.ty,n:G.onc.cars,k:loopDraw(G.onc.rt,G.onc.z)};if(G.onc2)o.onc2={T:M.p2t(G.onc2.z),ty:G.onc2.ty,n:G.onc2.cars,k:loopDraw(G.onc2.rt,G.onc2.z)};
-    if(G.ovt)o.ovt={T:M.p2t(G.ovt.z+(G.ovt.len||0)),ty:G.ovt.ty,n:G.ovt.cars,k:G.ovt.path};if(G.wt)o.wt={T:M.p2t(G.wt.z),ty:G.wt.ty,n:G.wt.cars,k:sideK(G.wt.n)};if(G.onc&&!G.onc.rt&&R3.k&&Math.abs(W3.sOf(o.onc.T)-307090)<900)o.onc.k=R3.k==='S'?'Lr|瀧溪':'Lf|瀧溪';if(EXT)o.self=r3Self();if(EXT>=5&&!o.self.key.startsWith('emu800')){EXT=o.ext=0;$('bView').textContent='視角';}
+    if(G.ovt)o.ovt={T:M.p2t(G.ovt.z+(G.ovt.len||0)),ty:G.ovt.ty,n:G.ovt.cars,k:G.ovt.path};if(G.wt)o.wt={T:M.p2t(G.wt.z),ty:G.wt.ty,n:G.wt.cars,k:sideK(G.wt.n)};if(G.onc&&!G.onc.rt&&R3.k&&Math.abs(W3.sOf(o.onc.T)-307090)<900)o.onc.k=R3.k==='S'?'Lr|瀧溪':'Lf|瀧溪';if(EXT)o.self=r3Self();if(EXT>=5&&!/^emu[89]00/.test(o.self.key)){EXT=o.ext=0;$('bView').textContent='視角';}
     if(o.ext>=5)o.in8=e8In();if(o.self&&o.self.key.startsWith('emu800'))o.self.l8=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:e8Mine(),dr:e8Dr()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu800/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l8=Object.assign({},m?e8Info(m[0]):{},{set:e8Oth(m&&m[0],a.ty)});}
+    if(/^emu900/.test(r3Self().key))e9Mine();if(o.self&&/^emu900/.test(o.self.key))o.self.l9=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),G.cfg.svc?{}:{kq:1}/* 沒選車次＝區間快車 EMU900 */,{set:e9Mine(),dr:e8Dr()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu900/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l9=Object.assign({},m?e8Info(m[0]):{},{set:e9Oth(m&&m[0])});}
     o.khs=!!G.kh;o.khu=khU();o.khl=khLt();o.sidings=G.sidings.filter(g=>!g.kh).map(g=>({key:g.p,T:M.p2t(g.p-42),a:g.a,n:g.nm||sideK((STOPS.find(s=>s.pos===g.p)||{}).n)}));
     o.rain=FL[segOfZ(G.pos)]&F_TUN?0:G.rain;o.rainB=G.rainBase;o.drops=DROPS;o.film=GF;{const c=covAt();o.cov=o.ext?0:(c[0]+c[1]*2+c[2])/4;}o.v=G.v*(G.dir<0?-1:1);
     o.obs=G.xev.filter(e=>e.sp&&!e.sp.gone).map(e=>({T:M.p2t(e.z),x:e.sp.x,c:e.sp.c||e.sp.col||'#c3c8cd'}));o.alarm=G.xev.filter(e=>e.st==='alarm'||e.st==='stopped').map(e=>e.z);
     const nx=G.sched[G.k];o.sig=s=>r3Asp(s,nx);o.go=lampOn;o.departure217=departure217();}
   W3.draw(o);}
-function viewCycle(){if(!R3.on)return;EXT=(EXT+1)%(G&&r3Self().key.startsWith('emu800')?13:5);W3.nolook();$('bView').textContent=EXT>4?'車內 '+(R3.k==='S'?EXT-4:13-EXT)+' 車':['視角','車側','空拍','路旁','車尾'][EXT];if(EXT)DROPS.length=0;}
+function viewCycle(){if(!R3.on)return;const nIn=!G?0:r3Self().key.startsWith('emu800')?8:/^emu900/.test(r3Self().key)?10:0;EXT=(EXT+1)%(5+nIn);W3.nolook();$('bView').textContent=EXT>4?'車內 '+(R3.k==='S'?EXT-4:5+nIn-EXT)+' 車':['視角','車側','空拍','路旁','車尾'][EXT];if(EXT)DROPS.length=0;}
 function r3Note(){let el=$('w3n');if(!el){el=document.createElement('div');el.id='w3n';el.style.cssText='display:none;margin:8px 0;padding:8px 10px;border-radius:8px;background:#4a2a00;border:1px solid #ffb74d;color:#ffe0b2;font-size:13px;line-height:1.5';$('nMain').before(el);}
   const w=window.W3,f=!w||w.fail,sl=!f&&!w.ok&&performance.now()>25000;const t=f?'3D 沒有載入，所以沒辦法開車。'+(/webgl|context/i.test(String(w&&w.fail||''))?'這個版本需要 WebGL 2。請確認瀏覽器支援 WebGL 2，並已開啟硬體加速。':location.protocol==='file:'?'請先把 zip 整包解壓縮，再打開裡面的 index.html（旁邊要有 t 資料夾）。':'請重新整理再試一次。')+'<br><span style="opacity:.75">原因：'+String(w&&w.fail||'未知').replace(/</g,'&lt;').slice(0,120)+'</span>':sl?'3D 資料還在下載，請稍等。':'';
   $('btnStart').disabled=!(w&&w.ok);$('btnStart').textContent=w&&w.ok?'出發':f?'3D 沒有載入':'3D 載入中…';$('btnStart').style.opacity=w&&w.ok?1:.55;
@@ -455,6 +456,9 @@ const RTY={local:'emu800',semi:'emu900',emu500:'emu500',emu500s:'emu500',emu600:
 const e8Seq=(x,y)=>y?881+2*(x%6):801+2*(x%37),e8Yel=n=>n>=881,e8Idx=n=>(n*7)%43,e8Col=n=>e8Idx(n)<6?'emu800b':'emu800';
 function e8Mine(){const c=G&&G.cfg;if(!c)return 801;const q=c.e8n;if(q&&q.id===RLG.id&&(q.n%2)&&(q.n>=801&&q.n<=873||q.n>=881&&q.n<=891))return q.n;const v=window.R3E8||'',i=Math.floor(Math.random()*(v==='a'?37:v==='b'?6:43)),n=v==='b'?e8Seq(i,1):i<37?e8Seq(i,0):e8Seq(i-37,1);c.e8n={id:RLG.id,n};return n;}
 // 開門那一側（車頭朝前時左＝1、右＝-1），關著＝0
+// EMU900：901～952（十節同一組），接續不換
+function e9Mine(){const c=G&&G.cfg;if(!c)return 930;const q=c.e9n;if(q&&q.id===RLG.id&&q.n>=901&&q.n<=952)return q.n;const n=901+Math.floor(Math.random()*52);c.e9n={id:RLG.id,n};return n;}
+function e9Oth(no){const n=+String(no||'').replace(/\D/g,'')||0,v=901+(n*31+7)%52;return v===e9Mine()?901+(v-900)%52:v;}
 function e8Dr(){if(!G.doors||!(G.atIdx>=0))return 0;const at=G.sched.find(e=>e.st.i===G.atIdx);return at?(at.st.side==='I'?-1:1):0;}
 function e8Sel(){return e8Yel(e8Mine())?'emu800b':'emu800';}
 // 別列車：顏色跟車次走（藍、黃照數量比例），號碼由車次換算，不會跟玩家這列重複
@@ -514,8 +518,8 @@ function e8Led(st){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,p=
   if(!N.a&&G.dClose!=null){N.f??=G.clock;if(G.clock<Math.max(N.f+LED8P.full,G.dClose+LED8P.fullN))return mk(5,p);}
   return mk(N.a?3:2,p,N.a);}
 function e8In(){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,k=G.sched.indexOf(at),nx=G.sched[G.k],cu=at||G.sched[Math.max(0,G.k-1)],en=G.sched[G.sched.length-1],I=e8Info(G.cfg.svc,en&&en.st.n),st=I.stops||G.sched.map(e=>e.st.n),j=cu?st.indexOf(cu.st.n):-1,s=at||nx,op=!at?0:G.doors?Math.min(1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):Math.max(0,1-(G.dClose==null?9:(G.clock-G.dClose)/2.8));
-  const rest=j>=0?st.slice(j+1):[],show=at&&G.doors?at.st.n:rest[0]||(nx?nx.st.n:cu?cu.st.n:'');
-  return {led:e8Led(st),tn:TNOW,mu:(G.mult||1)*dwX(),open:op,sd:s&&s.st.side==='I'?-1:1,cur:cu?cu.st.n:'',nx:rest[0]||'',nx2:rest[1]||'',curE:cu?EN8(cu.st.n):'',nxE:rest[0]?EN8(rest[0]):'',nx2E:rest[1]?EN8(rest[1]):'',at:!!(at&&G.doors),show,en:EN8(show),t:G.clock,mar:I.kq?'區間快車，沿途停靠'+rest.join('、')+'。':'本列車'+(I.no?I.no+'次':'')+'區間車，開往'+I.to+'。'};}
+  const rest=j>=0?st.slice(j+1):[],pv=j>0?st[j-1]:'',show=at&&G.doors?at.st.n:rest[0]||(nx?nx.st.n:cu?cu.st.n:'');
+  return {pv,lt9,led:e8Led(st),tn:TNOW,mu:(G.mult||1)*dwX(),open:op,sd:s&&s.st.side==='I'?-1:1,cur:cu?cu.st.n:'',nx:rest[0]||'',nx2:rest[1]||'',curE:cu?EN8(cu.st.n):'',nxE:rest[0]?EN8(rest[0]):'',nx2E:rest[1]?EN8(rest[1]):'',at:!!(at&&G.doors),show,en:EN8(show),t:G.clock,mar:I.kq?'區間快車，沿途停靠'+rest.join('、')+'。':'本列車'+(I.no?I.no+'次':'')+'區間車，開往'+I.to+'。'};}
 function rtTy(r){const n=+String(r[0]).replace(/\D/g,'')||0,t=r[3];if(t==='express')return 'emu3000'+((n>>1)%2?'b':'r');if(t==='semi')return 'emu900'+(r[1]==='區間快'?'|k':'');if(t==='local')return e8Col(n);return RTY[t]||'emu800';}
 function rtCars(r){const t=r[3];return {local:8,semi:10,express:12,emu500:8,emu600:8,emu700:8,emu500s:4,emu600s:4,pp500:14,pp:14,chukuang:9,puyuma:8,taroko:8,dr1000:3,dr3100:6,freight:20}[t]||8;}
 function rtOf(txt){const m=String(txt||'').match(/(\d+)\s*次/);const r=m&&TT.find(x=>x[0]===m[1]);return r?{r,ty:rtTy(r),cars:rtCars(r)}:null;}
