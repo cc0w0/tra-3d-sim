@@ -219,7 +219,7 @@ h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/cabs.js')).read()+
 # 3D 駕駛室
 i=h.index("  {const {x,y,w,h}=P.tcms,nc=");j=h.index("  // TCMS 下方 8 顆照光鈕",i);TC=h[i:j]
 i=h.index("  {const q=P.radio,{x,y,w,h}=q;");j=h.index("\n  ctx.restore();\n  // TCMS",i);RD=h[i:j]
-h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/shake.js')).read()+'\n'+open((R3D+'/H/cabglue.js')).read()+open((R3D+'/H/cab8.js')).read()+open((R3D+'/H/cab9.js')).read()+open((R3D+'/H/tcx.js')).read()+open((R3D+'/H/tc8.js')).read()+open((R3D+'/H/tc9.js')).read()+"function scrTcms(P,T,st,kmh){\n"+TC+"}\nfunction scrRadio(P,T){\n"+RD+"}\nfunction drawATP(x,y,w,h,kmh,portrait){")
+h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/shake.js')).read()+'\n'+open((R3D+'/H/cabglue.js')).read()+open((R3D+'/H/cab8.js')).read()+open((R3D+'/H/cab9.js')).read()+open((R3D+'/H/tcx.js')).read()+open((R3D+'/H/tc8.js')).read()+open((R3D+'/H/tc9.js')).read()+open((R3D+'/H/hmi9.js')).read()+"function scrTcms(P,T,st,kmh){\n"+TC+"}\nfunction scrRadio(P,T){\n"+RD+"}\nfunction drawATP(x,y,w,h,kmh,portrait){")
 h=r(h,"const cv=document.getElementById('cv'),ctx=cv.getContext('2d');","const cv=document.getElementById('cv');let ctx=cv.getContext('2d');")
 h=r(h,"  if(D3)draw3D(vw,vh,tod,cloudK);","  C3.on=false;if(D3){draw3D(vw,vh,tod,cloudK);cab3(vw,vh,portrait,tod,cloudK);}")
 _a=h.index("  // 生成水珠");_b=h.index("  // 雨刷\n  const m=G.wipMode",_a);h=h[:_a]+open((R3D+'/H/drops.js')).read()+h[_b:]
