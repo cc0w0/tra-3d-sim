@@ -328,7 +328,7 @@ WD=288,HD=32,PK='#ffd9ee',YE='#ffc62a',
   for(const e of[-1,1]){const lf=(e*fl)<0;let m;
    // 每頁 5 秒（影片量的，±0.5 秒）。停站：本站→路線→本站→本側開門（只在開門那側）；關門後和進站前：路線、本站輪流；行駛中：小火車路線、終點站輪流。影片裡沒有「下一站」頁，不放
    const L=q.led||{},ph=L.ph||(q.at?1:2),st=ph==1||ph==4||!!q.at,A=st?(L.c?[L.c,E(L.c,L.cE)]:[q.cur,E(q.cur,q.curE)]):L.n1?[L.n1,E(L.n1,L.n1E)]:[q.nx,E(q.nx,q.nxE)],N=st?(L.n1?[L.n1,E(L.n1,L.n1E)]:q.nx&&!L.c&&[q.nx,E(q.nx,q.nxE)]):L.n2?[L.n2,E(L.n2,L.n2E)]:!L.n1&&q.nx2&&[q.nx2,E(q.nx2,q.nx2E)],V=st&&q.at?q.pv&&[q.pv,E(q.pv,q.pvE)]:q.cur&&q.cur!=A[0]&&[q.cur,E(q.cur,q.curE)];
-   const P=st?(lamp&&e==sd&&op>0?'crco':'cr'):ph==3?'rc':'rt',k0=P[Math.floor(Math.max(0,now-DS8.p0)/5)%P.length];
+   const P=st?(e==sd&&op>0?'crco':'cr'):ph==3?'rc':'rt',k0=P[Math.floor(Math.max(0,now-DS8.p0)/5)%P.length];
    if(k0=='o')m={k:'o'};else if(k0=='t'&&q.dst)m={k:'t',z:q.dst,e:E(q.dst,q.dstE)};else if(k0=='r')m=P=='rt'?{k:'r',mv:1,sm:Math.floor(now*2)%3,L:[N,A,V]}:{k:'r',h:now%1>=.6?1:0,L:[N,A,V]};else m={k:'c',z:A[0],e:A[1],t:mm};
    const k=JSON.stringify(m)+n+lf,h=u.HD[e];if(h.k!==k){h.k=k;if(HK.size>10){for(const x of HK)delete T8M[x];HK.clear()}const s=m.k+[m.z,m.t,m.mv,m.sm,m.h,(m.L||[]).map(x=>x&&x[0])].join();HK.add('i9d'+[s,n,lf].join());h.c.getContext('2d').drawImage(hd9(s,n,m,lf),0,0);h.t.needsUpdate=true;h.f=-1}
    if(m.k=='o'){const f=Math.floor(Math.max(0,now-DS8.p0)%5/.1838)%16;if(h.f!==f){h.f=f;h.c.getContext('2d').drawImage(bear9(f),134*4,0);h.t.needsUpdate=true}}}
