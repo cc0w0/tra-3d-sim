@@ -12,7 +12,7 @@ const sd9=(n,e)=>(n==10?e<0:e>0)?'E':'W',x9=(n,e,u)=>C9(n)+e*u;
 let led9=()=>{};const X9={},MK=i=>[i%8*128,260+(i>>3)*128,128,128];// 給車內用的點矩陣工具
 {const IM9=new Image;if(window.TEX&&TEX.e9mk){pend++;IM9.onload=IM9.onerror=()=>loaded++;IM9.src=TEX.e9mk}
  const K=mob?60:96,H_=SY1-SY0,GN=GN9,DK='#44484b',GM=(GB9[0]+GB9[1])/2,GH=GB9[1]-GB9[0];
- const side9=(n,e)=>{const E=sd9(n,e),ED=ED9(n),L=ED?LE9-LN9:L9,WL=[],q=S9[E][n],rt=e<0,tx=ctex(Math.round(L*K),Math.round(H_*K),(c,w,h)=>{const X=v=>v*K,Y=v=>h-(v-SY0)*K,ux=u=>x9(n,e,u);
+ const side9=(n,e)=>{const E=sd9(n,e),ED=ED9(n),L=ED?LE9-LN9:L9,WL=[],q=S9[E][n],rt=e<0,dw=(c,w,h,K,sm)=>{const X=v=>v*K,Y=v=>h-(v-SY0)*K,ux=u=>x9(n,e,u);
    const R=(x,y,ww,hh,col,r)=>{c.fillStyle=col;if(r){c.beginPath();c.roundRect(X(x),Y(y+hh),X(ww),X(hh),r*K);c.fill()}else c.fillRect(X(x),Y(y+hh),X(ww),X(hh))},B=(x,y,ww,hh,col,r)=>R(x-ww/2,y-hh/2,ww,hh,col,r),ln=(x0,y0,x1,y1,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw*K;c.beginPath();c.moveTo(X(x0),Y(y0));c.lineTo(X(x1),Y(y1));c.stroke()},
     T=(s,x,y,z,f='600',al='left')=>{c.save();c.translate(X(x),Y(y));if(rt)c.scale(-1,1);c.font=`${f} ${z*K}px "Noto Sans TC",Arial,sans-serif`;c.textAlign=al;c.textBaseline='middle';c.fillText(s,0,0);c.restore()};let sd=11+n*17+(rt?5:0);const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
    const g=c.createLinearGradient(0,Y(3.5),0,Y(.95));['#b0b2b1','#9b9d9b','#8f908d','#83817c'].forEach((v,i)=>g.addColorStop(i/3,v));R(0,SY0,L,3,g);
@@ -41,9 +41,9 @@ let led9=()=>{};const X9={},MK=i=>[i%8*128,260+(i>>3)*128,128,128];// 給車內�
      for(const s of[-1,1]){const y=x+s*.305;B(x+s*.312,2.925,.46,.078,'#585d62',.008);B(y,2.47,.46,.78,'#8e8c86',.115);B(y,2.47,.445,.765,'#15181a',.1);gls(y,2.47,.37,.69,.07,1);B(x+s*.077,1.3,.048,.105,'#c3c1ba',.02);B(x+s*.077,1.3,.024,.076,'#55524c',.012)}
      B(x,2.05,.04,1.9,'#1c1f22');B(x,1.06,1.3,.05,'#cfd0cd');B(x,1.0,1.36,.08,'#8d8a83')}
    for(let i=0;i<4;i++)B(L*(i+.5)/4+.3,1.09,.03,.03,'#4b4c4b');
-   if(!car9.lf){const x0=ux(0)-.62;car9.lf=ctex(Math.round(1.24*K),Math.round(H_*K),(d,a,b)=>d.drawImage(c.canvas,X(x0),0,X(1.24),h,0,0,a,b));car9.lf.em=sideEm([[.08,2.125,.37,.69],[.79,2.125,.37,.69]],1.24)}
+   if(sm)return;if(!car9.lf){const k2=mob?200:280,x0=ux(0)-.62,wl=WL.length;car9.lf=ctex(Math.round(1.24*k2),Math.round(H_*k2),(d,a,b)=>{d.save();d.translate(-x0*k2,0);dw(d,L*k2,b,k2,1);d.restore()});WL.length=wl;car9.lf.anisotropy=8;car9.lf.em=sideEm([[.08,2.125,.37,.69],[.79,2.125,.37,.69]],1.24)}
    c.save();c.globalCompositeOperation='destination-out';for(const v of[-1,0,1]){c.beginPath();c.roundRect(X(ux(v*D9S(n))-.615),Y(3.02),X(1.23),X(1.95),.055*K);c.fill()}c.restore();
-   });tx.em=sideEm(WL,L);return tx};
+   },tx=ctex(Math.round(L*K),Math.round(H_*K),(c,w,h)=>dw(c,w,h,K));tx.em=sideEm(WL,L);return tx};
  // ---- 車門：每扇是獨立的門板，開門時滑進車體側板後面 ----
  // sx：往車尾那扇（圖上往右）是 +1。userData.s＝開門時往 z 的方向
  const leaf9=(n,e,sx,zq9)=>(car9.lg9??={})[[n==1||n==10,n==10?-e:e,sx,n==10]]??=(()=>{const P=[],N=[],U=[],I=[],X=e*1.427,v=y=>(y-SY0)/(SY1-SY0),Q=(p,nn,uu)=>{const b=P.length/3;p.forEach((q,i)=>{P.push(...q);N.push(...nn);U.push(...uu[i])});const a=p[1].map((x,i)=>x-p[0][i]),d=p[2].map((x,i)=>x-p[0][i]),s=(a[1]*d[2]-a[2]*d[1])*nn[0]+(a[2]*d[0]-a[0]*d[2])*nn[1]+(a[0]*d[1]-a[1]*d[0])*nn[2]>0;I.push(...(s?[b,b+1,b+2,b,b+2,b+3]:[b,b+2,b+1,b,b+3,b+2]))};
