@@ -93,10 +93,13 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
 // 自動畫質：一格一格升降，先動解析度，最後才關陰影（換 Q 要重編材質，會頓一下）。[Q, 解析度倍數]
 // 降：連續 5 秒不到 22 格（不到 14 格時 3 秒、一次三格）；升：連續 15 秒超過 27 格（手機省電模式最多 30 格也升得上去）。
 // 升完 10 秒內慢了四分之一以上就退回，3 分鐘內不再試。剛開始、暫停回來、載入時卡一下都不算
-const QLD=[[0,1],[0,1.25],[0,1.5],[1,1.5],[1,1.75],[1,2],[2,2]],qPix=i=>innerWidth*innerHeight*Math.min(devicePixelRatio||1,QLD[i][1])**2;
-let fps=40,slow=0,up=0,cool=8,big=0,cap=9,capT=0,ref=0,refT=0,qi=Q>1?6:Q<1?2:5;if(mob)while(qi>3&&qPix(qi)>2.6e6)qi--;/* 平板畫面大，從低一點開始 */Q=QLD[qi][0];
+const QLD=[[0,1],[0,1.25],[0,1.5],[1,1.5],[1,1.75],[1,2],[2,2],[2,3]],qPix=i=>innerWidth*innerHeight*Math.min(devicePixelRatio||1,QLD[i][1])**2;
+let fps=40,slow=0,up=0,cool=8,big=0,cap=9,capT=0,ref=0,refT=0,qi=Q>1?6:Q<1?2:5;if(mob)while(qi>3&&qPix(qi)>2.6e6)qi--;/* 平板畫面大，從低一點開始 */
+// 玩家自己選的畫質（設定頁、暫停畫面）：自動以外就固定不動
+const QM={low:1,mid:3,high:5,max:7},qi0=qi;let qm=QM[localGet('qm')]?localGet('qm'):'auto';if(QM[qm])qi=QM[qm];Q=QLD[qi][0];
+W3.qm=v=>{if(v==null||v===qm)return qm;qm=QM[v]?v:'auto';localSet('qm',qm);qi=QM[qm]??qi0;slow=up=ref=0;cap=9;capT=0;cool=8;fps=40;vs='';if(QLD[qi][0]!=Q)setQ(QLD[qi][0]);return qm};
 function stepQ(n){const pr=i=>Math.min(devicePixelRatio||1,QLD[i][1]),a=qi,top=mob?5:6,g=Math.sign(n);let i=qi;for(let k=Math.abs(n);k>0;k--){let j=i+g;while(j>0&&j<top&&QLD[j][0]==QLD[i][0]&&pr(j)==pr(i))j+=g;/* 螢幕本來就只有 1 倍時，倍數不同也一樣，跳過 */if(j<0||j>top)break;i=j}slow=up=0;cool=2;if(i==a)return false;qi=i;vs='';if(QLD[i][0]!=Q)setQ(QLD[i][0]);return true}
-function tuneQ(o){const d=o.dt;if(!o.run){cool=Math.max(cool,2);return}if(!(d>0))return;if(d>.2){if(++big<4)return}else big=0;
+function tuneQ(o){if(qm!='auto')return;const d=o.dt;if(!o.run){cool=Math.max(cool,2);return}if(!(d>0))return;if(d>.2){if(++big<4)return}else big=0;
  fps+=(1/Math.max(d,.004)-fps)*.03;if(capT>0&&(capT-=d)<=0)cap=9;if(cool>0){cool-=d;slow=up=0;return}
  if(ref){refT+=d;if(refT>10)ref=0;else if(fps<ref*.75&&fps<45){ref=0;stepQ(-1);cap=qi;capT=180;return}}
  if(fps<22){up=0;slow+=d;if(slow>(fps<14?3:5)){if(ref){cap=qi-1;capT=180}ref=0;stepQ(fps<14?-3:-1)}}

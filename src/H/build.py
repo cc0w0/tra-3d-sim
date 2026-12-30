@@ -505,9 +505,12 @@ h=r(h,"  for(const e of G.xev){const d=e.z-G.pos;\n","  for(const e of G.xev){co
 h=r(h,"ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;","ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;G.lateOK=Math.min(G.lateOK||0,Math.max(0,td));")
 if os.environ.get('DBG'):h=r(h,'function khTw(no,k){','function khTw(no,k){if(window.__khF!=null)return window.__khF;')
 if os.environ.get('DBG'):h=r(h,'function todOf(t){','window.__bs=(...a)=>buildSchedSvc(...a);window.__svc=()=>SVC;window.__TT=()=>TT;window.__TR=()=>TRAINS;window.__ll=id=>loadLine(id);window.XI=()=>XINGS;window.__R3=()=>R3;\nfunction todOf(t){')
+# 暫停畫面也能選畫質；設定頁那份在 menu.py
+from menu import QUAL
+h=r(h,'<div style="height:8px"></div>\n    <div style="display:flex;flex-direction:column;gap:8px">\n      <button class="btn pri" id="bResume">',QUAL+'\n    <div style="height:8px"></div>\n    <div style="display:flex;flex-direction:column;gap:8px">\n      <button class="btn pri" id="bResume">')
 # 上面那層字和儀表：3D 開著時跟順不順關係不大，手機 30～50 格就一路降到 0.85 倍會糊。3D 時只在 1.5～2 倍之間
 h=r(h,"let DPRMAX=1.75;","let DPRMAX=2;")
-h=r(h,"    if(avg>0.026){if(DPRMAX>1.25)","    if(R3.on&&window.W3&&W3.ok&&!R3.wait){const m=avg>.05?1.5:avg<.036?2:DPRMAX<1.5?1.5:DPRMAX;if(m!==DPRMAX){DPRMAX=m;resize();}}\n    else if(avg>0.026){if(DPRMAX>1.25)")
+h=r(h,"    if(avg>0.026){if(DPRMAX>1.25)","    if(R3.on&&window.W3&&W3.ok&&!R3.wait){const q=W3.qm(),m=q==='low'?1.5:q!=='auto'?2:avg>.05?1.5:avg<.036?2:DPRMAX<1.5?1.5:DPRMAX;if(m!==DPRMAX){DPRMAX=m;resize();}}\n    else if(avg>0.026){if(DPRMAX>1.25)")
 # 到站、開門側廣播改讀 glue.js 的感應子表（annSens）；聲音一律用使用者提供的錄音
 _a=h.index("  {const s2=G.sched[G.k];if(s2&&!G.shunt&&!G.doors&&G.annDoorDone!==G.k");_b=h.index("  // 區間臨時停車：",_a);h=h[:_a]+"  annSens();tcxTick();\n"+h[_b:]
 h=r(h,"function annArrive(){const s=G&&G.sched[G.k];if(!s)return;announce(s.st.n+'，快到了。',true,'We are now arriving at '+s.st.en+'.');}","function annArrive(door){const s=G&&G.sched[G.k];if(!s)return;announce(s.st.n+'，快到了。',true,'We are now arriving at '+s.st.en+'.',door?annDoor:null);}")
