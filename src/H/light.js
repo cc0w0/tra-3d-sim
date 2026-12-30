@@ -20,7 +20,7 @@ let SLs=-1;const V8=new THREE.Vector3;
 const lz8=(r,cam)=>{const c0=r.cars[0];V8.copy(cam.position);c0.worldToLocal(V8);for(const h of[...r.hl,...r.hl2,...r.hi]){const p=h.userData.p0,x=V8.x-p[0],y=V8.y-p[1],z=V8.z-p[2],k=.7/Math.max(.71,Math.hypot(x,y,z));if(z>0)h.position.set(p[0]+x*k,p[1]+y*k,p[2]+z*k);else h.position.set(p[0],p[1],p[2]+.2)}};
 function lights(o,q,T,k,n){const u=uN.value;M.lampn.color.setRGB(.62+3.2*u,.63+3.3*u,.62+3.4*u);const op=Math.min(1,u*1.1);if(Math.abs(op-SLs)>.02){SLs=op;SLM.opacity=op;SLG.opacity=op*.3;for(const t of TILES.values())t.g&&t.g.traverse(e=>{if(e.userData.sl)e.visible=op>0})}
  // 頭燈：新車 LED 偏白、舊車鹵素偏黃；遠燈熱點拉更遠
- const far=o.hl>.9;spot.color.setHex(o.hw?0xffdca6:0xf2f5ff);const dim=Math.max(n,tf*.75,(1-o.light)*.9);spot.intensity=o.hl?(far?520:240)*dim:0;spot.decay=far?1.18:1.32;spot.distance=far?420:210;spot.angle=.62;spot.penumbra=.95;uHL.value=o.hl?(far?1:.6)*dim:0;
+ const far=o.hl>.9;spot.color.setHex(o.hw?0xffcd8a:0xf2f5ff);const dim=Math.max(n,tf*.75,(1-o.light)*.9);spot.intensity=o.hl?(far?520:240)*dim:0;spot.decay=far?1.18:1.32;spot.distance=far?420:210;spot.angle=.62;spot.penumbra=.95;uHL.value=o.hl?(far?1:.6)*dim:0;
  let b=null,bd=1500;for(const a of o.sta||[]){const m=(a[0]+a[1])/2,d=Math.abs(m-T);if(d<bd){bd=d;b=a}}
  const sI=Math.max(u,tf*.4);if(b&&sI>.02){const m=(b[0]+b[1])/2,L=(b[1]-b[0])/2,c=at(k,m),e=at(k,m+5);stL.position.set(c.x,c.h,c.z);stL.target.position.set(e.x,c.h,e.z);stL.target.updateMatrixWorld();stL.distance=Math.min(L,130);stL.decay=15;stL.intensity=.78*sI}else stL.intensity=0}
 

@@ -44,7 +44,9 @@ const PRS8={n:0,b:''};
 const prsOK=()=>!!G&&R3.on&&/^emu[89]00/.test(r3Self().key)&&!G.resultShown;// EMU800、EMU900 共用；外觀各畫各的
 function prsToggle(){if(!prsOK()||G.paused)return;G.prs=G.prs||{on:false,n:0};G.prs.on=!G.prs.on;PRS8.n=0;sfx('click');if(G.prs.on){G.prs.n++;msg('防護無線電發報中','警示約 2 公里內的列車；再按一次解除','#ff6b6b',6);}else msg('防護無線電已解除','','#9be7a1',3);prsUI();}
 function prsUI(){const b=document.getElementById('bPrs');if(!b)return;const s=prsOK()?(G.prs&&G.prs.on?'2':'1'):'0';if(s===PRS8.b)return;PRS8.b=s;b.style.display=s==='0'?'none':'';for(const q of b.parentNode.children)q.style.fontSize=s==='0'?'':'11px';for(const q of b.parentNode.children)q.style.padding=s==='0'?'':'0 1px';document.getElementById('bWip').style.flex=s==='0'?'':'1.4';b.classList.toggle('on',s==='2');b.textContent=s==='2'?'防護 ●':'防護';}
-// 每格呼叫：警示音「嗶嗶、嗶嗶」，暫停、結束、關聲音就停
-function prsTick(){prsUI();if(!prsOK()||!G.prs||!G.prs.on||G.paused)return;const n=performance.now();if(n<PRS8.n)return;PRS8.n=n+900;if(soundOn&&AU.ctx)for(const[f,d]of[[1480,0],[1110,.16],[1480,.32],[1110,.48]])tone(f,.13,'square',.045,d);}
+// 警示音：防護無線電發報和梅花燈告警是同一套系統，聲音一樣（使用者 2026-12-30）。連續短嗶聲；兩邊同時響也只響一份
+function prsBeep(){const n=performance.now();if(n-(G.xwT||0)<165)return;G.xwT=n;if(!soundOn||!AU.ctx)return;tone(2350,.095,'square',.045,0);tone(2350,.095,'sine',.05,0);}
+// 每格呼叫：暫停、結束、關聲音就停
+function prsTick(){prsUI();if(!prsOK()||!G.prs||!G.prs.on||G.paused)return;prsBeep();}
 function prsUIInit(){const r=document.getElementById('wxRow');if(!r||document.getElementById('bPrs'))return;const b=document.createElement('button');b.className='btn';b.id='bPrs';b.style.display='none';b.textContent='防護';b.addEventListener('click',()=>{audioInit();prsToggle();});r.appendChild(b);
   cv.addEventListener('pointerdown',e=>{if(prsOK()&&!EXT&&C3.on&&!C3.pt){const q=cv.getBoundingClientRect();if(W3.cab.hit('prs',(e.clientX-q.left)/q.width,(e.clientY-q.top)/q.height)){audioInit();prsToggle();}}});}

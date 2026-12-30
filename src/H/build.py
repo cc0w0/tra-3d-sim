@@ -299,7 +299,7 @@ h=r(h,"&&G.doors?(closing?'#ffb300':'#e53935')","&&G.doors&&!khS2()?(closing?'#f
 h=r(h,"const allClosed=!G.doors&&!closing;","const allClosed=(!G.doors||khS2())&&!closing;")
 h=r(h,"(G.doors?'目前開啟：'","(G.doors&&!khS2()?'目前開啟：'")
 h=r(h,"G.clock<G.dwellEnd-closeRecDur()-13","G.clock<G.dwellEnd-closeRecDur()-khL()-13")
-h=r(h,"op=!at?0:G.doors?Math.min(1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):","op=!at?0:G.doors?Math.min(khL()?Math.max(0,1-(G.clock-G.dwellEnd+khL())/2.8):1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):")
+h=r(h,"G.clock-G.dClose)/2.8:0):G.doors?Math.min(1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):","G.clock-G.dClose)/2.8:0):G.doors?Math.min(khL()?Math.max(0,1-(G.clock-G.dwellEnd+khL())/2.8):1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):")
 # 資訊框、時刻表可關（記住選擇）；點面板也能收
 h=r(h,'<button class="btn" id="bTT">時刻</button><button class="btn" id="bTC">TCMS</button>','<button class="btn" id="bTT">時刻</button><button class="btn" id="bInf">資訊</button><button class="btn" id="bTC">TCMS</button>')
 h=r(h,"TTon=true,","TTon=(()=>{try{return localStorage.getItem('hud_tt')!=='0';}catch(e){return true;}})(),INFOon=(()=>{try{return localStorage.getItem('hud_info')!=='0';}catch(e){return true;}})(),")
@@ -475,9 +475,9 @@ h=r(h,'</style>',open(R3D+'/H/controls.css').read()+'</style>')
 h=r(h,"XINGS=[];for(let i=0;i<NS;i++)if(FL[i]&F_XING)XINGS.push(i*SEG+6);","XINGS=[];for(let i=0;i<NS;i++)if(FL[i]&F_XING)XINGS.push(i*SEG+6);if(CUR&&LN3.has(CUR.id)&&CUR.xr)XINGS=CUR.xr.map(k=>OFF+k*1000).filter(z=>z>60&&z<ROUTE_LEN-60).sort((a,b)=>a-b);")
 # R100 駕駛室的 ATP 在右上，時刻表改放左邊牆面，免得蓋住螢幕
 h=r(h,"const tx=portrait?Math.round(vw*0.04)+6:vw-118-ttw;const ty=Math.round(vh*0.04)+(portrait?4:8);","const r1_=!portrait&&C3.on&&!EXT&&cabKey()==='r100';const tx=portrait?Math.round(vw*0.04)+6:r1_?30:vw-118-ttw;const ty=r1_?Math.round(Math.min(vh*.51,vh-tfs*11.8)):Math.round(vh*0.04)+(portrait?4:8);")
-# 梅花燈告警音：無線電告警的連續短嗶聲，車停下來（或撞上）才停
+# 梅花燈告警音：無線電告警的連續短嗶聲，車停下來（或撞上）才停。跟防護無線電發報是同一套系統、同一個聲音（使用者 2026-12-30），共用 H/cab8.js 的 prsBeep
 h=r(h,"sfx('atp');G.sndQ.push('xwarn');","G.xwT=0;")
-h=r(h,"     const obs=G.xev.some(e=>e.st==='alarm'||e.st==='stopped');","     if(G.xev.some(e=>e.st==='alarm')){const w_=performance.now();if(!(w_-(G.xwT||0)<165)){G.xwT=w_;tone(2350,.095,'square',.045,0);tone(2350,.095,'sine',.05,0);}}\n     const obs=G.xev.some(e=>e.st==='alarm'||e.st==='stopped');")
+h=r(h,"     const obs=G.xev.some(e=>e.st==='alarm'||e.st==='stopped');","     if(G.xev.some(e=>e.st==='alarm'))prsBeep();\n     const obs=G.xev.some(e=>e.st==='alarm'||e.st==='stopped');")
 # 隧道風切／回音、會車馬達聲（H/snd.js）
 h=r(h,'function audioUpdate(){','const COV='+open((R3D+'/H/cov.json')).read()+';\n'+open((R3D+'/H/snd.js')).read()+'function audioUpdate(){');h=r(h,'  render();audioUpdate();','  render();audioUpdate();sndPost();')
 # 雨夜／陰天夜：雲的灰色要跟著天色變暗（原本不管幾點都混白天的灰，夜裡天空才會發亮）
