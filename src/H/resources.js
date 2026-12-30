@@ -151,12 +151,15 @@ function releaseTile(t){
 function releaseTrain(r){
   for(const car of r.cars){
     if(IN8&&IN8.parent===car){car.remove(IN8);IN8=null}
+    if(IN9&&IN9.parent===car){car.remove(IN9);IN9=null}
     scene.remove(car);
   }
   // glowT 首次繪圖才加上光斑和第二層光暈。保留共用的 POOL 與 GLOW。
   if(r.pool)r.pool.geometry.dispose();
   // EMU800 每列車自己的車號圖
   if(r.lt8)r.lt8.dispose();
+  // EMU900 每列車自己的顯示器和車號圖（l9init）
+  for(const m of r.m9||[])m.map.dispose();
   for(const h of r.hl2||[])h.material.dispose();
   const used=new Set;// 同一列車各節共用的材質只釋放一次
   for(const part of r.lights){
