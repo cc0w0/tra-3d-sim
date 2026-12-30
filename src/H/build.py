@@ -89,7 +89,7 @@ out=r(out,"vec2(.31,.05),2.)).g));'","vec2(.31,.05),2.)).g));if(uN>0.&&l0>3.5&&l
 i=out.index(" if(near<260&&ac&&!mute");j=out.index("\n",i);out=out[:i]+out[j:]
 out=r(out,"redTick(k,S,o);","redTick(k,S,o);khTick(o);tsTick();for(const q_ of SIG.S)if(q_.dwl&&q_.lamp)q_.dwl.material.color.copy(q_.lamp.material.color);")
 if os.environ.get('DBG'):
-    out=r(out,'W3._=()=>({NOSE,','W3._=()=>({train,TR_,L8T,dot8,tC,WLM,yardTemplates,quality:()=>Q,otherAt:(k,t)=>{const m=altM;altM=1;try{return at(k,t)}finally{altM=m}},NOSE,')
+    out=r(out,'W3._=()=>({NOSE,','W3._=()=>({train,TR_,L8T,dot8,tC,WLM,yardTemplates,quality:()=>Q,setLv:i=>{const q=QLD[i][0];qi=i;vs=0;if(q!=Q)setQ(q)},qual:()=>[Q,QLD[qi][1],+fps.toFixed(1),cap],otherAt:(k,t)=>{const m=altM;altM=1;try{return at(k,t)}finally{altM=m}},NOSE,')
 if os.environ.get('DBG'):out=r(out,'const yard217=window.R3DATA.yard;', 'const yard217=window.R3DATA.yard;window.__yard={blade217,route217,updateDepartures217,swAt,sdOff};')
 if os.environ.get('DBG'):out=r(out,'a.onUpload(function(){this.array=null})','window.__keep||a.onUpload(function(){this.array=null})')  # 遮雨掃描要讀頂點，除錯版可以不丟
 if os.environ.get('DBG'):out=r(out,'lampSet(o);glowT(o);','window.__cam&&window.__cam(cam,scene,THREE,{gat,OO,carOf,trainOf,TR_});lampSet(o);glowT(o);')
@@ -505,6 +505,9 @@ h=r(h,"  for(const e of G.xev){const d=e.z-G.pos;\n","  for(const e of G.xev){co
 h=r(h,"ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;","ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;G.lateOK=Math.min(G.lateOK||0,Math.max(0,td));")
 if os.environ.get('DBG'):h=r(h,'function khTw(no,k){','function khTw(no,k){if(window.__khF!=null)return window.__khF;')
 if os.environ.get('DBG'):h=r(h,'function todOf(t){','window.__bs=(...a)=>buildSchedSvc(...a);window.__svc=()=>SVC;window.__TT=()=>TT;window.__TR=()=>TRAINS;window.__ll=id=>loadLine(id);window.XI=()=>XINGS;window.__R3=()=>R3;\nfunction todOf(t){')
+# 上面那層字和儀表：3D 開著時跟順不順關係不大，手機 30～50 格就一路降到 0.85 倍會糊。3D 時只在 1.5～2 倍之間
+h=r(h,"let DPRMAX=1.75;","let DPRMAX=2;")
+h=r(h,"    if(avg>0.026){if(DPRMAX>1.25)","    if(R3.on&&window.W3&&W3.ok&&!R3.wait){const m=avg>.05?1.5:avg<.036?2:DPRMAX<1.5?1.5:DPRMAX;if(m!==DPRMAX){DPRMAX=m;resize();}}\n    else if(avg>0.026){if(DPRMAX>1.25)")
 # 到站、開門側廣播改讀 glue.js 的感應子表（annSens）；聲音一律用使用者提供的錄音
 _a=h.index("  {const s2=G.sched[G.k];if(s2&&!G.shunt&&!G.doors&&G.annDoorDone!==G.k");_b=h.index("  // 區間臨時停車：",_a);h=h[:_a]+"  annSens();tcxTick();\n"+h[_b:]
 h=r(h,"function annArrive(){const s=G&&G.sched[G.k];if(!s)return;announce(s.st.n+'，快到了。',true,'We are now arriving at '+s.st.en+'.');}","function annArrive(door){const s=G&&G.sched[G.k];if(!s)return;announce(s.st.n+'，快到了。',true,'We are now arriving at '+s.st.en+'.',door?annDoor:null);}")
