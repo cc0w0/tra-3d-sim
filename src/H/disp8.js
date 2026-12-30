@@ -7,7 +7,7 @@
 //  終點站沒有下一站，只放本站頁（未確認）。紅框數字是車廂號（使用者已確認），1～8 車各顯示自己的
 const DS8={t:0,k:'',p0:0,rt:3,last:null},LWD=240,LHD=32;// 全列車共用同一個時鐘，換車廂看也接得上；暫停時鐘就停
 function disp8Tick(o,q){const n=q.tn==null?performance.now()/1000:q.tn,d=DS8.last==null?0:n-DS8.last;DS8.last=n;if(o.run&&d>0)DS8.t+=Math.min(.25,d);const L=q.led||{},k=L.ph+'|'+L.id;if(k!==DS8.k){DS8.k=k;DS8.p0=DS8.t}}
-const EN8S={美術館:'K.M.F.A',科工館:'N.S.T.M'},en8L=s=>EN8S[s]||null;// 車內顯示器用縮寫，最後沒有點：美術館看影片，科工館看照片 n04、n06（高雄 → 民族 →→ 科工館）
+const EN8S={美術館:'K.M.F.A',科工館:'N.S.T.M',長榮大學:'C.J.C.U',林榮新光:'L.R.S.K'},en8L=s=>EN8S[s]||null;// 車內顯示器用縮寫，最後沒有點：美術館看影片，科工館看照片 n04、n06（高雄 → 民族 →→ 科工館），長榮大學、林榮新光是使用者說的
 const txt8=(A,s,x,y,k,w,col)=>{for(const ch of s){const g=gl8(k,ch,w,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i]){const X=x+i,Y=y+j;if(X>=0&&X<LWD&&Y>=0&&Y<LHD)A[Y*LWD+X]=col}x+=w}return x};
 const ARW8=['....##.....','...##......','..##.......','.##........','###########','###########','.##........','..##.......','...##......','....##.....'];
 const arw8=(A,x,y,n,dir,col,off=0,cw=16)=>{for(let c=0;c<n;c++)ARW8.forEach((r,j)=>{for(let i=0;i<11;i++)if(r[dir>0?10-i:i]=='#'){let u=(cw-11>>1)+i+dir*off*cw/16;u=((Math.round(u)%cw)+cw)%cw;const X=x+c*cw+u;if(X>=0&&X<LWD)A[(y+j)*LWD+X]=col}})};
@@ -15,7 +15,7 @@ const arw8=(A,x,y,n,dir,col,off=0,cw=16)=>{for(let c=0;c<n;c++)ARW8.forEach((r,j
 function route8(A,L,ac,dir,off,hide){const S=L.map(v=>8),W=()=>L.map((v,i)=>Math.max(v[0].length*16,v[1].length*S[i])),sum=()=>W().reduce((a,b)=>a+b,0)+(L.length>1?cw:0)+(L.length>2?cw*2:0);let cw=16;
  // 放不下就把英文最長的那站改小字（影片裡 Sankuaicuo 就是這樣），還是放不下就不放第三站
  while(sum()>LWD){let b=-1;S.forEach((s,i)=>{if(s==8&&(b<0||L[i][1].length>L[b][1].length))b=i});if(b<0){if(cw>13){cw=13;continue}/* 箭頭格收窄（林榮新光差 6 點） */if(L.length>2){L=L.slice(0,2);S.length=2;continue}break}S[b]=6}
- // 兩站都用小字還放不下（目前只有長榮大學）：縮寫沒看過，不自己編，先不放那站的英文
+ // 兩站都用小字還放不下：不自己編縮寫，先不放那站的英文
  while(sum()>LWD){let b=0;L.forEach((v,i)=>{if(v[1].length>L[b][1].length)b=i});if(!L[b][1])break;L=L.map((v,i)=>i==b?[v[0],'',v[2]]:v)}
  const w=W(),I=[];L.forEach((v,i)=>{I.push({w:w[i],n:i});if(i<L.length-1)I.push({w:(i+1)*cw,a:i+1})});if(dir<0)I.reverse();const gap=I.length>1?Math.max(0,(LWD-sum())/(I.length-1)):0;let x=I.length>1?0:(LWD-sum())/2;
  for(const t of I){const X=Math.round(x);if(t.a)for(const y of[3,19])arw8(A,X,y,t.a,dir,ac[t.a-1],t.a==1?off:0,cw);else if(t.n!==hide){const v=L[t.n],s=S[t.n];txt8(A,v[0],X+((t.w-v[0].length*16)>>1),0,'m',16,v[2]);txt8(A,v[1],X+((t.w-v[1].length*s)>>1),16,s==8?'b':'s',s,v[2])}x+=t.w+gap}}
