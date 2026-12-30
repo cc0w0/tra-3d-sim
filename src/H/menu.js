@@ -57,4 +57,13 @@ selTrain.addEventListener('change',()=>{if(M.dataset.p==='go')ready();});
 const u0=updRouteInfo;updRouteInfo=function(){u0();const el=$('routeInfo'),h=el.innerHTML,i=h.search(/<br><span style="color: ?#8c9aab/);if(i>0){$('mMore').innerHTML=h.slice(i+4);el.innerHTML=h.slice(0,i);}else $('mMore').innerHTML='';};
 const pics=()=>{$('nBg').style.backgroundImage=im('home');go(M.dataset.p);};if(window.UIP)pics();else addEventListener('load',pics);
 {const m0=toMenu;toMenu=function(){rlSave();m0();RLG.id=null;go('home');}}
-updRouteInfo();go('home');}
+updRouteInfo();go('home');
+// 有新版：正式版的編號在 release.sh 填進來，跟網站上的 version.json 比。只在主選單首頁出現，不打斷開車。沒網路就安靜略過
+{const V='@@R3VER@@',b=$('nUpd'),say=t=>{b.textContent=t;b.style.display='';};let nv='',at=-1e9;
+const look=async()=>{if(V[0]==='@'||nv||document.hidden||performance.now()-at<6e4)return;at=performance.now();
+ try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(typeof v==='string'&&v&&v!==V){nv=v;say('有新版，點這裡更新');}}catch(e){}};
+b.addEventListener('click',async()=>{b.disabled=true;say('更新中…');
+ try{const t=await(await fetch(location.href.split('#')[0],{cache:'reload'})).text();if(t.includes(nv)){location.reload();return;}say('新版還在傳送，過幾分鐘再點一次');}catch(e){say('連不上網路，等一下再點一次');}
+ b.disabled=false;});
+setTimeout(look,2500);setInterval(look,3e5);document.addEventListener('visibilitychange',look);}
+}

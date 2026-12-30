@@ -178,6 +178,7 @@ th{color:#8c9aab;font-weight:600}
 #rotT button{width:100%;min-height:48px;border-radius:10px;font-size:16px;font-weight:700;border:0;background:#1f5fb4;color:#fff}#rotT #rotNo{background:transparent;color:#42505f;border:1px solid #c9c3b4}#rotT button[hidden]{display:none}
 #rotT .ph{transform-origin:60px 68px;animation:rotP 2.6s ease-in-out infinite}@keyframes rotP{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(90deg)}100%{transform:rotate(0)}}@media(prefers-reduced-motion:reduce){#rotT .ph{animation:none;transform:rotate(90deg)}}
 #rotT{outline:none}#rotT p{text-wrap:balance}
+#nUpd{border:0;border-radius:6px;background:#fff;color:#0f2f66;min-height:44px;padding:8px 16px;font-size:16px;font-weight:700;text-align:left}
 @media (orientation:landscape) {
   #ctrl{
     --panel-height:100vh;
@@ -242,6 +243,7 @@ th{color:#8c9aab;font-weight:600}
   <main id="nMain">
     <section data-s="home">
       <h1>龍來X六月份鐵道模擬器<small>3D 版　彰化 ↔ 臺東 ↔ 樹林・蘇澳</small></h1>
+      <button type="button" id="nUpd" style="display:none" aria-live="polite"></button>
       <button type="button" id="nCon" data-r="" style="display:none"></button>
       <div class="nBig"><button type="button" data-m="svc"><b>照車次開</b><span>從時刻表挑一班真的有在跑的車</span></button><button type="button" data-m="free"><b>自由開車</b><span>自己選車、選起站和迄站</span></button></div>
       <form id="nQ"><label for="svcQ">知道車次就直接打</label><div><input id="svcQ" list="svcDL" inputmode="numeric" autocomplete="off" placeholder="輸入車次，例如 421"><button type="submit" class="btn" id="svcGo">找車</button></div><datalist id="svcDL"></datalist><div id="svcMsg" role="status"></div></form>
@@ -9467,7 +9469,16 @@ selTrain.addEventListener('change',()=>{if(M.dataset.p==='go')ready();});
 const u0=updRouteInfo;updRouteInfo=function(){u0();const el=$('routeInfo'),h=el.innerHTML,i=h.search(/<br><span style="color: ?#8c9aab/);if(i>0){$('mMore').innerHTML=h.slice(i+4);el.innerHTML=h.slice(0,i);}else $('mMore').innerHTML='';};
 const pics=()=>{$('nBg').style.backgroundImage=im('home');go(M.dataset.p);};if(window.UIP)pics();else addEventListener('load',pics);
 {const m0=toMenu;toMenu=function(){rlSave();m0();RLG.id=null;go('home');}}
-updRouteInfo();go('home');}
+updRouteInfo();go('home');
+// 有新版：正式版的編號在 release.sh 填進來，跟網站上的 version.json 比。只在主選單首頁出現，不打斷開車。沒網路就安靜略過
+{const V='965a732056db',b=$('nUpd'),say=t=>{b.textContent=t;b.style.display='';};let nv='',at=-1e9;
+const look=async()=>{if(V[0]==='@'||nv||document.hidden||performance.now()-at<6e4)return;at=performance.now();
+ try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(typeof v==='string'&&v&&v!==V){nv=v;say('有新版，點這裡更新');}}catch(e){}};
+b.addEventListener('click',async()=>{b.disabled=true;say('更新中…');
+ try{const t=await(await fetch(location.href.split('#')[0],{cache:'reload'})).text();if(t.includes(nv)){location.reload();return;}say('新版還在傳送，過幾分鐘再點一次');}catch(e){say('連不上網路，等一下再點一次');}
+ b.disabled=false;});
+setTimeout(look,2500);setInterval(look,3e5);document.addEventListener('visibilitychange',look);}
+}
 
 // ===== 手機直著打開：提示轉橫式 =====
 {const q=matchMedia('(orientation:portrait)'),D=document.createElement('div');D.id='rotT';D.hidden=true;D.tabIndex=-1;D.setAttribute('role','dialog');D.setAttribute('aria-modal','true');D.setAttribute('aria-labelledby','rotH');
