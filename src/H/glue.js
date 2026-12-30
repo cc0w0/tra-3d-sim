@@ -494,7 +494,7 @@ function sensNow(){const e=G.sched[G.k];if(!e)return null;const k=G.k+'|'+R3.on+
   if(!G.doors&&!G.shunt){if(G.pos>=SNS.q.A)SNS.a=1;if(G.pos>=SNS.q.S)SNS.s=1;}return SNS;}
 const tzIs=()=>['taroko','puyuma','express'].includes(G.T.comp||G.T.id);
 // 到站廣播。EMU800（區間車、區間快）：壓到 A，音樂、到站、開門側連著播；自強號三種：A 播音樂和到站，車頭壓過 B 才播開門側；其他車維持原本的 650 m、290 m
-function annSens(){const s=G.sched[G.k];if(!s||G.shunt||G.doors)return;const d=s.st.pos-G.pos,e8=e8Is(),tz=!e8&&R3.on&&tzIs();
+function annSens(){if(G.xfW&&!G.doors&&Math.abs(G.v)>.1){G.xfW=0;G.xfT=G.annNextAt=G.clock+XFD;}/* 轉乘廣播：先用開動後 5 秒，出站感應子做好再改成壓到才念 */const s=G.sched[G.k];if(!s||G.shunt||G.doors)return;const d=s.st.pos-G.pos,e8=e8Is(),tz=!e8&&R3.on&&tzIs();
   if(!e8&&!tz){if(G.annDoorDone!==G.k&&G.pos>=s.st.pos-290&&G.v>0.3){G.annDoorDone=G.k;if(G.mult<=2)annDoor();}
     if(G.annArrDone!==G.k&&d<650&&d>0&&G.v>3){G.annArrDone=G.k;if(G.mult<=2)annArrive();}return;}
   const N=sensNow(),q=N.q;
@@ -523,8 +523,16 @@ function annWel(cdur){if(!e8Is()||G.shunt)return;const end=G.dwellEnd-cdur-6.8-1
   W.done=1;W.on=1;W.t=TNOW;annWelSay(W.T[0],left>=f?W.T[1]:'');}
 // 停站時自動快轉的倍數：歡迎廣播在講話時照原速
 const dwX=()=>G.doors&&G.clock<G.dwellEnd-14&&!(G.wel&&G.wel.on)?6:1;
+// ----- 轉乘廣播（800、900；使用者 2026-12-30）：開車後就念，門上的字同時跑；念完、字也跑完就換回下一站的畫面 -----
+// 詞是使用者給的格式：下一站？？，搭乘？？的旅客，請在？？站換車。和門上的字共用（disp8.js xfTx）
+const XFD=5;
+const xfOf=s=>s&&!s.st.dep&&!G.shunt&&window.R3XF&&R3.on&&/^emu[89]00/.test(r3Self().key)?R3XF.xf8(s.st.n,s.st.en):null;
+function annXf(s){const X=xfOf(s),k=G.k;if(!X)return false;G.xfs={k,t:G.clock,w:TNOW};if(G.annArrDone===k)return false;if(!annCan())return true;
+  try{/* 不切掉前面的開車無線電，排在它後面念 */const T=R3XF.xfTx(X);speak(T[0]);speak(T[1],'en-US')}catch(e){}return true;}
+// 0＝沒有，1＝正在念，2＝念完了（字跑完這一遍就收）。沒開聲音、超過 2 倍速就只跑一遍字
+const xfGo=()=>{if(G.annNextAt||!xfOf(G.sched[G.k]))return 0;const F=G.xfs&&G.xfs.k===G.k?G.xfs:null;if(F&&annCan()&&G.mult<=2&&TNOW-F.w<70&&(TNOW-F.w<3||speechSynthesis.speaking))return 1;return G.clock<(F?F.t:G.xfT||-1e9)+75?2:0;};
 const e8Is=()=>R3.on&&r3Self().key.startsWith('emu800');
-function e8Led(st){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,p=G.sched[G.k-1],n=G.sched[G.k],mk=(ph,c,lamp)=>{const j=st.indexOf(c.st.n),r=j>=0?st.slice(j+1,j+3):[n&&n!==c?n.st.n:''],a=r[0]||'',b=r[1]||'';return{ph,lamp:!!lamp,id:c.st.n,c:c.st.n,cE:EN8(c.st.n),n1:a,n1E:a&&EN8(a),n2:b,n2E:b&&EN8(b)};};
+function e8Led(st){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,p=G.sched[G.k-1],n=G.sched[G.k],mk=(ph,c,lamp)=>{const j=st.indexOf(c.st.n),r=j>=0?st.slice(j+1,j+3):[n&&n!==c?n.st.n:''],a=r[0]||'',b=r[1]||'';return{ph,lamp:!!lamp,xs:ph==2?xfGo():0,id:c.st.n,c:c.st.n,cE:EN8(c.st.n),n1:a,n1E:a&&EN8(a),n2:b,n2E:b&&EN8(b)};};
   if(at)return mk(1,at);if(!n)return p?mk(1,p):null;if(G.shunt)return mk(1,n);
   const N=sensNow(),mv=Math.abs(G.v)>.02;if(N.s)return mk(mv?4:1,n,mv);if(!p)return mk(2,n);if(Math.abs(G.pos-p.st.pos+soAt(p.st))<LED8P.leave)return mk(1,p);
   return mk(N.a?3:2,p,N.a);}

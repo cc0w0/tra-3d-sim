@@ -140,18 +140,24 @@ WD=288,HD=32,PK='#ffd9ee',YE='#ffc62a',
  bear9=f=>T8M['i9b'+f]??=X9.dots(60,32,(p,b)=>{const X=134,L=f<10?BL9[f]:136,R=f<10?BG9[f]:176,[P,D]=BR9[Math.max(0,f-9)],on=(x,y)=>y>=0&&y<31&&x>=0&&x<26&&P[y]>>(25-x)&1,leaf=(x0,m)=>{for(let y=0;y<31;y++)for(let i=0;i<14;i++){const u=m?13-i:i,x=x0+i;let c=PK;if(u>1&&u<12&&y>1&&y<15)c='#58c4e2';const d=Math.abs(y-22);if(d<2?(u>2-(d==0)&&u<12):d<4&&u>3+(d>2)-1&&u<6-(d>2)*0)c='#e8202a';if(f<10){let e=0;for(let a=-1;a<2;a++)for(let q=-1;q<2;q++)if(on(x-150+a,y+q))e=1;if(e)continue}b(x-X,y+1,1,1,c)}};leaf(L,0);leaf(R,1);
   for(let y=0;y<31;y++)for(let x=0;x<26;x++){if(on(x,y)){if(f<10||x+150<R)b(x+150-X,y+1,1,1,'#fff')}else if(y<10&&D[y]>>(25-x)&1)b(x+150-X,y+1,1,1,'#8d8898')}}),
  // 點數、排法、顏色都照影片：車廂號 32＋站名 64＋箭頭 32＋站名 64＋火車或箭頭 32＋站名 64＝288 點。中文 16 點；提示字和終點英文是襯線 8×16（跟 800 同一種），站名英文是粗的無襯線
- hd9=(key,n,m,lf)=>T8M['i9d'+[key,n,lf].join()]??=X9.dots(WD,HD,(p,b)=>{const G=(s,x,y,col,k='v')=>{for(const ch of s){const w=k=='m'?16:8,g=gl8(k,ch,w,16);if(g){for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i])b(x+i,y+j,1,1,col)}else if(ch!=' ')p(ch,x+w/2,y+8.5,k=='m'?16:13,col,500,w);x+=w}},
+ hd9=(key,n,m,lf)=>T8M['i9d'+[key,n,lf].join()]??=X9.dots(WD,HD,(p,b)=>{const G=(s,x,y,col,k='v')=>{for(const ch of s){const w=k=='m'?16:8,g=gl8(k,ch,w,16)||k=='m'&&gl8('q',ch,w,16);if(g){for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i])b(x+i,y+j,1,1,col)}else if(ch!=' ')p(ch,x+w/2,y+8.5,k=='m'?16:13,col,500,w);x+=w}},
    Z=(z,cx,col,al)=>{if(!z)return;const w=Math.min(64,z.length*16),x=al?cx:Math.round(cx-w/2);if(z.length>4&&!al)p(z,cx,8.5,16,col,500,64);else G(z,x,0,col,'m')},E=(e,cx,col,mw,al)=>e&&p(e,cx,23.5,14,col,600,mw,al||'center'),
    bm=(R,x,y,col)=>R.forEach((r,j)=>{for(let i=0;i<32;i++)if(r[lf?i:31-i]=='#')b(x+i,y+j,1,1,col)}),
    ar=(x,l,h,col)=>{b(x,14,l,2,col);for(let j=1;j<=h;j++){const a=lf?x+j-1:x+l-j-1;b(a,14-j,2,1,col);b(a,15+j,2,1,col)}},cn=x=>{for(const y of[4,10]){b(x,y,3,3,PK,1)}};
    b(0,0,32,32,WCB(),5);b(2,2,28,28,'#2233e8',4);p(n,16,16.5,n>9?24:28,'#fff',400,22);
-   if(m.k=='c'){G('本站',72,0,PK,'m');b(107,4,2,2,PK);b(107,11,2,2,PK);G('This Stop:',32,16,PK);if((m.z||'').length>7)p(m.z,112,8.5,16,YE,500,112,'left');else Z(m.z,112,YE,1);E(m.e,112,YE,112,'left');[...m.t].forEach((c,i)=>{if(c==':'){b(251,11,2,2,PK);b(251,17,2,2,PK)}else if(TM9[c]&&c!=' ')TM9[c].forEach((v,j)=>{for(let k=0;k<9;k++)if(v>>(8-k)&1)b([229,241,0,255,267][i]+k,8+j,1,1,PK)})})}
+   const TM=()=>[...m.t].forEach((c,i)=>{if(c==':'){b(251,11,2,2,PK);b(251,17,2,2,PK)}else if(TM9[c]&&c!=' ')TM9[c].forEach((v,j)=>{for(let k=0;k<9;k++)if(v>>(8-k)&1)b([229,241,0,255,267][i]+k,8+j,1,1,PK)})});
+   if(m.k=='x')TM();else if(m.k=='e'){if(m.i){G('Terminal:',32,0,PK);G(m.e||'',104,0,YE)}else{G('終點站到了',32,0,PK,'m');cn(118);Z(m.z,128,YE,1)}}
+   else if(m.k=='c'){G('本站',72,0,PK,'m');b(107,4,2,2,PK);b(107,11,2,2,PK);G('This Stop:',32,16,PK);if((m.z||'').length>7)p(m.z,112,8.5,16,YE,500,112,'left');else Z(m.z,112,YE,1);E(m.e,112,YE,112,'left');TM()}
    else if(m.k=='t'){G('本列車終點站',32,0,PK,'m');cn(134);Z(m.z,144,YE,1);G('To',32,16,PK);G(m.e||'',56,16,YE)}
    else if(m.k=='o'){for(const x of[32,208]){b(x,0,80,32,YE);b(x+2,2,76,28,'#08090a',6);G('本側開門',x+8,2,PK,'m');p('Exit this side',x+40,23.5,12.5,PK,400,72)}/* 中間的鐵魯動畫另外貼，看 bear9 */}
    else{// 路線：照前進方向排。停站、進站＝下一站 ←← 這一站（黃，會閃）← 上一站；行駛中＝上一站和這一站中間換成小火車
-    const x=lf?[64,160,256]:[256,160,64];m.L.forEach((s,i)=>{if(!s||i==1&&m.h)return;const c=i==1?YE:PK;Z(s[0],x[i],c);E(s[1],x[i],c,64)});
+    const x=lf?[64,160,256]:[256,160,64];m.L.forEach((s,i)=>{if(!s||i==1&&m.h)return;const c=i==1?YE:PK;Z(s[0],x[i],c);E(s[1],x[i],c,64)});if(m.d){G('(',x[0]-32,0,PK);G('終點站',x[0]-24,0,PK,'m');G(')',x[0]+24,0,PK);G('(Dest.)',x[0]-28,16,PK)}
     if(m.L[0]){const o=lf?96:192;ar(o+(lf?0:14),16,6,PK);ar(o+(lf?19:1),12,5,PK)}
     if(m.L[2]){const o=lf?192:96;if(m.mv){bm(TRN9,o,10,PK);bm(SMK9[m.sm],o,1,PK)}else ar(o+8,16,6,YE)}}}),WCB=()=>'#dfe6ff',
+ // 跑馬燈（每秒 55 點）：行駛中轉乘是上中下英一起跑、右邊留時間；到終點是下面一行，先中文、空三格再英文。都照影片
+ mq9=(k,L)=>{const M=mq9.c||(mq9.c={});if(M.k===k)return M;M.k=k;M.w=0;M.s=L.map(([t,f,x,y])=>{const w=f=='m'?16:8,W=t.length*w;M.w=Math.max(M.w,x+W);return[X9.dots(W,16,(p,b)=>{[...t].forEach((ch,n)=>{const g=gl8(f,ch,w,16)||f=='m'&&gl8('q',ch,w,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<w;i++)if(g[j*w+i])b(n*w+i,j,1,1,'#ff6430')})}),W,x,y]});return M},
+ xm9=(z,e)=>{const X=xf8(z,e);return X&&mq9('x'+X.n+e,[[xfTx(X)[0],'m',0,0],[xfTx(X)[1],'v',0,16]])},
+ em9=(z,e)=>{const n=z.replace('臺','台'),t='各位旅客，本列車的終點'+n+'站到了，請您收拾好隨身攜帶的行李，準備下車，謝謝您的惠顧，敬祝您健康愉快，萬事如意，再見。';return mq9('e'+n+e,[[t,'m',0,16],['We are arriving at the terminal '+e+' station. Please make sure you have all your personal belongings with you. Thank you for travelling with TRA train and wish you have a nice day.','v',t.length*16+24,16]])},
  mkIn9=(n,set)=>{const cab=ED9(n),D9=D9S(n),Lb=cab?LE9-LN9:L9,zo=(cab?-LN9/2:0)+Lb/2-C9(n),D=[zo+D9,zo,zo-D9],zf=cab?zo+7.38:zo+EW,zb=zo-EW,G=new THREE.Group,P=[],N=[],C=[],I=[],SS={p:[],u:[],i:[]},S2={p:[],u:[],i:[]},ST=[0,1].map(()=>[[],[],[],[],[]]),SGN=mkSig(),
   K=Object.fromEntries(Object.entries({w:0xd9d5cd,w2:0xc0bbb2,w3:0xa9a59d,ce:0xb0a9a0,sv:0xaaa8a2,sv2:0x7a7976,k:0x1a1b1d,sh:0x9298a4,s2:0x6c727e,hb:0x93bcc6,hp:0xb27883,gy:0x8a929a,rk:0x8f8c86,cn:0x5c5955,dk:0x33352f,br:0x74675b,ye:0xd9a020,re:0xb52a28,bw:0x7a7873,br2:0x857d74,wh:0xeceae6,al:0xb4b6b7,gl:0xa9b8b6,bz:0x3c3f42,bz2:0x24272a,mg:0x8d1257,tr:0xd6d9dc}).map(([k,v])=>[k,li8(v)])),
   B=(a,b,c,d,e,f,g)=>vbox(P,N,C,I,Math.min(a,b),Math.max(a,b),c,d,Math.min(e,f),Math.max(e,f),g),
@@ -328,10 +334,12 @@ WD=288,HD=32,PK='#ffd9ee',YE='#ffc62a',
   for(const e of[-1,1]){const lf=(e*fl)<0;let m;
    // 每頁 5 秒（影片量的，±0.5 秒）。停站：本站→路線→本站→本側開門（只在開門那側）；關門後和進站前：路線、本站輪流；行駛中：小火車路線、終點站輪流。影片裡沒有「下一站」頁，不放
    const L=q.led||{},ph=L.ph||(q.at?1:2),st=ph==1||ph==4||!!q.at,A=st?(L.c?[L.c,E(L.c,L.cE)]:[q.cur,E(q.cur,q.curE)]):L.n1?[L.n1,E(L.n1,L.n1E)]:[q.nx,E(q.nx,q.nxE)],N=st?(L.n1?[L.n1,E(L.n1,L.n1E)]:q.nx&&!L.c&&[q.nx,E(q.nx,q.nxE)]):L.n2?[L.n2,E(L.n2,L.n2E)]:!L.n1&&q.nx2&&[q.nx2,E(q.nx2,q.nx2E)],V=st&&q.at?q.pv&&[q.pv,E(q.pv,q.pvE)]:q.cur&&q.cur!=A[0]&&[q.cur,E(q.cur,q.curE)];
-   const P=st?(e==sd&&op>0?'crco':'cr'):ph==3?'rc':'rt',k0=P[Math.floor(Math.max(0,now-DS8.p0)/5)%P.length];
-   if(k0=='o')m={k:'o'};else if(k0=='t'&&q.dst)m={k:'t',z:q.dst,e:E(q.dst,q.dstE)};else if(k0=='r')m=P=='rt'?{k:'r',mv:1,sm:Math.floor(now*2)%3,L:[N,A,V]}:{k:'r',h:now%1>=.6?1:0,L:[N,A,V]};else m={k:'c',z:A[0],e:A[1],t:mm};
-   const k=JSON.stringify(m)+n+lf,h=u.HD[e];if(h.k!==k){h.k=k;if(HK.size>10){for(const x of HK)delete T8M[x];HK.clear()}const s=m.k+[m.z,m.t,m.mv,m.sm,m.h,(m.L||[]).map(x=>x&&x[0])].join();HK.add('i9d'+[s,n,lf].join());h.c.getContext('2d').drawImage(hd9(s,n,m,lf),0,0);h.t.needsUpdate=true;h.f=-1}
-   if(m.k=='o'){const f=Math.floor(Math.max(0,now-DS8.p0)%5/.1838)%16;if(h.f!==f){h.f=f;h.c.getContext('2d').drawImage(bear9(f),134*4,0);h.t.needsUpdate=true}}}
+   // 到終點：路線頁（右邊寫「終點站」）和「終點站到了」輪流；轉乘站：廣播一開始念就跑跑馬燈，念完而且跑完一遍就換小火車路線、終點站輪流
+   const dn=st&&!N&&q.dst&&A[0]==q.dst&&A[1],xq=!st&&ph!=3&&L.xs?xm9(A[0],A[1]):null,xt=now-DS8.x0,xo=xq&&(DS8.x1==null||xt<(194+xq.w)/55),MQ=dn?em9(A[0],A[1]):xo?xq:null,P=dn?(e==sd&&op>0?'reo':'re'):st?(e==sd&&op>0?'crco':'cr'):ph==3?'rc':MQ?'x':'rt',du=c=>c=='x'?(194+MQ.w)/55:c=='e'?(256+MQ.w)/55:5;let pt=Math.max(0,now-(xo?DS8.x0:xq?DS8.x0+Math.max(DS8.x1-DS8.x0,(194+xq.w)/55):DS8.p0))%[...P].reduce((a,c)=>a+du(c),0),pi=0;while(pi<P.length-1&&pt>=du(P[pi]))pt-=du(P[pi++]);const k0=P[pi];
+   if(k0=='o')m={k:'o'};else if(k0=='x')m={k:'x',t:mm};else if(k0=='e')m={k:'e',i:Math.floor(pt/5)%2,z:A[0],e:A[1]};else if(k0=='t'&&q.dst)m={k:'t',z:q.dst,e:E(q.dst,q.dstE)};else if(k0=='r')m=!st&&ph!=3?{k:'r',mv:1,d:!N&&q.dst&&A[0]==q.dst?1:0,sm:Math.floor(now*2)%3,L:[N,A,V]}:{k:'r',h:now%1>=.6?1:0,d:dn?1:0,L:[N,A,V]};else m={k:'c',z:A[0],e:A[1],t:mm};
+   const k=JSON.stringify(m)+n+lf,h=u.HD[e];if(h.k!==k){h.k=k;if(HK.size>10){for(const x of HK)delete T8M[x];HK.clear()}const s=m.k+[m.z,m.t,m.mv,m.sm,m.h,m.d,m.i,(m.L||[]).map(x=>x&&x[0])].join();HK.add('i9d'+[s,n,lf].join());h.c.getContext('2d').drawImage(hd9(s,n,m,lf),0,0);h.t.needsUpdate=true;h.f=-1}
+   if(k0=='x'||k0=='e'){const f=Math.floor(pt*27.5)*2;if(h.f!==f){h.f=f;const c=h.c.getContext('2d'),R=k0=='x'?226:288;c.drawImage(hd9(m.k+[m.z,m.t,m.mv,m.sm,m.h,m.d,m.i,''].join(),n,m,lf),0,0);c.save();c.beginPath();c.rect(32*X9.PX,0,(R-32)*X9.PX,HD*X9.PX);c.clip();for(const[v,w,x,y]of MQ.s){const X=R-f+x;if(X<R&&X+w>32)c.drawImage(v,X*X9.PX,y*X9.PX)}c.restore();h.t.needsUpdate=true}}
+   if(m.k=='o'){const f=Math.floor(pt/.1838)%16;if(h.f!==f){h.f=f;h.c.getContext('2d').drawImage(bear9(f),134*4,0);h.t.needsUpdate=true}}}
   if(u.t0<0||now-u.t0>.08||now<u.t0){u.t0=now;if(see())lc9(u,q);else lcStop8()}};
  Object.assign(X9,{mkIn9,tick9});
  const HK=new Set,lcSee9=(u,c)=>lcSee8({lk:1,lcP:u.lcP},c);
