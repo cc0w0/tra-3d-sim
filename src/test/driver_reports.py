@@ -29,6 +29,7 @@ STOPS="""berths=>{
      if(!list)throw Error(q[0]+' 無停站資料 '+id);
      trains.add(q[0]);legs++;
      for(const e of list){
+       if(e.boundary)continue;
        const n=e.st.n;
        if(!jobs.has(n))jobs.set(n,[]);
        jobs.get(n).push(q[0]);stops++;
@@ -48,13 +49,15 @@ STOPS="""berths=>{
      }).length;
      if(!Number.isFinite(margin)||margin<-.01||outside||Math.abs(front-target)>.01||
         (marker&&Math.abs(offset)>.25))throw Error(JSON.stringify({id,n,front,margin,outside,offset}));
-     // 依 e900.js 的車側窗門座標，每節三扇客門。尾端駕駛車方向相反。
+     // 讀取 e900n.js 每側兩片門板相接的實際座標，尾端駕駛車的模型方向相反。
      const route=F.sideK(n),side=berths.includes(route)?__yard.sdOff(route):null;
      const samples=[];
-     for(const [i,car] of body.cars.entries()){
-       const {d,L}=car.userData;
-       for(const x of i===0||i===9?[4.65,10.15,15.68]:[4.48,9.86,15.27]){
-         const t=front-d+(i===9?x-L/2:L/2-x);
+     for(const car of body.cars){
+       const {d,flip}=car.userData,leaf=car.children.find(m=>m.name==='dr');
+       const verts=leaf?.geometry.attributes.position;
+       if(!verts||verts.count!==24)throw Error('車門模型變更，請重新核對門緣 '+verts?.count);
+       for(const i of [0,8,16]){
+         const t=front-d+(flip?-1:1)*verts.getZ(i);
          const p=D.gat(M.k,t),o=side?side(t):0;
          samples.push([p.gx+p.nx*o,p.gz+p.nz*o,p.nx,p.nz]);
        }
@@ -120,7 +123,7 @@ ATP="""()=>{
 }"""
 
 
-def check_edges(rows):
+def check_edges(rows, sample_count=30):
     surfaces={}
     widths=[]
     for row in rows:
@@ -131,14 +134,14 @@ def check_edges(rows):
             surfaces[tile]=unary_union([Polygon([(x+ox,z+oz) for x,z in p['p']]).buffer(0)
                                         for p in data['plat']])
         samples=row.pop('samples')
-        assert len(samples)==30,row
+        assert len(samples)==sample_count,row
         for x,z,nx,nz in samples:
             line=LineString([(x-5*nx,z-5*nz),(x+5*nx,z+5*nz)])
             at=surfaces[tile].intersection(line)
             gap=at.distance(Point(x,z))
             assert not at.is_empty and 1.45<=gap<=2.6,(row['id'],row['n'],gap,x,z)
             widths.append(gap)
-    print('客門中心斷面',len(widths),'股道中心至月台緣',round(min(widths),2),round(max(widths),2))
+    print('客門斷面',len(widths),'股道中心至月台緣',round(min(widths),2),round(max(widths),2))
 
 
 def main():

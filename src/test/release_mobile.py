@@ -38,7 +38,7 @@ def drive(browser, url, no, station):
         page.tap('#svcGo')
         page.wait_for_selector('#btnStart:visible')
         value = page.eval_on_selector(
-            '#selFrom', '(s,n)=>[...s.options].find(o=>o.textContent.startsWith(n))?.value', station)
+            '#selFrom', '(s,n)=>[...s.options].find(o=>o.textContent.split("　",1)[0]===n)?.value', station)
         assert value is not None, (no, station)
         page.select_option('#selFrom', value)
         # 不依賴 DBG。直接記錄遊戲進入駕駛室後交給串流器的第一個位置。

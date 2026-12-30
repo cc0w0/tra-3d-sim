@@ -53,7 +53,7 @@ def startup(page):
             route.continue_()
 
     page.route('**/t/far2.js*', far)
-    page.add_init_script("delete CanvasRenderingContext2D.prototype.roundRect;delete Array.prototype.at")
+    page.add_init_script("delete CanvasRenderingContext2D.prototype.roundRect;delete Array.prototype.at;delete Array.prototype.findLast")
     page.reload()
     ready(page)
     page.unroute('**/t/far2.js*')
@@ -68,6 +68,7 @@ def startup(page):
 def interruptions(page):
     assert page.evaluate(START, ['taitung','f','lanpi','花蓮','蘇澳新','day','clear']) == 'none'
     page.wait_for_function("__AU().ctx?.state==='running'", polling=50)
+    assert page.evaluate("__g()?.T.comp==='lanpi'&&document.getElementById('ctrl').offsetHeight>0")
     # 工具列佔據下方、上方也有偏移時，藍皮車 18 格都能放下文字。觸控最上兩格。
     hits = page.evaluate("""()=>{
       Object.defineProperties(visualViewport,{height:{configurable:true,value:220},offsetTop:{configurable:true,value:11}});

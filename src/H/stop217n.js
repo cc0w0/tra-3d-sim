@@ -12,7 +12,7 @@ const ST217={
     客燈:[.42,.42,(c,w,h)=>{c.fillStyle='#ffd58a';c.fillRect(0,0,w,h);txt(c,'客',w/2,h*.5,w*.74,'#5a4310','"Noto Sans TC","Microsoft JhengHei",sans-serif',800)}],
     DRC客:[.36,.52,(c,w,h)=>{c.fillStyle='#efefe9';c.fillRect(0,0,w,h);c.fillStyle='#17181a';c.fillRect(0,h*.32,w,h*.018);txt(c,'DRC',w/2,h*.17,h*.2,'#17181a','Arial',800,w*.84);txt(c,'客',w/2,h*.66,w*.66,'#17181a','"Noto Sans TC","Microsoft JhengHei",sans-serif',800)}],
     PP:[.62,.62,(c,w,h)=>{c.clearRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.rotate(Math.PI/4);c.fillStyle='#f0c766';c.fillRect(-w*.35,-h*.35,w*.7,h*.7);c.restore();txt(c,'PP',w/2,h*.5,w*.3,'#4a4233','Arial',800)}],
-    EMU15:[.4,.66,(c,w,h)=>{c.fillStyle='#f0ede4';c.fillRect(0,0,w,h);c.fillStyle='#8c9aa6';c.fillRect(0,0,w,h*.27);txt(c,'羅東',w/2,h*.14,h*.17,'#25303c','"Noto Sans TC","Microsoft JhengHei",sans-serif',700);['EMU','15車'].forEach((v,i)=>txt(c,v,w/2,h*(.4+i*.22),h*.17,'#d8573c','"Noto Sans TC","Microsoft JhengHei",sans-serif',700,w*.88))}],
+    DMU15:[.4,.72,(c,w,h)=>{c.fillStyle='#f0ede4';c.fillRect(0,0,w,h);c.fillStyle='#8c9aa6';c.fillRect(0,0,w,h*.27);txt(c,'羅東',w/2,h*.14,h*.17,'#25303c','"Noto Sans TC","Microsoft JhengHei",sans-serif',700);['Luodong','DMU','15車','停車處'].forEach((v,i)=>txt(c,v,w/2,h*(.304+i*.172),i?h*.15:h*.095,'#d8573c','"Noto Sans TC","Microsoft JhengHei",sans-serif',700,w*.88))}],
     DMU9:[.36,.98,(c,w,h)=>{c.fillStyle='#262338';c.fillRect(0,0,w,h);['9輛','DMU','停車','4輛','電車','停車'].forEach((v,i)=>txt(c,v,w/2,h*(.085+i*.166),w*.36,'#eceef2','"Noto Sans TC","Microsoft JhengHei",sans-serif',700,w*.86))}]}};
 // 月台上往內縮到兩側都離邊緣 0.42 公尺以上；不在月台上的就立在地上，離每一股都要 1.95 公尺以上
 function on217(t,s,q){const p=LF(t,s,q);for(const r of t.plat)if(inside(r.p,p[0],p[2]))return r.h+PY;return null}

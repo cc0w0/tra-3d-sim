@@ -26,7 +26,7 @@ function rlSnap(){
     yard,end:!yard&&i>=e.length-1};
 }
 function rlGrade(){
-  const stops=G.sched.length-1,max=(stops+(G.carryStops||0))*150,r=G.score/max;
+  const stops=G.sched.length-1,max=(scoredStops(G.sched)+(G.carryStops||0))*150,r=max?G.score/max:0;
   const rank=r>=.9?'S':r>=.75?'A':r>=.55?'B':r>=.35?'C':'D';
   return {stops,max,r,rank};
 }
@@ -59,7 +59,7 @@ function rlTick(){if(!G||!RLG.id)return;const p=G.pos,g=RLG;if(G.paused){g.ds=p;
   // 不必越過站牌才算到站。同一班、同一站倒車重越不再加一次。
   if(!g.si||g.sL!==STOPS){
     g.sL=STOPS;
-    const stops=new Set(G.sched.filter(e=>!e.st.dep).map(e=>e.st.i));
+    const stops=new Set(G.sched.filter(e=>!e.st.dep&&!e.boundary).map(e=>e.st.i));
     g.si=STOPS.map(s=>[stops.has(s.i)?s.pos-soAt(s):s.pos-20,s]);
   }
   const visit=s=>{
@@ -152,7 +152,7 @@ function rlResume(id){const L=rlLoad(),r=L.runs.find(x=>x.id===id),s=r&&r.sv;if(
     for(const e of G.xev)if(e.z<G.pos+1500)e.st='gone';
     G.msgs=[];
     rlCoast(s.v,STOPS[i].pos);
-    if(!G.msgs.length)msg('接著上次開','停在 '+s.a+' 站之後 '+(s.dp/1000).toFixed(1)+' km，下一站 '+nx.st.n,'#9be7a1',7);
+    if(!G.msgs.length)msg('接著上次開','停在 '+s.a+' 站之後 '+(s.dp/1000).toFixed(1)+' km，'+(nx.boundary?'通過 ':'下一站 ')+nx.st.n,'#9be7a1',7);
   }
   // 起點與讀檔位置不同，必須依實際車尾和讀檔時刻重新取得單線進路。
   sgInit();

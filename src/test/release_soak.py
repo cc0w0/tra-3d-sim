@@ -41,7 +41,7 @@ START = """async east=>{
    e.dispatchEvent(new Event('change'));
  };
  const station=(key,name)=>{
-   const o=[...$(key).options].find(x=>x.textContent.startsWith(name));
+   const o=[...$(key).options].find(x=>x.textContent.split("　",1)[0]===name);
    if(!o)throw Error('無站 '+name);
    change(key,o.value);
  };

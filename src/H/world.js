@@ -6,12 +6,37 @@ let tf=0,okp=false,look=[0,0];
 const XC={f:0,r:0,t:0};
 function extMove(k,T,ext,L){const n=performance.now(),dt=Math.min(.1,(n-XC.t)/1000);XC.t=n;if(WK.sx||WK.sy){const v=11*dt,m=Math.hypot(WK.sx,WK.sy);XC.f=Math.max(-70,Math.min(60,XC.f+WK.sy*m*v));XC.r=Math.max(-90,Math.min(90,XC.r+WK.sx*m*v))}if(!XC.f&&!XC.r)return;
  const p=cam.position,y=cam.rotation.y,q=cam.rotation.x,c=Math.cos(q);p.x+=-Math.sin(y)*c*XC.f+Math.cos(y)*XC.r;p.y+=Math.sin(q)*XC.f;p.z+=-Math.cos(y)*c*XC.f-Math.sin(y)*XC.r;
- let t=T,g=null;for(let i=0;i<4;i++){g=at(k,Math.max(5,Math.min(PA[k].L-5,t)));const e=at(k,Math.max(5,Math.min(PA[k].L-5,t))+1),dx=e.x-g.x,dz=e.z-g.z,l=Math.hypot(dx,dz)||1;t+=((p.x-g.x)*dx+(p.z-g.z)*dz)/l}
- p.y=Math.max(g.h+.9,Math.min(g.h+45,p.y));const o=(p.x-g.x)*g.nx+(p.z-g.z)*g.nz;if(t<T+3.5&&t>T-L-3.5&&Math.abs(o)<2.35&&p.y<g.h+5.6){const s=(o<0?-2.35:2.35)-o;p.x+=g.nx*s;p.z+=g.nz*s}}
+ const t=cameraTrack(k,T),g=at(k,t);
+ const portal=Math.max(portalClearance(t),S_of(k,t)<251000&&g.h<-5?1:0);
+ p.y=Math.max(g.h+.9,Math.min(g.h+45-40.1*portal,p.y));
+ const v=(p.x-g.x)*g.nx+(p.z-g.z)*g.nz,limit=95-92.5*portal;
+ const o=Math.max(-limit,Math.min(limit,v));p.x+=g.nx*(o-v);p.z+=g.nz*(o-v);
+ if(t<T+3.5&&t>T-L-3.5&&Math.abs(o)<2.35&&p.y<g.h+5.6){const s=(o<0?-2.35:2.35)-o;p.x+=g.nx*s;p.z+=g.nz*s}
+ return t;
+}
+function cameraTrack(k,t){
+  const p=cam.position,clampT=u=>Math.max(5,Math.min(PA[k].L-5,u));
+  for(let i=0;i<4;i++){
+    t=clampT(t);
+    const g=at(k,t),e=at(k,t+1),dx=e.x-g.x,dz=e.z-g.z;
+    t+=((p.x-g.x)*dx+(p.z-g.z)*dz)/(Math.hypot(dx,dz)||1);
+  }
+  return clampT(t);
+}
 const W3=window.W3={ok:false,fail:null,view:0,
  kOf:s=>H.kOf(s),sOfK:k=>H.sOfK(k),p2t:p=>H.p2t(p),items:()=>H.items,curves:()=>H.curves,
  resetTrip(){tileFailures.clear();clearTrains();this.cab?.reset?.();SIDX.clear();altA=[];altO=[];altM=0;slow=0;fps=40;st.ox=-1e6;st.ov=0;},
  tileMessage,
+ roadContact,
+ sameRoad(T,path,other){
+   const k=st.k,q=other?(k==='S'?'N':'S'):k,t=other?T_of(q,S_of(k,T)):T;
+   const me=at(k,T),x=SIDX.size?sideAt(T):0,y=path?sdOff(path)?.(t)??0:0;
+   const save=altM;altM=1;
+   try{
+     const p=at(q,t);
+     return Math.hypot(me.gx+me.nx*x-p.gx-p.nx*y,me.gz+me.nz*x-p.gz-p.nz*y)<3;
+   }finally{altM=save}
+ },
  crosses(k,a,b){return Math.abs(SW(a,k)-SW(b,k))>1},
  line(h){this.resetTrip();H=h;okp=false;st.k=trip.k=h.k;for(const[k,t]of[...TILES])drop(k,t);job=null;if(LI)own()},
  tick(T,ms,ext,dt){st.s=Math.max(20,Math.min(PA[st.k].L-20,T));st.view=ext?2:0;recenter(S_of(st.k,st.s));if((wT+=Math.max(dt,.008))>.35||!TILES.size){wT=0;want()}pump(ms)},
@@ -61,7 +86,11 @@ const hideTrain=s=>{const r=TR_.get(s);if(r)r.cars.forEach(c=>c.visible=false)};
 // 光線與天色
 const DARK=new THREE.Color(0x14171a),hc=new THREE.Color,HAZE0=HAZE.clone(),TOPC=new THREE.Color(0x3f7fcf),spot=new THREE.SpotLight(0xfff0d2,0,260,.42,.75,1.15);scene.add(spot,spot.target);
 const uN={value:0},BLZ=new THREE.Color(0x86c0ee);let eCl=0;
-function env(o,S){const h=HhS(S),t=Math.max(h<-6.7?1:h<-5?(-5-h)/1.7:0,mtF(S));tf+=(t-tf)*.08;const L_=o.light,cl=o.cloud,n=o.night?1:0,day=Math.max(0,Math.min(1,(L_-.9)/.09)),w=day*(1-cl*.85),dk=Math.pow(Math.max(.02,L_),1.6);
+function env(o,S,viewT){
+ // 高程低於海面不等於在洞內。臺南與高雄地下化沿用地下結構的高程。
+ const h=HhS(S_of(st.k,viewT));
+ tf=Math.max(S<251000&&h<-5?Math.min(1,(-5-h)/1.7):0,portalLight(viewT));
+ const L_=o.light,cl=o.cloud,n=o.night?1:0,day=Math.max(0,Math.min(1,(L_-.9)/.09)),w=day*(1-cl*.85),dk=Math.pow(Math.max(.02,L_),1.6);
  hc.set(o.bot);HAZE.copy(HAZE0).lerp(hc,1-w);if(n)HAZE.multiplyScalar(.5);SKYU.w.value=w;{const u=Math.max(0,Math.min(1,(S-196000)/7000));SKYU.bl.value=u;if(u>0)HAZE.lerp(BLZ,.68*u*w)}SKYU.top.value.set(o.top);SKYU.dim.value=1;
  hemi.intensity=(1.62*(.12+.88*dk)+cl*.35*L_)*(1-tf)+.66*tf;M.track.color.setRGB(1.6-.75*tf,1.5-.64*tf,1.42-.54*tf);if(S>283000){M.track.color.r*=1.3;M.track.color.g*=1.24;M.track.color.b*=1.17}else M.track.color.multiplyScalar(1.13);hemi.color.setHex(0xdde4ec);if(!day)hemi.color.lerp(hc,.45);sun.intensity=3.3*(n?.07:dk)*(1-.8*cl)*(1-tf);sun.color.setHex(n?0x9fb4ff:0xfff3e2);if(!n&&w<1)sun.color.lerp(hc,.5*(1-w)*(1-cl));
  const vis=o.fogD/2300,far=(Q>0?2700:2000)*Math.min(1,.25+.75*vis);scene.fog.color.copy(HAZE).lerp(DARK,tf);scene.fog.far=far*(1-tf)+520*tf;scene.fog.near=(60*vis)*(1-tf)+20*tf;{const u=Math.max(0,Math.min(1,(S-252500)/5000))*(1-tf);scene.fog.far+=(9500*vis-scene.fog.far)*u;scene.fog.near+=(260*vis-scene.fog.near)*u}if(FAR){
@@ -72,21 +101,55 @@ function env(o,S){const h=HhS(S),t=Math.max(h<-6.7?1:h<-5?(-5-h)/1.7:0,mtF(S));t
  lights(o,null,st.s,st.k,n);ren.toneMappingExposure=1}
 function shadow(cx,cz,force){if(Q>0&&(!shT||Math.hypot(shT[0]-cx,shT[1]-cz)>5||force)){shT=[cx,cz];sun.target.position.set(cx,0,cz);sun.position.set(cx+SD.x*200,SD.y*200,cz+SD.z*200);sun.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true}}
 let vs='',fc=0;const obs=[];
+// 3D 的平交道有斜交，也有公路中心與事件參考點不重合的情形。
+// 顯示、碰撞共用同一中心和方向，判斷不依賴這一幀是否有繪圖。
+function roadPose(T){
+  const k=st.k;
+  let tt=T,bd=240,g=null;
+  for(const X of XS){
+    const c=k==='S'?X.g.s:X.g.sn;
+    if(Math.abs(c-T)<bd){bd=Math.abs(c-T);tt=c;g=X.g}
+  }
+  const p=at(k,tt),a=g?Math.atan2(g.dx,g.dz):Math.atan2(p.nx,p.nz);
+  const s=Math.sign(Math.sin(a)*p.nx+Math.cos(a)*p.nz)||1;
+  return {p,a,s,tt};
+}
+function roadContact(T,x,tail,head){
+  // 車體外框取自 carGeo。列車側向淨空為既有 3 m 中心距檢查的一半。
+  const {p,a,s,tt}=roadPose(T),vx=Math.sin(a)*s,vz=Math.cos(a)*s;
+  const u=vx*p.dx+vz*p.dz,w=vx*p.nx+vz*p.nz;
+  const y=x-.6,h=(head-tail)*.5,dx=(head+tail)*.5-tt-y*u,dz=(SIDX.size?sideAt(tt):0)-y*w;
+  const U=Math.abs(u),W=Math.abs(w);
+  return Math.abs(dx)<=h+2.2*U+.88*W && Math.abs(dz)<=1.5+2.2*W+.88*U &&
+    Math.abs(dx*u+dz*w)<=2.2+h*U+1.5*W && Math.abs(dx*w-dz*u)<=.88+h*W+1.5*U;
+}
 function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  const key=[o.vw,o.vh,o.foc|0,o.hz|0,Q,qi,o.ext].join();if(key!=vs){vs=key;ren.setPixelRatio(Math.min(devicePixelRatio||1,QLD[qi][1]));ren.setSize(o.vw,o.vh,true);cam.aspect=o.vw/o.vh;cam.near=o.ext>=5?.12:.4;if(o.ext){cam.fov=(o.vw<o.vh?66:50)+(o.ext>=5?8:0);cam.clearViewOffset()}else{cam.fov=2*Math.atan(o.vh/2/o.foc)*180/Math.PI;cam.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh)}cam.updateProjectionMatrix();shT=null}
  for(const g of o.sidings||[])if(Math.abs(g.T-T)<1500)sideOf(g.key,g.T,g.a,g.n);
  const off=SIDX.size?sideAt:null,oq=off?off(T):0,f=at(k,Math.min(PA[k].L-1,T+40)),of=off?off(T+40):0;const bx=q.x+q.nx*oq,bz=q.z+q.nz*oq;let yaw=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz))*.5+0,ya=Math.atan2(-q.dx,-q.dz),yb=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz));let d=yb-ya;d=Math.atan2(Math.sin(d),Math.cos(d));yaw=ya+d*.5;const pit=(f.h-q.h)/42;
+ let viewT=T;
  if(!o.ext){{const h=o.sh||{x:0,y:0,r:0,p:0,w:0,b:0},X=o.camX+h.x;cam.position.set(bx+q.nx*X,q.h+o.camY+h.y,bz+q.nz*X);cam.rotation.set(pit+h.p+h.b*.7,yaw+h.w,o.roll+h.r,'YXZ')}}
- else{const L=o.len,V=[null,[8.5,4.2,-10,-.5],[0,9.5,24,0],[5.2,2.2,-38,0],[2.2,4.6,L+22,0]][o.ext]||[0,9.5,24,0];const u=at(k,o.ext==3||o.ext==1?Math.min(PA[k].L-5,T-V[2]):Math.max(5,T-V[2])),uo=off?off(T):0;let h=V[1],x=V[0];if(u.h<-5&&h>5){h=4.5;x=2.1}if(u.h<-5)x=Math.max(-2.2,Math.min(6,x));cam.position.set(u.x+u.nx*(x+uo),u.h+h,u.z+u.nz*(x+uo));const tg=at(k,o.ext==2?Math.min(PA[k].L-5,T+45):o.ext==4?Math.max(5,T-L*.5):Math.max(5,T-14)),to=off?off(T):0;const ax=tg.x+tg.nx*to-cam.position.x,az=tg.z+tg.nz*to-cam.position.z;cam.rotation.set(Math.atan2(tg.h+1.9-cam.position.y,Math.hypot(ax,az))+look[1],Math.atan2(-ax,-az)+look[0],0,'YXZ');extMove(k,T,o.ext,L)}
- env(o,S);spot.position.set(bx+q.dx*.5,q.h+2.4,bz+q.dz*.5);spot.target.position.set(bx+q.dx*60,q.h-1.2,bz+q.dz*60);spot.target.updateMatrixWorld();
+ else{const L=o.len,V=[null,[8.5,4.2,-10,-.5],[0,9.5,24,0],[5.2,2.2,-38,0],[2.2,4.6,L+22,0]][o.ext]||[0,9.5,24,0];viewT=Math.min(PA[k].L-5,Math.max(5,T-V[2]));
+ const u=at(k,viewT),uo=off?off(viewT):0;
+ const w=Math.max(portalClearance(viewT),S<251000&&u.h<-5?1:0);
+ let h=V[1]+(Math.min(V[1],4.9)-V[1])*w,x=V[0]+(Math.min(V[0],1.95)-V[0])*w;
+ cam.position.set(u.x+u.nx*(x+uo),u.h+h,u.z+u.nz*(x+uo));const tg=at(k,o.ext==2?Math.min(PA[k].L-5,T+45):o.ext==4?Math.max(5,T-L*.5):Math.max(5,T-14)),to=off?off(o.ext==2?T+45:o.ext==4?T-L*.5:T-14):0;const ax=tg.x+tg.nx*to-cam.position.x,az=tg.z+tg.nz*to-cam.position.z;cam.rotation.set(Math.atan2(tg.h+1.9-cam.position.y,Math.hypot(ax,az))+look[1],Math.atan2(-ax,-az)+look[0],0,'YXZ');
+ if(o.ext<=4)viewT=extMove(k,T,o.ext,L)??viewT;
+ }
+ if(o.ext>=5&&o.self){
+   const c=train('me',o.self.key,o.self).cars[o.ext-5];
+   if(c)viewT=T-c.userData.d;
+ }
+ spot.position.set(bx+q.dx*.5,q.h+2.4,bz+q.dz*.5);spot.target.position.set(bx+q.dx*60,q.h-1.2,bz+q.dz*60);spot.target.updateMatrixWorld();
  let dyn=false;altM=1;
  if(o.onc){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc.T));st.ox=HT;const r=train('on',o.onc.ty+'|'+o.onc.n,o.onc.ty=='freight'?{loco:'r200',kind:'cont',n:o.onc.n}:{n:o.onc.n});placeTrain(r,ot,HT,o.onc.k?sdOff(o.onc.k):null,2600);dyn=Math.abs(o.onc.T-T)<170||(o.onc.T<T&&o.onc.T+r.len>T-60)}else{hideTrain('on');st.ox=-1e6}
  if(o.onc2){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc2.T)),r=train('on2',o.onc2.ty+'|'+o.onc2.n,{n:o.onc2.n});placeTrain(r,ot,HT,o.onc2.k?sdOff(o.onc2.k):null,2600);dyn=dyn||Math.abs(o.onc2.T-T)<170}else hideTrain('on2');
  if(o.ovt&&(oq||o.khs||o.ovt.k)){const r=train('ov',o.ovt.ty,o.ovt.ty=='freight'?{loco:'r200',kind:'cont',n:16}:{n:o.ovt.n});placeTrain(r,k,o.ovt.T,o.ovt.k?sdOff(o.ovt.k):null,2600);dyn=true}else hideTrain('ov');
  if(o.wt){const r=train('wt',o.wt.ty,{n:o.wt.n});placeTrain(r,k,o.wt.T,sdOff(o.wt.k));dyn=dyn||Math.abs(o.wt.T-T)<260}else hideTrain('wt');
  altM=0;if(o.ext&&o.self){const r=train('me',o.self.key,o.self);placeTrain(r,k,T,off);r.hl.forEach(m=>m.visible=!!o.hl);in8(r,o);dyn=true}else hideTrain('me');
+ env(o,S,o.ext>=5?cameraTrack(k,viewT):viewT);
  // 平交道障礙車
- (o.obs||[]).forEach((e,i)=>{let m=obs[i];if(!m){m=obs[i]=new THREE.Mesh(CARG,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;scene.add(m)}let tt=e.T,bd=240,g=null;for(const X of XS){const c=k=='S'?X.g.s:X.g.sn;if(Math.abs(c-e.T)<bd){bd=Math.abs(c-e.T);tt=c;g=X.g}}const p=at(k,tt),a=g?Math.atan2(g.dx,g.dz):Math.atan2(p.nx,p.nz),s=Math.sign(Math.sin(a)*p.nx+Math.cos(a)*p.nz)||1;m.visible=true;m.material.color.set(e.c||'#c3c8cd');m.position.set(p.x+Math.sin(a)*s*(e.x-.6),p.h+.04,p.z+Math.cos(a)*s*(e.x-.6));m.rotation.y=a});for(let i=(o.obs||[]).length;i<obs.length;i++)obs[i].visible=false;
+ (o.obs||[]).forEach((e,i)=>{let m=obs[i];if(!m){m=obs[i]=new THREE.Mesh(CARG,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;scene.add(m)}const {p,a,s}=roadPose(e.T);m.visible=true;m.material.color.set(e.c||'#c3c8cd');m.position.set(p.x+Math.sin(a)*s*(e.x-.6),p.h+.04,p.z+Math.cos(a)*s*(e.x-.6));m.rotation.y=a});for(let i=(o.obs||[]).length;i<obs.length;i++)obs[i].visible=false;
  const bl_=fc%16<8;for(const t of TILES.values())for(const x of t.xsg||[]){const on=x.S!=null?k=='S'&&(o.alarm||[]).length>0&&(o.obs||[]).some(e=>e.T-x.S>-20&&e.T-x.S<1500):(o.alarm||[]).some(z=>Math.abs(z-x.xz)<5);x.sp.forEach((s,i)=>s.visible=on&&(i%2==0)==bl_)}
  const fw=o.ext?(o.ext==2?10:-8):48;shadow(q.x+q.dx*fw,q.z+q.dz*fw,dyn&&fc%3==0);crossings(o.dt,performance.now()/1000);lampSet(o);glowT(o);pidTick(S,o.dt);redTick(k,S,o);rainPre(o,S,k,T);ren.render(scene,cam);rainPost(o);
  tuneQ(o)}

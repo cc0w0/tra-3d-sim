@@ -56,13 +56,15 @@ START = """async ([no,line,dir,a,b,day,skipTiles=false])=>{
   W3.draw=()=>{};choose('selDay',day);$('svcQ').value=no;$('svcGo').click();
   choose('selLine',line);choose('selDir',dir);choose('selSvc',no);
   for(const [id,name] of [['selFrom',a],['selTo',b]]){
-    const opt=[...$(id).options].find(x=>x.textContent.startsWith(name));
+    const opt=[...$(id).options].find(x=>x.textContent.split("　",1)[0]===name);
     if(!opt)throw Error(no+' 找不到 '+name);
     choose(id,opt.value);
   }
   for(const id of ['chkObs','chkDepot','chkThru'])$(id).checked=false;
   $('btnStart').click();
   if(__g()?.cfg.svc!==no)throw Error(no+' 開局失敗');
+  const actual=__g().sched.filter(e=>!e.st.dep);
+  if(actual[0].st.n!==a||actual.at(-1).st.n!==b)throw Error(no+' 首末站不符 '+a+' '+b);
   if(skipTiles)return;
   for(let i=0;i<4000;i++){
     __step(1,16);
@@ -103,12 +105,12 @@ DRIVE = """options=>{
       const d=next.st.pos-F.soAt(next.st)-G.pos;
       let v=G.shunt||next.st.dep?Math.max(3,G.lim-.5)/3.6:
         Math.min((options?.speed||Infinity)/3.6,Math.min(G.T.max,F.limitAt(G.pos,G.T.len,F.la()))/3.6-1);
-      if(d>-3)v=Math.min(v,Math.sqrt(1.24*Math.max(0,d-.2)));
+      if(!next.boundary&&d>-3)v=Math.min(v,Math.sqrt(1.24*Math.max(0,d-.2)));
       if(G.sg?.lim<900)v=Math.min(v,Math.max(0,G.sg.lim/3.6-.5));
       for(const [a,b] of limits)if(G.pos<b+G.T.len&&G.pos>a-600)
         v=Math.min(v,Math.sqrt(144+1.1*Math.max(0,a-G.pos)));
       const delta=v-G.v;
-      if(d<.25&&d>-3){F.setNotch(-7);if(G.v<1.2)G.v=0}
+      if(!next.boundary&&d<.25&&d>-3){F.setNotch(-7);if(G.v<1.2)G.v=0}
       else if(v<.06&&G.v<.4){F.setNotch(-5);G.v=0}
       else if(delta<-.05){F.setNotch(-1);G.v=Math.max(0,v,G.v-.3)}
       else F.setNotch(delta>1?5:delta>.3?2:0);
@@ -156,7 +158,7 @@ DRIVE = """options=>{
   if(!G.done)throw Error(self+' 未到終點 '+G.sched[G.k]?.st.n+' '+G.clock);
   if(maxSpeed>45.05)throw Error(self+' 對向拐股超速 '+maxSpeed);
   seen.delete(self);
-  if(G.results.some(q=>q.est&&q.ts!==50))throw Error(self+' 推算時間被扣分');
+  if(G.results.some(q=>q.est&&(q.boundary?(!q.pass||q.tot!==0):q.ts!==50)))throw Error(self+' 推算時間被扣分');
   if(['273','283','4027','4037'].includes(self)&&G.sched.at(-1).st.n==='南樹林'&&
      !G.results.some(q=>q.n==='南樹林'&&q.est))throw Error(self+' 缺推算終點');
   if(self==='217'&&G.results.some(q=>q.n==='八堵'))throw Error('217 八堵列入停靠');

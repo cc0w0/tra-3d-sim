@@ -8,7 +8,24 @@ const mtTo=(s,o)=>{if(s>523000){const n=nOff(s);if(n>12&&o>n/2)return mtTN(s)}re
 const LFn=(t,n,o,y=0)=>{const q=ptF(PA.N,n),Q={gx:q[0],gz:q[1],dx:q[2],dz:q[3],nx:-q[3],nz:q[2],h:0};return[Q.gx-t.o[0]+Q.nx*o,y,Q.gz-t.o[1]+Q.nz*o,Q]};
 const inN=f=>{const a=LF,b=nOff;LF=LFn;nOff=()=>0;try{return f()}finally{LF=a;nOff=b}},in1=f=>{const b=nOff;nOff=()=>0;try{return f()}finally{nOff=b}},all9=g=>{for(const _ of g);};
 // 進洞變暗、快出洞前先亮起來
-const mtF=s=>{for(const r of(trip.k=='N'&&splS(s)?LI.tn:LI&&LI.mt||[]))if(s>=r[0]-2&&s<r[1]+2){const k=r[4]==21?.8:r[4]==22?.45:r[2]=='gal'?.22:r[2]=='box'?.5:r[4]==17?.4:1,d=trip.k=='N'?s-r[0]:r[1]-s,e=trip.k=='N'?r[1]-s:s-r[0];return k*Math.min(1,.25+Math.max(0,e)/28)*Math.min(1,.42+Math.max(0,d)/170)}return 0};
+// 內外鏡頭各自取所在股的弧長。分洞兩端不能用相鄰股的斷面或兩股間距判定。
+function portalLight(T){
+  let depth=0;
+  for(const [a,b,k] of H?.bores||[]){
+    if(a>T)break;
+    if(T<b)depth=Math.max(depth,k*Math.min(1,.25+(T-a)/28)*Math.min(1,.42+(b-T)/170));
+  }
+  return depth;
+}
+// 高位與側拍相機進入隧道前收回淨空範圍，出洞再逐漸拉遠。
+function portalClearance(T){
+  let w=0;
+  for(const [a,b] of H?.bores||[]){
+    if(a>T+36)break;
+    w=Math.max(w,1-Math.max(0,a-T,T-b)/36);
+  }
+  return w*w*(3-2*w);
+}
 {const cx=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const T=new THREE.CanvasTexture(c);T.wrapS=T.wrapT=THREE.RepeatWrapping;T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;return T};
  M.fen=L({map:cx(128,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#c9ced0';for(let i=0;i<8;i++)c.fillRect(i*16+5,6,5,h-12);c.fillStyle='#dadedf';c.fillRect(0,0,w,11);c.fillRect(0,h-22,w,8);c.fillStyle='#b7bcbe';c.fillRect(0,0,11,h)}),alphaTest:.35,side:THREE.DoubleSide});
  M.fen3=L({map:cx(128,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#d5d8d6';for(let i=0;i<4;i++)c.fillRect(0,4+i*31,w,9);c.fillRect(0,0,9,h)}),alphaTest:.35,side:THREE.DoubleSide});

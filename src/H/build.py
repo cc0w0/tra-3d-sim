@@ -421,7 +421,7 @@ h=r(h,"else aT=(aNet(T,vk)+resist(vk))*G.tr*pf*","else aT=(aNet(T,vk,G.grade*9.8
 h=r(h,"let F=G.tr>0.02?Math.min(","let F=G.tr>0.02?T.acc&&T.id==='local'?(aNet(T,vk)+resist(vk))*M*(G.gear==='conv'?load*clamp((100-vk)/18,.15,1):G.tr*clamp((vk-30)/25,.12,1)):Math.min(")
 h=r(h,"if(T.ge)return 'ge';return {local:","if(T.ge)return 'ge';if(id==='lanpi')return 'r100';return {local:")
 h=r(h,"if(T.ge)return 3.08;return EYE","if(T.ge)return 3.08;if(T.comp==='lanpi')return 3.0;return EYE")
-h=r(h,'  let wasTun=false;','  r3Lim0([LIM,LIMT,LIMO,LIMF]);r3Lim25([LIM,LIMT,LIMO,LIMF]);\n  let wasTun=false;')
+h=r(h,'  let wasTun=false;','  westLimits();\n  let wasTun=false;')
 sys.path.insert(0,(R3D+"/H"))
 NOTCH=r"""// 段位：NP＝力行段數、NB＝常用軔機段數
 // EMD（R20／R100／R150／R180）油門 8 段：維基「台鐵R100型柴電機車」；26L 自閥位置（釋放、最小減壓、常用區、全常用／抑制、緊急）：prosebox.net/entry/716289、716086
@@ -499,9 +499,6 @@ h=r(h,"function aspAt(p){","function aspAt(p){if(G&&G.sg&&G.sg.wait&&Math.abs(p-
 h=r(h,"  if(s.kind==='dep'){if(depOn()","  if(G.sg&&G.sg.wait&&(s.kind==='dep'&&G.sg.wait.s.lo&&s.gs===G.sg.wait.s.lo.i))return 'R';\n  if(s.kind==='dep'){if(depOn()")
 h=r(h,"  const td=G.clock-s.arr,ad=Math.abs(td);\n  const ts=","  const td=G.clock-s.arr,ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;\n  const ts=")
 # 平交道障礙：扣分改輕、講清楚撞到的是什麼；處理障礙的時間不算晚點
-h=h.replace("G.score-=300;G.xHit++;G.results.push({n:'平交道障礙',xev:true,ok:false,tot:-300});","G.score-=100;G.xHit++;G.results.push({n:'平交道障礙',xev:true,ok:false,tot:-100});").replace("msg('撞擊平交道障礙物　−300','未能於平交道前停車'","msg('撞到平交道上的障礙車　−100','梅花燈閃時要在平交道前停下來'").replace("msg('撞擊平交道障礙物　−300','障礙尚未排除即進入平交道'","msg('撞到平交道上的障礙車　−100','車還沒開走就進了平交道'")
-assert '−300' not in h[h.index('// 平交道障礙（特殊'):h.index('// 平交道障礙（特殊')+4000]
-h=r(h,"  for(const e of G.xev){const d=e.z-G.pos;\n","  for(const e of G.xev){const d=e.z-G.pos;if(e.st==='alarm'||e.st==='stopped'||e.st==='clear'&&e.sp&&e.sp.go&&G.clock-e.sp.go<60)G.lateOK=(G.lateOK||0)+h;\n")
 h=r(h,"ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;","ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;G.lateOK=Math.min(G.lateOK||0,Math.max(0,td));")
 if os.environ.get('DBG'):h=r(h,'function khTw(no,k){','function khTw(no,k){if(window.__khF!=null)return window.__khF;')
 if os.environ.get('DBG'):h=r(h,'function todOf(t){','window.__bs=(...a)=>buildSchedSvc(...a);window.__svc=()=>SVC;window.__TT=()=>TT;window.__TR=()=>TRAINS;window.__ll=id=>loadLine(id);window.XI=()=>XINGS;window.__R3=()=>R3;\nfunction todOf(t){')
@@ -524,6 +521,7 @@ h=r(h,"function announce(text,music,en){","function announce(text,music,en,then)
 h=r(h,"if(en)speak(en,'en-US');}catch(e){}},wait);","if(en)speak(en,'en-US');if(then)then();}catch(e){}},wait);")
 if os.environ.get('DBG'):h=r(h,"function cabKey(){if(!G)return '';","function cabKey(){if(!G)return '';if(window.__ck)return window.__ck;");h=r(h,'function r3Self(){','function r3Self(){if(window.__sk)return{key:window.__sk,loco:window.__sk.split("|")[1]};');h=r(h,'function viewCycle(){','window.__ev=c=>eval(c);window.__e8=()=>e8Mine();window.__tcx=()=>TCX;window.__g=()=>G;window.__khU=()=>khU();window.__off=()=>OFF;window.__nt=()=>NEUTRAL;window.__lim=()=>z=>LIM[segOfZ(z)];window.__sg=()=>SIGP;window.__so=s=>soAt(s);window.__ext=v=>{EXT=v};window.__fn={ttGet,svcStops,sgSched,sgOrd,runsOn,depLim,crossingCanRestart,realKm,avgGrade,flag:z=>FL[segOfZ(z)],departure217,sgSec,loops3,loopDraw,sideK:n=>sideK(n),switchStep217,lampOn,depart,lampUpdate,dspOf,aspAt,r3Asp,r3Zone,itlStep,sgStep,r3Head,r3Rail:(...a)=>r3Rail(...a),r3Shake:()=>r3Shake(),LINES:()=>LINES,rtBuild,rtAt,RTL:()=>RT,rtStep,setNotch,update,limitAt,r3X,la:()=>limArr(G.T),STOPS:()=>STOPS,CURV:()=>CURV,seg:z=>segOfZ(z),OV:(...a)=>ttOvertake(...a),M:()=>R3.map,soAt};\nfunction viewCycle(){')
 import stability;h=stability.patch(h,r)
+import driving;h=driving.patch(h,r)
 os.makedirs((R3D+'/H/site'),exist_ok=True);open((R3D+'/H/site/index.html'),'w',encoding='utf8').write(h)
 if '-t' in sys.argv or not os.path.exists((R3D+'/H/site/t')):subprocess.run(('rm -rf '+R3D+'/H/site/t;cp -r '+R3D+'/L/t '+R3D+'/H/site/t'),shell=True)
 shutil.copy((R3D+'/H/ref/ui.js'),(R3D+'/H/site/t/ui.js'))
