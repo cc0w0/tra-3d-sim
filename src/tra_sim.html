@@ -932,7 +932,7 @@ function horn(){
   const ws=A.createWaveShaper();{const n=1024,c=new Float32Array(n);for(let k=0;k<n;k++){const x=k/(n-1)*2-1;c[k]=Math.tanh(x*3.2)/Math.tanh(3.2);}ws.curve=c;}
   const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=0.8;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=1500;pk.Q.value=1;pk.gain.value=6;
   const pre=A.createGain();pre.gain.value=0.55;pre.connect(ws);ws.connect(pk);pk.connect(lp);lp.connect(g);
-  [[440,'sawtooth',1],[554,'sawtooth',0.9],[440,'square',0.25]].forEach(([fr,ty,k])=>{const o=A.createOscillator();o.type=ty;o.frequency.setValueAtTime(fr*0.95,t);o.frequency.exponentialRampToValueAtTime(fr,t+0.04);o.frequency.setValueAtTime(fr,t+L-0.08);o.frequency.exponentialRampToValueAtTime(fr*0.96,t+L);
+  [[hornP()[0],'sawtooth',1],[hornP()[1],'sawtooth',0.9],[hornP()[0],'square',0.25]].forEach(([fr,ty,k])=>{const o=A.createOscillator();o.type=ty;o.frequency.setValueAtTime(fr*0.95,t);o.frequency.exponentialRampToValueAtTime(fr,t+0.04);o.frequency.setValueAtTime(fr,t+L-0.08);o.frequency.exponentialRampToValueAtTime(fr*0.96,t+L);
     const og=A.createGain();og.gain.value=k*0.5;o.connect(og);og.connect(pre);o.start(t);o.stop(t+L+0.02);});
   if(AU.buf){const n=A.createBufferSource();n.buffer=AU.buf;const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=0.8;const ng=A.createGain();ng.gain.setValueAtTime(0.06,t);ng.gain.linearRampToValueAtTime(0.012,t+0.08);ng.gain.setValueAtTime(0.012,t+L-0.1);ng.gain.linearRampToValueAtTime(0,t+L);n.connect(bp);bp.connect(ng);ng.connect(AU.master);n.start(t,Math.random(),L+0.05);}
 }
@@ -1409,6 +1409,8 @@ function update(h){
   if(G.over){G.score-=4*h;G.overT+=h;G.beepAcc+=h;if(G.beepAcc>0.5){G.beepAcc=0;sfx('beep');}}
   let tT=0,tB=0,eb=false;
   if(G.notch>0)tT=G.notch/5;else if(G.notch<0){if(G.notch===-9){eb=true;tB=1;}else tB=-G.notch/8;}
+  // EMU900 EO 模式：軔把手一拉就是最大常用緊軔
+  if(tB>0&&!eb&&tcxMd()==='EO')tB=1;
   // 速控（定速）模式：主控制器 P 段成為牽引力上限，由控制器自動調節出力維持設定速度；超速時（電聯車）自動施加輕度回生制動
   G.scAct=false;let edb=0;
   {const a=(Math.abs(G.v)-(G.scPv||0))/Math.max(h,1e-3)*3.6;G.scA=(G.scA||0)+(a-(G.scA||0))*Math.min(1,h/0.5);G.scPv=Math.abs(G.v);}
@@ -1424,6 +1426,8 @@ function update(h){
   }else if(G.scMode)G.scI=G.tr*0.8;
   // 逆轉機：中立無牽引；後退僅限過走對標時
   if(tT>0&&(G.dir===0||(G.dir<0&&!G.ovr))){tT=0;if(G.clock-G.revWarn>4){G.revWarn=G.clock;msg(G.dir===0?'逆轉機在「中」':'逆轉機在「後」','請將逆轉機切回「前」（F）','#ffd54f',3);}}
+  // EMU900：逆轉機在後，超過 20 km/h TCMS 擋掉主控的訊號，不再出力
+  if(tT>0&&G.dir<0&&Math.abs(G.v)>20/3.6&&cabKey()==='emu900'){tT=0;if(G.clock-G.revWarn>4){G.revWarn=G.clock;msg('TCMS','倒車超過 20 km/h，切斷出力','#ffd54f',3);}}
   if(G.doors){tT=0;if(tB<0.4)tB=0.4;}
   if(G.atp){tT=0;tB=1;eb=true;}
   if(G.neut&&!(T.diesel||T.de))tT=0;
@@ -1440,7 +1444,7 @@ function update(h){
     // 電氣指令式軔機：指令經約 0.3 s 延遲才開始作用，再依時間常數上升
     if(tB<G.prevTB-0.12&&(G.br>0.15))G.relQ=Math.max(G.relQ||0,G.prevTB-tB);G.prevTB=tB;
     G.bq.push([G.clock+0.3,tB]);while(G.bq.length&&G.bq[0][0]<=G.clock)G.tBd=G.bq.shift()[1];
-    G.br+=(G.tBd-G.br)*Math.min(1,h/(G.tBd>G.br?0.55:0.4));
+    G.br+=(G.tBd-G.br)*Math.min(1,h/(tcxMd()==='BP'?(G.tBd>G.br?2.2:3.2):G.tBd>G.br?0.55:0.4));
   }
   G.ebOn=eb;
   const v=G.v,vk=Math.abs(v)*3.6;
@@ -1493,7 +1497,7 @@ function update(h){
     const live=!G.neut&&!(T.diesel||T.de);const cmpOn=G.pwr!==false;G.amp=live?P/25000:0;G.kv=live?25.2-Math.abs(G.amp)*0.006+Math.sin(G.clock*3.1)*0.08:0;
     const bcNow=T.air?G.air.bc.reduce((a,b)=>a+b,0)/G.air.n:G.br*3.6;
     if(G.bcPrev!==undefined&&bcNow>G.bcPrev)G.mr-=(bcNow-G.bcPrev)*(T.air?0.11:0.05);G.bcPrev=bcNow;G.bcAvg=bcNow;
-    if(G.mr<8.0)G.cmp=true;if(G.mr>=9.0)G.cmp=false;if(G.cmp&&cmpOn&&(live||T.diesel||T.de))G.mr+=0.05*h;else G.mr-=0.0015*h;
+    const m9=cabKey()==='emu900';/* EMU900：8.5～10 bar，低於 8 bar 四台全開（1 bar＝1.02 kg/cm²） */if(G.mr<(m9?8.67:8.0))G.cmp=true;if(G.mr>=(m9?10.2:9.0)){G.cmp=false;G.cmA=false;}if(m9&&G.mr<8.16)G.cmA=true;if(G.cmp&&cmpOn&&(live||T.diesel||T.de))G.mr+=(m9&&G.cmA?0.1:0.05)*h;else G.mr-=0.0015*h;
   }
   G.grade=avgGrade(G.pos,T.len);
   const F=aT*(G.dir<0?-1:1)-G.grade*9.8/1.06;                 // 沿前進方向之力（含坡度）
@@ -3094,7 +3098,7 @@ function updateLever(){if(!G)return;const idx=5-G.notch;[...lever.children].forE
 function levPick(e){const r=lever.getBoundingClientRect();const k=clamp(Math.floor((e.clientY-r.top)/r.height*15),0,14);setNotch(k-9);}
 lever.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();try{lever.setPointerCapture(e.pointerId);}catch(_){}levPick(e);});
 lever.addEventListener('pointermove',e=>{if(lever.hasPointerCapture&&lever.hasPointerCapture(e.pointerId))levPick(e);});
-$('bHorn').addEventListener('click',()=>{horn();xevHorn();});$('bHornE').addEventListener('click',()=>{if(ehOK())hornE();else horn();xevHorn();});
+hornInit();$('bHornE').addEventListener('click',()=>{if(ehOK())hornE();else horn();xevHorn();});
 $('bTT').addEventListener('click',()=>{TTon=!TTon;});
 function revSet(d){if(!G)return;if(Math.abs(G.v)>0.05||G.notch>0){msg('逆轉機無法切換','需停車且主控制器在 N 或制動','#ff8a80',2.5);return;}
   const nd=clamp(G.dir+d,-1,1);if(nd===G.dir)return;if(nd<0&&!G.ovr){msg('無法切至「後」','僅限過走未超過 100 m 時倒車對標','#ff8a80',3);return;}
