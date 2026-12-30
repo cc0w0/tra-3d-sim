@@ -1481,14 +1481,14 @@ function update(h){
     const D=T.DE,rt=D.idle+(D.rmax-D.idle)*G.tr;G.rpm=(G.rpm||D.idle)+(rt-(G.rpm||D.idle))*Math.min(1,h/(rt>G.rpm?1.6:1.0));if(G.pwr===false)G.rpm=0;
     const rf=clamp((G.rpm-D.idle)/(D.rmax-D.idle),0,1);G.load=G.tr>0.02?Math.min(G.tr,rf+0.08):0;
     aT=(aNet(T,vk)+resist(vk))*G.load*(vk>=T.max?0:1);
-  }else aT=(aNet(T,vk)+resist(vk))*G.tr*pf*(vk>=T.max?0:1);
+  }else aT=(aNet(T,vk)+resist(vk))*G.tr*pf*(typeof tcxMot==='function'?tcxMot():1)*(vk>=T.max?0:1);
   // 濕軌：黏著係數下降，低速起動與制動力減弱（隧道／地下段不受影響）
   const wetK=(FL[segOfZ(G.pos)]&F_TUN)?0:G.rain;G.wet=wetK>0.05;
   if(wetK>0){aT*=1-0.18*wetK*clamp(1-vk/60,0.3,1);}
   let aB=T.air?G.br*T.brk:G.br*(eb?T.eb:T.brk);if(wetK>0)aB*=1-0.12*wetK;
   { // 架線電壓・主電流・總風缸
     const M=T.mass*1000*1.06,vms=Math.abs(v);let P=aT*M*vms/0.88+(T.air?60e3:120e3);
-    if(!T.noRegen&&vms>1.4&&G.br>0.02)P-=Math.min(aB,0.9)*M*vms*0.8*(T.loco?0:1);
+    if(!T.noRegen&&vms>1.4&&G.br>0.02)P-=Math.min(aB,0.9)*M*vms*0.8*(T.loco?0:1)*(typeof tcxMot==='function'?tcxMot(1):1);
     if(G.edb>0&&T.loco&&vms>1.4)P-=G.edb*Math.min(T.TE*600,0.6*T.P*1000/Math.max(vms,3))*vms*0.8;
     const live=!G.neut&&!(T.diesel||T.de);const cmpOn=G.pwr!==false;G.amp=live?P/25000:0;G.kv=live?25.2-Math.abs(G.amp)*0.006+Math.sin(G.clock*3.1)*0.08:0;
     const bcNow=T.air?G.air.bc.reduce((a,b)=>a+b,0)/G.air.n:G.br*3.6;
