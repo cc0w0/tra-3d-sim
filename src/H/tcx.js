@@ -19,7 +19,7 @@ function tcxPress(u,v){const x=u*640,y=v*480;for(let i=TCX.B.length-1;i>=0;i--){
 // 四邊形內的相對位置（透視）
 function tcxUV(q,x,y){const[a,b,c,d]=q,dx1=b[0]-c[0],dx2=d[0]-c[0],sx=a[0]-b[0]+c[0]-d[0],dy1=b[1]-c[1],dy2=d[1]-c[1],sy=a[1]-b[1]+c[1]-d[1],D=dx1*dy2-dx2*dy1,g=(sx*dy2-dx2*sy)/D,h=(dx1*sy-sx*dy1)/D,A=b[0]-a[0]+g*b[0],B=d[0]-a[0]+h*d[0],C=a[0],E=b[1]-a[1]+g*b[1],F=d[1]-a[1]+h*d[1],I=a[1],p=A-g*x,r=B-h*x,s=x-C,t=E-g*y,w=F-h*y,z=y-I,K=p*w-r*t;return[(s*w-r*z)/K,(p*z-s*t)/K];}
 // ----- 放大 -----
-function tcxBox(){const vw=innerWidth,vh=innerHeight,p=vh>vw;let w=p?Math.min(vw-16,vh*.5):Math.min(vw*.42,(vh-16)*.76/.75,640),h=w*.75;return p?{x:(vw-w)/2,y:Math.max(8,vh*.06),w,h}:{x:8,y:vh-8-h,w,h};}
+function tcxBox(){const vw=innerWidth,vh=innerHeight,p=vh>vw;const T=TCX.T[cabKey()],ar=T&&T.ar||.75;let w=p?Math.min(vw-16,vh*.5):T&&T.ar?Math.min(vw*.62,(vh-16)*.92/ar,970):Math.min(vw*.42,(vh-16)*.76/.75,640),h=w*ar;return p?{x:(vw-w)/2,y:Math.max(8,vh*.06),w,h}:{x:8,y:vh-8-h,w,h};}
 function tcxZoom(on){if(!TCX.z){if(!on)return;const d=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('button');d.id='tcx';d.style.cssText='position:fixed;z-index:6;display:none;background:#0c0d0f;border:3px solid #2b2d30;border-radius:6px;box-shadow:0 6px 26px rgba(0,0,0,.6);touch-action:none;box-sizing:content-box';c.style.cssText='display:block;position:relative;left:0;top:0;inset:auto;z-index:auto;touch-action:none;cursor:pointer';b.className='btn';b.textContent='返回';b.style.cssText='position:absolute;right:-3px;top:-38px;width:64px;height:34px;min-height:0;padding:0;font-size:14px;flex:none';d.append(c,b);document.body.appendChild(d);TCX.z=d;TCX.cv=c;
     c.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();const r=c.getBoundingClientRect();tcxPress((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);tcxPaint(1);});b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();tcxZoom(false);});}
   TCX.on=!!on;TCX.z.style.display=on?'block':'none';if(on){TCX.n=0;TCX.sz='';tcxPaint(1);}}
@@ -35,3 +35,6 @@ const TCE=[['atp','ATP 強制制動',()=>G.atp],['over','超速',()=>G.over],['e
 function tcxLog(k,name,on){const S=G.tcx,at=G.atIdx>=0?STOPS[G.atIdx]:null,n=G.sched[G.k],p=G.sched[G.k-1];S.log.unshift({k,name,on,t:G.clock,v:Math.abs(G.v)*3.6,km:Math.max(0,(G.pos-G.sched[0].st.pos)/1000),st:at?at.n:p?p.st.n:n?n.st.n:''});if(S.log.length>200)S.log.pop();}
 function tcxTick(){if(!R3.on||!TCX.T[cabKey()])return;const S=tcxS();if(S.np0==null)S.np0=G.neutPen;for(const[k,n,f]of TCE){const a=!!f();if(a!==!!S.act[k]){S.act[k]=a?G.clock:0;tcxLog(k,n,a);if(a)S.last={n,t:G.clock};}}}
 const tcAct=S=>TCE.filter(e=>S.act[e[0]]);
+
+// ----- 馬達隔離：S.iso['車_馬達']＝隔離，S.nm＝全列車幾顆。回傳還有出力的比例（線上版已有同名函式，合併時留線上版） -----
+function tcxMot(r){const S=G&&G.tcx;if(!S||!S.iso||!S.nm)return 1;let n=0;for(const k in S.iso)if(S.iso[k])n++;return Math.max(0,1-n/S.nm);}

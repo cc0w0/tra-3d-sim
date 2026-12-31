@@ -428,6 +428,16 @@ const DR={
 };
 // 材質只需要頭燈亮度。把回呼獨立出來，避免持有這塊圖磚的建模資料。
 const signReflection=q=>{q.uniforms.uHL=uHL;q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform float uHL;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat rD=length(vViewPosition);totalEmissiveRadiance*=1.+uHL*(6.*exp(-rD*.012)+1.2);')};
+// 新左營第 6 車候車位置。由月台地貼實拍拉正，縱向 530 份，兩色帶始於 382、400。
+// 寬與距邊線的公尺數依觸覺磚推估。跟車序牌共用圖磚圖集，不另外開材質。
+function businessMark30(c,w,h){
+ c.scale(w/254,h/530);c.fillStyle='#dbe3e8';c.fillRect(0,0,254,530);
+ c.fillStyle='#55575f';c.fillRect(0,382,254,18);c.fillStyle='#b1717e';c.fillRect(0,400,254,20);
+ c.fillStyle='#36383f';c.textAlign='center';c.textBaseline='middle';
+ c.font='600 78px "Noto Sans CJK TC","Noto Sans TC",sans-serif';
+ [...'騰雲座艙'].forEach((z,j)=>c.fillText(z,127,60+87*j));
+ c.font='bold 37px Arial,sans-serif';c.fillText('Business Class',127,469,231);
+}
 function*signBoards(t){const A=new Atlas,b=new Bl,dkp=[.13,.13,.14],wp=[.85,.86,.85],k=st.k;const inP=(x,z)=>{for(const p of t.plat)if(inside(p.p,x,z))return p.h+PY;return null};
  const plate=(uv,x,y,z,w,h,yaw,two=1)=>{const c=Math.cos(yaw),s=Math.sin(yaw);for(const f of two?[1,-1]:[1]){const q=[x+s*.012*f,z+c*.012*f],X=w/2*f;quad(b,[q[0]-c*X,y,q[1]+s*X],[q[0]+c*X,y,q[1]-s*X],[q[0]+c*X,y+h,q[1]-s*X],[q[0]-c*X,y+h,q[1]+s*X],[uv[0],uv[2],uv[1],uv[2],uv[1],uv[3],uv[0],uv[3]],[s*f,0,c*f])}};
  const hbox=(L,y,w,h,d,uf,us)=>{const c=Math.cos(L.yaw),s=Math.sin(L.yaw);for(const f of[1,-1]){plate(uf,L.x+s*d/2*f,y,L.z+c*d/2*f,w,h,L.yaw+(f<0?Math.PI:0),0);plate(us,L.x+c*w/2*f,y,L.z-s*w/2*f,d,h,L.yaw+Math.PI/2*f,0)}};
@@ -454,7 +464,15 @@ function*signBoards(t){const A=new Atlas,b=new Bl,dkp=[.13,.13,.14],wp=[.85,.86,
   // 高雄：白色吊箱「高雄＋車號」；PP 停車牌藍底（影片在月台北端）
   else if(it=='carno'&&e.n=='高雄'||it=='pphang')for(const[E_,g_]of edges(k,T,e)){const pp=it=='pphang',L=loc(k,T,E_+g_*(pp?1.75:1.3));if(inP(L.x,L.z)==null)continue;const uv=pp?A.get('ppk',64,96,DR.ppk):A.get('cw高雄'+e.c,64,96,DR.carw('高雄',e.c)),un=pp?uv:A.get('cwn高雄',64,96,DR.carw('高雄',''));hbox(L,L.top+PY+2.3,.36,.54,.3,uv,un);bar('col',[L.x,L.top+PY+2.84,L.z],[L.x,L.top+PY+3.02,L.z],.03,[.6,.62,.63])}
   // 新左營：藍色吊箱，正面車號（3 車加無障礙），朝軌道面是月台側別
-  else if(it=='carno'&&e.n=='新左營')edges(k,T,e).forEach(([E_,g_],i)=>{const L=loc(k,T,E_+g_*1.3);if(inP(L.x,L.z)==null)return;const w=e.c==3?.84:.44,sd=(k=='S'?'3':'2')+((k=='S')==(i==0)?'A':'B');hbox(L,L.top+PY+2.45,w,.42,.42,e.c==3?A.get('cz3',192,96,DR.car3):A.get('c'+e.c,96,96,DR.car(e.c)),A.get('cz'+sd,96,96,DR.car(sd)));bar('col',[L.x,L.top+PY+2.87,L.z],[L.x,L.top+PY+3.07,L.z],.03,[.6,.62,.63])});
+  else if(it=='carno'&&e.n=='新左營')edges(k,T,e).forEach(([E_,g_],i)=>{const L=loc(k,T,E_+g_*1.3);if(inP(L.x,L.z)==null)return;if(e.c===6){
+    const P=loc(k,T,E_+g_*.248,0),u=g_*P.q.nx,v=g_*P.q.nz;
+    if(inP(P.x,P.z)!=null){
+     const uv=A.get('business30',mob?127:254,mob?265:530,businessMark30);
+     const at=(x,z)=>[P.x+u*z+v*x,P.y+.013,P.z+v*z-u*x];
+     quad(b,at(-.09,.189),at(.09,.189),at(.09,-.189),at(-.09,-.189),UV(...uv),[0,1,0]);
+    }
+   }
+   const w=e.c==3?.84:.44,sd=(k=='S'?'3':'2')+((k=='S')==(i==0)?'A':'B');hbox(L,L.top+PY+2.45,w,.42,.42,e.c==3?A.get('cz3',192,96,DR.car3):A.get('c'+e.c,96,96,DR.car(e.c)),A.get('cz'+sd,96,96,DR.car(sd)));bar('col',[L.x,L.top+PY+2.87,L.z],[L.x,L.top+PY+3.07,L.z],.03,[.6,.62,.63])});
   else if(it=='kehang')for(const[E_,g_]of edges(k,T,e)){const L=loc(k,T,E_+g_*1);if(inP(L.x,L.z)==null)continue;plate(A.get('ke',96,96,DR.ke),L.x,L.top+PY+2.4,L.z,.42,.42,L.yaw,1);bar('col',[L.x,L.top+PY+2.82,L.z],[L.x,L.top+PY+3.07,L.z],.03,[.6,.62,.63])}
   // 其他有掛車序牌的站（善化、隆田、永康、新營、大湖、路竹、岡山影片都是白底：上面站名、下面大字車號）
   else if(it=='carno')for(const[E_,g_]of edges(k,T,e)){const L=loc(k,T,E_+g_*1.5);if(inP(L.x,L.z)==null)continue;const cv=L.top<-5||underCan(t,L.x,L.z,e.n,S),y=L.top+PY+(cv?2.3:1.95),uv=A.get('cw'+e.n+e.c,64,96,DR.carw(e.n,e.c));plate(uv,L.x,y,L.z,.34,.5,L.yaw,1);if(cv)bar('col',[L.x,y+.5,L.z],[L.x,y+.8,L.z],.03,[.6,.62,.63]);else{const Q=loc(k,T,E_+g_*1.98);bar('col',[Q.x,Q.y,Q.z],[Q.x,y+.02,Q.z],.06,[.5,.51,.5]);bar('col',[Q.x,y-.02,Q.z],[L.x,y-.02,L.z],.05,[.5,.51,.5])}}

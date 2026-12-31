@@ -27,6 +27,10 @@ const C3S={
 const C3W={};for(const k in C3S)C3W[k]=(g,w,h)=>{const o=ctx;ctx=g;try{C3S[k](w,h);}finally{ctx=o;}};
 function cab3(vw,vh,portrait,tod,cloudK){prsTick();tcxFrame();C3.on=false;C3.win=null;if(!G||!R3.on||EXT||!window.W3||!W3.cab)return;const k=cabKey();if(!k||!W3.cab.has(k))return;const kmh=Math.abs(G.v)*3.6;
   const s={notch:G.notch,dir:G.dir,dirg:G.dir>0,doors:!!G.doors,prs:!!(G.prs&&G.prs.on),eb:!!(G.ebOn||G.notch===-9),atp:!!G.atp,neut:!!G.neut,over:atpOverspeed(kmh,G.lim),fault:false,bc:G.bcAvg||0,mr:G.mr||0,bp:G.air?G.air.bp[0]:5,kv:G.kv||0,amp:G.amp||0,kmh,lights:G.lights,rpm:G.rpm||600};
+  if(k==='e3000'){
+   s.power30=G.notch>0?.06+.94*G.notch/NP(G.T):G.scOn&&G.notch===0?.06:0;
+   s.brake30=s.eb?1:Math.max(0,-G.notch/(NB(G.T)+1));
+  }
   const q8=G.sched.slice(Math.max(0,G.sched.length-8));W3.cabNo=(G.T.comp||G.T.id)==='lanpi'?'R101':k==='emu800'?'ED'+(e8Mine()+(R3.k==='N'?1:0)):'';W3.cabSv=G.cfg&&G.cfg.svc?String(G.cfg.svc):'';C3.win=W3.cab.frame({ttk:G.sched.length+G.sched[0].st.n+(G.cfg&&G.cfg.svc||'')+Math.round(G.sched[G.sched.length-1].arr||0),tt:k==='t2000'?q8.map(e=>[e.st.n,fmtT(e.dep||e.arr||0).slice(0,5)]):k==='emu800'?G.sched.slice(0,10).map(e=>[e.st.n,'']):null,style:k,vw,vh,hz:HZ,portrait,s,scr:C3W,sh:SH.o,light:tod.light,night:!!tod.night,cloud:cloudK,tun:C3.tn=W3.tun?W3.tun():0});C3.lt=Math.max(.42,Math.min(1,tod.light*(tod.night?.3:1))*(1-.55*C3.tn));C3.on=!!C3.win;C3.pt=portrait;}
 function cabClip(){if(!C3.on)return;for(const i of[0,1]){ctx.beginPath();for(const h of C3.win){h[i].forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();}ctx.clip();}}
 function cabWip(vw,vh){const P=C3.win[0][1];let l=1e9,r=-1e9,b=-1e9;for(const p of P){b=Math.max(b,p[1]);}for(const p of P)if(p[1]>b-vh*.03){l=Math.min(l,p[0]);r=Math.max(r,p[0]);}l=Math.max(l,0);r=Math.min(r,vw-(vw>vh?100:0));const w=r-l;return [[l+w*.12,b+4,l+w*.44,b-vh*.012],[l+w*.52,b+4,l+w*.86,b-vh*.012]].map(q=>({px:q[0],py:q[1],a0:Math.atan2(q[3]-q[1],q[2]-q[0]),len:Math.min((b-Math.max(0,Math.min(...P.map(p=>p[1]))))*.93,Math.hypot(q[2]-q[0],q[3]-q[1]))}));}
