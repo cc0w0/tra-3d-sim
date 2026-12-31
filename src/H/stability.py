@@ -45,19 +45,20 @@ def patch(h, replace):
     # 只有出發準備畫面可用 Enter 直接出發。輸入框和觸控共用「找車」，避免組字、長按或查無車次誤開。
     edit("if(e.code==='Enter'&&!$('menu').classList.contains('hide'))",
          "if(e.code==='Enter'&&!e.repeat&&$('menu').dataset.p==='go'&&!$('menu').classList.contains('hide')&&!e.target?.matches?.('button,select'))")
-    edit("if(e.key==='Enter'){e.preventDefault();svcSearch();$('svcQ').blur();}",
-         "if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();if(!e.repeat)$('svcGo').click();}")
     # 先排好下一幀。繪圖失去 context 時不可繼續呼叫 WebGL，也不推進模擬時間。
     edit("  requestAnimationFrame(frame);\n}\nrequestAnimationFrame(frame);", "}\nrequestAnimationFrame(frame);")
     edit("function frame(t){\n  const rawDt=", """function frame(t){
   requestAnimationFrame(frame);
   if(away()){last=t;return;}
+  // 選單有不透明背景，出發前不載入或繪製背後的示範路段。
+  if(!G){last=t;audioUpdate();sndPost();return;}
   const rawDt=""")
     edit("function startGame(cfg){\n  clearDrivePanels();", """function startGame(cfg){
   clearDrivePanels();clearTimeout(annTimer);restoreLimits();window.W3?.resetTrip?.();""")
     edit("  rlStart(cfg);", "  rlStart(cfg);syncAudio();fitLever();")
     edit("function toMenu(){try{speechSynthesis.cancel();}catch(e){}",
-         "function toMenu(){restoreLimits();window.W3?.resetTrip?.();cancelAnnouncement();")
+         """function toMenu(){restoreLimits();window.W3?.resetTrip?.(true);cancelAnnouncement();
+  tcxZoom(false);R3.on=false;R3.wait=false;$('w3l').style.display='none';""")
     # 清除舊行程的限速後才排自由運轉時刻。側線排完後由 sdLim 套用。
     edit("if(z-last<2000||Math.random()>=0.04)", "if(z-last<2000||!crossingCanRestart(T,z)||Math.random()>=0.04)")
     edit("CUR.id!=='northlink'", "!/^(taitung|suao|northlink)$/.test(CUR.id)")

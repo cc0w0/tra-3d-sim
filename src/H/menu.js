@@ -8,7 +8,15 @@ const go=p=>{if(['set','help','src','log'].includes(p)){if(!['set','help','src',
   M.dataset.p=p;$('nTtl').textContent=TT_[p];$('nMain').scrollTop=0;const o=['line','train','go'],i=o.indexOf(p);for(const li of $('nStp').children){const j=o.indexOf(li.dataset.g);li.className=j===i?'on':j>i?'no':'';}
   if(p==='line')lines();if(p==='train')cars();if(p==='go')ready();if(p==='log')logs();if(p==='home')cont();};
 const back=()=>{const p=M.dataset.p;go({line:'home',train:'line',go:'train'}[p]||ret);};
-const setLine=(l,d)=>{if(selLine.value===l&&(selDir.value||'f')===d&&CUR.id===lineId()&&!selSvc.value)return;selLine.value=l;fillDir();selDir.value=d;blkRowUpd();loadLine(lineId());demoReset();fillSvc();fillFrom();};
+// loadLine 先改 CUR，成功後才完成 3D 切線。失敗後重試不能只憑 CUR 跳過。
+let lineReady=true;
+const setLine=(l,d)=>{
+  if(lineReady&&selLine.value===l&&(selDir.value||'f')===d&&CUR.id===lineId()&&!selSvc.value)return;
+  lineReady=false;
+  selLine.value=l;fillDir();selDir.value=d;blkRowUpd();
+  loadLine(lineId());demoReset();fillSvc();fillFrom();
+  lineReady=true;
+};
 function list(id){if(Lcache[id])return Lcache[id];const A=[];for(const r of TT){if(!r[5].split(';').some(q=>q.split(':')[0]===id))continue;const sv=SVC.find(x=>x.no===r[0])||ttGet(r[0]),st=sv&&svcStops(sv);if(!st)continue;const a=st[0],b=st[st.length-1];A.push({no:r[0],cat:r[1],tr:sv.train,lab:sv.label.replace(/（.*/,''),nt:(r[2].match(/（([^（）]*(?:行駛|停駛)[^（）]*)）/)||[])[1]||'',a,b,n:st.length-1,od:r[4]});}
   for(const sv of SVC)if(sv.seg[id]&&!A.some(x=>x.no===sv.no)){const st=svcStops(sv);if(st)A.push({no:sv.no,cat:sv.cat,tr:sv.train,lab:sv.label.replace(/（.*/,''),nt:'',a:st[0],b:st[st.length-1],n:st.length-1,od:sv.od});}
   return Lcache[id]=A.sort((x,y)=>x.a.dep%86400-y.a.dep%86400);}
@@ -50,14 +58,50 @@ $('nMain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.v!==undefined&&b.parentNode.dataset.f){const s=$(b.parentNode.dataset.f);s.value=d.v;s.dispatchEvent(new Event('change'));segs();}});
 $('nBack').addEventListener('click',back);$('nSet').addEventListener('click',()=>go('set'));
 $('nStp').addEventListener('click',e=>{const l=e.target.closest('li');if(l&&!l.classList.contains('no')&&!l.classList.contains('on'))go(l.dataset.g);});
-$('nQ').addEventListener('submit',e=>{e.preventDefault();});
-const q=()=>{if(selSvc.value&&selSvc.value===$('svcQ').value.trim().replace(/[^0-9]/g,'')){mode='svc';$('svcMsg').textContent='';$('svcQ').blur();go('go');}};$('svcGo').addEventListener('click',q);
-new MutationObserver(()=>{$('svcMsg').className=/^查無/.test($('svcMsg').textContent)?'':'ok';}).observe($('svcMsg'),{childList:true});$('svcMsg').className='ok';
+// 按找車時輸入框常會先 change，按 Enter 時則可能在 blur 後才 change。
+// 只在提交表單時切換路線，失焦和自動完成都不重新建模。
+const form=$('nQ'),query=$('svcQ'),feedback=$('svcMsg');
+function searchMessage(text){
+  feedback.textContent=text;
+  feedback.classList.toggle('ok',!text);
+}
+searchMessage('');
+query.oninput=()=>searchMessage('');
+query.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();e.stopPropagation();
+  if(!e.repeat)$('svcGo').click();
+});
+function findService(){
+  if(G||contextLost)return;
+  const no=query.value.trim().replace(/[^0-9]/g,'');
+  if(!no){searchMessage('請輸入車次');return}
+  const sv=SVC.find(s=>s.no===no)||ttGet(no);
+  const id=sv&&Object.keys(sv.seg)[0];
+  if(!id){searchMessage('查無 '+no+' 次，請確認車次是否經過已開放路段');return}
+  query.blur();
+  try{
+    mode='svc';
+    setLine(id.replace(/~r$/,''),id.endsWith('~r')?'r':'f');
+    pick(no);
+    searchMessage('');
+  }catch(error){
+    console.error('找車失敗',no,error);
+    go('home');
+    searchMessage(no+' 次載入失敗，請重新找車');
+  }
+}
+form.onsubmit=e=>{e.preventDefault();findService()};
 selTrain.addEventListener('change',()=>{if(M.dataset.p==='go')ready();});
 const u0=updRouteInfo;updRouteInfo=function(){u0();const el=$('routeInfo'),h=el.innerHTML,i=h.search(/<br><span style="color: ?#8c9aab/);if(i>0){$('mMore').innerHTML=h.slice(i+4);el.innerHTML=h.slice(0,i);}else $('mMore').innerHTML='';};
 const pics=()=>{$('nBg').style.backgroundImage=im('home');go(M.dataset.p);};if(window.UIP)pics();else addEventListener('load',pics);
 {const m0=toMenu;toMenu=function(){rlSave();m0();RLG.id=null;go('home');}}
 updRouteInfo();go('home');
+if(form.dataset.pending!==undefined){
+  const pending=form.dataset.pending;
+  delete form.dataset.pending;
+  if(query.value===pending)findService();
+}
 // 有新版：正式版的編號在 release.sh 填進來，跟網站上的 version.json 比。只在主選單首頁出現，不打斷開車。沒網路就安靜略過
 {const V='@@R3VER@@',b=$('nUpd'),say=t=>{b.textContent=t;b.style.display='';};let nv='',at=-1e9;
 const look=async()=>{if(V[0]==='@'||nv||document.hidden||performance.now()-at<6e4)return;at=performance.now();

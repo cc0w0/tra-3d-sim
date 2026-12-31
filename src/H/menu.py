@@ -30,6 +30,18 @@ def remenu(h):
       <button type="button" id="nCon" data-r="" style="display:none"></button>
       <div class="nBig"><button type="button" data-m="svc"><b>照車次開</b><span>從時刻表挑一班真的有在跑的車</span></button><button type="button" data-m="free"><b>自由開車</b><span>自己選車、選起站和迄站</span></button></div>
       <form id="nQ"><label for="svcQ">知道車次就直接打</label><div>'''+q+'''<button type="submit" class="btn" id="svcGo">找車</button></div><datalist id="svcDL"></datalist><div id="svcMsg" role="status"></div></form>
+      <script>
+      // 首頁會先於貼圖和主程式出現。先攔下原生送出，避免瀏覽器重新導向 index.html?。
+      (()=>{
+        const form=document.getElementById('nQ'),input=document.getElementById('svcQ'),msg=document.getElementById('svcMsg');
+        form.onsubmit=e=>{
+          e.preventDefault();
+          form.dataset.pending=input.value;
+          msg.textContent='正在載入時刻表，稍後自動找車';
+        };
+        input.oninput=()=>{delete form.dataset.pending;msg.textContent=''};
+      })();
+      </script>
       <div class="nSm"><button type="button" data-g="log">運轉紀錄</button><button type="button" data-g="set">設定</button><button type="button" data-g="help">操作說明</button><button type="button" data-g="src">資料來源</button></div>
     </section>
     <section data-s="line"><div id="nLines"></div></section>
@@ -52,6 +64,11 @@ def remenu(h):
 '''
     miss=[i for i in set(re.findall(r'id="([^"]+)"',C)) if 'id="%s"'%i not in n];assert not miss,miss
     h=h[:a]+n+h[b:]
+    # 3D 的搜尋表單只由 menu.js 處理。保留 datalist，移除原版的 click、change 和 Enter 三條路徑。
+    a=h.index('function svcSearch(){')
+    b=h.index('function svcFillTo()',a)
+    assert "$('svcGo').addEventListener('click',svcSearch)" in h[a:b]
+    h=h[:a]+h[b:]
     i=h.index('</style>');h=h[:i]+CSS+h[i:]
     k='fillSvc();fillFrom();syncVol();';assert h.count(k)==1;h=h.replace(k,k+'\n'+open((R3D+'/H/runlog.js'),encoding='utf8').read()+'\n'+open(R3D+'/H/lifecycle.js',encoding='utf8').read()+'\n'+JS+'\n'+open((R3D+'/H/rot.js'),encoding='utf8').read())
     def r(p,q):
