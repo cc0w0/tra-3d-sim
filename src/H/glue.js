@@ -685,7 +685,7 @@ function rtBuild(){const base=CUR.base||CUR.id,rid=CUR.id.endsWith('~r')?base:ba
     const stops=r[6].split(',');
     if(stops[0].split(' ')[0]===A[0].st.n)A[0].s=true;
     if(stops[stops.length-1].split(' ')[0]===A[A.length-1].st.n)A[A.length-1].s=true;
-    RT[fw?'F':'L'].push({no:r[0],nm:(r[2].split(/[ （(]/)[0]||'列車'),ty:rtTy(r),cars,len,A,t0:A[0].a,t1:A[A.length-1].d});}}
+    RT[fw?'F':'L'].push({no:r[0],nm:(r[2].split(/[ （(]/)[0]||'列車'),ty:rtTy(r),typeId:r[3],cars,len,A,t0:A[0].a,t1:A[A.length-1].d});}}
 function rtAt(R,t){t+=(R.adv||0)-(R.dl||0);for(const q of[t,t+86400]){if(q<R.t0-60||q>R.t1+60)continue;const A=R.A;if(q<=A[0].d)return [A[0].z,0];for(let i=1;i<A.length;i++){const p=A[i-1],n=A[i];if(q<n.a){const D=p.z-n.z,T=Math.max(1,n.a-p.d),x=q-p.d,ac=.55,s0=p.s?1:0,s1=n.s?1:0,k=s0+s1;if(D<=0)return [p.z,0];if(R.pace?.i===i)return meetAt(R.pace,p.z,T,D,x,ac);let v=D/T,c=k?T*T-2*k*D/ac:0;
           if(k&&c>0)v=ac/k*(T-Math.sqrt(c));else if(k)v=D/(T*(1-k/6));const ta=k&&c<=0?T/3:v/ac;let y,u=v;
           if(s0&&x<ta){y=v*x*x/ta/2;u=v*x/ta;}else if(s1&&x>T-ta){const w=T-x;y=D-v*w*w/ta/2;u=v*w/ta;}else y=(s0?v*ta/2:0)+v*(x-(s0?ta:0));return [p.z-y,u];}

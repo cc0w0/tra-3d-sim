@@ -223,7 +223,11 @@ function sgStep(h){
     if(g.own===i)continue;if(g.own>=0&&g.own!==i&&g.occ<0)continue;
     const b=sgBlock(s,g,e);if(!b){if(at?(!G.itl||G.itl.ph>=1)&&now>G.dwellEnd-45:e<(G.shunt?480:2600)){g.own=i;if(g.red===i){g.red=-1;if(!at)msg('號誌開通',s.throat?'進路已出清，可以進入':'單線淨空，可以進入','#9be7a1',4);}}continue;}
     g.wait={R:b,s,i,e};if(!at){g.lim=Math.max(e>14?9:0,Math.sqrt(2*.5*Math.max(0,e-12))*3.6);G.lateOK=(G.lateOK||0)+(Math.abs(G.v)<.3?h:0);}
-    if(g.red!==i){g.red=i;if(!at)msg('前方號誌險阻',(s.throat?'岔區有對向 ':'單線有對向 ')+b.nm+' '+b.no+' 次，在'+(s.lo?s.lo.n+'站':'號誌機')+'前停車等會車','#ffb74d',7);}break;}
+    if(g.red!==i){
+      g.red=i;
+      const planned=b.pace?.station&&b.pace.station===s.lo?.n;
+      if(!at)msg('前方號誌險阻',planned?'等候 '+b.no+' 次，推定在'+s.lo.n+'站交會':(s.throat?'岔區有對向 ':'單線有對向 ')+b.nm+' '+b.no+' 次，在'+(s.lo?s.lo.n+'站':'號誌機')+'前停車等會車','#ffb74d',7);
+    }break;}
   // 冒進
   if(g.wait&&!at&&g.wait.e<1.5&&G.v>.2){G.v=0;G.notch=-9;updateLever();if(!g.hit){g.hit=1;G.score-=100;G.atpN=(G.atpN||0)+1;msg('冒進號誌！','ATP 緊急制動，等對向車通過　−100','#ff3b30',5);sfx('atp');}}else if(!g.wait)g.hit=0;}
 // 比對單線兩端的表定到開。對向若正在遠端站讓車，必須等本車到站
@@ -293,19 +297,137 @@ function planMeet(sections){
       R.pace={i,x,y,v,w};
     }
   }
+  planThroughMeet(sections);
 }
 
-function meetAt(plan,z,T,D,x,ac){
-  const {x:a,y:b,v,w}=plan;
-  const t0=v/ac,t1=(v-w)/ac,t2=T-w/ac;
-  if(x<t0)return [z-ac*x*x/2,ac*x];
-  if(x<=a)return [z-b+(a-x)*v,v];
-  if(x<a+t1){
-    const t=x-a;
-    return [z-b-v*t+ac*t*t/2,v-ac*t];
+// 從靜止到岔前的距離 d、時間 dt 及末速 w，反解巡航速度。另一端可倒過來算。
+function meetApproach(d,dt,w,max){
+  const ac=.55,b=ac*dt+w,c=ac*d+w*w/2;
+  if(!(dt>0&&d>0&&b*b>4*c))return null;
+  const v=(b-Math.sqrt(b*b-4*c))/2,x=dt-(v-w)/ac;
+  if(!(v>w&&v*3.6<=max&&x>v/ac))return null;
+  return {x,y:v*(x-v/(2*ac)),v,w,dt,d};
+}
+
+// 共用一個表定站（如花蓮）。以往該站為正方向，從哪邊開都按相同交會順序推算。
+// 來車先收速進交會站，去車在對方車尾出清時仍保有煞停距離。實際聯鎖照常運作。
+function throughProfiles(loop,arriving,leaving,target){
+  const ac=.55,turn=45/3.6,dir=Math.sign(arriving.to-arriving.from);
+  const low=dir>0?loop.c0:-loop.c1,high=dir>0?loop.c1:-loop.c0;
+  const enter=dir>0?loop.zl:-loop.zh,exit=dir>0?loop.zh:-loop.zl;
+  // 對應 sgSec 的單線進入點、sgStep 的拐股緩衝及車尾出岔位置。
+  const clear=high-5,dist=dir*arriving.to-clear,remaining=arriving.end-target;
+  const disc=remaining*remaining-2*dist/ac;
+  if(dist<=0||disc<=0||remaining<=0)return null;
+  const w=ac*(remaining-Math.sqrt(disc));
+  if(!(w>0&&w<=turn&&low+arriving.len<clear))return null;
+  const entry=enter-8,dt=target-arriving.start-(clear-entry)/w;
+  const a=meetApproach(entry-dir*arriving.from,dt,w,arriving.max);
+  if(!a)return null;
+  const release=target-(clear-low-arriving.len)/w;
+  // 去車在兩端巡航，中間整列以拐股上限通過。若對方未到，sgStep 仍會扣車。
+  // 拐股前的制動包絡按 0.5 m/s² 計算，比背景車的 0.55 平緩。以車種上限
+  // 預留兩者的制動距離差，避免每次都被進路限速延誤。
+  const extra=((leaving.max/3.6)**2-turn**2)*(1-1/(2*ac));
+  const front=exit+8+Math.max(0,extra),back=enter-leaving.len-10;
+  const approach=low+5+1+turn*turn/(2*ac);
+  if(approach+leaving.len>high)return null;
+  const b=meetApproach(dir*leaving.from-front,release-leaving.start-(front-approach)/turn,turn,leaving.max);
+  const out=meetApproach(back-dir*leaving.to,leaving.end-release-(approach-back)/turn,turn,leaving.max);
+  if(!b||!out)return null;
+  b.exit=out;
+  return {arriving:a,leaving:b,release};
+}
+
+// 兩車都通過交會站，且在交會站前後兩段單線有相反的優先順序。
+// 只改未列時刻的區間，既有停車交會的方案優先。
+function planThroughMeet(sections){
+  G.ttR=null;
+  const loops=loops3(),order={ord:new Map},km=st=>KM19.get(st.n);
+  for(const s of sections){
+    if(s.throat||!s.lo||!s.hi)continue;
+    const pass=G.passes.find(e=>e.st.i===s.lo.i);
+    if(!pass)continue;
+    const loop=loops.find(l=>l.st.i===s.lo.i);
+    const prior=sections.find(q=>!q.throat&&q.hi?.i===s.lo.i);
+    if(!loop||!prior?.lo||loop.c1-loop.c0<G.T.len)continue;
+    const j=G.sched.findIndex(e=>e.st.pos>s.lo.pos);
+    if(j<=0)continue;
+    const origin=G.sched[j-1],end=G.sched[j];
+    if(origin.dep==null||end.arr==null||origin.boundary||end.boundary||end.arr<=origin.dep)continue;
+    const inbound=end.st.i===s.hi.i;
+    if(!inbound&&origin.st.i!==prior.lo.i)continue;
+    const common=inbound?end.st:origin.st,far=inbound?prior.lo:s.hi;
+    if(!G.passes.some(e=>e.st.i===far.i))continue;
+    const mine={from:origin.st.pos-soAt(origin.st),to:end.st.pos-soAt(end.st),
+      start:origin.dep,end:end.arr,len:G.T.len,max:G.T.max};
+    const myRate=Math.abs(km(origin.st)-km(end.st))/(end.arr-origin.dep);
+    for(const R of RT.L){
+      if(R.pace||R.ty==='freight'||R.len>loop.c1-loop.c0||!sgUse(R,s)||!sgUse(R,prior))continue;
+      const index=R.A.findIndex(q=>q.st?.i===common.i),i=inbound?index+1:index;
+      if(i<=0||i>=R.A.length)continue;
+      const p=R.A[i-1],n=R.A[i];
+      if(!p.s||!n.s||p.z<=s.hz||n.z>=prior.ze||n.a<=p.d)continue;
+      const otherRate=Math.abs(km(p.st)-km(n.st))/(n.a-p.d);
+      if(!(myRate>0&&otherRate>0))continue;
+      // 運行圖的等速交點僅用於取時。兩車在站內交會，不在站間單線相遇。
+      const day=86400*Math.round((inbound?p.d-end.arr:n.a-origin.dep)/86400);
+      const depart=inbound?p.d:origin.dep+day,arrive=inbound?end.arr+day:n.a;
+      const target=depart+(arrive-depart)*(inbound?myRate:otherRate)/(myRate+otherRate);
+      const at=(inbound?otherRate:myRate)*(target-depart);
+      if(!(at>Math.abs(km(common)-km(s.lo))&&at<Math.abs(km(common)-km(far))))continue;
+      if(target<=p.d||target>=n.a||target-day<=origin.dep||target-day>=end.arr)continue;
+      if(sgOrd(R,prior,order)!==1||sgOrd(R,s,order)!==-1)continue;
+      const other={from:p.z,to:n.z,start:p.d-day,end:n.a-day,len:R.len,max:TRAINS[R.typeId]?.max};
+      const pair=throughProfiles(loop,inbound?mine:other,inbound?other:mine,target-day);
+      if(!pair||(inbound?target-day>=pass.t:pair.release<=pass.t))continue;
+      const old=rtWhen(R,inbound?prior.hz:s.ze-R.len);
+      if(old==null||(inbound?old-day>=pair.release:old<=target))continue;
+      R.pace={...(inbound?pair.leaving:pair.arriving),i,station:s.lo.n,release:pair.release,
+        reference:{...mine,pace:inbound?pair.arriving:pair.leaving}};
+    }
   }
-  if(x<t2)return [z-D+w*(T-x-w/(2*ac)),w];
-  return [z-D+ac*(T-x)**2/2,ac*(T-x)];
+}
+
+// 候車時顯示實際擋住進路的對向車。放行時只讀聯鎖狀態，不按推算時鐘解鎖。
+function estimatedMeet(){
+  const wait=G.sg?.wait;
+  if(!wait||wait.s.throat||!wait.s.lo||G.doors||wait.R.pace?.station!==wait.s.lo.n)return null;
+  return wait.s.lo.n+'・'+wait.R.no+' 次';
+}
+
+// 依本車的參考曲線反查通過時刻。只寫畫面上的推算列，不改玩家操縱、表定或通過紀錄。
+function meetRows(rows){
+  for(const r of RT.L){
+    const plan=r.pace;
+    if(!plan?.reference||r.skip)continue;
+    const {from,to,start,end,pace}=plan.reference,duration=end-start;
+    for(const q of rows){
+      if(q.k!=null||q.pass==null||q.pos<=from||q.pos>=to)continue;
+      let a=0,b=duration;
+      for(let k=0;k<32;k++){
+        const m=(a+b)/2;
+        if(-meetAt(pace,0,duration,to-from,m,.55)[0]<q.pos-from)a=m;else b=m;
+      }
+      q.pass=start+b;
+    }
+  }
+  return rows;
+}
+
+// 單一巡航轉慢速後停車，或穿過交會站後再次提速。後半段用距終點的剩餘時間反算。
+function meetAt(plan,z,T,D,x,ac){
+  const reverse=plan.exit&&T-x<plan.exit.dt;
+  const {x:a,y:b,v,w}=reverse?plan.exit:plan;
+  const t=reverse?T-x:x,t0=v/ac,t1=(v-w)/ac;
+  let dist,speed;
+  if(t<t0){dist=ac*t*t/2;speed=ac*t}
+  else if(t<=a){dist=b+(t-a)*v;speed=v}
+  else if(t<a+t1){const u=t-a;dist=b+v*u-ac*u*u/2;speed=v-ac*u}
+  else if(plan.exit)return [z-plan.d-w*(x-plan.dt),w];
+  else if(x<T-w/ac)return [z-D+w*(T-x-w/(2*ac)),w];
+  else return [z-D+ac*(T-x)**2/2,ac*(T-x)];
+  return [reverse?z-D+dist:z-dist,speed];
 }
 
 // 開局、接續時：對向車如果剛好排在我已經佔用的單線裡，退回去另一頭等

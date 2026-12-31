@@ -17,6 +17,7 @@ from t import launch, sync_playwright
 # 這些測例也要真的碰到兩班指定的車，避免刪掉或漏畫一列反而「通過」。
 CASES = {
     'taitung': {'4521': ('w', '4516', '406'), '4516': ('w', '406', '4521'),
+                '408': ('w', '411'), '411': ('w', '408'),
                 '406': ('w', '4516', '4521'), '4537': ('w', '431', '324'),
                 '21': ('u', '324', '4540'), '324': ('u', '21', '4540'),
                 '4540': ('u', '443'), '445': ('w', '4548'), '2': ('s', '419'),
@@ -72,6 +73,25 @@ START = """async ([no,line,dir,a,b,day,skipTiles=false])=>{
     if(i%4===0)await new Promise(r=>setTimeout(r,4));
   }
   throw Error(no+' 鋪軌逾時');
+}"""
+
+# 在有推算交會的站間檢查通過順序，其餘通過時刻必須和原始列一致。
+CHECK_ROWS = """()=>{
+  const rows=__ev('ttRows()');
+  const passes=new Map(rows.filter(q=>!q.sg&&q.k==null).map(q=>[q.pos,q.pass]));
+  const plans=__sg().L.filter(r=>r.pace?.reference&&!r.skip).map(r=>r.pace.reference);
+  for(const p of __g().passes){
+    if(!plans.some(a=>a.from<p.st.pos&&p.st.pos<a.to)&&passes.get(p.st.pos)!==p.t)
+      throw Error(p.st.n+' 非交會區間的通過時刻被改動');
+  }
+  for(const a of plans){
+    let last=a.start;
+    for(const q of rows){
+      if(q.k!=null||q.pos<=a.from||q.pos>=a.to)continue;
+      if(!(q.pass>last&&q.pass<a.end))throw Error(q.n+' 交會通過順序');
+      last=q.pass;
+    }
+  }
 }"""
 
 DRIVE = """options=>{
@@ -198,6 +218,7 @@ def main():
             for job, expected in jobs:
                 # --all 仍走選單與開局流程，只省略繪圖和等待非必要圖磚。
                 page.evaluate(START,[*job,args.all])
+                page.evaluate(CHECK_ROWS)
                 result = page.evaluate(DRIVE)
                 missing = set(expected) - set(result['trains'])
                 assert not missing, (job, '漏車', missing)

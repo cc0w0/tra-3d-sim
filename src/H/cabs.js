@@ -18,7 +18,16 @@ function drawEmu700Cab(vw,vh,portrait){const lt=Math.max(.42,Math.min(1,LIGHT+.2
   {const x=vw*.02,y=wb+dh*.47,w=vw*.155,h=dh*.4;ctx.fillStyle=sh('#2d5f9e');rrect(x,y,w,h,5);ctx.fill();ctx.fillStyle=sh('#b9c6a5');ctx.fillRect(x+w*.07,y+h*.1,w*.5,h*.24);ctx.fillStyle='#22301c';ctx.font=fnt(h*.15,700);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(String((G.cfg&&G.cfg.svc)||'----'),x+w*.1,y+h*.23);cabButtons(x+w*.07,y+h*.42,5,3,w*.12,h*.13,w*.045,['#e7e8e5','#e7e8e5','#e7e8e5','#c9ccc9','#d8b64a'].map(sh));for(let i=0;i<3;i++)cabDot(x+w*.68+i*w*.115,y+h*.22,h*.05,['#e53935','#fdd835','#43a047'][i],i===2?!G.doors:i===0?G.ebOn:G.notch<0);}
   // 中央兩面斜向顯示器
   const sx=vw*.245,sw=(X1*.735-sx-10)/2,sy=wb+dh*.13,hh=dh*.66;ctx.fillStyle='#08090a';rrect(sx-6,sy-6,sw+10,hh+12,5);ctx.fill();drawATP(sx,sy,sw-2,hh,Math.abs(G.v)*3.6,false);
-  {const x=sx+sw+8,w=sw-2,y=sy,h=hh;ctx.fillStyle='#08090a';rrect(x-4,y-6,w+10,h+12,5);ctx.fill();ctx.fillStyle='#123a66';ctx.fillRect(x,y,w,h);const f=h*.075;ctx.fillStyle='#e9f1fa';ctx.font=fnt(f,700);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('TCMS　運轉狀態',x+f*.6,y+f);ctx.textAlign='right';ctx.fillText(fmtT(G.clock),x+w-f*.6,y+f);ctx.fillStyle='#0b2747';ctx.fillRect(x+4,y+f*1.9,w-8,h*.27);const n=G.T.cars,cw=(w-20)/n;for(let i=0;i<n;i++){ctx.fillStyle=G.doors?'#d64545':'#8fd0a0';rrect(x+10+i*cw,y+f*2.3,cw-3,h*.13,2);ctx.fill();ctx.fillStyle='#0c1c10';ctx.font=fnt(Math.min(cw*.45,f*.8),800);ctx.textAlign='center';ctx.fillText(i+1,x+10+i*cw+cw/2-1,y+f*2.3+h*.068);}
+  {const x=sx+sw+8,w=sw-2,y=sy,h=hh;ctx.fillStyle='#08090a';rrect(x-4,y-6,w+10,h+12,5);ctx.fill();ctx.fillStyle='#123a66';ctx.fillRect(x,y,w,h);const f=h*.075;ctx.fillStyle='#e9f1fa';ctx.font=fnt(f,700);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('TCMS　運轉狀態',x+f*.6,y+f);ctx.textAlign='right';ctx.fillText(fmtT(G.clock),x+w-f*.6,y+f);ctx.fillStyle='#0b2747';ctx.fillRect(x+4,y+f*1.9,w-8,h*.27);
+   // 極窄視窗載入 3D 時，固定邊距可能比整個 TCMS 還寬。
+   const n=G.T.cars,pad=Math.min(10,w*.1),cw=(w-2*pad)/n,gap=Math.min(3,cw*.25);
+   for(let i=0;cw>0&&i<n;i++){
+     const left=x+pad+i*cw;
+     ctx.fillStyle=G.doors?'#d64545':'#8fd0a0';
+     rrect(left,y+f*2.3,cw-gap,h*.13,2);ctx.fill();
+     ctx.fillStyle='#0c1c10';ctx.font=fnt(Math.min(cw*.45,f*.8),800);ctx.textAlign='center';
+     ctx.fillText(i+1,left+cw/2-gap/3,y+f*2.3+h*.068);
+   }
    const row=(t,v,i,c)=>{const yy=y+h*.46+i*f*1.35;ctx.textAlign='left';ctx.fillStyle='#a9c3e0';ctx.font=fnt(f*.9,600);ctx.fillText(t,x+f*.6,yy);ctx.textAlign='right';ctx.fillStyle=c||'#fff';ctx.font=fnt(f*.95,800);ctx.fillText(v,x+w-f*.6,yy);};
    row('段位',cabNotch(),0,G.notch>0?'#8fd0ff':G.notch<0?'#ffb27a':'#fff');row('速限',G.lim+' km/h',1);row('電車線',(G.kv||0).toFixed(1)+' kV',2);row('電流',Math.round(G.amp||0)+' A',3);row('車門',G.doors?'開':'全閉',4,G.doors?'#ff8a80':'#9be7a1');}
   // 右側斜面板：小液晶速度＋圓鈕＋藍色滑塊
