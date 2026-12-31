@@ -4,7 +4,7 @@
 // 左邊（有男女燈）是廁所、右邊是電氣室：使用者 2026-12-30 說 3、6 車加電氣室，右邊這間是推論；兩間門都關著，電氣室沒有照片所以不寫字
 // 第 1、8 車的無障礙廁所是真的一間：牆上開門洞、拉門可以滑開、裡面有地板牆面馬桶小便斗。東西的樣子照使用者的廁所照片，擺放位置和房間深度沒有照片（估的）
 // 整面牆是一張「攤開」的圖：走道牆、圓弧轉角、面向車門的牆連在一起，u 往右、y 從地板往上，單位公尺
-const WCH=2.15,wcC=(w,K,f)=>ctex(Math.round(w*K),Math.round(WCH*K),(c,W,H)=>{const X=u=>u*K,Y=y=>H-y*K,R=(a,b,y0,y1,col,r=0,st,lw=.004)=>{c.beginPath();c.roundRect(X(a),Y(y1),(b-a)*K,(y1-y0)*K,r*K);if(col){c.fillStyle=col;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=Math.max(1,lw*K);c.stroke()}},
+const WCH=2.15,wcC=(w,K,f)=>ctex(Math.round(w*K),Math.round(WCH*K),(c,W,H)=>{const ad=(a,b,y0,y1,k)=>R3AD.put(c,a*K,H-y1*K,(b-a)*K,(y1-y0)*K,k);const X=u=>u*K,Y=y=>H-y*K,R=(a,b,y0,y1,col,r=0,st,lw=.004)=>{c.beginPath();c.roundRect(X(a),Y(y1),(b-a)*K,(y1-y0)*K,r*K);if(col){c.fillStyle=col;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=Math.max(1,lw*K);c.stroke()}},
   T=(s,x,y,z,col='#2a2d30',wt=700,mw)=>{c.fillStyle=col;c.font=wt+' '+z*K+'px '+LCF8;c.textAlign='center';c.textBaseline='middle';c.fillText(s,X(x),Y(y),mw&&mw*K)},ln=(P,col,l)=>{c.strokeStyle=col;c.lineWidth=l*K;c.lineCap=c.lineJoin='round';c.beginPath();P.forEach((v,i)=>i?c.lineTo(X(v[0]),Y(v[1])):c.moveTo(X(v[0]),Y(v[1])));c.stroke()},
   O=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Y(y),r*K,0,7);c.fill()},lk=(x,y)=>{O(x,y,.017,'#8b8f90');O(x,y,.012,'#d2d5d5');O(x,y,.005,'#4a4d4f')},
   gr=(x0,x1,...q)=>{const g=c.createLinearGradient(X(x0),0,X(x1),0);q.forEach(([t,v])=>g.addColorStop(t,v));return g},gv=(y0,y1,...q)=>{const g=c.createLinearGradient(0,Y(y1),0,Y(y0));q.forEach(([t,v])=>g.addColorStop(t,v));return g},
@@ -18,7 +18,7 @@ const WCH=2.15,wcC=(w,K,f)=>ctex(Math.round(w*K),Math.round(WCH*K),(c,W,H)=>{con
   mw=(x,y,s,f1='#5c5a55',f2='#5c5a55')=>{for(const[o,f,k]of[[-.23,f1,1],[.23,f2,0]]){const p=x+o*s;O(p,y+s*.36,s*.09,f);if(k){c.fillStyle=f;c.beginPath();c.moveTo(X(p),Y(y+s*.27));c.lineTo(X(p-s*.2),Y(y-s*.17));c.lineTo(X(p+s*.2),Y(y-s*.17));c.fill()}else R(p-s*.11,p+s*.11,y-s*.12,y+s*.24,f,s*.04);for(const e of[-.055,.055])ln([[p+e*s,y-s*.12],[p+e*s,y-s*.42]],f,s*.075)}},
   // 不鏽鋼拉門：四周黑縫，橫向的明暗是反光
   door=(a,b,top)=>{R(a-.03,b+.03,.02,top+.03,'#1b1c1e');R(a,b,.03,top,gv(.03,top,[0,'#8f8c85'],[.1,'#b9b6af'],[.2,'#a19e96'],[.34,'#8a8780'],[.46,'#b4b1a9'],[.6,'#8f8c85'],[.8,'#7f7c75'],[1,'#6a6761']));for(let i=0;i<46;i++)R(a,b,.05+(i*.7919)%1*(top-.08),.053+(i*.7919)%1*(top-.08),i%2?'rgba(255,255,255,.06)':'rgba(0,0,0,.05)')};
-  f({c,R,T,ln,O,lk,gr,gv,base,seam,lid,box,mw,door,X,Y})});
+  f({ad,c,R,T,ln,O,lk,gr,gv,base,seam,lid,box,mw,door,X,Y})});
 // 門邊由上到下：綠燈、兩格指示燈、開關門說明、開關門按鈕（n19、ED892）。單獨一張比較清楚的小圖
 const wcCtl=()=>T8M.wcc??=new THREE.MeshBasicMaterial({transparent:true,map:ctex(mob?150:256,mob?1200:2048,(c,w,h)=>{const K=h/1.2,X=x=>w/2+x*K,Y=y=>h-(y-.82)*K,R=(a,b,y0,y1,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(X(a),Y(y1),(b-a)*K,(y1-y0)*K,r*K);c.fill()},O=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(X(x),Y(y),r*K,0,7);c.fill()},T=(s,x,y,z,f='#2a2830',wt=700)=>{c.fillStyle=f;c.font=wt+' '+z*K+'px '+LCF8;c.textAlign='center';c.textBaseline='middle';c.fillText(s,X(x),Y(y))},ln=(P,f,l)=>{c.strokeStyle=f;c.lineWidth=l*K;c.lineCap=c.lineJoin='round';c.beginPath();P.forEach((v,i)=>i?c.lineTo(X(v[0]),Y(v[1])):c.moveTo(X(v[0]),Y(v[1])));c.stroke()},
   man=(x,y,s,f,k)=>{O(x,y+s*.42,s*.1,f);if(k){c.fillStyle=f;c.beginPath();c.moveTo(X(x),Y(y+s*.3));c.lineTo(X(x-s*.22),Y(y-s*.14));c.lineTo(X(x+s*.22),Y(y-s*.14));c.fill()}else R(x-s*.14,x+s*.14,y-s*.13,y+s*.29,f,s*.06);for(const e of[-.07,.07])ln([[x+e*s,y-s*.1],[x+e*s,y-s*.44]],f,s*.09)};
@@ -45,7 +45,7 @@ const wcEPL=(a,r,tot)=>T8M.wcEL??=new THREE.MeshBasicMaterial({map:wcC(tot,WCK()
 // EP：w4 右邊那面（面向車頭的左側）。u 從車端算起
 const wcEPR=(b,r,tot)=>T8M.wcER??=new THREE.MeshBasicMaterial({map:wcC(tot,WCK(),W=>{const{R,O,lk,gr,gv,base,seam,lid,door}=W,ar=r*Math.PI/2,V=v=>tot-v;base(b,b+ar);seam(V(.03));
   // 金屬框海報（裡面留白）、下面的蓋板
-  R(V(.79),V(.34),1.09,1.78,gr(V(.79),V(.34),[0,'#c3bfae'],[.5,'#8f8b7c'],[1,'#b9b5a5']),.004);R(V(.768),V(.362),1.112,1.758,gv(1.1,1.76,[0,'#cfcfd6'],[1,'#dedee2']));R(V(.768),V(.6),1.112,1.758,'rgba(255,255,255,.14)');lid(V(.54),V(.24),.45,.9,.014);lk(V(.5),.83);lk(V(.28),.83);
+  R(V(.79),V(.34),1.09,1.78,gr(V(.79),V(.34),[0,'#c3bfae'],[.5,'#8f8b7c'],[1,'#b9b5a5']),.004);R(V(.768),V(.362),1.112,1.758,gv(1.1,1.76,[0,'#cfcfd6'],[1,'#dedee2']));W.ad(V(.768),V(.362),1.112,1.758,1);R(V(.768),V(.6),1.112,1.758,'rgba(255,255,255,.14)');lid(V(.54),V(.24),.45,.9,.014);lk(V(.5),.83);lk(V(.28),.83);
   // 走道這面＝電氣室（推論）：深色門、靠車端那邊有立式把手，關著。門寬是推的（未確認）
   const d1=b-.24,d0=d1-.75;door(d0,d1,1.85);seam(d0-.03);seam(d1+.045);seam(d0-.6);R(d0-.03,d1+.045,1.875,1.88,'#8f9496')})});
 // 攤開的牆貼到「平面＋圓弧＋平面」上。P＝俯視的折線 [x,z]，u 往看的人右邊增加

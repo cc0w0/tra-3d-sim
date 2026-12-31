@@ -282,7 +282,7 @@ WD=288,HD=32,PK='#ffd9ee',YE='#ffc62a',
   for(const z of[(D[0]+D[1])/2,(D[1]+D[2])/2]){B(-.25,.25,CE-.325,CE-.002,z-.1,z+.1,K.tr);for(const s of[-1,1]){add(LC.m,.42,.236,0,CE-.185,z+s*.103,s>0?0:Math.PI);add(TB.m,.42,.0525,0,CE-.035,z+s*.1035,s>0?0:Math.PI);lcP.push([0,CE-.18,z+s*.1])}}for(const z of[D[1]+.9,D[1]-3.3]){cy(0,z,.06,CE-.03,CE,K.tr,12);cy(0,z,.035,CE-.055,CE-.03,K.w3,10)}cy(0,zb+.35,.05,CE-.03,CE,K.tr,12);cy(0,zb+.35,.032,CE-.055,CE-.03,K.k,10);
   // ---- 牆上：優先席、注意事項；端牆、通道 ----
     // 高度照影片量：優先席在椅背上緣上面一點點，不是在窗戶上面
-   for(const[e,z,w]of PRI)w=='pw'?sg(e,'pw',z,F+1.17,.245,.0894):w?sg(e,'pri',z,F+1.17,.17,.088):sg(e,'pri',z,F+1.17,.25,.13);for(const[e,z]of MAP)sg(e,e<0?'map':'mapR',z,F+1.54,.27,.164);for(const[e,z]of INF)sg(e,'pst',z,F+1.52,.19,.31);if(n==6)for(const e of[-1,1]){const z=D[2]-1.2;sg(e,'pst',z,F+1.6,.42,.31);}
+   for(const[e,z,w]of PRI)w=='pw'?sg(e,'pw',z,F+1.17,.245,.0894):w?sg(e,'pri',z,F+1.17,.17,.088):sg(e,'pri',z,F+1.17,.25,.13);for(const[e,z]of MAP)sg(e,e<0?'map':'mapR',z,F+1.54,.27,.164);const AS={p:[],u:[],i:[]},adq=(V,w,h)=>{const n=AS.p.length/3,[a,b,c,d]=R3AD.uv(R3AD.n++,w,h);for(const v of V)AS.p.push(...v);AS.u.push(a,b,c,b,c,d,a,d);AS.i.push(n,n+1,n+2,n,n+2,n+3)},adS=(e,z,y,w,h)=>{w*=.95;h*=.96;const x=e*(HW-.0105);adq([[x,y-h/2,z-e*w/2],[x,y-h/2,z+e*w/2],[x,y+h/2,z+e*w/2],[x,y+h/2,z-e*w/2]],w,h)};for(const[e,z]of INF){sg(e,'pst',z,F+1.52,.19,.31);adS(e,z,F+1.52,.19,.31)}if(n==6)for(const e of[-1,1]){const z=D[2]-1.2;sg(e,'pst',z,F+1.6,.42,.31);adS(e,z,F+1.6,.42,.31);}
   for(const e of[-1,1]){const z=D[1]-e*(G0+.2);if(n!=6){sg(e,'em',z-e*.13,F+1.72,.05,.125);}plate(e,HW,.012,F+1.72,z+e*.04,.13,.15,.006,K.wh);sg(e,'hm',z+e*.04,F+1.72,.124,.143,HW-.0135)}
   // 側牆的接縫（白色 FRP 一塊一塊的）
   for(const e of[-1,1])for(const[u,z]of WG.filter(v=>v[0]==e&&!v[2]))for(const s of[-1,1])B(e*HW,e*(HW-.0015),F+.1,2.96,z+s*.69-.0015,z+s*.69+.0015,K.w3);
@@ -305,7 +305,7 @@ WD=288,HD=32,PK='#ffd9ee',YE='#ffc62a',
   for(const s of[-1,1]){const z=s>0?zf:zb;if(s>0&&cab){add(wallM(1),2*HW,CE-F,0,(CE+F)/2,z,Math.PI);sf('num',-.68*s,F+1.86,z-s*.008,.17,.17,-s)}else{const E=EN(s);add(wall0(E.L,E.R),2*HW,CE-F,0,(CE+F)/2,z,s>0?Math.PI:0);gang(s);
         for(const m of[-1,1]){const e=-s*m,k=m<0?E.L:E.R;if(ROOM[s]&&ROOM[s][e>0?0:1])continue;const bx=BX(e,s),zz=bx?z-s*.957:z,S=(k,x,y,w,h)=>sf(k,e*x,F+y,zz-s*.01,w,h,-s),AC=(x,y)=>{B(e*(x-.073),e*(x+.073),F+y-.044,F+y+.044,zz-s*.014,zz,K.k);sf('ac',e*x,F+y,zz-s*.016,.146,.086,-s);AL.push([e*x,F+y,zz-s*.016,-s])};
      if(m<0){S('nw',.54,1.98,.12,.12);S('pl',.76,1.985,.17,.032)}else S('tel',.64,1.915,.26,.117);
-     if(bx){if(s<0)AC(1.12,1.45);continue}if(k=='p'){AC(1.02,1.48);S('wn',1.0,1.28,.1,.048)}else if(k=='b')S('wn',.7,1.42,.1,.048);else if(k=='s'){S('swp',.9,1.42,.19,.46);S('wn',.86,.72,.1,.048)}else{S('wn',.81,1.645,.1,.048);if(k=='f')S('pst',.83,1.215,.45,.72)}}}
+     if(bx){if(s<0)AC(1.12,1.45);continue}if(k=='p'){AC(1.02,1.48);S('wn',1.0,1.28,.1,.048)}else if(k=='b')S('wn',.7,1.42,.1,.048);else if(k=='s'){S('swp',.9,1.42,.19,.46);S('wn',.86,.72,.1,.048)}else{S('wn',.81,1.645,.1,.048);if(k=='f'){S('pst',.83,1.215,.45,.72);const w=.4275,h=.691,x=e*.83,y=F+1.215,q=zz-s*.0125;adq([[x+s*w/2,y-h/2,q],[x-s*w/2,y-h/2,q],[x-s*w/2,y+h/2,q],[x+s*w/2,y+h/2,q]],w,h)}}}}
    if(s>0&&cab){const M=add(yfl(),2*HW-.7,1.1,.35,F+.005,z-.55,0,-Math.PI/2);}}
   function yfl(){return bas('yf',256,256,(c,w,h)=>{c.fillStyle='#d99636';c.fillRect(0,0,w,h);const R=rnd(3);for(let i=0;i<700;i++){c.fillStyle='rgba(120,70,10,.2)';c.fillRect(R()*w,R()*h,1.4,1.4)}})}
   // 烘光
@@ -314,6 +314,7 @@ WD=288,HD=32,PK='#ffd9ee',YE='#ffc62a',
   for(const[x,y,z,d]of AL){const m=new THREE.Mesh(new THREE.PlaneGeometry(.0971,.0598),HM.m);m.position.set(x-d*.0026,y+.0018,z+d*.001);if(d<0)m.rotation.y=Math.PI;G.add(m)}
   G.add(new THREE.Mesh(cg8(P,N,C,I),inM8));ST.forEach(([a,b,c,u,i],r)=>{if(!i.length)return;const g=cg8(a,b,c,i);g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));const m=cloth(r);m.map.wrapS=m.map.wrapT=THREE.RepeatWrapping;m.color.setScalar(1.12);G.add(new THREE.Mesh(g,m))});
   {const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(SS.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(SS.u,2));g.setIndex(SS.i);G.add(new THREE.Mesh(g,SGN.m))}
+  if(AS.i.length){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(AS.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(AS.u,2));g.setIndex(AS.i);G.add(new THREE.Mesh(g,R3AD.m()))}
   {const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(S2.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(S2.u,2));g.setIndex(S2.i);G.add(new THREE.Mesh(g,SGM()))}
   const gm=T8M.i9gm??=new THREE.MeshBasicMaterial({color:0x10181c,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide});for(const[e,z]of WG)add(gm,1.14,.72,e*(HW+.06),2.49,z,e*Math.PI/2);
   G.traverse(m=>{m.castShadow=m.receiveShadow=false;m.frustumCulled=false});G.userData={AL,HM,LV,HD:HDm,GL,LC,TB,SGN,OL,lcP,t0:-1,cam:camP,lk9:LKD};return G},

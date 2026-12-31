@@ -55,6 +55,16 @@ const trn8=(c,x,y,k=1,nt=0)=>{for(let i=0;i<4;i++){const a=x+i*80*k;c.fillStyle=
 // 液晶中間播的短片：src/H/lcd/ 底下的 mp4，照檔名順序輪流；要換影片只要換檔案再重組（說明在同一個資料夾）。
 // 影片有幾段、各幾秒在 window.R3LCD（組版時寫入），內容在 t/lcd1.js、t/lcd2.js…，第一次進車內才載。放哪一段、放到第幾秒只看 DS8.t，換車廂看也同步。還沒載好或瀏覽器放不了，就用上面自己畫的 6 段。
 const LV8={v:[],n:0,cur:null},lcL8=()=>window.R3LCD||[];
+// 車內廣告和 3000 的清潔通報貼紙：一張大圖 t/ad.js，第一次進車內才載；載不到就維持空框。
+// A、B＝橫式，a、b＝直式，s＝貼紙。put：畫布上的框，載好之後補畫上去
+const R3AD=(()=>{const P={A:[0,0,768,480],B:[772,0,662,481],a:[0,484,480,699],b:[484,484,480,699],s:[968,484,448,620]},W=1440,H=1184;let m=null,im=null,L=[];
+ const pick=(k,w,h)=>{const q=w/h,t=typeof k=='string'?k:(q>1.12?'AB':'ab')[k&1];let[x,y,a,b]=P[t];if(t!='s'&&a/b<q/1.15)b=a/q;return[x+1,y+1,a-2,b-2]};
+ const draw=e=>{const[c,x,y,w,h,k]=e;c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingQuality='high';c.drawImage(im,...pick(k,w,h),x,y,w,h);c.restore()};
+ const load=()=>{if(m)return m;m=new THREE.MeshBasicMaterial({visible:false,color:0xf2f2f2});const s=document.createElement('script');s.src='t/ad.js';document.head.appendChild(s);return m};
+ window.R3ADV=b=>{const i=new Image;i.onload=()=>{im=i;const t=new THREE.Texture(i);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;m.map=t;m.visible=true;m.needsUpdate=true;
+   for(const e of L)draw(e);const C=new Set(L.map(e=>e[0].canvas));L=[];for(const k in T8M){const v=T8M[k],x=v&&(v.isTexture?v:v.map);if(x&&C.has(x.image))x.needsUpdate=true}};i.src='data:image/jpeg;base64,'+b};
+ return{n:0,m:load,get ready(){return!!im},uv(k,w,h){const[x,y,a,b]=pick(k,w,h);return[x/W,1-(y+b)/H,(x+a)/W,1-y/H]},put(...e){load();if(im)draw(e);else L.push(e)}}})();
+window.R3AD=R3AD;
 window.R3LCDV=(i,b)=>{const s=atob(b),a=new Uint8Array(s.length);for(let j=0;j<a.length;j++)a[j]=s.charCodeAt(j);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.loop=false;v.onerror=()=>v.bad=1;v.src=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));LV8.v[i]=v;v.load()};
 function lcLoad8(){const L=lcL8();if(LV8.n>=L.length||LV8.n&&!LV8.v[LV8.n-1])return;const s=document.createElement('script');s.src='t/lcd'+(++LV8.n)+'.js';s.onerror=()=>LV8.v[+s.src.match(/(\d+)\.js/)[1]-1]={bad:1};document.head.appendChild(s)}
 const lcStop8=()=>{const v=LV8.cur;if(v){LV8.cur=null;v.pause()}};

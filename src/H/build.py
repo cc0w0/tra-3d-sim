@@ -12,7 +12,7 @@ def ALT_NL():
 LCD_=sorted(glob.glob(R3D+'/H/lcd/*.mp4'))# EMU800 車內液晶輪播的短片
 def mp4s(f):# 影片長度（秒），讀 mvhd
     b=open(f,'rb').read();i=b.index(b'mvhd')+4;v=b[i];n=lambda o,l:int.from_bytes(b[i+o:i+o+l],'big');return round(n(24,8)/n(20,4) if v else n(16,4)/n(12,4),3)
-def GAME():return 'window.R3LCD='+json.dumps([mp4s(f) for f in LCD_])+';window.R3HSR='+open((R3D+'/H/ref/hsr25.json')).read()+';\nwindow.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3D8='+open((R3D+'/H/ref/dot8.json')).read()+';window.R3D9='+open((R3D+'/H/ref/dot9.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','un8.js','e800n.js','e900n.js','un9.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sideclear.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','linkmat.js','linkcross.js','linkroads.js','linkterrain.js','linktunnel.js','linkportal.js','linkqing.js','linkhalls.js','linkstock.js','linkindustry.js','linkbridges.js','linkriver.js','linkline.js','linkxincheng.js','linkplatform.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','in8m.js','sgn8.js','wc8.js','disp8.js','int8.js','in9.js','led8.js','north.js','n217.js','sta217n.js','stop217n.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
+def GAME():return 'window.R3LCD='+json.dumps([mp4s(f) for f in LCD_])+';window.R3HSR='+open((R3D+'/H/ref/hsr25.json')).read()+';\nwindow.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3D8='+open((R3D+'/H/ref/dot8.json')).read()+';window.R3D9='+open((R3D+'/H/ref/dot9.json')).read()+';window.R3D30='+open((R3D+'/H/ref/dot30.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','un8.js','e800n.js','e900n.js','un9.js','e3000n.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sideclear.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','linkmat.js','linkcross.js','linkroads.js','linkterrain.js','linktunnel.js','linkportal.js','linkqing.js','linkhalls.js','linkstock.js','linkindustry.js','linkbridges.js','linkriver.js','linkline.js','linkxincheng.js','linkplatform.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','in8m.js','sgn8.js','wc8.js','disp8.js','int8.js','in9.js','in30.js','led8.js','north.js','n217.js','sta217n.js','stop217n.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
 def r(t,x,y,c=1):
     assert t.count(x)>=1,('找不到',x[:90]);return t.replace(x,y) if c==0 else t.replace(x,y,c)
 def cut(t,a,b):
@@ -219,7 +219,7 @@ h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/cabs.js')).read()+
 # 3D 駕駛室
 i=h.index("  {const {x,y,w,h}=P.tcms,nc=");j=h.index("  // TCMS 下方 8 顆照光鈕",i);TC=h[i:j]
 i=h.index("  {const q=P.radio,{x,y,w,h}=q;");j=h.index("\n  ctx.restore();\n  // TCMS",i);RD=h[i:j]
-h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/shake.js')).read()+'\n'+open((R3D+'/H/cabglue.js')).read()+open((R3D+'/H/cab8.js')).read()+open((R3D+'/H/cab9.js')).read()+open((R3D+'/H/tcx.js')).read()+open((R3D+'/H/tc8.js')).read()+open((R3D+'/H/tc9.js')).read()+open((R3D+'/H/hmi9.js')).read()+"function scrTcms(P,T,st,kmh){\n"+TC+"}\nfunction scrRadio(P,T){\n"+RD+"}\nfunction drawATP(x,y,w,h,kmh,portrait){")
+h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/shake.js')).read()+'\n'+open((R3D+'/H/cabglue.js')).read()+open((R3D+'/H/cab8.js')).read()+open((R3D+'/H/cab9.js')).read()+open((R3D+'/H/tcx.js')).read()+open((R3D+'/H/tc8.js')).read()+open((R3D+'/H/tc9.js')).read()+open((R3D+'/H/hmi9.js')).read()+open((R3D+'/H/tc30.js')).read()+"function scrTcms(P,T,st,kmh){\n"+TC+"}\nfunction scrRadio(P,T){\n"+RD+"}\nfunction drawATP(x,y,w,h,kmh,portrait){")
 h=r(h,"const cv=document.getElementById('cv'),ctx=cv.getContext('2d');","const cv=document.getElementById('cv');let ctx=cv.getContext('2d');")
 h=r(h,"  if(D3)draw3D(vw,vh,tod,cloudK);","  C3.on=false;if(D3){draw3D(vw,vh,tod,cloudK);cab3(vw,vh,portrait,tod,cloudK);}")
 _a=h.index("  // 生成水珠");_b=h.index("  // 雨刷\n  const m=G.wipMode",_a);h=h[:_a]+open((R3D+'/H/drops.js')).read()+h[_b:]
@@ -293,6 +293,7 @@ h=r(h,'<div id="blkRow">','<div id="depRow"><label>出庫／入庫（潮州車�
 h=r(h,"  for(const b of LIMBAK){","  khInit(cfg,sched);\n  for(const b of LIMBAK){")
 h=r(h,"G.dOpen=G.clock;G.bellDone=false;G.closeDone=false;G.sndQ.push('open');\n  const last","{const w=khW(s.st.i);G.dOpen=G.clock+w;G.khO=w>0;if(!w)G.sndQ.push('open');}G.bellDone=false;G.closeDone=false;\n  const last")
 h=r(h,"Math.max(s.dep,G.clock+12);","Math.max(s.dep,G.clock+(kh2(s.st.i)?56:12));")
+h=r(h,"for(const k of G.sndQ){","for(const k of G.sndQ){e3Sound(k);")
 h=r(h,"const cdur=closeRecDur();\n","const cdur=closeRecDur()+khL();if(G.khO&&G.clock>=G.dOpen){G.khO=false;G.sndQ.push('open');}\n")
 h=r(h,"((G.closeDone&&G.clock>=G.dwellEnd-3.2)||(G.dOpen!=null&&G.clock-G.dOpen<2.8))","doorOp()<1")
 h=r(h,"&&G.doors?(closing?'#ffb300':'#e53935')","&&G.doors&&!khS2()?(closing?'#ffb300':'#e53935')")
@@ -396,7 +397,7 @@ h=r(h,"/^(local|semi|emu|dr1000|freight)/","/^(local|semi|emu|dr1000|lanpi|freig
 h=r(h,"const l=/^pp/.test(id)?LOCO:0,lo=l||","if(id==='lanpi')return r3Lan(k,a,c1,m,len);const l=/^pp/.test(id)?LOCO:0,lo=l||")
 h=r(h,"!!(G.T.ge||(G.T.freight","!!(G.T.ge||G.T.comp==='lanpi'||(G.T.freight")
 # ---- 加速性能照使用者提供的「從停止加速到指定速度的秒數」表（ref/perf.json，曲線由 H/perffit.py 反推） ----
-_pf={k:v for k,v in json.load(open(R3D+'/H/ref/perf.json',encoding='utf8'))['車種'].items() if k=='EMU800'};_pj={}# 其他車種的資料在表裡，還沒套用
+_pf={k:v for k,v in json.load(open(R3D+'/H/ref/perf.json',encoding='utf8'))['車種'].items() if k in('EMU800','EMU3000')};_pj={}# 其他車種的資料在表裡，還沒套用
 for _c in _pf.values():
     for _k in _c['遊戲']:
         _t='0→'+'／'.join(str(v) for v,q in zip((60,80,100,109,130),_c['秒']) if q)+' km/h 約 '+'／'.join(str(q) for q in _c['秒'] if q)+' 秒'
@@ -407,6 +408,11 @@ for _k,_m0,_m1,_t0,_t1 in(('local',316,320,'・316 t・','・320 t・'),):
     if _t0:_b=r(_b,_t0,_t1)
     if _k=='local':_b=r(r(_b,'eb:1.3,','eb:1.2,'),'緊急 4.68','緊急 4.32')
     h=h[:_i]+_b+h[_j:]
+# EMU3000：運安會 229 次表 1.5-1 緊急 1.4 m/s²；TCMS 運轉畫面（臺鐵報告 C11300348 圖 124）常用軔機 B1～B7
+h=r(h,"mass:545,power:4.56,a0:0.7,v1:42,k:0.8,v2:999,brk:1.0,eb:1.2,","mass:545,power:4.56,a0:0.7,v1:42,k:0.8,v2:999,brk:1.0,eb:1.36,")
+# 1.36＋行駛阻力約 0.04＝實測定義的 1.4。空走約 2 秒：423 次 1332:42 拉緊急、1332:44 仍 88～89 km/h（運安會圖 1.9-1、1.9-2）；這樣 130 停車才會落在官方 600 m ±10%
+h=r(h,"G.bq.push([G.clock+0.3,tB]);","G.bq.push([G.clock+(eb&&T.id==='express'?1.9:0.3),tB]);")
+h=r(h,"0–130 平均 1.08 km/h/s・常用 3.6／緊急 4.32 km/h/s","0–130 平均 1.08 km/h/s・常用 3.6／緊急 5.04 km/h/s")
 # 說明文字裡舊的加速數字拿掉，換成表上的秒數（機車牽引的重量跟表上不同，不寫秒數）
 _old=['・加速 2.52／1.44／0.72 km/h/s（0–50／50–110／110–130）','・加速 2.52／1.44／0.72 km/h/s','・起動約 3.0 km/h/s（依出力推估）','・加速 0–50 0.7 m/s²／0–100 平均 0.4 m/s²','・0–30 2.52、0–130 平均 1.08 km/h/s','・最大 2.2、0–50 平均 1.88、0–130 平均 0.72 km/h/s','・0–50 平均 1.84、0–130 平均 1.19 km/h/s','・0→100 約 70 秒','・起動 0.5 km/h/s・16‰ 牡丹坡均衡速度約 55～60 km/h、雨天易空轉']
 h=r(h,"function aNet(T,vk){if(T.acc)","const R3PERF="+json.dumps(_pj,ensure_ascii=False,separators=(',',':'))+",R3POLD="+json.dumps(_old,ensure_ascii=False)+""";
@@ -416,7 +422,7 @@ const tabAt=(A,x)=>{const n=A.length;if(x>=A[n-1][0])return A[n-1][1];let i=0;wh
 function aNet(T,vk,gr){if(T.tf){const m=T.mass*1060,Ft=tabAt(T.tf,vk)*1000,F0=Math.min(T.TE*1000,T.P*1000/Math.max(vk/3.6,.5));return Math.min(Math.max(Ft,F0),Ft+Math.max(0,gr||0)*m)/m-resist(vk);}if(T.acc)""")
 h=r(h,"const aMax=(aNet(T,vk)+resist(vk))","const aMax=(aNet(T,vk,gr)+resist(vk))")
 h=r(h,"aT=(aNet(T,vk)+resist(vk))*G.load*","aT=(aNet(T,vk,G.grade*9.8/1.06)+resist(vk))*G.load*")
-h=r(h,"else aT=(aNet(T,vk)+resist(vk))*G.tr*pf*","else aT=(aNet(T,vk,G.grade*9.8/1.06)+resist(vk))*G.tr*pf*")
+h=r(h,"else aT=(aNet(T,vk)+resist(vk))*G.tr*pf*","else aT=(aNet(T,vk,G.grade*9.8/1.06)+resist(vk))*G.tr*pf*(typeof tcxMot==='function'?tcxMot():1)*")
 h=r(h,"let F=G.tr>0.02?Math.min(","let F=G.tr>0.02?T.acc&&T.id==='local'?(aNet(T,vk)+resist(vk))*M*(G.gear==='conv'?load*clamp((100-vk)/18,.15,1):G.tr*clamp((vk-30)/25,.12,1)):Math.min(")
 h=r(h,"if(T.ge)return 'ge';return {local:","if(T.ge)return 'ge';if(id==='lanpi')return 'r100';return {local:")
 h=r(h,"if(T.ge)return 3.08;return EYE","if(T.ge)return 3.08;if(T.comp==='lanpi')return 3.0;return EYE")
@@ -430,17 +436,18 @@ const NB=T=>T&&/^emu(500|600)/.test(T.comp||T.id||'')?7:8;
 const BL26=n=>n===-9?'緊急':n===-8?'全常用':n===-1?'最小減壓':'常用'+(-n);
 const airLbl=n=>n>0?(NP(G.T)===8?'油門'+n:'P'+n):n===0?(NP(G.T)===8?'怠速':'運轉'):BL26(n);
 const thrLbl=n=>n>0?'油門'+n:n===0?'中立':n===-9?'緊急':'B'+(-n);
-function leverBuild(){const el=document.getElementById('lever');if(!el)return;const T=G?G.T:null,A=!!(T&&T.air),np=NP(T),nb=NB(T);el.innerHTML='';for(let n=np;n>=-9;n--){if(n<-nb&&n>-9)continue;const d=document.createElement('div');d.dataset.n=n;d.textContent=A?airLbl(n):np===6?thrLbl(n):n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);d.className=n===-9?'eb':n===0?'n':n>0?'p':'b';el.appendChild(d);}leverFs();}
+function leverBuild(){const el=document.getElementById('lever');if(!el)return;const T=G?G.T:null,A=!!(T&&T.air),np=NP(T),nb=NB(T);el.innerHTML='';if(drive30(T))return lever30(el);for(let n=np;n>=-9;n--){if(n<-nb&&n>-9)continue;const d=document.createElement('div');d.dataset.n=n;d.textContent=A?airLbl(n):np===6?thrLbl(n):n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);d.className=n===-9?'eb':n===0?'n':n>0?'p':'b';el.appendChild(d);}leverFs();}
 function leverFs(){const el=document.getElementById('lever'),n=el&&el.children.length;if(n){const f=Math.max(7,Math.min(12,Math.floor(el.clientHeight/n)-1)),l=[...el.children].some(d=>d.textContent.length>3)&&f>11?11:f;for(const d of el.children)d.style.fontSize=l+'px';}}
 addEventListener('resize',()=>setTimeout(leverFs,60));
 """
 h=r(h,'#lever{height:min(300px,calc(100vh - 230px))!important}','#lever{height:min(300px,calc(100vh - 246px))!important}\n#lever div{min-height:0;overflow:hidden}\n@media (orientation:landscape) and (max-height:480px){#ctrl .btn{height:34px}#lever{height:calc(100vh - 212px)!important}}')
 # ---- 段位照實車（使用者 2026-12-26）：EMD 柴電油門怠速＋8 段、26L 自閥位置；EMU500／600 常用軔機 7 段 ----
-h=r(h,"const notchLabel=n=>n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);","const notchLabel=n=>G&&NP(G.T)===8?(n>0?'油門'+n:n===0?'怠速':BL26(n)):G&&NP(G.T)===6?thrLbl(n):n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);\n"+NOTCH)
+h=r(h,"const notchLabel=n=>n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);","const notchLabel=n=>drive30(G?.T)?label30(n):G&&NP(G.T)===8?(n>0?'油門'+n:n===0?'怠速':BL26(n)):G&&NP(G.T)===6?thrLbl(n):n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);\n"+NOTCH)
 _a="G.notch>0?'P'+G.notch:G.notch===0?'運轉':G.notch===-9?'緊急':'常'+(-G.notch)";assert h.count(_a)>=4,h.count(_a);h=h.replace(_a,"airLbl(G.notch)")
 i=h.index("[...lever.children].forEach((d,k)=>d.textContent=L[k]);}");j=h.rindex("const L=",0,i);print('lever',h[j-160:j]);h=h[:j]+"leverBuild();}"+h[i+len("[...lever.children].forEach((d,k)=>d.textContent=L[k]);}"):]
 h=r(h,"n=clamp(Math.round(n),-9,5);if(G.notch===-9&&n<-9)n=-9;","n=clamp(Math.round(n),-9,NP(G.T));{const b=NB(G.T);if(n<-b&&n>-9)n=G.notch===-9?-b:n<=-9+(8-b)&&G.notch===-b&&0?-9:-b;}")
 h=r(h,"if(G.notch>0)tT=G.notch/5;","if(G.notch>0)tT=G.notch/NP(T);");h=r(h,"else tB=-G.notch/8;","else tB=Math.min(1,-G.notch/NB(T));")
+h=r(h,"const NB=T=>T&&/^emu(500|600)/.test(T.comp||T.id||'')?7:8;","const NB=T=>T&&/^(emu(500|600)|express$)/.test(T.comp||T.id||'')?7:8;")
 h=r(h,"cap=G.notch/5;","cap=G.notch/NP(T);")
 h=r(h,"const idx=5-G.notch;[...lever.children].forEach((d,k)=>d.classList.toggle('on',k===idx));","{const b=NB(G.T);if(G.notch<-b&&G.notch>-9)G.notch=-b;}[...lever.children].forEach(d=>d.classList.toggle('on',+d.dataset.n===G.notch));if(lever.clientHeight!==lever._h){lever._h=lever.clientHeight;leverFs();}")
 h=r(h,"NOTCH_LBL.forEach((l,k)=>{const d=document.createElement('div');d.textContent=l;d.className=l==='EB'?'eb':l==='N'?'n':l[0]==='P'?'p':'b';lever.appendChild(d);});","leverBuild();")
@@ -453,6 +460,22 @@ h=r(h,"const on=G&&G.T.diesel&&G.cfg.manGear;r.style.display=on?'':'none';","con
 h=r(h,"b.textContent=(G.gearReq?'換檔待收光…':'換檔')+'（'+(G.gear==='dir'?'直聯':'液聯')+'）';","b.textContent=G.gearReq?'待收光':G.gear==='dir'?'直聯':'液聯';")
 h=r(h,"推 P':'綠燈亮後把控制桿推到 P'","推 '+(NP(T)===5?'P':'油門'):'綠燈亮後把控制桿推到 '+(NP(T)===5?'P':'油門 1')")
 h=r(h,"主控制器收回 N（引擎回怠速）才能換檔","油門收回中立（引擎回怠速）才能換檔")
+# 3000 的實車電門是速控，手動改用百分比。其他車種維持原行程和控制。
+h=r(h,"function setNotch(n){if(!G)return;",open(R3D+'/H/control30.js').read()+"\nfunction setNotch(n){if(!G)return;if(drive30(G.T))return set30(n);")
+h=r(h,'function horn(){','function horn(seconds=1){')
+h=r(h,'const t=A.currentTime,L=1.0;', 'const t=A.currentTime,L=seconds;')
+h=r(h,'if(G.boot)bootStep(h);','if(G.boot)bootStep(h);if(G.stop30)G.pwr=false;')
+h=r(h,'scMode:false,scTgt:0','scMode:drive30(T),scTgt:0')
+h=r(h,'function levPick(e){','function levPick(e){if(drive30(G?.T))return pick30(e);')
+h=r(h,'function updateLever(){if(!G)return;', 'function updateLever(){if(!G)return;if(drive30(G.T))return paint30();')
+h=r(h,'function scToggle(){if(!scOK())return;', 'function scToggle(){if(!scOK())return;if(drive30(G.T))return mode30();')
+h=r(h,'function scAdj(d){if(!scOK()||!G.scMode)return;', 'function scAdj(d){if(!scOK()||!G.scMode)return;if(drive30(G.T))return step30(d);')
+h=r(h,"b.textContent=G.scMode?'速控 '+G.scTgt:'手動';","b.textContent=drive30(G.T)?(G.scMode?'速控':'牽引力'):G.scMode?'速控 '+G.scTgt:'手動';")
+h=r(h,'if(G.scMode&&G.notch>0&&!G.doors','if(G.scMode&&(drive30(T)?G.scOn&&G.notch>=0:G.notch>0)&&!G.doors')
+h=r(h,'let eff=Math.min(G.scTgt,lim-2);','let eff=drive30(T)?G.scTgt:Math.min(G.scTgt,lim-2);if(!drive30(T))')
+h=r(h,'cap=G.notch/NP(T);','cap=drive30(T)?1:G.notch/NP(T);')
+for key,step in [('KeyZ',1),('ArrowDown',1),('ArrowUp',-1),('KeyA',-1)]:
+    h=r(h,"case '"+key+"':setNotch(", "case '"+key+"':if(drive30(G.T)){step30("+("G.notch<0?1:G.notch>0?-1:0" if key=='KeyA' else str(step))+");break;}setNotch(")
 # ---- 號誌站（號）、廢站（廢）＋主選單重排（使用者 2026-12-26） ----
 h=r(h,"R.sort((a,b)=>a.pos-b.pos);return R;}\nfunction drawTimetable","R.sort((a,b)=>a.pos-b.pos);return spRows(R);}\nfunction drawTimetable")
 h=r(h,"ctx.fillText(r.n,c1,yy);","if(r.sg)ctx.fillStyle=/廢/.test(r.n)?'#a06a5a':'#2f6f8f';ctx.fillText(r.n,c1,yy);")
@@ -533,5 +556,6 @@ for f in tiles.glob('*.json'):
         temp=g.with_suffix('.js.part')
         temp.write_bytes(body)
         temp.replace(g)
+open(R3D+'/H/site/t/ad.js','w').write('R3ADV("%s");'%base64.b64encode(open(R3D+'/H/ad/ads.jpg','rb').read()).decode())# 車內廣告、貼紙
 for _i,_f in enumerate(LCD_):open(R3D+'/H/site/t/lcd%d.js'%(_i+1),'w').write('R3LCDV(%d,"%s");'%(_i,base64.b64encode(open(_f,'rb').read()).decode()))
 print(round(len(h)/1e6,2),'MB',len(X2),'平交道',D['SL'],D['NL'])

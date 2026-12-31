@@ -143,6 +143,7 @@ function releaseTile(t){
   t.g.clear();
   releaseYard(t);
   if(t.has9){t.has9=0;free900(t)}
+  if(t.has3){t.has3=0;free3000(t)}
   releaseRegion(t);
   clearBuildData(t);
 }
@@ -156,9 +157,16 @@ function free900(gone){
   for(const o of TILES.values())if(o!==gone&&o.has9)return;
   X9.free?.();
 }
+// EMU3000 同一套規矩（e3000n.js 的 X3.free）
+function free3000(gone){
+  if(X3.keep)return;
+  for(const o of TILES.values())if(o!==gone&&o.has3)return;
+  X3.free?.();
+}
 function releaseTrain(r){
   for(const car of r.cars){
     if(IN8&&IN8.parent===car){car.remove(IN8);IN8=null}
+    if(X3.active?.parent===car)X3.leave();
     if(IN9&&IN9.parent===car){car.remove(IN9);IN9=null}
     scene.remove(car);
   }
@@ -168,6 +176,8 @@ function releaseTrain(r){
   if(r.lt8)r.lt8.dispose();
   // EMU900 每列車自己的顯示器和車號圖（l9init）
   for(const m of r.m9||[])m.map.dispose();
+  // EMU3000 每列車自己的顯示器和車號圖（l30init）
+  for(const m of r.m30||[]){m.map.dispose();m.map=null}
   for(const h of r.hl2||[])h.material.dispose();
   const used=new Set;// 同一列車各節共用的材質只釋放一次
   for(const part of r.lights){
