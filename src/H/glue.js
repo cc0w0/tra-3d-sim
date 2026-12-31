@@ -441,7 +441,12 @@ function draw3D(vw,vh,tod,cloudK){const T=r3T(),o={vw,vh,foc:FOC*.8,hz:HZ,camX,c
     o.rain=FL[segOfZ(G.pos)]&F_TUN?0:G.rain;o.rainB=G.rainBase;o.drops=DROPS;o.film=GF;{const c=covAt();o.cov=o.ext?0:(c[0]+c[1]*2+c[2])/4;}o.v=G.v*(G.dir<0?-1:1);
     o.obs=G.xev.filter(e=>e.sp&&!e.sp.gone).map(e=>({T:M.p2t(e.z),x:e.sp.x,c:e.sp.c||e.sp.col||'#c3c8cd'}));o.alarm=G.xev.filter(e=>e.st==='alarm'||e.st==='stopped').map(e=>e.z);
     const nx=nextCall();o.sig=s=>r3Asp(s,nx);o.go=lampOn;o.departure217=departure217();}
-  W3.draw(o);}
+  o.cabGlass=!!(G&&R3.on&&!o.ext&&!o.photo&&W3.cab?.has(cabKey()));
+  if(o.cabGlass&&W3.rayTracing()==='cinema')o.cabBand=W3.cab.visibleBand(cabKey(),vw,vh,HZ);
+  W3.draw(o);
+  if(o.photo)PHOTO.progress();
+  if(o.cabGlass)return o;
+}
 // 搖桿（使用者 2026-12-30 要的）：車內＝在車廂裡走動；車外＝上下拉近拉遠、左右平移。看的方向照樣滑畫面。駕駛室視角不出現
 // 旁邊的拍照鍵：只存 3D 畫面，沒有按鈕和儀表。手機跳分享選單、電腦直接下載
 let photoSaving=false;

@@ -2,7 +2,7 @@
 
 本測試的預讀、限速裕度與進站控制是測試駕駛的操作，未放入車上的速控器。
 加 --shots 目錄可在沿途指定位置載入圖磚並實繪駕駛室。
-加 --rt 在大雨天以極致光追實繪，可搭配 --shots 留存畫面。
+加 --rt 在大雨天以極致光追實繪，--rt cinema 使用電影級，可搭配 --shots 留存畫面。
 """
 import argparse
 import base64
@@ -104,13 +104,14 @@ def run(shots=None,rt=False):
                 page.expose_function('capture',capture)
             start=START.replace('W3.draw=()=>{};', '') if render else START
             if rt:
-                page.select_option('#menu .vRT','ultra',force=True)
+                rt='ultra' if rt is True else rt
+                page.select_option('#menu .vRT',rt,force=True)
                 start=start.replace("$('btnStart').click();","choose('selWx','heavy');$('btnStart').click();")
             for job,kind,stops,views in CASES:
                 page.evaluate(start,[*job,not render])
                 result=page.evaluate(DRIVE,views if render else [])
                 if rt:
-                    assert page.evaluate("__g().wx==='heavy'&&W3.rayTracing()==='ultra'&&W3._().ren.getContext().getError()===0")
+                    assert page.evaluate("q=>__g().wx==='heavy'&&W3.rayTracing()===q&&W3._().ren.getContext().getError()===0",rt)
                 print(result,flush=True)
                 assert result['done'] and result['train']==kind and result['s']==job[0]
                 assert not result['atp'] and not result['neut'] and not result['remaining']
@@ -126,6 +127,6 @@ def run(shots=None,rt=False):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--shots',type=Path)
-    cli.add_argument('--rt',action='store_true')
+    cli.add_argument('--rt',nargs='?',const='ultra',choices=['ultra','cinema'])
     args=cli.parse_args()
     run(args.shots,args.rt)

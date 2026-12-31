@@ -12,7 +12,7 @@ def ALT_NL():
 LCD_=sorted(glob.glob(R3D+'/H/lcd/*.mp4'))# EMU800 車內液晶輪播的短片
 def mp4s(f):# 影片長度（秒），讀 mvhd
     b=open(f,'rb').read();i=b.index(b'mvhd')+4;v=b[i];n=lambda o,l:int.from_bytes(b[i+o:i+o+l],'big');return round(n(24,8)/n(20,4) if v else n(16,4)/n(12,4),3)
-def GAME():return 'window.R3LCD='+json.dumps([mp4s(f) for f in LCD_])+';window.R3HSR='+open((R3D+'/H/ref/hsr25.json')).read()+';\nwindow.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3D8='+open((R3D+'/H/ref/dot8.json')).read()+';window.R3D9='+open((R3D+'/H/ref/dot9.json')).read()+';window.R3D30='+open((R3D+'/H/ref/dot30.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','un8.js','e800n.js','e900n.js','un9.js','e3000n.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sideclear.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','linkmat.js','linkcross.js','linkroads.js','linkterrain.js','linktunnel.js','linkportal.js','linkqing.js','linkhalls.js','linkstock.js','linkindustry.js','linkbridges.js','linkriver.js','linkline.js','linkxincheng.js','linkplatform.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','ray_mesh.js','ray_rain.js','raytrace.js','in8m.js','sgn8.js','wc8.js','disp8.js','int8.js','in9.js','in30.js','led8.js','north.js','n217.js','sta217n.js','stop217n.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read())
+def GAME():return 'window.R3LCD='+json.dumps([mp4s(f) for f in LCD_])+';window.R3HSR='+open((R3D+'/H/ref/hsr25.json')).read()+';\nwindow.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3D8='+open((R3D+'/H/ref/dot8.json')).read()+';window.R3D9='+open((R3D+'/H/ref/dot9.json')).read()+';window.R3D30='+open((R3D+'/H/ref/dot30.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','un8.js','e800n.js','e900n.js','un9.js','e3000n.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','sideclear.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','linkmat.js','linkcross.js','linkroads.js','linkterrain.js','linktunnel.js','linkportal.js','linkqing.js','linkhalls.js','linkstock.js','linkindustry.js','linkbridges.js','linkriver.js','linkline.js','linkxincheng.js','linkplatform.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','ray_mesh.js','ray_rain.js','ray_cinema.js','raytrace.js','in8m.js','sgn8.js','wc8.js','disp8.js','int8.js','in9.js','in30.js','led8.js','north.js','n217.js','sta217n.js','stop217n.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read()).replace('//@@WINDSHIELD',open(R3D+'/H/windshield.js').read())
 def r(t,x,y,c=1):
     assert t.count(x)>=1,('找不到',x[:90]);return t.replace(x,y) if c==0 else t.replace(x,y,c)
 def cut(t,a,b):
@@ -73,7 +73,9 @@ out=r(out,"new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial(),ps.length)"
 out=r(out,"const $=i=>document.getElementById(i),","const $=i=>document.getElementById(i),");out=r(out,"cv=$('gl')","cv=document.getElementById('gl')")
 i=out.index('function crossing(q0,t){const g={n:q0.n');j=out.index('let belT=0;',i);out=out[:i]+out[j:]
 # 圖磚的頂點上傳後就會釋放，在 flush 合併材質後取出近景光追用的面。
+out=r(out,'//@@RAY_QUERY',open(R3D+'/H/ray_query.glsl').read())
 out=r(out,'//@@RAY_GLSL',open(R3D+'/H/raytrace.glsl').read())
+out=r(out,'//@@CINEMA_MATERIALS',open(R3D+'/H/cinema_materials.glsl').read())
 out=r(out,'const s=new THREE.Mesh(g,M[m]);s.receiveShadow=true;',
       'rayMesh.capture(CTX,m,er,P,I,C,Y);const s=new THREE.Mesh(g,M[m]);s.userData.raySurface=rayLight.types[m];s.receiveShadow=true;')
 # 北迴線洞內材質使用原本空白的頂點透明度欄位保存洞口採光，其餘圖磚維持 255。
@@ -97,7 +99,7 @@ if os.environ.get('DBG'):
 if os.environ.get('DBG'):out=r(out,'const yard217=window.R3DATA.yard;', 'const yard217=window.R3DATA.yard;window.__yard={blade217,route217,updateDepartures217,swAt,sdOff};')
 if os.environ.get('DBG'):out=r(out,'a.onUpload(function(){this.array=null})','window.__keep||a.onUpload(function(){this.array=null})')  # 遮雨掃描要讀頂點，除錯版可以不丟
 if os.environ.get('DBG'):out=r(out,'lampSet(o);glowT(o);','window.__cam&&window.__cam(cam,scene,THREE,{gat,OO,carOf,trainOf,TR_});lampSet(o);glowT(o);')
-if os.environ.get('DBG'):out=r(out,"rainPre(o,S,k,T);rayLight.begin","rainPre(o,S,k,T);window.__cam&&window.__cam(cam,scene,THREE,{TR_,trainOf,n7Car,n7Train,carOf,putCar,gat,OO,offS,at});rayLight.begin")
+if os.environ.get('DBG'):out=r(out,"rainPre(o,S,k,T);","rainPre(o,S,k,T);window.__cam&&window.__cam(cam,scene,THREE,{TR_,trainOf,n7Car,n7Train,carOf,putCar,gat,OO,offS,at});")
 out=r(out,"ribbon('track',p,hs,-.172+idx*.0004,-1.5,1.5,[1,4.8])","ribbon('track',p,hs,-.172+idx*.0004,-1.5,1.5,[1,4.8],brOn&&CTX.k<242?[.74,.69,.67]:W1)")
 # 版式軌道沒有石碴。軌條仍連續畫，僅切開逆行軌枕貼面。
 out=r(out,"if(!hs||1)ribbon('track',","if(idx!==1||!observedTrackBed(CTX.d))ribbon('track',")
@@ -224,12 +226,20 @@ i=h.index("  {const {x,y,w,h}=P.tcms,nc=");j=h.index("  // TCMS 下方 8 顆照�
 i=h.index("  {const q=P.radio,{x,y,w,h}=q;");j=h.index("\n  ctx.restore();\n  // TCMS",i);RD=h[i:j]
 h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/shake.js')).read()+'\n'+open((R3D+'/H/cabglue.js')).read()+open((R3D+'/H/cab8.js')).read()+open((R3D+'/H/cab9.js')).read()+open((R3D+'/H/tcx.js')).read()+open((R3D+'/H/tc8.js')).read()+open((R3D+'/H/tc9.js')).read()+open((R3D+'/H/hmi9.js')).read()+open((R3D+'/H/tc30.js')).read()+"function scrTcms(P,T,st,kmh){\n"+TC+"}\nfunction scrRadio(P,T){\n"+RD+"}\nfunction drawATP(x,y,w,h,kmh,portrait){")
 h=r(h,"const cv=document.getElementById('cv'),ctx=cv.getContext('2d');","const cv=document.getElementById('cv');let ctx=cv.getContext('2d');")
-h=r(h,"  if(D3)draw3D(vw,vh,tod,cloudK);","  C3.on=false;if(D3){draw3D(vw,vh,tod,cloudK);cab3(vw,vh,portrait,tod,cloudK);}")
-_a=h.index("  // 生成水珠");_b=h.index("  // 雨刷\n  const m=G.wipMode",_a);h=h[:_a]+open((R3D+'/H/drops.js')).read()+h[_b:]
-h=r(h,"  if(G)drawRain(vw,vh);","  if(C3.on){ctx.save();cabClip();}\n  if(G&&!D3)drawRain(vw,vh);\n  if(C3.on){drawWipers(vw,vh);ctx.restore();}")
+h=r(h,"  if(D3)draw3D(vw,vh,tod,cloudK);","""  C3.on=false;
+  if(D3){
+    const glass=draw3D(vw,vh,tod,cloudK);
+    if(PHOTO.current){ctx.restore();return}
+    cab3(vw,vh,portrait,tod,cloudK,glass);
+  }""")
+_a=h.index("function wxStep(")
+_b=h.index("function wipThunk()",_a)
+h=h[:_a]+Path(R3D,'H/drops.js').read_text()+h[_b:]
+h=r(h,"G.wipMode=(G.wipMode+1)%4;audioInit();","nextWiperMode();audioInit();")
+h=r(h,"  if(G)drawRain(vw,vh);","  if(G&&!D3)drawRain(vw,vh);")
 h=r(h,"if(wf&&!(D3&&EXT))drawWipers(vw,vh);","if(wf&&!C3.on&&!(D3&&EXT))drawWipers(vw,vh);")
 h=r(h,"  if(!D3||!EXT)drawCab(vw,vh,portrait);\n  if(G&&!wf&&!(D3&&EXT))drawWipers(vw,vh);","  if(!C3.on&&(!D3||!EXT))drawCab(vw,vh,portrait);\n  if(G&&!wf&&!C3.on&&!(D3&&EXT))drawWipers(vw,vh);")
-h=r(h,"function wiperGeo(vw,vh){","function wiperGeo(vw,vh){if(C3.win)return cabWip(vw,vh);")
+h=r(h,"function wiperGeo(vw,vh){","function wiperGeo(vw,vh){if(G&&R3.on&&W3.cab?.has(cabKey()))return W3.cab.wipers(cabKey(),vw,vh,H>W*1.05);")
 h=r(h,"['emu800','emu900','emu500','e1000','e3000','t2000','e500'].includes(","['emu800','emu900','emu500','e1000','e3000','t2000','e500','emu700','dr'].includes(",0)
 h=r(h,"emu700:{id:'emu700',cab:{style:'emu',","emu700:{id:'emu700',cab:{style:'emu700',")
 h=r(h,"chukuang:{id:'chukuang',cab:{style:'loco',","chukuang:{id:'chukuang',cab:{style:'e500',")
@@ -476,9 +486,8 @@ h=r(h,'function audioUpdate(){','const COV='+open((R3D+'/H/cov.json')).read()+';
 # 雨夜／陰天夜：雲的灰色要跟著天色變暗（原本不管幾點都混白天的灰，夜裡天空才會發亮）
 h=r(h,"  if(cloudK>0){tod=Object.assign","  if(cloudK>0){const nk=clamp((tod.light-0.2)/0.7,0,1),cT=toHex(mixHex('#06080d','#5f6872',nk)),cB=toHex(mixHex('#0d1118','#9aa2aa',nk));tod=Object.assign")
 h=r(h,"mixHex(tod.top,'#5f6872',cloudK)","mixHex(tod.top,cT,cloudK)");h=r(h,"mixHex(tod.bot,'#9aa2aa',cloudK*0.85)","mixHex(tod.bot,cB,cloudK*0.85)")
-# 雨刷：動作有加減速、刷掉水膜、刷頭前面推著一條水；車外聲音走隔音
-h=r(h,"p=ph<1?(ph<0.5?ph*2:2-ph*2):0;","p=ph<1?(1-Math.cos(ph*6.2832))/2:0;")
-h=r(h,"hi=Math.max(a1,a2)+0.03;\n","hi=Math.max(a1,a2)+0.03;gfWipe(w,lo,hi,vw,vh,(prev<.985&&p>=.985)||(prev>.985&&p<=.985));\n")
+# 3D 雨刷在前窗模型上，依玻璃座標刮水，回到選單及再開車時不保留前一班的水膜。
+h=r(h,"G.rain=G.rainBase;DROPS.length=0;", "G.rain=G.rainBase;DROPS.length=0;GF.a.fill(0);GF.b.fill(0);GF.on=GF.t=GF.c=0;")
 h=r(h,"ctx.lineWidth=Math.max(2,vw*0.0035);ctx.beginPath();ctx.moveTo(w.px+(ex-w.px)*0.2,w.py+(ey-w.py)*0.2);ctx.lineTo(ex,ey);ctx.stroke();}","const dq=G.wipP-(w_.q==null?G.wipP:w_.q);if(G.rainBase>0&&Math.abs(dq)>.002){const s=Math.sign(dq)*-1,nx=-Math.sin(a)*s,ny=Math.cos(a)*s;for(const[o_,l_,c_]of[[2.4,3,.22],[5,2,.11]]){ctx.strokeStyle='rgba(226,236,246,'+c_*(NIGHT?.22:1)+')';ctx.lineWidth=l_*vh/390;ctx.beginPath();ctx.moveTo(w.px+(ex-w.px)*0.2+nx*o_,w.py+(ey-w.py)*0.2+ny*o_);ctx.lineTo(ex+nx*o_,ey+ny*o_);ctx.stroke();}}ctx.strokeStyle='rgba(18,18,18,0.95)';ctx.lineWidth=Math.max(2.5,vh*0.009);ctx.beginPath();ctx.moveTo(w.px+(ex-w.px)*0.2,w.py+(ey-w.py)*0.2);ctx.lineTo(ex,ey);ctx.stroke();}w_.q=G.wipP;")
 h=r(h,"function drawWipers(vw,vh){","const w_={};function drawWipers(vw,vh){")
 h=r(h,"if(live&&(FL[segOfZ(G.pos)]&F_TUN))tg*=1.5;","")
@@ -530,7 +539,6 @@ h=r(h,'<div id="pause"',Path(R3D,'H/photo.html').read_text()+'<div id="pause"')
 h=r(h,'<button class="btn" id="bRestart">','<button class="btn" id="bPhoto" title="F8" aria-keyshortcuts="F8">拍照模式　Photo Mode</button>\n      <button class="btn" id="bRestart">')
 h=r(h,"const lever=$('lever');",Path(R3D,'H/photo.js').read_text()+"const lever=$('lever');")
 h=r(h,"function render(){\n  const portrait=H>W*1.05;", "function render(){\n  const portrait=!PHOTO.current&&H>W*1.05;")
-h=r(h,"draw3D(vw,vh,tod,cloudK);cab3(", "draw3D(vw,vh,tod,cloudK);if(PHOTO.current){ctx.restore();return}cab3(")
 h=r(h,'const HOLD=hold3D(dt);','PHOTO.tick(dt);const HOLD=hold3D(dt);')
 h=r(h,'function clearDrivePanels(){','function clearDrivePanels(){PHOTO.close(false);')
 os.makedirs((R3D+'/H/site'),exist_ok=True);open((R3D+'/H/site/index.html'),'w',encoding='utf8').write(h)

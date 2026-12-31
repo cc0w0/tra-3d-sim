@@ -9,25 +9,32 @@ const rayLight=(()=>{
     ballast:5,nlBallast:5,track:6,track217:6,lamp:8,
     ground:9,grass:9,earth:9,rice:9,crop:9,nlGravel:9,urban:9
   };
-  const valid=v=>['balanced','high','ultra'].includes(v)?v:'off';
+  const valid=v=>['balanced','high','ultra','cinema'].includes(v)?v:'off';
   let mode=valid(localGet('rt')),pass=null;
   const vertexShader=`
     uniform vec3 rtOrigin;
     varying vec3 relativePosition,worldNormal;
     varying vec2 surfaceUV;
     varying float localHeight;
+    #ifdef CINEMA
+      varying vec3 localPoint;
+    #endif
     void main(){
       #include <begin_vertex>
       #include <project_vertex>
       relativePosition=(modelMatrix*vec4(position,1.)).xyz-rtOrigin;
       worldNormal=mat3(modelMatrix)*normal;
       surfaceUV=uv;localHeight=position.y;
+      #ifdef CINEMA
+        localPoint=position;
+      #endif
     }`;
-  const fragmentShader=`//@@RAY_GLSL`;
+  const query=`//@@RAY_QUERY`;
+  const fragmentShader=query+`//@@RAY_GLSL`;
   const uniform=value=>({value});
   function start(){
-    const high=mode!=='balanced',ultra=mode==='ultra';
-    const buffer=new Float32Array(256*(ultra?120:high?80:40)*4);
+    const high=mode!=='balanced',cinema=mode==='cinema',ultra=cinema||mode==='ultra';
+    const buffer=new Float32Array(256*(cinema?160:ultra?120:high?80:40)*4);
     const tex=new THREE.DataTexture(buffer,256,buffer.length/1024,THREE.RGBAFormat,THREE.FloatType);
     tex.magFilter=tex.minFilter=THREE.NearestFilter;
     const u={
@@ -41,14 +48,15 @@ const rayLight=(()=>{
       rtHistory:uniform(null),rtSample:uniform(0),rtWetOrigin:uniform(new THREE.Vector2),
       rtLamp:uniform(new THREE.Vector4),rtBeam:uniform(new THREE.Vector3),
       rtCars:uniform(new Float32Array(8*12)),rtCount:uniform(0),
-      rtRange:uniform(ultra?74:high?54:36),rtRich:uniform(high),rtUltra:uniform(ultra),
+      rtRange:uniform(cinema?96:ultra?74:high?54:36),rtRich:uniform(high),rtUltra:uniform(ultra),
       rtView:uniform(new THREE.Matrix4),rtPixel:uniform(new THREE.Vector2),
       rtIndirect:uniform(null),rtFrame:uniform(null),rtClock:uniform(0)
     };
     const p={u,tex,buffer,materials:new Map,proxies:new WeakMap,group:new THREE.Group,
-      stamp:'',faces:0,high,ultra,mirrors:[],size:new THREE.Vector2,valid:false};
+      stamp:'',faces:0,high,ultra,cinema,mirrors:[],size:new THREE.Vector2,valid:false};
+    if(cinema)p.film=cinemaLight.create(u,query,checkProgram);
     if(high){
-      p.gather=new THREE.ShaderMaterial({name:'RayGather',uniforms:u,defines:{GATHER:1},
+      p.gather=new THREE.ShaderMaterial({name:'RayGather',uniforms:u,defines:cinema?{GATHER:1,CINEMA:1}:{GATHER:1},
         vertexShader,fragmentShader,side:THREE.DoubleSide,toneMapped:false,fog:false});
       p.room=new THREE.Scene;
       p.room.overrideMaterial=p.gather;
@@ -63,7 +71,7 @@ const rayLight=(()=>{
     const key=type+'|'+m.side+'|'+m.polygonOffsetFactor+'|'+m.polygonOffsetUnits;
     if(p.materials.has(key))return p.materials.get(key);
     const film=new THREE.ShaderMaterial({
-      name:'RaySurface',uniforms:{...p.u,rtKind:uniform(type),
+      name:'RaySurface',defines:p.cinema?{CINEMA:1}:{},uniforms:{...p.u,rtKind:uniform(type),
         rtGrain:uniform(type===5?T.ballast:type===6?T.track:type===3?T.asph:T.conc)},
       vertexShader,fragmentShader,transparent:true,depthWrite:false,depthFunc:THREE.EqualDepth,
       side:m.side,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,
@@ -98,10 +106,16 @@ const rayLight=(()=>{
     }
     list.sort((a,b)=>a.d-b.d);
     u.rtCount.value=Math.min(list.length,8);
+    if(p.cinema){p.sideCar=null;cam.updateMatrixWorld()}
     for(let i=0;i<u.rtCount.value;i++){
       const {c,d}=list[i],q=c.position,b=u.rtOrigin.value,j=12*i;
       c.updateMatrixWorld(true);
       const m=c.matrixWorld.elements;
+      if(p.cinema&&!p.sideCar&&o.ext<5&&d<55*55){
+        const dx=v.x-q.x,dy=v.y-q.y,dz=v.z-q.z,r=cam.matrixWorld.elements;
+        const lateral=dx*m[0]+dy*m[1]+dz*m[2],front=dx*r[8]+dy*r[9]+dz*r[10];
+        if(front>-.5*c.userData.L&&Math.abs(lateral)>TW+.18)p.sideCar=c;
+      }
       a[j]=q.x-b.x;a[j+1]=q.y-b.y;a[j+2]=q.z-b.z;a[j+3]=c.userData.L*.5;
       a[j+4]=m[0];a[j+5]=m[1];a[j+6]=m[2];
       a[j+8]=m[8];a[j+9]=m[9];a[j+10]=m[10];
@@ -112,22 +126,24 @@ const rayLight=(()=>{
       });
     }
   }
+  function checkProgram(obj,camera,room){
+    const gl=ren.getContext();
+    ren.compile(obj,camera,room);
+    const {program}=ren.properties.get(obj.material).currentProgram;
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+      const info=gl.getAttachedShaders(program).map(s=>gl.getShaderInfoLog(s));
+      throw Error([gl.getProgramInfoLog(program),...info].join(' '));
+    }
+  }
   function validate(p){
     if(p.valid||!p.group.children.length)return;
-    // 相同的程式由整個車程共用。編譯失敗時保留原有 3D 畫面。
-    const obj=p.group.children[0],film=obj.material,gl=ren.getContext();
-    const check=m=>{
-      obj.material=m;
-      ren.compile(obj,cam,scene);
-      const program=ren.properties.get(m).currentProgram;
-      if(!gl.getProgramParameter(program.program,gl.LINK_STATUS)){
-        const info=gl.getAttachedShaders(program.program).map(s=>gl.getShaderInfoLog(s));
-        throw Error([gl.getProgramInfoLog(program.program),...info].join(' '));
-      }
-    };
-    check(film);
-    if(p.high)check(p.gather);
-    obj.material=film;p.valid=true;
+    // 先確認材質可用。失敗時保留既有 3D 畫面。
+    const obj=p.group.children[0],film=obj.material;
+    try{
+      checkProgram(obj,cam,scene);
+      if(p.high){obj.material=p.gather;checkProgram(obj,cam,scene)}
+      p.valid=true;
+    }finally{obj.material=film}
   }
   function gather(p,photo){
     const {u}=p;
@@ -146,31 +162,39 @@ const rayLight=(()=>{
       p.copy=true;
     }
     // 間接光低頻，獨立控制取樣數，鋼軌和列車仍用原畫面解析度。
-    const budget=photo?81920:p.ultra?30720:18432;
+    const budget=p.cinema?(photo?135168:36864):photo?81920:p.ultra?30720:18432;
     const scale=Math.min(.5,Math.sqrt(budget/(w*h)));
     const x=Math.max(1,Math.round(w*scale)),y=Math.max(1,Math.round(h*scale));
     if(photo){
       // 拍照模式暫停行車。只有取景和光照都未改變，才能沿用前一幀。
       if(!p.history)p.history=p.light.clone();
       const light=[u.rtDay.value,u.rtOpen.value,u.rtLamp.value.w,u.rtCount.value,p.stamp].join('/');
-      const same=p.view.equals(u.rtView.value)&&p.light.width===x&&p.light.height===y&&p.lastLight===light;
+      const same=p.view.equals(u.rtView.value)&&p.light.width===x&&p.light.height===y&&p.lastLight===light&&
+        (!p.cinema||p.capture===p.photo&&p.screenW===w&&p.screenH===h);
+      p.capture=p.photo;p.screenW=w;p.screenH=h;
       p.lastLight=light;
-      if(same&&p.samples>=16)return;
+      if(same&&p.samples>=(p.cinema?32:16))return p.cinema&&p.film.replay();
       if(!same)p.samples=0;
       u.rtSample.value=p.samples++;
       p.view.copy(u.rtView.value);
       [p.light,p.history]=[p.history,p.light];
       u.rtHistory.value=p.samples>1?p.history.texture:null;
     }else{
-      p.samples=0;u.rtSample.value=0;u.rtHistory.value=null;
-      if(p.history){p.history.dispose();p.history=null}
+      p.capture=null;p.samples=0;u.rtSample.value=0;u.rtHistory.value=null;
+      if(p.cinema){
+        if(!p.history)p.history=p.light.clone();
+        [p.light,p.history]=[p.history,p.light];
+        u.rtHistory.value=p.history.width===x&&p.history.height===y?p.history.texture:null;
+      }else if(p.history){p.history.dispose();p.history=null}
     }
+    if(p.cinema){u.rtGatherPx.value.set(1/x,1/y);p.film.reproject(p,photo)}
     p.light.setSize(x,y);u.rtIndirect.value=p.light.texture;
     const old=ren.getRenderTarget(),sh=ren.shadowMap.needsUpdate;
     p.room.add(p.group);ren.shadowMap.needsUpdate=false;
     try{
       ren.setRenderTarget(p.light);
       ren.render(p.room,cam);
+      if(p.cinema)p.film.remember(p,photo);
     }finally{
       ren.setRenderTarget(old);ren.shadowMap.needsUpdate=sh;p.room.remove(p.group);
     }
@@ -180,7 +204,7 @@ const rayLight=(()=>{
     const stamp=OO.join('/')+':'+[...TILES.values()].filter(t=>t.state==='on').map(t=>t.g.id).join('/');
     if(stamp!==p.stamp||center.distanceToSquared(cam.position)>64){
       center.copy(cam.position);
-      const tree=rayMesh.tree(p.buffer,center,p.ultra?96:p.high?78:54);
+      const tree=rayMesh.tree(p.buffer,center,p.cinema?126:p.ultra?96:p.high?78:54);
       p.samples=0;
       u.rtSources.value=tree.lights.length;
       tree.lights.forEach((v,i)=>u.rtLights.value.set(v,i*4));
@@ -198,6 +222,7 @@ const rayLight=(()=>{
     u.rtBeam.value.subVectors(spot.target.position,spot.position).normalize();
     u.rtLamp.value.set(spot.position.x-center.x,spot.position.y-center.y,
                        spot.position.z-center.z,uHL.value);
+    if(p.cinema)p.film.begin(p,o);
     if(!p.faces&&!u.rtCount.value)return;
     for(const t of TILES.values()){
       if(t.state!=='on')continue;
@@ -216,14 +241,20 @@ const rayLight=(()=>{
     if(p.high){
       cam.updateMatrixWorld();
       u.rtView.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
-      gather(p,!!o.photo&&p.ultra);
+      if(gather(p,!!o.photo&&p.ultra))return true;
     }
     if(!p.high)ren.getDrawingBufferSize(p.size);
+    if(p.cinema)p.film.jitter(p,cam);
     rainMirror.update(p,o);
     scene.add(p.group);
   }
+  function finish(){
+    if(!pass?.cinema||!pass.group.parent)return;
+    try{pass.film.resolve(pass)}catch(error){console.warn('RT',error);fallback()}
+  }
   function detach(){
     if(!pass)return;
+    if(pass.cinema)pass.film.restore();
     pass.group.removeFromParent();pass.group.clear();
   }
   function reset(){
@@ -231,6 +262,7 @@ const rayLight=(()=>{
     detach();
     for(const m of pass.materials.values())m.dispose();
     rainMirror.clear(pass);
+    pass.film?.dispose();pass.sideCar=null;
     pass.u.rtFrame.value?.dispose();
     pass.gather?.dispose();pass.light?.dispose();pass.history?.dispose();
     pass.tex.dispose();pass=null;
@@ -247,13 +279,15 @@ const rayLight=(()=>{
   }
   function begin(o){
     if(mode==='off')return;
-    try{prepare(o)}catch(error){console.warn('RT',error);fallback()}
+    try{return prepare(o)}catch(error){console.warn('RT',error);fallback()}
   }
   cv.addEventListener('webglcontextlost',()=>{if(mode!=='off')fallback()});
   W3.rayTracing=select;
-  return {begin,detach,reset,types,stats:()=>({mode,faces:pass?.faces||0,
+  W3.photoSamples=()=>pass?.cinema&&pass.photo?pass.samples:0;
+  const hold=o=>!!(o.photo&&pass?.cinema&&pass.photo===o.photo);
+  return {begin,finish,detach,reset,types,hold,stats:()=>({mode,faces:pass?.faces||0,
     active:!!pass,bytes:pass?.buffer.byteLength||0,materials:pass?.materials.size||0,
     cars:pass?.u.rtCount.value||0,lights:pass?.u.rtSources.value||0,photoSamples:pass?.samples||0,
     mirrors:pass?.u.rtMirrors.value||0,mirrorPixels:pass?.mirrors.map(m=>m?m.target.width*m.target.height:0)||[],
-    gather:pass?.light?[pass.light.width,pass.light.height]:null})};
+    film:pass?.film?.stats()||null,gather:pass?.light?[pass.light.width,pass.light.height]:null})};
 })();

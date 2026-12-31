@@ -12,6 +12,7 @@ QUAL+='''
         <option value="balanced">標準（陰影、反射）</option>
         <option value="high">極高（柔和陰影、環境遮蔽）</option>
         <option value="ultra">極致（間接光、精細倒影）</option>
+        <option value="cinema">電影級（進階光影、耗電）</option>
       </select>
       <small hidden role="status">繪圖資源不足或不支援，已關閉光追。</small>
     </div>'''
