@@ -4,6 +4,36 @@ from pathlib import Path
 from loopmeet import START, launch, sync_playwright
 
 
+# 在 3D 場景實體讀取旋轉軸。各段之間省略 WebGL 畫面提交，保留實際把手更新。
+AXES = """()=>__ev(`(()=>{
+ const screens=W3.cab._scr(),root=screens[0].M.parent;
+ for(const name of ['sta30','speed30','rad30','atp','tcms30']){
+   const s=screens.find(x=>x.name===name);
+   if(!s||s.first)throw Error('未繪製 '+name);
+ }
+ const dbv=root.getObjectByName('dbv30'),mc=root.getObjectByName('mc30');
+ const ren=W3._().ren,render=ren.render,notch=G.notch,zero=G.scOn,eb=G.ebOn;
+ const read=n=>{
+   setNotch(n);
+   for(let i=0;i<24;i++)cab3(844,390,false,{light:1},0);
+   if(dbv.rotation.x||dbv.rotation.y||mc.rotation.y||mc.rotation.z)throw Error('轉軸錯誤');
+   return [dbv.rotation.z,mc.rotation.x];
+ };
+ try{
+   ren.render=()=>{};G.ebOn=false;
+   const [v,off]=read(0),[v2,on]=read(80);
+   if(v!==v2||on===off)throw Error('主控制器連動錯誤');
+   let prev=v;
+   for(const n of [-1,-2,-3,-4,-5,-6,-7,-9]){
+     const [a,x]=read(n);
+     if(!(a>prev)||x!==off)throw Error('加軔方向或電門連動 '+n);
+     prev=a;
+   }
+   return read(0)[0]===v;
+ }finally{ren.render=render;G.ebOn=eb;setNotch(notch,zero)}
+})()`)"""
+
+
 def tap(page, selector):
     r=page.locator(selector).bounding_box()
     assert r,selector
@@ -30,6 +60,7 @@ def check(page, case, shots):
     page.evaluate(START.replace('W3.draw=()=>{};',''),[*case,'w',False])
     page.evaluate("document.activeElement.blur();__step(2,16)")
     assert page.evaluate("__ev('cabKey()')==='e3000'&&__g().T.cars===12&&__fn.NB(__g().T)===7")
+    assert page.evaluate(AXES)
     page.keyboard.press('s')
     page.keyboard.press('z')
     assert page.evaluate('__g().scOn&&__g().scTgt===0')
@@ -58,6 +89,8 @@ def check(page, case, shots):
     }""")
     page.touchscreen.tap(*xy)
     assert page.evaluate('__g().stop30&&__g().notch===-9'),xy
+    page.keyboard.press(',')
+    assert page.evaluate('__g().notch===-9')
     page.keyboard.press('z')
     page.evaluate('__fn.update(.02)')
     assert page.evaluate('!__g().pwr&&__g().notch===-9&&__g().ebOn')

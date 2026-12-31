@@ -130,6 +130,25 @@ HAZARDS = """()=>{
 }"""
 
 
+DISTANCE = """()=>__ev(`(()=>{
+ const last=G.sched.at(-1),stop=G.sched[0];
+ if(!last.boundary||last.st.n!=='枋寮'||stop.boundary)throw Error('距離案例選錯');
+ const old=ctx,doors=G.doors,words=[];
+ try{
+  G.doors=false;
+  ctx=document.createElement('canvas').getContext('2d');
+  ctx.fillText=t=>words.push(t);
+  for(const [dist,want] of [[30359,'30.4 km'],[1000,'1.0 km'],[240,'0.240 km'],[-1,'0.000 km']]){
+    words.length=0;hudBar(170,0,330,false,last,dist);
+    if(words[0]!==want||words[1]!=='通過　枋寮')throw Error('跨線里程 '+words);
+  }
+  words.length=0;hudBar(170,0,330,false,stop,12.3);
+  if(words[0]!=='12.3 m')throw Error('對標精度 '+words);
+  return true;
+ }finally{ctx=old;G.doors=doors}
+})()`)"""
+
+
 TRANSIT = """()=>{
  const F=__fn,g=__g(),last=g.sched.at(-1);
  if(!last.boundary||last.st.n!=='枋寮'||!g.cfg.segs)throw Error('枋寮接點');
@@ -211,9 +230,12 @@ def run():
             assert sum(v['count'] for v in summary.values()) == 239
             page.evaluate(START, ['272', 'taitung', 'r', '蘇澳新', '花蓮', 'w', True])
             print('碰撞', page.evaluate(HAZARDS))
+            page.evaluate(START,['415','south','f','屏東','枋寮','w',True])
+            assert page.evaluate(DISTANCE)
             through = START.replace("$('btnStart').click()", "$('chkThru').checked=true;$('btnStart').click()")
             for case in [('161','south','f','彰化','枋寮'), ('168','southlink','r','臺東','枋寮')]:
                 page.evaluate(through, [*case, 'w', True])
+                assert page.evaluate(DISTANCE)
                 print('分段接續',page.evaluate(TRANSIT))
             page.evaluate(START,['217','taitung','f','花蓮','樹林','w',True])
             assert page.evaluate(ANNOUNCE)

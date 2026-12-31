@@ -80,6 +80,7 @@ function scUpd(){
   const b=$('bSC');
   if(!b)return;
   document.body.classList.toggle('nosc',!scOK());
+  b.parentElement.classList.toggle('sc30',cabKey()==='e3000');
   if(!G)return;
   b.classList.toggle('on',G.scMode);
   b.textContent=G.scMode?'速控':'牽引力';

@@ -5,7 +5,8 @@ SWEEP = """()=>{
  const F=__fn,g=__g(),TR=__TR(),mk=__ev('makeFreight'),air=__ev('airInit');
  const init=__ev('t=>{G.T=t;G.dir=1;G.e5Dyn=G.inchCut=false;G.scMode=canSpeed(t);G.scOn=false;G.scTgt=0;G.notch=0;scUpd();leverBuild();updateLever()}');
  const entries=Object.entries(TR).filter(([k])=>k!=='freight');
- for(const k of Object.keys(__ev('FLOCO')))entries.push([k,mk(k,'frt')]);
+ for(const k of Object.keys(__ev('FLOCO')))for(const kind of Object.keys(__ev('FKIND')))
+   entries.push([k,mk(k,kind)]);
  const D=document.getElementById('lever');
  function check(ok,...q){if(!ok)throw Error(JSON.stringify(q))}
  for(const [key,T] of entries){
@@ -21,6 +22,15 @@ SWEEP = """()=>{
    check(g.notch===-b,key,'全常用');
    F.setNotch(-9);F.stepLever(1);check(g.notch===-b,key,'緊急鬆軔');
    F.setNotch(0);
+   const press=(code,want)=>{
+     window.dispatchEvent(new KeyboardEvent('keydown',{code,cancelable:true}));
+     check(g.notch===want&&!g.scOn,key,code,want,g.notch,g.scOn);
+   };
+   F.setNotch(n||10);
+   for(let i=1;i<=b;i++)press('Period',-i);
+   press('Period',-b);press('Digit1',-9);press('Period',-9);
+   for(let i=b;i>=0;i--)press('Comma',-i);
+   press('Comma',0);
    if(speed){
      F.setNotch(0,true);
      if(T.vv==='e500'){
@@ -160,7 +170,9 @@ def run():
             pg.evaluate('window.AudioContext=window.webkitAudioContext=undefined')
             pg.evaluate(START,['4003','suao','f','蘇澳','頭城','w',True])
             pg.evaluate("()=>{__g().paused=false;document.activeElement.blur()}")
-            for key,n in [('s',0),('z',5),('Shift+z',6),('Shift+a',5),('=',10),('a',5),('q',0),('q',-1),('1',-9),('.',-7)]:
+            for key,n in [('s',0),('z',5),('Shift+z',6),('Shift+a',5),('=',10),('a',5),('q',0),('q',-1),
+                          ('1',-9),('.',-9),(',',-7),(',',-6),('.',-7),('s',0),(',',0),
+                          ('z',5),(',',5),('.',-1),(',',0),('z',5),('Control+.',5)]:
                 pg.keyboard.press(key)
                 assert pg.evaluate('__g().notch')==n, (key,n,pg.evaluate('__g().notch'))
             pg.keyboard.press('s')
