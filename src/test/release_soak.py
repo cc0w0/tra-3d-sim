@@ -1,5 +1,6 @@
 """正式版長途資源實繪。預設至少 420 秒，--smoke 只驗一次換線。
 
+--rt 以極致光追實繪，另檢查光追檔位和 WebGL 錯誤。
 --arrays 另跑固定十趟，四次在同一里程記錄 V8 的 array 與 code 類別。
 快照解析較耗記憶體，只取類別大小，不存整份快照。此模式不替代 420 秒長測。
 
@@ -139,7 +140,7 @@ def heap_categories(cdp):
     return {key+'Bytes':totals[types.index(key)] for key in ('array','code')}
 
 
-def run(browser, url, seconds, smoke, arrays=False):
+def run(browser, url, seconds, smoke, arrays=False, rt=False):
     page=browser.new_page(viewport={'width':568,'height':320},is_mobile=True,has_touch=True)
     page.set_default_timeout(100000)
     errors=[]
@@ -149,6 +150,9 @@ def run(browser, url, seconds, smoke, arrays=False):
     page.goto(url)
     page.wait_for_function("window.W3?.ok&&document.getElementById('selTo').options.length>0",polling=100)
     assert page.evaluate('!window.__fn&&!window.__g&&!window.__rl')
+    if rt:
+        page.select_option('#menu .vRT','ultra',force=True)
+        assert page.evaluate("W3.rayTracing()==='ultra'")
     cdp=page.context.new_cdp_session(page)
     east=[500540,503752,522002,528721,532119,540041,542121,557352,560674,568925,574906,
           576418,579974,589581,602430,660812,668743,706440]
@@ -174,6 +178,8 @@ def run(browser, url, seconds, smoke, arrays=False):
         trip+=1
         for s in east if route else west:
             r=page.evaluate(DRAW,s)
+            if rt:
+                assert page.evaluate("W3.rayTracing()==='ultra'&&soak.renderer.deref().getContext().getError()===0"),s
             r['gc']=s in (500540,706440,190440)
             if r['gc']:
                 cdp.send('HeapProfiler.collectGarbage')
@@ -223,6 +229,7 @@ def run(browser, url, seconds, smoke, arrays=False):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--seconds',type=int,default=420)
+    cli.add_argument('--rt',action='store_true')
     mode=cli.add_mutually_exclusive_group()
     mode.add_argument('--smoke',action='store_true')
     mode.add_argument('--arrays',action='store_true')
@@ -234,6 +241,6 @@ if __name__=='__main__':
             browser=pw.chromium.launch(executable_path=os.environ['CHROME'],
                 args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
             try:
-                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays)
+                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays,opt.rt)
             finally:
                 browser.close()

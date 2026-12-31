@@ -26,6 +26,7 @@ function cameraTrack(k,t){
 const W3=window.W3={ok:false,fail:null,view:0,
  kOf:s=>H.kOf(s),sOfK:k=>H.sOfK(k),p2t:p=>H.p2t(p),items:()=>H.items,curves:()=>H.curves,
  resetTrip(unload=false){
+  rayLight.reset();
   tileFailures.clear();clearTrains();this.cab?.reset?.();SIDX.clear();altA=[];altO=[];altM=0;slow=0;fps=40;st.ox=-1e6;st.ov=0;
   if(unload){for(const[k,t]of[...TILES])drop(k,t);job=null}
  },
@@ -189,7 +190,9 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  // 平交道障礙車
  (o.obs||[]).forEach((e,i)=>{let m=obs[i];if(!m){m=obs[i]=new THREE.Mesh(CARG,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;scene.add(m)}const {p,a,s}=roadPose(e.T);m.visible=true;m.material.color.set(e.c||'#c3c8cd');m.position.set(p.x+Math.sin(a)*s*(e.x-.6),p.h+.04,p.z+Math.cos(a)*s*(e.x-.6));m.rotation.y=a});for(let i=(o.obs||[]).length;i<obs.length;i++)obs[i].visible=false;
  const bl_=fc%16<8;for(const t of TILES.values())for(const x of t.xsg||[]){const on=x.S!=null?k=='S'&&(o.alarm||[]).length>0&&(o.obs||[]).some(e=>e.T-x.S>-20&&e.T-x.S<1500):(o.alarm||[]).some(z=>Math.abs(z-x.xz)<5);x.sp.forEach((s,i)=>s.visible=on&&(i%2==0)==bl_)}
- const fw=o.ext?(o.ext==2?10:-8):48;shadow(q.x+q.dx*fw,q.z+q.dz*fw,dyn&&fc%3==0);crossings(o.dt,performance.now()/1000);lampSet(o);glowT(o);pidTick(S,o.dt);redTick(k,S,o);rainPre(o,S,k,T);ren.render(scene,cam);rainPost(o);
+ const fw=o.ext?(o.ext==2?10:-8):48;shadow(q.x+q.dx*fw,q.z+q.dz*fw,dyn&&fc%3==0);crossings(o.dt,performance.now()/1000);lampSet(o);glowT(o);pidTick(S,o.dt);redTick(k,S,o);rainPre(o,S,k,T);rayLight.begin(o);
+ try{ren.render(scene,cam)}finally{rayLight.detach()}
+ rainPost(o);
  if(!o.photo)tuneQ(o)}
 // 自動畫質：一格一格升降，先動解析度，最後才關陰影（換 Q 要重編材質，會頓一下）。[Q, 解析度倍數]
 // 降：連續 5 秒不到 22 格（不到 14 格時 3 秒、一次三格）；升：連續 15 秒超過 27 格（手機省電模式最多 30 格也升得上去）。

@@ -5,6 +5,16 @@ CSS=open((R3D+'/H/menu.css'),encoding='utf8').read()
 JS=open((R3D+'/H/menu.js'),encoding='utf8').read()
 # 畫質：設定頁和暫停畫面各一份，glue.js 讓兩邊同步
 QUAL='<div class="vol"><label>畫質</label><select class="vQual" aria-label="畫質"><option value="auto">自動（跑不動會降，順了會升）</option><option value="low">省電（比較糊、沒有影子）</option><option value="mid">標準</option><option value="high">清晰</option><option value="max">最高（比較耗電、會燙）</option></select></div>'
+QUAL+='''
+    <div class="vol"><label>光線追蹤 RT</label>
+      <select class="vRT" aria-label="光線追蹤 RT">
+        <option value="off">關閉</option>
+        <option value="balanced">標準（陰影、反射）</option>
+        <option value="high">極高（柔和陰影、環境遮蔽）</option>
+        <option value="ultra">極致（間接光、精細倒影）</option>
+      </select>
+      <small hidden role="status">繪圖資源不足或不支援，已關閉光追。</small>
+    </div>'''
 
 def remenu(h):
     a=h.index('<div id="menu" class="ov">');b=h.index('<div id="pause"',a);C=h[a:b]

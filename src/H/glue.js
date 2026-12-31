@@ -492,6 +492,15 @@ setInterval(()=>{try{if(!G)r3Note();}catch(e){}},400);
 function r3UI(){depUI();$('bView').addEventListener('click',viewCycle);let p=null,tp=null;cv.addEventListener('pointerdown',e=>{if(EXT&&R3.on){p=[e.clientX,e.clientY];tp=[...p,performance.now()];}});addEventListener('pointermove',e=>{if(!p)return;W3.drag(e.clientX-p[0],e.clientY-p[1]);p=[e.clientX,e.clientY];});addEventListener('pointerup',e=>{if(p&&tp&&W3.wcTap&&performance.now()-tp[2]<400&&Math.hypot(e.clientX-tp[0],e.clientY-tp[1])<8){const r=cv.getBoundingClientRect();if(W3.wcTap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height))sfx('click');}p=tp=null;});
   {let v='';try{v=localStorage.getItem('r3d_day')||'';}catch(e){}window.R3DAY=v;$('selDay').value=v;$('selDay').addEventListener('change',e=>{try{localStorage.setItem('r3d_day',e.target.value);}catch(_){}window.R3DAY=e.target.value;RT.key='';});}
   {const L=[...document.querySelectorAll('.vQual')],f=v=>L.forEach(e=>{e.value=v;});f(W3.qm());L.forEach(e=>e.addEventListener('change',()=>f(W3.qm(e.value))));}
+  {
+    const inputs=document.querySelectorAll('.vRT');
+    const sync=()=>inputs.forEach(e=>{
+      e.value=W3.rayTracing();
+      e.nextElementSibling.hidden=true;
+    });
+    for(const e of inputs)e.addEventListener('change',()=>{W3.rayTracing(e.value);sync()});
+    sync();
+  }
   window.R3ERA='now';   // 煉油廠已改建，固定用現在的樣子
   {let v='';try{v=localStorage.getItem('r3d_e8')||'';}catch(e){}window.R3E8=v;$('selE8').value=v;$('selE8').addEventListener('change',e=>{try{localStorage.setItem('r3d_e8',e.target.value);}catch(_){}window.R3E8=e.target.value;});const w=()=>{$('e8Row').style.display=selTrain.value==='local'?'':'none';};setTimeout(()=>{w();setInterval(()=>{if(!G)w();},500);},0);}
 }

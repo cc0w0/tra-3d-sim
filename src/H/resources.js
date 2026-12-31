@@ -49,7 +49,7 @@ function buildStep(job){
   try{
     if(job.t.k>=208&&job.t.k<=241&&!brOn)useRegion('north');
     const result=job.it.next();
-    if(result.done)clearBuildData(job.t);
+    if(result.done){rayMesh.compact(job.t);clearBuildData(job.t)}
     return result;
   }
   finally{paintingTile=null}
@@ -114,6 +114,7 @@ function releaseYard(t){
 }
 
 function releaseTile(t){
+  t.rayIndex=null;
   t.controller?.abort();
   for(const s of t.sig)clearSignalMeshes(s);
   const panels=new Set(Object.values(t.panels||{}));
