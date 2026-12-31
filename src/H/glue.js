@@ -418,9 +418,9 @@ function draw3D(vw,vh,tod,cloudK){const T=r3T(),o={vw,vh,foc:FOC*.8,hz:HZ,camX,c
   o.sta=R3.sta&&R3.sta.k===M?R3.sta.v:(R3.sta={k:M,v:Object.values(M.pl).map(a=>[a.p,a.q])}).v;o.hw=G?['emu500','emu600','emu700','emu800','emu800b','taroko','pp','dr3100','dr1000','chukuang'].includes(G.T.comp||G.T.id)||/^emu[5-8]00/.test(r3Self().key)/* 看實際的車，800 的車種代號是 local */||!!(G.T.ge||(G.T.freight&&G.cfg.floco!=='e500'&&G.cfg.floco!=='r200')):false;
   if(G){if(G.onc)o.onc={T:ocT(M.p2t(G.onc.z)),ty:G.onc.ty,n:G.onc.cars,k:loopDraw(G.onc.rt,G.onc.z)};if(G.onc2)o.onc2={T:M.p2t(G.onc2.z),ty:G.onc2.ty,n:G.onc2.cars,k:loopDraw(G.onc2.rt,G.onc2.z)};
     if(G.ovt)o.ovt={T:M.p2t(G.ovt.z+(G.ovt.len||0)),ty:G.ovt.ty,n:G.ovt.cars,k:G.ovt.path};if(G.wt)o.wt={T:M.p2t(G.wt.z),ty:G.wt.ty,n:G.wt.cars,k:sideK(G.wt.n)};if(G.onc&&!G.onc.rt&&R3.k&&Math.abs(W3.sOf(o.onc.T)-307090)<900)o.onc.k=R3.k==='S'?'Lr|瀧溪':'Lf|瀧溪';if(EXT)o.self=r3Self();if(EXT>=5&&!interiorCars(o.self.key)){EXT=o.ext=0;$('bView').textContent='視角';}
-    if(o.ext>=5)o.in8=e8In();if(o.self&&o.self.key.startsWith('emu800'))o.self.l8=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:e8Mine(),dr:e8Dr()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu800/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l8=Object.assign({},m?e8Info(m[0]):{},{set:e8Oth(m&&m[0],a.ty)});}
-    if(/^emu900/.test(r3Self().key))e9Mine();if(o.self&&/^emu900/.test(o.self.key))o.self.l9=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),G.cfg.svc?{}:{kq:1}/* 沒選車次＝區間快車 EMU900 */,{set:e9Mine(),dr:e8Dr()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu900/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l9=Object.assign({},m?e8Info(m[0]):{},{set:e9Oth(m&&m[0])});}
-    if(o.self&&/^emu3000/.test(o.self.key))o.self.l3=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:300+e3Mine(),dr:e8Dr(),open:e3Open(),lower:e3Lower()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu3000/.test(a.ty)){const m=String(b.no||'').match(/\d+/),q=m?e3Oth(m[0]):43;a.l3=Object.assign({},m?e8Info(m[0]):{},{set:300+(e3Col(q)===a.ty[7]?q:{r:6,g:27,b:43}[a.ty[7]||'b'])});}
+    if(o.ext>=5)o.in8=e8In();if(o.self&&o.self.key.startsWith('emu800'))o.self.l8=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:e8Mine(),dr:e8Dr(),op:doorOp()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu800/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l8=Object.assign({},m?e8Info(m[0]):{},{set:e8Oth(m&&m[0],a.ty)});}
+    if(/^emu900/.test(r3Self().key))e9Mine();if(o.self&&/^emu900/.test(o.self.key))o.self.l9=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),G.cfg.svc?{}:{kq:1}/* 沒選車次＝區間快車 EMU900 */,{set:e9Mine(),dr:e8Dr(),op:doorOp()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu900/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l9=Object.assign({},m?e8Info(m[0]):{},{set:e9Oth(m&&m[0])});}
+    if(o.self&&/^emu3000/.test(o.self.key))o.self.l3=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:300+e3Mine(),dr:e3Dr(),open:e3Open(),lower:e3Lower()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu3000/.test(a.ty)){const m=String(b.no||'').match(/\d+/),q=m?e3Oth(m[0]):43;a.l3=Object.assign({},m?e8Info(m[0]):{},{set:300+(e3Col(q)===a.ty[7]?q:{r:6,g:27,b:43}[a.ty[7]||'b'])});}
     o.khs=!!G.kh;o.khu=khU();o.khl=khLt();o.sidings=G.sidings.filter(g=>!g.kh).map(g=>({key:g.p,T:M.p2t(g.p-42),a:g.a,n:g.nm||sideK((STOPS.find(s=>s.pos===g.p)||{}).n)}));
     o.rain=FL[segOfZ(G.pos)]&F_TUN?0:G.rain;o.rainB=G.rainBase;o.drops=DROPS;o.film=GF;{const c=covAt();o.cov=o.ext?0:(c[0]+c[1]*2+c[2])/4;}o.v=G.v*(G.dir<0?-1:1);
     o.obs=G.xev.filter(e=>e.sp&&!e.sp.gone).map(e=>({T:M.p2t(e.z),x:e.sp.x,c:e.sp.c||e.sp.col||'#c3c8cd'}));o.alarm=G.xev.filter(e=>e.st==='alarm'||e.st==='stopped').map(e=>e.z);
@@ -445,6 +445,7 @@ function r3Note(){let el=$('w3n');if(!el){el=document.createElement('div');el.id
 setInterval(()=>{try{if(!G)r3Note();}catch(e){}},400);
 function r3UI(){depUI();$('bView').addEventListener('click',viewCycle);let p=null,tp=null;cv.addEventListener('pointerdown',e=>{if(EXT&&R3.on){p=[e.clientX,e.clientY];tp=[...p,performance.now()];}});addEventListener('pointermove',e=>{if(!p)return;W3.drag(e.clientX-p[0],e.clientY-p[1]);p=[e.clientX,e.clientY];});addEventListener('pointerup',e=>{if(p&&tp&&W3.wcTap&&performance.now()-tp[2]<400&&Math.hypot(e.clientX-tp[0],e.clientY-tp[1])<8){const r=cv.getBoundingClientRect();if(W3.wcTap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height))sfx('click');}p=tp=null;});
   {let v='';try{v=localStorage.getItem('r3d_day')||'';}catch(e){}window.R3DAY=v;$('selDay').value=v;$('selDay').addEventListener('change',e=>{try{localStorage.setItem('r3d_day',e.target.value);}catch(_){}window.R3DAY=e.target.value;RT.key='';});}
+  {const L=[...document.querySelectorAll('.vQual')],f=v=>L.forEach(e=>{e.value=v;});f(W3.qm());L.forEach(e=>e.addEventListener('change',()=>f(W3.qm(e.value))));}
   window.R3ERA='now';   // 煉油廠已改建，固定用現在的樣子
   {let v='';try{v=localStorage.getItem('r3d_e8')||'';}catch(e){}window.R3E8=v;$('selE8').value=v;$('selE8').addEventListener('change',e=>{try{localStorage.setItem('r3d_e8',e.target.value);}catch(_){}window.R3E8=e.target.value;});const w=()=>{$('e8Row').style.display=selTrain.value==='local'?'':'none';};setTimeout(()=>{w();setInterval(()=>{if(!G)w();},500);},0);}
 }
@@ -494,14 +495,16 @@ function e3Open(){
  // eplug 開門 0.3～2.6 秒，關門 0～2.6 秒，後段是氣聲與上鎖聲。
  return q.k==='open'?limit((t-.3)/2.3):1-limit(t/2.6);
 }
-function e8Dr(){if(!G.doors||!(G.atIdx>=0))return 0;const at=G.sched.find(e=>e.st.i===G.atIdx);return at?(at.st.side==='I'?-1:1):0;}
+// 3000 的門照自己的門聲走：關到底才算關好
+function e3Dr(){if(!G.doors||!(G.atIdx>=0)||G.closeDone&&e3Open()<=0)return 0;const at=G.sched.find(e=>e.st.i===G.atIdx);return at?(at.st.side==='I'?-1:1):0;}
+function e8Dr(){if(!G.doors||!(G.atIdx>=0)||doorOp()<=0)return 0;/* 門關到底就算關好，車側燈和螢幕一起變 */const at=G.sched.find(e=>e.st.i===G.atIdx);return at?(at.st.side==='I'?-1:1):0;}
 function e8Sel(){return e8Yel(e8Mine())?'emu800b':'emu800';}
 // 別列車：顏色跟車次走（藍、黃照數量比例），號碼由車次換算，不會跟玩家這列重複
 function e8Oth(no,ty){const n=+String(no||'').replace(/\D/g,'')||0,y=String(ty).startsWith('emu800b');let x=y?e8Idx(n)%6:(e8Idx(n)+31)%37;if(G&&e8Seq(x,y)===e8Mine())x++;return e8Seq(x,y);}
 // 顯示器要用的資料：車次、車種、路線、終點、停靠站，全部照時刻表
 const E8I=new Map,EN8=n=>{for(const id in LINES)for(const s of LINES[id].sta||[])if(s[0]===n)return s[1];return '';};
-function e8Info(no,end){const key=no?String(no):'-'+end;let i=E8I.get(key);if(i)return i;const r=no&&TT.find(x=>x[0]===String(no));if(!r)i={no:'',kq:0,via:'',to:end||'',en:end?EN8(end):'',stops:null};else{const to=r[4].split('→')[1],st=LINES.north.sta.map(s=>s[0]),A=st.indexOf('竹南'),B=st.indexOf('彰化');let via='';for(const p of r[5].split(';')){const q=p.split(':');if(/^sea/.test(q[0]))via='經海線';else if(/^north(~r)?$/.test(q[0])){const a=st.indexOf(q[1]),b=st.indexOf(q[2]);if(Math.min(a,b)<=A&&Math.max(a,b)>=B&&Math.min(a,b)>=0)via='經山線';}}
-    const L=r[6].split(',').map(x=>x.split(' '));i={no:r[0],kq:r[1]==='區間快'?1:0,via,to,en:EN8(to),stops:L.filter((x,k)=>!k||k===L.length-1||x[1]!==x[2]).map(x=>x[0])};}
+function e8Info(no,end){const key=no?String(no):'-'+end;let i=E8I.get(key);if(i)return i;const r=no&&TT.find(x=>x[0]===String(no));if(!r)i={no:'',kq:0,via:'',to:end||'',en:end?EN8(end):'',stops:null};else{const to=r[4].split('→')[1],st=LINES.north.sta.map(s=>s[0]),A=st.indexOf('竹南'),B=st.indexOf('彰化');let via='',sl=0;for(const p of r[5].split(';')){const q=p.split(':');if(/^southlink/.test(q[0]))sl=1;if(/^sea/.test(q[0]))via='經海線';else if(/^north(~r)?$/.test(q[0])){const a=st.indexOf(q[1]),b=st.indexOf(q[2]);if(Math.min(a,b)<=A&&Math.max(a,b)>=B&&Math.min(a,b)>=0)via='經山線';}}
+    const L=r[6].split(',').map(x=>x.split(' '));i={no:r[0],kq:r[1]==='區間快'?1:0,via,sl:sl,to,en:EN8(to),stops:L.filter((x,k)=>!k||k===L.length-1||x[1]!==x[2]).map(x=>x[0])};}
   E8I.set(key,i);return i;}
 // ----- 虛擬感應子表：車門上方 LED、開門側綠燈、到站廣播都讀這一張。之後有正確資料只改這裡 -----
 // 依據：臺鐵報告寫 ATP 是 ETCS Level 1、出發號誌機前約 150 m 和 30 m 各有一個地上感應子；高雄科大鐵道技術中心寫 ATP 收到應答子訊號後送給列車廣播器、自動做到站廣播。
@@ -549,7 +552,14 @@ function annWel(cdur){if(!e8Is()||G.shunt)return;const end=G.dwellEnd-cdur-6.8-1
   if(left<z){W.done=1;return;}if(G.mult>2||!annCan()||G.dOpen!=null&&G.clock<G.dOpen+WEL.lead||left>f+WEL.gap*m+9||(G.dOpen!=null||G.carryStops!=null)&&speechSynthesis.speaking)return;/* 始發站前面沒有別的廣播；按開始時那句空白語音有的瀏覽器會一直算在講 */
   W.done=1;W.on=1;W.t=TNOW;annWelSay(W.T[0],left>=f?W.T[1]:'');}
 // 停站時自動快轉的倍數：歡迎廣播在講話時照原速
-const dwX=()=>G.doors&&G.clock<G.dwellEnd-14&&!(G.wel&&G.wel.on)?6:1;
+// 開門聲還在播也照原速，門才會跟聲音一起開
+const dwX=()=>G.doors&&G.clock<G.dwellEnd-14-khL()&&!(G.wel&&G.wel.on)&&!(G.dOpen!=null&&G.clock>=G.dOpen&&G.clock<G.dOpen+drSnd(true))?6:1;
+// 門什麼時候動，照聲音走。錄音量頻譜得到的秒數：EMU800 那段 0.8～2.25 警示音、2.35～4.35 門在走；EMU500 那段兩次叮咚後 4.0～5.7。
+// 沒有錄音的（EMU900 等）警示音從頭響到門到位，跟 doorMech 的到位聲同一個時間
+const DRW={rec800:[2.35,4.35],rec:[4,5.7]};
+const drSnd=o=>{const b=recBufOf((G.T.door||{}).chime);return b?b.duration:o?2.8:3.2;},drWin=o=>(recBufOf((G.T.door||{}).chime)&&DRW[G.T.door.chime])||[0,drSnd(o)-.2];
+function doorOp(){if(!G||!G.doors)return 0;const c=(t,w)=>Math.max(0,Math.min(1,(t-w[0])/(w[1]-w[0])));let o=G.dOpen==null?1:c(G.clock-G.dOpen,drWin(true));
+  if(G.closeDone&&isFinite(G.dwellEnd))o=Math.min(o,1-c(G.clock-(G.dwellEnd-khL()-closeRecDur()),drWin(false)));return o;}
 // ----- 轉乘廣播（800、900；使用者 2026-12-30）：開車後就念，門上的字同時跑；念完、字也跑完就換回下一站的畫面 -----
 // 詞是使用者給的格式：下一站？？，搭乘？？的旅客，請在？？站換車。和門上的字共用（disp8.js xfTx）
 const XFD=5;
@@ -570,9 +580,9 @@ function w30(I,cu,rest){if(!cu||!rest.length||G.dClose==null||G.clock-G.dClose>1
   const tm=n=>{const q=T.find(x=>x[0]===n);return q&&q[1]?'('+q[1].slice(0,5)+')':''},to=I.to||rest[rest.length-1],late=cu.dep!=null?Math.floor((G.dClose-cu.dep)/60):0,en=n=>EN8(n)||'';
   const zh=(late>0?'目前延遲:'+late+'分鐘。Delay '+late+' Minutes. ':'')+'各位旅客您好:歡迎您的光臨，本列車是'+(I.no?I.no+'次，':'')+(I.via?I.via.replace('經','經由'):'')+'開往'+to+'站的自強號，沿途停靠'+rest.map(n=>n+tm(n)).join('、')+'等站。祝您旅途愉快。';
   return zh+(rest.every(en)&&en(to)?'Welcome on board, train'+(I.no?' number '+I.no:'')+(I.via==='經山線'?' along Mountain Line':'')+' bound for '+en(to)+' station, type Tze-Chiang, we will stop at '+rest.map(n=>en(n)+tm(n)).join('、')+' stations, have a pleasant journey.':'');}
-function e8In(){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,k=G.sched.indexOf(at),nx=G.sched[G.k],cu=at||G.sched[Math.max(0,G.k-1)],en=G.sched[G.sched.length-1],I=e8Info(G.cfg.svc,en&&en.st.n),st=I.stops||G.sched.map(e=>e.st.n),j=cu?st.indexOf(cu.st.n):-1,cl=!at&&!G.doors&&G.dClose!=null&&G.clock-G.dClose<2.8?G.sched[Math.max(0,G.k-1)]:null/* 一發車 atIdx 就清掉：關門那 2.8 秒還是算剛才那站，車內才看得到門關上 */,s=at||cl||nx,op=!at?(cl?1-(G.clock-G.dClose)/2.8:0):G.doors?Math.min(1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):Math.max(0,1-(G.dClose==null?9:(G.clock-G.dClose)/2.8));
+function e8In(){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,k=G.sched.indexOf(at),nx=G.sched[G.k],cu=at||G.sched[Math.max(0,G.k-1)],en=G.sched[G.sched.length-1],I=e8Info(G.cfg.svc,en&&en.st.n),st=I.stops||G.sched.map(e=>e.st.n),j=cu?st.indexOf(cu.st.n):-1,s=at||nx,op=doorOp();
   const rest=j>=0?st.slice(j+1):[],pv=j>0?st[j-1]:'',show=at&&G.doors?at.st.n:rest[0]||(nx?nx.st.n:cu?cu.st.n:'');
-  return {pv,lt9,led:e8Led(st),tn:TNOW,mu:(G.mult||1)*dwX(),open:op,sd:s&&s.st.side==='I'?-1:1,cur:cu?cu.st.n:'',nx:rest[0]||'',nx2:rest[1]||'',curE:cu?EN8(cu.st.n):'',nxE:rest[0]?EN8(rest[0]):'',nx2E:rest[1]?EN8(rest[1]):'',at:!!(at&&G.doors),show,en:EN8(show),t:G.clock,v:Math.abs(G.v)*3.6,wel:()=>w30(I,cu,rest),mar:I.kq?'區間快車，沿途停靠'+rest.join('、')+'。':'本列車'+(I.no?I.no+'次':'')+'區間車，開往'+I.to+'。'};}
+  return {pv,pvE:pv?EN8(pv):'',lt9,led:e8Led(st),tn:TNOW,mu:(G.mult||1)*dwX(),open:op,sd:s&&s.st.side==='I'?-1:1,cur:cu?cu.st.n:'',nx:rest[0]||'',nx2:rest[1]||'',curE:cu?EN8(cu.st.n):'',nxE:rest[0]?EN8(rest[0]):'',nx2E:rest[1]?EN8(rest[1]):'',at:!!(at&&G.doors),show,en:EN8(show),t:G.clock,v:Math.abs(G.v)*3.6,wel:()=>w30(I,cu,rest),mar:I.kq?'區間快車，沿途停靠'+rest.join('、')+'。':'本列車'+(I.no?I.no+'次':'')+'區間車，開往'+I.to+'。'};}
 function rtTy(r){const n=+String(r[0]).replace(/\D/g,'')||0,t=r[3];if(t==='express')return 'emu3000'+e3Col(e3Oth(n));if(t==='semi')return 'emu900'+(r[1]==='區間快'?'|k':'');if(t==='local')return e8Col(n);return RTY[t]||'emu800';}
 function rtCars(r){const t=r[3];return {local:8,semi:10,express:12,emu500:8,emu600:8,emu700:8,emu500s:4,emu600s:4,pp500:14,pp:14,chukuang:9,puyuma:8,taroko:8,dr1000:3,dr3100:6,freight:20}[t]||8;}
 function rtOf(txt){const m=String(txt||'').match(/(\d+)\s*次/);const r=m&&TT.find(x=>x[0]===m[1]);return r?{r,ty:rtTy(r),cars:rtCars(r)}:null;}

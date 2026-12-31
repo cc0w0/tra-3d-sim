@@ -3,6 +3,9 @@ import os as _o;R3D=_o.environ.get('R3D') or _o.path.dirname(_o.path.dirname(_o.
 import re
 CSS=open((R3D+'/H/menu.css'),encoding='utf8').read()
 JS=open((R3D+'/H/menu.js'),encoding='utf8').read()
+# 畫質：設定頁和暫停畫面各一份，glue.js 讓兩邊同步
+QUAL='<div class="vol"><label>畫質</label><select class="vQual" aria-label="畫質"><option value="auto">自動（跑不動會降，順了會升）</option><option value="low">省電（比較糊、沒有影子）</option><option value="mid">標準</option><option value="high">清晰</option><option value="max">最高（比較耗電、會燙）</option></select></div>'
+
 def remenu(h):
     a=h.index('<div id="menu" class="ov">');b=h.index('<div id="pause"',a);C=h[a:b]
     def g(p):
@@ -23,6 +26,7 @@ def remenu(h):
   <main id="nMain">
     <section data-s="home">
       <h1>龍來X六月份鐵道模擬器<small>3D 版　彰化 ↔ 臺東 ↔ 樹林・蘇澳</small></h1>
+      <button type="button" id="nUpd" style="display:none" aria-live="polite"></button>
       <button type="button" id="nCon" data-r="" style="display:none"></button>
       <div class="nBig"><button type="button" data-m="svc"><b>照車次開</b><span>從時刻表挑一班真的有在跑的車</span></button><button type="button" data-m="free"><b>自由開車</b><span>自己選車、選起站和迄站</span></button></div>
       <form id="nQ"><label for="svcQ">知道車次就直接打</label><div>'''+q+'''<button type="submit" class="btn" id="svcGo">找車</button></div><datalist id="svcDL"></datalist><div id="svcMsg" role="status"></div></form>
@@ -36,7 +40,7 @@ def remenu(h):
       '''+div('frtRow')+div('locoRow')+'''
       <div class="nSeg"><label>天氣</label><div data-f="selWx"></div></div><div class="nSeg" id="nTod"><label>時段</label><div data-f="selTod"></div></div><div class="nSeg" id="dayRow"><label>行車日</label><div data-f="selDay"></div></div>
       <div id="mMore"></div></div></section>
-    <section data-s="set" class="nTxt"><h2>行車</h2>'''+chk('chkThru',1,'跨線車一路開到底','到交界站自動接下一條路線')+chk('chkObs',1,'隨機平交道障礙','梅花燈告警，要緊急停車')+chk('chkDepot',0,'出庫模式','從機務段冷車啟動，整備後調車到起站')+chk('chkGear',1,'柴聯車／柴客手動換檔','油門收回中立後按「液聯／直聯」鈕或 X 鍵，再重新投入')+chk('chkShk',1,'駕駛室晃動','軌道震動、過轉轍器、走拐股會晃；會暈可以關')+div('e8Row')+div('depRow')+div('blkRow')+'''<h2>聲音</h2>'''+chk('chkSound',1,'音效','馬達聲、軌道聲、汽笛')+chk('chkAnn',1,'車內廣播','用裝置的語音合成')+vol+'''</section>
+    <section data-s="set" class="nTxt"><h2>行車</h2>'''+chk('chkThru',1,'跨線車一路開到底','到交界站自動接下一條路線')+chk('chkObs',1,'隨機平交道障礙','梅花燈告警，要緊急停車')+chk('chkDepot',0,'出庫模式','從機務段冷車啟動，整備後調車到起站')+chk('chkGear',1,'柴聯車／柴客手動換檔','油門收回中立後按「液聯／直聯」鈕或 X 鍵，再重新投入')+chk('chkShk',1,'駕駛室晃動','軌道震動、過轉轍器、走拐股會晃；會暈可以關')+div('e8Row')+div('depRow')+div('blkRow')+'''<h2>聲音</h2>'''+chk('chkSound',1,'音效','馬達聲、軌道聲、汽笛')+chk('chkAnn',1,'車內廣播','用裝置的語音合成')+vol+'''<h2>畫面</h2>'''+QUAL+'''</section>
     <section data-s="help" class="nTxt">'''+det+'''</section>
     <section data-s="log" class="nTxt"><div id="nLog"></div></section>
     <section data-s="src" class="nTxt"><p>'''+note+'''</p></section>

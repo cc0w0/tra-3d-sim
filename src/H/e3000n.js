@@ -301,18 +301,25 @@ const LN30=3.4,LE30=21.1,L30=19.8,X3={};
  {const t0=train;train=function(slot,key,opt){if(!is3(key))return t0(slot,key,opt);const k=slot=='on'||slot=='on2'?(st.k=='S'?'N':'S'):st.k,o=TR_.get(slot);if(o&&o.key==key&&o.k9!=k){releaseTrain(o);TR_.delete(slot)}DR3=k;const r=t0(slot,key,opt);r.k9=k;if(!r.l3)l30init(r,slot);return r}}
  // ---- 側面顯示器、車號、車廂號、開關門、燈 ----
  // 顯示器 192×48 點，跟 EMU900 同規格；版面、字模照兩張試運轉近照（中、英文頁）和一張回送照逐點數的：
- // 上排 24 列：白底 71 點寬（第 7 車黑字「多功能」）＋紅底車次；下排黑底白字「經 ○線 往 ○○」。紅底中間的營業車種、其他車白底裡的字沒有清楚照片，先空著
- const PX=X9.PX,AW=768,AH=384,WC='#fff3ea',RD='#e0201d',G30={},gl3=(k,c)=>G30[k+c]??=(()=>{const q=k=='z'?(window.R3D9||{}).z24:(window.R3D30||{})[k],g=q&&q[c];if(!g)return null;const[w,h,s]=g,d=atob(s),n=w+7>>3,P=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d.charCodeAt(y*n+(x>>3))>>(7-x%8)&1)P.push([x,y]);return P})(),
-  pt3=(b,g,x,y,c)=>{if(g)for(const[i,j]of g)b(x+i,y+j,1,1,c)},vt3=(b,s,x,y,c)=>{for(const ch of ''+s){const g=gl8('v',ch,8,16);if(g)for(let j=0;j<16;j++)for(let i=0;i<8;i++)if(g[j*8+i])b(x+i,y+j,1,1,c);x+=8}},
-  pg30=(I,en,mul)=>X9.dots(192,48,(p,b)=>{b(0,0,71,24,WC);b(71,0,121,24,RD);const no=''+(I.no||'');if(mul){if(en){vt3(b,'MULTI',16,-1,'#14100e');vt3(b,'FUNCTION',4,11,'#14100e')}else['多','功','能'].forEach((c,i)=>pt3(b,gl3('q',c),12+16*i,4,'#14100e'))}
-   if(no)no.length<5?[...no].forEach((c,i)=>pt3(b,gl3('b',c),165-6*no.length+12*i,1,WC)):vt3(b,no,165-4*no.length,4,WC);
-   const via=I.via=='經山線'?['山','Mountain']:I.via=='經海線'?['海','Coast']:0;
-   if(en){if(I.en){const n=I.en;vt3(b,'To',8,32,WC);if(n.length<=6)[...n].forEach((c,i)=>pt3(b,gl3('r',c),24+12*i,25,WC));else if(n.length<=9)vt3(b,n,24,26,WC);else{const j=n.lastIndexOf('-',8)>1?n.lastIndexOf('-',8)+1:8,h=n[j-1]=='-'||n[j]==' '?'':'-';vt3(b,n.slice(0,j)+h,24,23,WC);vt3(b,n.slice(j).trim(),28,35,WC)}}if(via){vt3(b,'via',96,32,WC);vt3(b,via[1],156-4*via[1].length,23,WC);vt3(b,'Line',140,34,WC)}}
-   else{if(via){pt3(b,gl3('q','經'),8,32,WC);pt3(b,gl3('z',via[0]),35,24,WC);pt3(b,gl3('z','線'),59,24,WC)}if(I.to){pt3(b,gl3('q','往'),104,32,WC);const t=[...I.to.replace(/臺/g,'台')],w=Math.min(24,72/t.length|0);t.forEach((c,i)=>{const g=gl3('z',c),x=Math.round(155-w*t.length/2+w*i);g?pt3(b,g,x,24,WC):p(c,x+w/2,36,22,WC,600,w)})}}});
+ // 上排 24 列：白底 71 點寬（一般車「對號座」、第 3、7 車「多功能」、第 6 車「商務艙」）＋紅底車種和車次；下排黑底白字「經 ○線 往 ○○」。
+ // 字點照 4K 近照逐點抄，只有「自」「強」兩字是照筆畫推的。試運轉、專列也抄好了，給 l3.kd＝'test'／'vip' 就會顯示
+ const PX=X9.PX,AW=768,AH=576,KD3={test:['試運轉','Test','Run'],vip:['專列','VIP','Only']},WC='#fff3ea',RD='#e0201d',G30={},gl3=(k,c)=>G30[k+c]??=(()=>{const D3=window.R3D30||{},q=k=='z'?(window.R3D9||{}).z24:D3[k],g=q&&q[c]||k=='z'&&(D3.z||{})[c];if(!g)return null;const[w,h,s]=g,d=atob(s),n=w+7>>3,P=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d.charCodeAt(y*n+(x>>3))>>(7-x%8)&1)P.push([x,y]);return P})(),
+  pt3=(b,g,x,y,c)=>{if(g)for(const[i,j]of g)b(x+i,y+j,1,1,c)},et3=(b,k,s,x,y,c)=>{for(const h of ''+s){pt3(b,gl3(k,h),x,y,c);x+=8}},   // k＝n 小字 5×10、w 7×11；x、y 是第一個字母左上角的點
+  pg30=(I,en,mul)=>X9.dots(192,48,(p,b)=>{b(0,0,71,24,WC);b(71,0,121,24,RD);const no=''+(I.no||'');const K='#14100e',kd=KD3[I.kd]||['新自強','Tze','Chiang'];if(!en)[...['對號座','多功能','商務艙'][mul]].forEach((c,i)=>pt3(b,gl3('q',c),12+16*i,4,K));else if(mul==1){et3(b,'n','MULTI',16,1,K);et3(b,'n','FUNCTION',4,13,K)}else et3(b,'w',mul?'BUSINESS':'RESERVED',4,6,K);
+   if(no){if(en)for(const i of[1,2])et3(b,'n',kd[i],107-4*kd[i].length,i*12-11,WC);else if(gl3('q',kd[0]))pt3(b,gl3('q',kd[0]),105-8*kd[0].length,4,WC);else[...kd[0]].forEach((c,i)=>pt3(b,gl3('q',c),105-8*kd[0].length+16*i,4,WC))}
+   if(no)no.length<5?[...no].forEach((c,i)=>pt3(b,gl3('b',c),165-6*no.length+12*i,1,WC)):et3(b,'w',no,166-4*no.length,6,WC);
+   const via=I.via=='經山線'?['山','Mountain']:I.via=='經海線'?['海','Coast']:I.sl?['南迴','SouthLink']:0;
+   if(en){if(I.en){const n=I.en;et3(b,'n','To',9,37,WC);if(n.length<=6)[...n].forEach((c,i)=>pt3(b,gl3('r',c),60-6*n.length+12*i,25,WC));else if(n.length<=9)et3(b,'w',n,60-4*n.length,29,WC);else{const j=n.lastIndexOf('-',8)>1?n.lastIndexOf('-',8)+1:8,h=n[j-1]=='-'||n[j]==' '?'':'-',A=n.slice(0,j)+h,B=n.slice(j).trim();et3(b,'n',A,25,25,WC);et3(b,'n',B,25,37,WC)}}if(via){et3(b,'n','via',97,37,WC);et3(b,'n',via[1],157-4*via[1].length,25,WC);et3(b,'n','Line',141,37,WC)}}
+   else{if(via){pt3(b,gl3('q','經'),8,32,WC);[...via[0]+'線'].forEach((c,i,a)=>pt3(b,gl3('z',c),59-12*a.length+24*i,24,WC))}if(I.to){pt3(b,gl3('q','往'),104,32,WC);const t=[...I.to.replace(/臺/g,'台')],w=Math.min(24,72/t.length|0);t.forEach((c,i)=>{const g=gl3('z',c),x=Math.round(155-w*t.length/2+w*i);g?pt3(b,g,x,24,WC):p(c,x+w/2,36,22,WC,600,w)})}}});
  const lab30=(r,set)=>{if(r.b3===set)return;r.b3=set;const x=r.n3.image.getContext('2d'),T=(s,a,b,f,c,al='left',ls='0px')=>{x.font=f;x.fillStyle=c;x.textAlign=al;try{x.letterSpacing=ls}catch(e){}x.fillText(s,a,b)};x.clearRect(0,0,1024,1024);x.textBaseline='alphabetic';const F='"Noto Sans TC","Noto Sans CJK TC",Arial,sans-serif',xx=(''+set).slice(-2);
    for(let n=1;n<=12;n++){const X=(n-1)%4*256,Y=(n-1>>2)*64;T(PFX(n),X+22,Y+52,'600 29px '+F,'#4d5256','left','3px');T('3'+xx+SEQ[n],X+110,Y+52,'600 49px '+F,'#43484c','left','5px');
-    // 車廂號、座號：52 人座前門 1-28、後門 29-52；1、12 車後門 21-40、6 車兩個門 1-20／21-40 都有照片；3、7 車沒照片，留一條淡線
-    for(const f of[0,1]){const a=(n-1)*84+f*0,b=200+f*130;T(''+n,a+42,b+44,'400 58px '+F,'#3f453d','center');T('座號',a+43,b+91,'500 16px '+F,'#8f948c','center','2px');const no=[2,4,5,8,9,10,11].includes(n)?['1-28','29-52']:n===1||n===12||n===6?['1-20','21-40']:0;if(no)T(no[f],a+42,b+112,'500 19px '+F,'#8f948c','center');else{x.fillStyle='rgba(120,124,118,.4)';x.fillRect(a+18,b+104,48,3)}}}
+    // 車廂號、座號：52 人座前門 1-28、後門 29-52；1、12 車後門 21-40、3、6 車 1-20／21-40；7 車 1-12／13-28。每車都有照片或 4K 影片
+    for(const f of[0,1]){const a=(n-1)*84+f*0,b=200+f*130;T(''+n,a+42,b+44,'400 58px '+F,'#171b1c','center');T('座號',a+43,b+80,'500 14px '+F,'#1f2426','center','2px');const no=[2,4,5,8,9,10,11].includes(n)?['1-28','29-52']:n===7?['1-12','13-28']:['1-20','21-40'];T(no[f],a+42,b+101,'500 19px '+F,'#1f2426','center')}}
+   for(const [k,X] of [[0,0],[1,100]]){x.save();x.translate(X,660);x.fillStyle=x.strokeStyle='#171b1c';x.lineCap=x.lineJoin='round';
+    const L=(w,...v)=>{x.lineWidth=w;x.beginPath();v.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()},O=(a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+    if(!k){O(40,11,6.5);L(8,[40,20],[40,49],[63,49]);L(6.5,[40,40],[55,40]);L(7,[63,49],[73,76],[83,72]);x.lineWidth=6.5;x.beginPath();x.arc(39,65,23,.12,4.35);x.stroke()}
+    else{O(46,16,11.5);x.beginPath();x.moveTo(36,35);x.lineTo(58,35);x.quadraticCurveTo(69,36,73,50);x.lineTo(79,71);x.quadraticCurveTo(80,79,71,83);x.lineTo(51,93);x.lineTo(43,93);x.lineTo(24,83);x.quadraticCurveTo(16,79,18,70);x.lineTo(22,48);x.quadraticCurveTo(26,36,36,35);x.fill();x.fillStyle='#d8dadb';O(62,64,9.5);x.beginPath();x.moveTo(40,50);x.lineTo(46,53);x.lineTo(49,67);x.lineTo(57,76);x.lineTo(50,82);x.lineTo(49,95);x.lineTo(46,95);x.lineTo(45,82);x.lineTo(31,71);x.lineTo(42,70);x.closePath();x.fill()}
+    x.restore()}
    // 車頭車號：白字
    for(const i of[0,1])T('ED3'+xx+(i+1),i*300+8,520,'700 50px Arial','#eef0ef','left','3px');
    // HITACHI 橢圓銘牌（右下、年份小字看不清楚，只留淡線）
@@ -330,9 +337,9 @@ const LN30=3.4,LE30=21.1,L30=19.8,X3={};
   LM.map=r.a3;NM.map=r.n3;
   r.cars.forEach(c=>{const n=c.userData.t3,ED=cab(n),L=ED?LE30:L30,g=(car30.dg3??={})[n]??=(()=>{const A=[],N=[];
      for(const e of[1,-1]){const v=V30(n,e),Z=u=>e>0?L/2-u:-L/2+u,Q=(u,y,w,h,o=.005)=>{const X=q=>{const S=SECT.emu3000;let x=1.455;for(let i=3;i<5;i++)if(q>S[i][1])x=S[i][0]+(S[i+1][0]-S[i][0])*(q-S[i][1])/(S[i+1][1]-S[i][1]);return e*(x+o)};return[[X(y-h/2),y-h/2,Z(u-w/2)],[X(y-h/2),y-h/2,Z(u+w/2)],[X(y+h/2),y+h/2,Z(u+w/2)],[X(y+h/2),y+h/2,Z(u-w/2)]]};
-      for(const u of v.ds)A.push([Q(u,3.045,.757,.19),[0,(n==7?192:0)+1,768,189]]);
+      for(const u of v.ds)A.push([Q(u,3.045,.757,.19),[0,(n==7||n==3?192:n==6?384:0)+1,768,189]]);
       N.push([Q(v.lamp,1.312,.69,.172),[(n-1)%4*256,(n-1>>2)*64,256,64]]);
-      v.lab.forEach((u,i)=>{const fr=(i==0)==(e>0)?0:1;N.push([Q(u,2.895,.21,.3),[(n-1)*84,200+fr*130,84,120]])});
+      v.lab.forEach((u,i)=>{const fr=(i==0)==(e>0)?0:1;N.push([Q(u,2.895,.21,.3),[(n-1)*84,200+fr*130,84,120]]);if(!fr&&(n==3||n==7)){N.push([Q(u,2.694,.108,.108),[0,660,96,96]]);if(n==7)N.push([Q(u,2.545,.1,.1),[100,660,96,96]])}});
       if(n==6&&e>0)for(const u of[1.81,17.92])N.push([Q(u,2.87,.26,.29),[797,466,120,134]])}
      {const q=(z,d)=>{const r=d<0?-1:1,a=r*1.31,X=[a-.13*r*-1,a];const l=a+(d<0?.13:-.13),h=a-(d<0?.13:-.13),y=1.4,Zz=z+d*.02;N.push([[[l,y-.055,Zz],[h,y-.055,Zz],[h,y+.055,Zz],[l,y+.055,Zz]],[632,476,136,58]])};q(-L/2,-1);if(!ED)q(L/2,1)}
      if(ED){const zF=LE30/2-LN30,f=(x,y,o)=>{const p=X3.fp(x,y,o);return[p[0],p[1],p[2]+zF]},m=5,x0=-.745,w=.49;for(let j=0;j<m;j++){const a=x0+w*j/m,b=x0+w*(j+1)/m,y=[3.008,3.086];N.push([[f(a,y[0],.012),f(b,y[0],.012),f(b,y[1],.012),f(a,y[1],.012)],[(n==1?0:300)+220*j/m,476,220/m,52]])}}
@@ -346,11 +353,11 @@ const LN30=3.4,LE30=21.1,L30=19.8,X3={};
  const door30t=(c,on,dt,sync)=>{const q0=performance.now(),jump=!(q0-(c.dAt??0)<700);c.dAt=q0;const d=c.d3??={1:0,[-1]:0},L=c.l3d??=c.children.filter(m=>m.name=='dr');for(const e of[1,-1]){const t=on(e)?1:0;if(sync!=null)d[e]=t*sync;else if(jump)d[e]=t;else if(d[e]!=t)d[e]=t?Math.min(1,d[e]+dt/2.4):Math.max(0,d[e]-dt/2.6)}for(const m of L){const t=d[m.userData.e];m.position.z=m.userData.s*.957*t*t*(3-2*t);
    if(c===X3.active?.parent)for(const d of X3.active.userData.doors)if(d.e===m.userData.e)d.p.position.z=m.position.z}};let lt3=0;
  X3.door30t=door30t;X3.lab30=lab30;X3.pg30=pg30;
- const PG3=new Map;X3.led30=o=>{const now=performance.now()/1000,pg=Math.floor(now/6)%2,dt=Math.max(0,Math.min(.2,now-lt3));lt3=now;for(const[slot,f]of[['me',o.self],['on',o.onc],['on2',o.onc2],['ov',o.ovt],['wt',o.wt]]){const r=TR_.get(slot);if(!r||!r.l3)continue;const I=f&&f.l3||{},tk=[I.no,I.via,I.to,pg].join('/');if(I.set)lab30(r,I.set);
+ const PG3=new Map;X3.led30=o=>{const now=performance.now()/1000,pg=Math.floor(now/6)%2,dt=Math.max(0,Math.min(.2,now-lt3));lt3=now;for(const[slot,f]of[['me',o.self],['on',o.onc],['on2',o.onc2],['ov',o.ovt],['wt',o.wt]]){const r=TR_.get(slot);if(!r||!r.l3)continue;const I=f&&f.l3||{},tk=[I.no,I.via,I.to,I.kd,pg].join('/');if(I.set)lab30(r,I.set);
    for(const c of r.cars){const nr=c.nr8??=c.children.find(m=>m.name=='near');if(nr){const a=c.position,b=cam.position,R=mob?38:80;nr.visible=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2<R*R}const on=e=>!!I.dr&&(c.userData.flip?-e:e)==I.dr;for(const e of[1,-1])c.sl3[e].visible=on(e);door30t(c,on,dt,I.open);
     if(slot==='me'&&PN(c.userData.t3))for(const m of c.children)if(m.morphTargetInfluences?.length)m.morphTargetInfluences[0]=I.lower||0;
    }
-   if(r.p3===tk)continue;r.p3=tk;const x=r.a3.image.getContext('2d');for(const m of[0,1]){const k=tk+'/'+m;let p=PG3.get(k);if(!p){if(PG3.size>40)PG3.clear();PG3.set(k,p=pg30(I,pg,m))}x.drawImage(p,0,m*192)}r.a3.needsUpdate=true}};
+   if(r.p3===tk)continue;r.p3=tk;const x=r.a3.image.getContext('2d');for(const m of[0,1,2]){const k=tk+'/'+m;let p=PG3.get(k);if(!p){if(PG3.size>40)PG3.clear();PG3.set(k,p=pg30(I,pg,m))}x.drawImage(p,0,m*192)}r.a3.needsUpdate=true}};
  {const g9=glowT;glowT=function(o){g9(o);X3.led30(o)}}
  // ---- 燈：上面兩顆黃光（近燈）、兩側大圓燈亮白（遠燈再加）、小圓燈是尾燈；各自獨立（1230_04 全亮、1230_10 和 _11 只亮上面） ----
  HB8.emu3000={lo:[.155,3.402],hi:[[.766,2.0]],w:1};HLP.emu3000=[.155,3.402];TL8.emu3000=[.647,1.843];

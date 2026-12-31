@@ -73,7 +73,7 @@ function env(o,S){const h=HhS(S),t=Math.max(h<-6.7?1:h<-5?(-5-h)/1.7:0,mtF(S));t
 function shadow(cx,cz,force){if(Q>0&&(!shT||Math.hypot(shT[0]-cx,shT[1]-cz)>5||force)){shT=[cx,cz];sun.target.position.set(cx,0,cz);sun.position.set(cx+SD.x*200,SD.y*200,cz+SD.z*200);sun.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true}}
 let vs='',fc=0;const obs=[];
 function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
- const key=[o.vw,o.vh,o.foc|0,o.hz|0,Q,o.ext].join();if(key!=vs){vs=key;ren.setPixelRatio(Math.min(devicePixelRatio||1,[1,1.4,2][Q]));ren.setSize(o.vw,o.vh,true);cam.aspect=o.vw/o.vh;cam.near=o.ext>=5?(/^emu3000/.test(o.self?.key)?.035:.12):.4;if(o.ext){cam.fov=(o.vw<o.vh?66:50)+(o.ext>=5?8:0);cam.clearViewOffset()}else{cam.fov=2*Math.atan(o.vh/2/o.foc)*180/Math.PI;cam.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh)}cam.updateProjectionMatrix();shT=null}
+ const key=[o.vw,o.vh,o.foc|0,o.hz|0,Q,qi,o.ext].join();if(key!=vs){vs=key;ren.setPixelRatio(Math.min(devicePixelRatio||1,QLD[qi][1]));ren.setSize(o.vw,o.vh,true);cam.aspect=o.vw/o.vh;cam.near=o.ext>=5?(/^emu3000/.test(o.self?.key)?.035:.12):.4;if(o.ext){cam.fov=(o.vw<o.vh?66:50)+(o.ext>=5?8:0);cam.clearViewOffset()}else{cam.fov=2*Math.atan(o.vh/2/o.foc)*180/Math.PI;cam.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh)}cam.updateProjectionMatrix();shT=null}
  for(const g of o.sidings||[])if(Math.abs(g.T-T)<1500)sideOf(g.key,g.T,g.a,g.n);
  const off=SIDX.size?sideAt:null,oq=off?off(T):0,f=at(k,Math.min(PA[k].L-1,T+40)),of=off?off(T+40):0;const bx=q.x+q.nx*oq,bz=q.z+q.nz*oq;let yaw=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz))*.5+0,ya=Math.atan2(-q.dx,-q.dz),yb=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz));let d=yb-ya;d=Math.atan2(Math.sin(d),Math.cos(d));yaw=ya+d*.5;const pit=(f.h-q.h)/42;
  if(!o.ext){{const h=o.sh||{x:0,y:0,r:0,p:0,w:0,b:0},X=o.camX+h.x;cam.position.set(bx+q.nx*X,q.h+o.camY+h.y,bz+q.nz*X);cam.rotation.set(pit+h.p+h.b*.7,yaw+h.w,o.roll+h.r,'YXZ')}}
@@ -89,7 +89,20 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  (o.obs||[]).forEach((e,i)=>{let m=obs[i];if(!m){m=obs[i]=new THREE.Mesh(CARG,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;scene.add(m)}let tt=e.T,bd=240,g=null;for(const X of XS){const c=k=='S'?X.g.s:X.g.sn;if(Math.abs(c-e.T)<bd){bd=Math.abs(c-e.T);tt=c;g=X.g}}const p=at(k,tt),a=g?Math.atan2(g.dx,g.dz):Math.atan2(p.nx,p.nz),s=Math.sign(Math.sin(a)*p.nx+Math.cos(a)*p.nz)||1;m.visible=true;m.material.color.set(e.c||'#c3c8cd');m.position.set(p.x+Math.sin(a)*s*(e.x-.6),p.h+.04,p.z+Math.cos(a)*s*(e.x-.6));m.rotation.y=a});for(let i=(o.obs||[]).length;i<obs.length;i++)obs[i].visible=false;
  const bl_=fc%16<8;for(const t of TILES.values())for(const x of t.xsg||[]){const on=x.S!=null?k=='S'&&(o.alarm||[]).length>0&&(o.obs||[]).some(e=>e.T-x.S>-20&&e.T-x.S<1500):(o.alarm||[]).some(z=>Math.abs(z-x.xz)<5);x.sp.forEach((s,i)=>s.visible=on&&(i%2==0)==bl_)}
  const fw=o.ext?(o.ext==2?10:-8):48;shadow(q.x+q.dx*fw,q.z+q.dz*fw,dyn&&fc%3==0);crossings(o.dt,performance.now()/1000);lampSet(o);glowT(o);pidTick(S,o.dt);redTick(k,S,o);rainPre(o,S,k,T);ren.render(scene,cam);rainPost(o);
- if(o.run){fps+=(1/Math.max(o.dt,.004)-fps)*.03;if(fps<19){slow+=o.dt;if(slow>5&&Q>0){slow=0;setQ(Q-1)}}else slow=0}}
-let fps=40,slow=0;
+ tuneQ(o)}
+// 自動畫質：一格一格升降，先動解析度，最後才關陰影（換 Q 要重編材質，會頓一下）。[Q, 解析度倍數]
+// 降：連續 5 秒不到 22 格（不到 14 格時 3 秒、一次三格）；升：連續 15 秒超過 27 格（手機省電模式最多 30 格也升得上去）。
+// 升完 10 秒內慢了四分之一以上就退回，3 分鐘內不再試。剛開始、暫停回來、載入時卡一下都不算
+const QLD=[[0,1],[0,1.25],[0,1.5],[1,1.5],[1,1.75],[1,2],[2,2],[2,3]],qPix=i=>innerWidth*innerHeight*Math.min(devicePixelRatio||1,QLD[i][1])**2;
+let fps=40,slow=0,up=0,cool=8,big=0,cap=9,capT=0,ref=0,refT=0,qi=Q>1?6:Q<1?2:5;if(mob)while(qi>3&&qPix(qi)>2.6e6)qi--;/* 平板畫面大，從低一點開始 */
+// 玩家自己選的畫質（設定頁、暫停畫面）：自動以外就固定不動
+const QM={low:1,mid:3,high:5,max:7},qi0=qi;let qm=QM[localGet('qm')]?localGet('qm'):'auto';if(QM[qm])qi=QM[qm];Q=QLD[qi][0];
+W3.qm=v=>{if(v==null||v===qm)return qm;qm=QM[v]?v:'auto';localSet('qm',qm);qi=QM[qm]??qi0;slow=up=ref=0;cap=9;capT=0;cool=8;fps=40;vs='';if(QLD[qi][0]!=Q)setQ(QLD[qi][0]);return qm};
+function stepQ(n){const pr=i=>Math.min(devicePixelRatio||1,QLD[i][1]),a=qi,top=mob?5:6,g=Math.sign(n);let i=qi;for(let k=Math.abs(n);k>0;k--){let j=i+g;while(j>0&&j<top&&QLD[j][0]==QLD[i][0]&&pr(j)==pr(i))j+=g;/* 螢幕本來就只有 1 倍時，倍數不同也一樣，跳過 */if(j<0||j>top)break;i=j}slow=up=0;cool=2;if(i==a)return false;qi=i;vs='';if(QLD[i][0]!=Q)setQ(QLD[i][0]);return true}
+function tuneQ(o){if(qm!='auto')return;const d=o.dt;if(!o.run){cool=Math.max(cool,2);return}if(!(d>0))return;if(d>.2){if(++big<4)return}else big=0;
+ fps+=(1/Math.max(d,.004)-fps)*.03;if(capT>0&&(capT-=d)<=0)cap=9;if(cool>0){cool-=d;slow=up=0;return}
+ if(ref){refT+=d;if(refT>10)ref=0;else if(fps<ref*.75&&fps<45){ref=0;stepQ(-1);cap=qi;capT=180;return}}
+ if(fps<22){up=0;slow+=d;if(slow>(fps<14?3:5)){if(ref){cap=qi-1;capT=180}ref=0;stepQ(fps<14?-3:-1)}}
+ else{slow=0;if(fps>27&&qi<Math.min(cap,mob?5:6)){up+=d;if(up>15){const f=fps;if(stepQ(1)){ref=f;refT=0}}}else up=0}}
 function setQ(q){Q=q;sun.castShadow=q>0;sun.shadow.mapSize.setScalar(q>1?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}shT=null;for(const k in M)M[k].needsUpdate=true;vs=''}
 (async()=>{try{const[l,f,f2,f3]=await Promise.all([initialData('t/line.json'),initialData('t/far.json'),initialData('t/far2.json'),initialData('t/far3.json')]);LI=l;LI.mt=window.R3DATA.mt;LI.tn=window.R3DATA.tn;LI.H=l.H.map(hRamp);PA={S:decode(l.S),N:decode(l.N)};if(l.dc)for(const k of['S','N']){const p=PA[k],D=l.dc[k];for(let i=0;i<p.n;i++){const j=Math.min(D.length-2,Math.floor(i/250)),f=Math.min(1,i/250-j);p.c[i]+=D[j]+(D[j+1]-D[j])*f}for(let i=1;i<p.n;i++)if(p.c[i]<=p.c[i-1])p.c[i]=p.c[i-1]+1e-4;p.L=p.c[p.n-1]}LI.L=[PA.S.L,PA.N.L];altInit();buildFar(f);buildFar2(f2);buildFar2(f3);while(loaded<pend)await new Promise(r=>setTimeout(r,40));initBld();setQ(Q);era=window.R3ERA||'old';if(W3.brW)W3.br(true);if(H)own();W3.ok=true;W3._=()=>({NOSE,noseGeo:d=>noseGeo(d),TILES,scene,ren,cam,SIG,XS,gat,at,S_of,T_of,PA,LI,trainOf,carOf,THREE,SIDX,st,sideOf,M})}catch(e){W3.fail=String(e&&e.message||e);console.warn('3D',e)}})();

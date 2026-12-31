@@ -89,7 +89,7 @@ out=r(out,"vec2(.31,.05),2.)).g));'","vec2(.31,.05),2.)).g));if(uN>0.&&l0>3.5&&l
 i=out.index(" if(near<260&&ac&&!mute");j=out.index("\n",i);out=out[:i]+out[j:]
 out=r(out,"redTick(k,S,o);","redTick(k,S,o);khTick(o);tsTick();for(const q_ of SIG.S)if(q_.dwl&&q_.lamp)q_.dwl.material.color.copy(q_.lamp.material.color);")
 if os.environ.get('DBG'):
-    out=r(out,'W3._=()=>({NOSE,','W3._=()=>({train,TR_,L8T,dot8,tC,WLM,yardTemplates,quality:()=>Q,otherAt:(k,t)=>{const m=altM;altM=1;try{return at(k,t)}finally{altM=m}},NOSE,')
+    out=r(out,'W3._=()=>({NOSE,','W3._=()=>({train,TR_,L8T,dot8,tC,WLM,yardTemplates,quality:()=>Q,setLv:i=>{const q=QLD[i][0];qi=i;vs=0;if(q!=Q)setQ(q)},qual:()=>[Q,QLD[qi][1],+fps.toFixed(1),cap],otherAt:(k,t)=>{const m=altM;altM=1;try{return at(k,t)}finally{altM=m}},NOSE,')
 if os.environ.get('DBG'):out=r(out,'const yard217=window.R3DATA.yard;', 'const yard217=window.R3DATA.yard;window.__yard={blade217,route217,updateDepartures217,swAt,sdOff};')
 if os.environ.get('DBG'):out=r(out,'a.onUpload(function(){this.array=null})','window.__keep||a.onUpload(function(){this.array=null})')  # 遮雨掃描要讀頂點，除錯版可以不丟
 if os.environ.get('DBG'):out=r(out,'lampSet(o);glowT(o);','window.__cam&&window.__cam(cam,scene,THREE,{gat,OO,carOf,trainOf,TR_});lampSet(o);glowT(o);')
@@ -219,7 +219,7 @@ h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/cabs.js')).read()+
 # 3D 駕駛室
 i=h.index("  {const {x,y,w,h}=P.tcms,nc=");j=h.index("  // TCMS 下方 8 顆照光鈕",i);TC=h[i:j]
 i=h.index("  {const q=P.radio,{x,y,w,h}=q;");j=h.index("\n  ctx.restore();\n  // TCMS",i);RD=h[i:j]
-h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/shake.js')).read()+'\n'+open((R3D+'/H/cabglue.js')).read()+open((R3D+'/H/cab8.js')).read()+open((R3D+'/H/cab9.js')).read()+open((R3D+'/H/tcx.js')).read()+open((R3D+'/H/tc8.js')).read()+open((R3D+'/H/tc9.js')).read()+open((R3D+'/H/tc30.js')).read()+"function scrTcms(P,T,st,kmh){\n"+TC+"}\nfunction scrRadio(P,T){\n"+RD+"}\nfunction drawATP(x,y,w,h,kmh,portrait){")
+h=r(h,"function drawATP(x,y,w,h,kmh,portrait){",open((R3D+'/H/shake.js')).read()+'\n'+open((R3D+'/H/cabglue.js')).read()+open((R3D+'/H/cab8.js')).read()+open((R3D+'/H/cab9.js')).read()+open((R3D+'/H/tcx.js')).read()+open((R3D+'/H/tc8.js')).read()+open((R3D+'/H/tc9.js')).read()+open((R3D+'/H/hmi9.js')).read()+open((R3D+'/H/tc30.js')).read()+"function scrTcms(P,T,st,kmh){\n"+TC+"}\nfunction scrRadio(P,T){\n"+RD+"}\nfunction drawATP(x,y,w,h,kmh,portrait){")
 h=r(h,"const cv=document.getElementById('cv'),ctx=cv.getContext('2d');","const cv=document.getElementById('cv');let ctx=cv.getContext('2d');")
 h=r(h,"  if(D3)draw3D(vw,vh,tod,cloudK);","  C3.on=false;if(D3){draw3D(vw,vh,tod,cloudK);cab3(vw,vh,portrait,tod,cloudK);}")
 _a=h.index("  // 生成水珠");_b=h.index("  // 雨刷\n  const m=G.wipMode",_a);h=h[:_a]+open((R3D+'/H/drops.js')).read()+h[_b:]
@@ -295,12 +295,11 @@ h=r(h,"G.dOpen=G.clock;G.bellDone=false;G.closeDone=false;G.sndQ.push('open');\n
 h=r(h,"Math.max(s.dep,G.clock+12);","Math.max(s.dep,G.clock+(kh2(s.st.i)?56:12));")
 h=r(h,"for(const k of G.sndQ){","for(const k of G.sndQ){e3Sound(k);")
 h=r(h,"const cdur=closeRecDur();\n","const cdur=closeRecDur()+khL();if(G.khO&&G.clock>=G.dOpen){G.khO=false;G.sndQ.push('open');}\n")
-h=r(h,"G.clock>=G.dwellEnd-3.2)||(G.dOpen!=null&&G.clock-G.dOpen<2.8))","G.clock>=G.dwellEnd-khL()-3.2&&G.clock<G.dwellEnd-khL()+.2)||(G.dOpen!=null&&G.clock>=G.dOpen&&G.clock-G.dOpen<2.8))")
+h=r(h,"((G.closeDone&&G.clock>=G.dwellEnd-3.2)||(G.dOpen!=null&&G.clock-G.dOpen<2.8))","doorOp()<1")
 h=r(h,"&&G.doors?(closing?'#ffb300':'#e53935')","&&G.doors&&!khS2()?(closing?'#ffb300':'#e53935')")
 h=r(h,"const allClosed=!G.doors&&!closing;","const allClosed=(!G.doors||khS2())&&!closing;")
 h=r(h,"(G.doors?'目前開啟：'","(G.doors&&!khS2()?'目前開啟：'")
 h=r(h,"G.clock<G.dwellEnd-closeRecDur()-13","G.clock<G.dwellEnd-closeRecDur()-khL()-13")
-h=r(h,"G.clock-G.dClose)/2.8:0):G.doors?Math.min(1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):","G.clock-G.dClose)/2.8:0):G.doors?Math.min(khL()?Math.max(0,1-(G.clock-G.dwellEnd+khL())/2.8):1,G.dOpen==null?1:Math.max(0,(G.clock-G.dOpen)/2.6)):")
 # 資訊框、時刻表可關（記住選擇）；點面板也能收
 h=r(h,'<button class="btn" id="bTT">時刻</button><button class="btn" id="bTC">TCMS</button>','<button class="btn" id="bTT">時刻</button><button class="btn" id="bInf">資訊</button><button class="btn" id="bTC">TCMS</button>')
 h=r(h,"TTon=true,","TTon=(()=>{try{return localStorage.getItem('hud_tt')!=='0';}catch(e){return true;}})(),INFOon=(()=>{try{return localStorage.getItem('hud_info')!=='0';}catch(e){return true;}})(),")
@@ -528,6 +527,12 @@ h=r(h,"  for(const e of G.xev){const d=e.z-G.pos;\n","  for(const e of G.xev){co
 h=r(h,"ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;","ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;G.lateOK=Math.min(G.lateOK||0,Math.max(0,td));")
 if os.environ.get('DBG'):h=r(h,'function khTw(no,k){','function khTw(no,k){if(window.__khF!=null)return window.__khF;')
 if os.environ.get('DBG'):h=r(h,'function todOf(t){','window.__bs=(...a)=>buildSchedSvc(...a);window.__svc=()=>SVC;window.__TT=()=>TT;window.__TR=()=>TRAINS;window.__ll=id=>loadLine(id);window.XI=()=>XINGS;window.__R3=()=>R3;\nfunction todOf(t){')
+# 暫停畫面也能選畫質；設定頁那份在 menu.py
+from menu import QUAL
+h=r(h,'<div style="height:8px"></div>\n    <div style="display:flex;flex-direction:column;gap:8px">\n      <button class="btn pri" id="bResume">',QUAL+'\n    <div style="height:8px"></div>\n    <div style="display:flex;flex-direction:column;gap:8px">\n      <button class="btn pri" id="bResume">')
+# 上面那層字和儀表：3D 開著時跟順不順關係不大，手機 30～50 格就一路降到 0.85 倍會糊。3D 時只在 1.5～2 倍之間
+h=r(h,"let DPRMAX=1.75;","let DPRMAX=2;")
+h=r(h,"    if(avg>0.026){if(DPRMAX>1.25)","    if(R3.on&&window.W3&&W3.ok&&!R3.wait){const q=W3.qm(),m=q==='low'?1.5:q!=='auto'?2:avg>.05?1.5:avg<.036?2:DPRMAX<1.5?1.5:DPRMAX;if(m!==DPRMAX){DPRMAX=m;resize();}}\n    else if(avg>0.026){if(DPRMAX>1.25)")
 # 到站、開門側廣播改讀 glue.js 的感應子表（annSens）；聲音一律用使用者提供的錄音
 _a=h.index("  {const s2=G.sched[G.k];if(s2&&!G.shunt&&!G.doors&&G.annDoorDone!==G.k");_b=h.index("  // 區間臨時停車：",_a);h=h[:_a]+"  annSens();tcxTick();\n"+h[_b:]
 h=r(h,"function annArrive(){const s=G&&G.sched[G.k];if(!s)return;announce(s.st.n+'，快到了。',true,'We are now arriving at '+s.st.en+'.');}","function annArrive(door){const s=G&&G.sched[G.k];if(!s)return;announce(s.st.n+'，快到了。',true,'We are now arriving at '+s.st.en+'.',door?annDoor:null);}")

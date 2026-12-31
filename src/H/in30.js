@@ -94,6 +94,7 @@
     },true);
     panel(e,frame,w+.032,.68,H-.003,2.314,z);
     panel(e,pane,w,.64,H+.045,2.314,z);
+    if(hall&&z===hall[0])continue;
     const dent=art('窗下凹板'+w,256,192,(c,W,J)=>{const u=(o,col,t)=>{c.strokeStyle=col;c.lineWidth=t;c.beginPath();c.moveTo(10+o,-5);c.lineTo(10+o,J-62-o);c.quadraticCurveTo(12+o,J-12-o,62,J-10-o);c.lineTo(W-62,J-10-o);c.quadraticCurveTo(W-12-o,J-12-o,W-10-o,J-62-o);c.lineTo(W-10-o,-5);c.stroke()};
       c.fillStyle='#d3cfc8';u(0,'#e2ded7',7);u(6,'#b9b5ae',5)},true);
     panel(e,dent,w+.02,.6,H-.0025,1.655,z);
@@ -379,12 +380,13 @@
      block(e*1.23,e*H,q-.026,q+.026);
     }
     B(e*1.27,e*1.37,3.05,C,z-.56,z+.56,white);
-    for(let i=-1;i<=1;i++){
-     const lamp=art('門燈'+i,52,52,c=>{
-      rect(c,0,0,52,52,26,'#757576');rect(c,4,4,44,44,22,i===1?'#642828':'#242326');
-     },true);
-     panel(e,lamp,i<0?.05:.035,i<0?.05:.035,1.267,3.179,z+i*.114);
-    }
+    const lamps=art('門上指示燈',1120,160,c=>{
+     c.scale(2,2);const o=(x,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,40,r,0,7);c.fill()};
+     c.strokeStyle='#29262b';c.lineWidth=4.5;c.beginPath();c.moveTo(30,40);c.lineTo(60,40);c.moveTo(47,26);c.lineTo(61,40);c.lineTo(47,54);c.stroke();
+     o(118,20,'#8f8c88');o(118,16.5,'#c9c5be');o(118,13.5,'#7d1f24');o(278,20,'#8f8c88');o(278,16.5,'#a9bfae');o(278,13.5,'#1f4a34');
+     o(402,29,'#77746f');o(402,27,'#1d1c1f');c.strokeStyle='#8a8784';c.lineWidth=3;for(let i=0;i<6;i++){const q=i*Math.PI/3;c.beginPath();c.moveTo(402+8*Math.cos(q),40+8*Math.sin(q));c.lineTo(402+17*Math.cos(q),40+17*Math.sin(q));c.stroke()}
+    },true);
+    panel(e,lamps,.56,.08,1.267,3.179,z);
     B(e*1.328,e*1.48,F-.02,F,z-.47,z+.47,metal);
     B(e*1.318,e*1.346,F,F+.004,z-.441,z+.441,rgb(0xe0b740));
    }
@@ -509,7 +511,9 @@
    B(x-.009,x+.009,y-.014,y+.004,z-.058,z-.05,rgb(0xb3231d));
   };
   const spot=(e,x0,x1,p,q,back)=>{
-   B(e*x0,e*x1,F+.0008,F+.002,p,q,rgb(0x57525c));B(e*x0,e*(x0+.009),F+.002,F+.0032,p,q,lit);
+   if(back){B(e*x0,e*x1,F+.0008,F+.002,p,q,rgb(0x57525c));B(e*x0,e*(x0+.009),F+.002,F+.0032,p,q,lit)}
+   // 單座旁：圓角蓋板，靠走道那邊一條白線，線兩端不到邊
+   else plane(art('單座地標'+e,120,300,c=>{rect(c,0,0,120,300,14,'#4b474f');c.fillStyle='#d6d3cf';c.fillRect(e>0?9:107,8,4,284)},true),x1-x0,q-p,e*(x0+x1)/2,F+.0022,(p+q)/2,0,-Math.PI/2);
    if(back)B(e*x0,e*x1,F+.002,F+.0032,p,p+.009,lit);
    const m=art('輪椅地標'+e,128,128,c=>{
     c.translate(64,64);c.rotate(e*Math.PI/2);c.translate(-64,-64);c.strokeStyle='#cfccc8';c.fillStyle='#cfccc8';c.lineCap=c.lineJoin='round';c.lineWidth=9;
@@ -517,16 +521,16 @@
     c.beginPath();c.moveTo(57,34);c.lineTo(60,68);c.lineTo(88,68);c.lineTo(100,102);c.lineTo(111,98);c.stroke();c.beginPath();c.moveTo(59,49);c.lineTo(82,49);c.stroke();
     c.beginPath();c.arc(60,83,30,-2.0,1.0,true);c.stroke();
    },true);
-   plane(m,.1,.1,e*(back?x0+.1:(x0+x1)/2),F+.0035,back?q-(q-p)*.42:(p+q)/2,0,-Math.PI/2);
+   plane(m,back?.1:.085,back?.1:.085,e*(back?x0+.1:x0+(x1-x0)*.38),F+.0035,back?q-(q-p)*.42:(p+q)/2,0,-Math.PI/2);
   };
   const frontWall=z=>{
    // 右邊（x<0）：廣告框、求助面板、圓鎖；左邊（x>0）只有 3 車看得到，7 車被哺集乳室擋住
    B(-.715,-.645,F+1.79,F+1.87,z-.075,z-.053,white);
-   const box=(x,y)=>{B(x-.042,x+.042,y-.062,y+.062,z-.085,z-.053,white);B(x-.031,x+.031,y+.018,y+.046,z-.0865,z-.085,black);B(x-.008,x+.012,y-.034,y-.014,z-.087,z-.085,trim)};
+   const box=(x,y,red)=>{B(x-.042,x+.042,y-.062,y+.062,z-.085,z-.053,white);B(x-(red?.0425:.031),x+(red?.0425:.031),y+.018,y+.046,z-.0865,z-.085,red?rgb(0x9c1a24):black);B(x-.008,x+.012,y-.034,y-.014,z-.087,z-.085,trim)};
    const eye=(x,y)=>{B(x-.015,x+.015,y-.034,y+.034,z-.057,z-.053,metal);B(x-.007,x+.007,y-.007,y+.007,z-.058,z-.057,black)};
    lock(-.75,F+(a.family?.94:1.02),z-.054);
    if(a.family){box(-1.21,F+1.51);eye(-1.31,F+1.4);pair(-.99,F+.52,z-.054);pair(-.99,F+.17,z-.054);outlet(-1.15,F+.15,z-.054,-1)}
-   else{eye(-1.31,F+1.52);outlet(-1.13,F+.15,z-.054,-1);box(1.13,F+1.5);tag(-1,sos,.135,.301,1.13,F+1.17,z-.055);pair(.92,F+.58,z-.054);pair(.92,F+.21,z-.054);outlet(1.2,F+.17,z-.054,-1)}
+   else{eye(-1.31,F+1.52);outlet(-1.13,F+.15,z-.054,-1);box(1.13,F+1.5,true);tag(-1,sos,.135,.301,1.13,F+1.17,z-.055);pair(.92,F+.58,z-.054);pair(.92,F+.21,z-.054);outlet(1.2,F+.17,z-.054,-1)}
   };
   for(const s of [-1,1]){
    const z=s>0?front:rear,dbl=a.access&&s>0,w=dbl?.594:.4,wall=a.dark?rgb(0x49423d):white;
@@ -660,6 +664,11 @@
      const zf=ws>0?Math.min(z,Z):Math.max(z,Z),ln=(p,q,y,Y,o=.0012)=>B(e*p,e*q,F+y,F+Y,Math.min(zf,zf-ws*o),Math.max(zf,zf-ws*o),rgb(0x6d6963));
      for(const [y,Y] of [[.1,.86],[.88,1.93]]){ln(x+.04,x+.043,y,Y);ln(x+.62,x+.623,y,Y);ln(x+.04,x+.623,y,y+.003);ln(x+.04,x+.623,Y-.003,Y)}
      B(e*(x+.012),e*H,F,F+.085,Math.min(zf,zf-ws*.003),Math.max(zf,zf-ws*.003),metal);
+     // KASHIWA 4-11-2、4-10-4：走道側白色雙門櫃和黑色把扣，垃圾桶下扇右側也有把扣
+     {const p=zf+ws*.07,q=zf+ws*.69,m=(p+q)/2,li=(p,q,y,Y)=>bx(p,q,y,Y,-.008,-.0068,rgb(0x5c5a5a));
+      for(const t of [p,m,q])li(t-.0015,t+.0015,.1,1.93);li(p,q,.1,.103);li(p,q,1.927,1.93);
+      for(const d of [-1,1]){bx(m+d*.075-.024,m+d*.075+.024,.97,1.045,-.008,-.005,black);bx(m+d*.075-.013,m+d*.075+.013,1.0,1.038,-.005,-.0042,trim)}}
+     if(!cab){const v=(x0,x1,y,Y,o,col)=>B(e*x0,e*x1,F+y,F+Y,Math.min(zf,zf-ws*o),Math.max(zf,zf-ws*o),col);v(x+.325,x+.385,.425,.505,.003,black);v(x+.339,x+.371,.455,.498,.0038,trim)}
      if(!cab)tag(-ws,art('垃圾桶投入口',180,110,c=>{rect(c,0,0,180,110,6,'#8d897f');rect(c,2,2,176,106,5,'#a5a196');c.strokeStyle='#4f4c47';c.lineWidth=1.5;c.strokeRect(13,13,154,86);rect(c,14,14,152,84,1,'#98948a');rect(c,80,40,24,24,1,'#2b292c');ICON(c,'#efece6','#2b292c','sans-serif','t')('t',82,42,20)}),.36,.22,e*(x+.24),F+.69,zf-ws*.0025);
     }else if(kind==='w'){
      // P1390069、navi：灰色滑門，上方白色門箱有警示燈、使用中燈，靠玄關側不鏽鋼門框
@@ -706,16 +715,32 @@
    path.push([x,t],[H,t]);
    for(let i=1;i<path.length;i++){
     const [x1,z1]=path[i-1],[x2,z2]=path[i];
-    for(const [y,Y,col] of [[F,F+.06,trim],[F+.06,3.08,i===4||i===12?metal:i>4&&i<12?silver:white],[3.08,C,white]]){
+    for(const [y,Y,col] of [[F,F+.06,trim],[F+.06,3.08,i>6?rgb(0x737a80):white],[3.08,C,white]]){
      b.q([[x1,y,z1],[x2,y,z2],[x2,Y,z2],[x1,Y,z1]],col);
     }
     block(x1,x2,z1,z2);
    }
    block(x,H,z+r,t);block(x+r,H,z,z+r);
-   B(.565,.722,F+.76,F+1.25,z-.035,z,silver);
-   for(let i=0;i<2;i++)rod([.644,F+.922+i*.106,z-.035],[.644,F+.922+i*.106,z-.057],.027,rgb(i?0x437867:0xa55552));
-   for(const [y,Y] of [[.76,1.32],[.09,.5]]){const l=(p,q,y,Y)=>B(p,q,F+y,F+Y,z-.0015,z,rgb(0x5c5a5a));l(.79,.793,y,Y);l(1.157,1.16,y,Y);l(.79,1.16,y,y+.003);l(.79,1.16,Y-.003,Y)}
-   tag(-1,fire(),.112,.056,.975,F+1.41,z-.002);
+   {
+    // 弧形門：深灰門板接到直牆 .42 m，門柱在弧面中間
+    B(x-.004,x,F+.06,3.08,z+r,z+r+.42,rgb(0x737a80));B(x-.007,x,F,3.08,z+r+.42,z+r+.45,metal);
+    const an=5.5*Math.PI/24,nx=-Math.sin(an),nz=-Math.cos(an),px=x+r+r*nx,pz=z+r+r*nz,ry=Math.atan2(nx,nz),
+     on=(m,w,h,y,o)=>plane(m,w,h,px+nx*o,F+y,pz+nz*o,ry);
+    on(art('廁所門柱',100,560,c=>{
+     rect(c,0,0,100,560,4,'#dedad4');rect(c,18,6,64,46,4,'#efece6');rect(c,18,6,64,24,4,'#9c1a24');rect(c,46,64,8,12,2,'#242327');
+     rect(c,22,120,56,92,3,'#242327');rect(c,22,222,56,92,3,'#242327');c.strokeStyle='#6d6963';c.lineWidth=2;c.strokeRect(36,326,28,22);
+    }),.1,.98,1.36,.004);
+    on(knob('#17704f',''),.088,.088,.98,.0075);on(knob('#c01f2d','1'),.088,.088,.885,.0075);
+    const l=(p,q,y,Y)=>B(p,q,F+y,F+Y,z-.0015,z,rgb(0x5c5a5a)),box=(p,q,y,Y)=>{l(p,p+.003,y,Y);l(q-.003,q,y,Y);l(p,q,y,y+.003);l(p,q,Y-.003,Y)};
+    box(.5,1.16,.1,1.93);box(.53,.83,.1,.88);
+    const clip=art('櫃門把扣',78,82,c=>{rect(c,0,0,78,82,6,'#55555a');rect(c,2,2,74,78,5,'#77777b');rect(c,9,10,60,62,3,'#2c2b2e');rect(c,11,12,38,58,2,'#4a494d');rect(c,30,55,6,6,3,'#1c1b1e');rect(c,50,60,17,8,1,'#b9b6b0')});
+    tag(-1,fire(),.112,.056,.74,F+1.41,z-.002);tag(-1,clip,.075,.08,.93,F+.97,z-.003);tag(-1,clip,.06,.066,.72,F+.42,z-.003);
+    tag(-1,fire(),.09,.045,.73,F+.68,z-.002);B(.575,.605,F+.52,F+.8,z-.003,z,black);
+    // 旁通走道：兩段扶手，前段上方一塊素框
+    const [hz]=sides[1].hall,rail=(p,q)=>{const X=-H+.065,y=F+.73;rod([X,y,p],[X,y,q],.017,metal);for(const v of [p,q])rod([X,y,v],[-H,y,v],.015,metal)};
+    rail(hz-.5,hz+.55);rail(hz-1.42,hz-.58);
+    panel(-1,art('走道素框',256,220,c=>{c.strokeStyle='#b4afa7';c.lineWidth=3;c.strokeRect(4,4,248,212)},true),.84,.7,H-.003,F+1.2,hz-1.0);
+   }
    const e0=a.family?-1:1,Zf=front-.058,p0=rows[0].z+.42;
    spot(e0,.56,1.25,Math.max(p0+.02,Zf-1.05),Zf,true);
    // 窗下置物板：4-17-2 兩側都有，7 車第二扇窗改扶手
@@ -724,13 +749,41 @@
     if(a.family&&(e>0&&z>front-2.1||e<0&&i===1))return;
     B(e*(H-.15),e*(H-.05),1.973,1.993,z-w/2-.02,z+w/2+.02,white);B(e*(H-.146),e*(H-.05),1.966,1.973,z-w/2-.016,z+w/2+.016,rgb(0x8d8982));
    });
+   for(const e of [1,-1])spot(e,.33,.57,p0,p0+.6,false);
+   {
+    // 廁所和連結處之間的白櫃，面向通道：上扇只有把扣，下扇是銀色投入口。投入口寬度比照一般車
+    const X=.455,E=hi-.041,q=E-.05,p=q-.485,face=(m,w,h,y,z,d)=>plane(m,w,h,X-d,F+y,z,-Math.PI/2),
+     li=(p,q,y,Y)=>B(X-.0012,X,F+y,F+Y,p,q,rgb(0x5c5a5a));
+    B(X,H,F,C,t,E,white);block(X,H,t,E);B(X-.003,X,F,F+.085,t,E,metal);
+    for(const [y,Y] of [[.1,.88],[.9,1.93]]){li(p,p+.003,y,Y);li(q-.003,q,y,Y);li(p,q,y,y+.003);li(p,q,Y-.003,Y)}
+    face(art('垃圾桶投入口2',180,138,c=>{rect(c,0,0,180,138,6,'#8d897f');rect(c,2,2,176,134,5,'#a5a196');c.strokeStyle='#4f4c47';c.lineWidth=1.5;c.strokeRect(21,17,138,104);rect(c,22,18,136,102,1,'#98948a');rect(c,79,58,23,25,1,'#2b292c');ICON(c,'#efece6','#2b292c','sans-serif','t')('t',81,60.5,19)}),.36,.276,.69,(p+q)/2,.0025);
+    const clip=art('櫃門把扣',78,82,c=>{rect(c,0,0,78,82,6,'#55555a');rect(c,2,2,74,78,5,'#77777b');rect(c,9,10,60,62,3,'#2c2b2e');rect(c,11,12,38,58,2,'#4a494d');rect(c,30,55,6,6,3,'#1c1b1e');rect(c,50,60,17,8,1,'#b9b6b0')});
+    face(clip,.078,.082,.45,p+.115,.003);face(clip,.078,.082,1.4,p+.115,.003);
+    // 對面旁通走道末端的斜面雙門白櫃（桌板平面圖的斜角，2021-12 影片 7 車），兩扇門把扣靠中間
+    {const A=[-H,hi-1.19],Q=[-.45,hi-.32],dx=Q[0]-A[0],dz=Q[1]-A[1],D=Math.hypot(dx,dz),at=(u,o)=>[A[0]+dx*u+dz/D*o,A[1]+dz*u-dx/D*o],ry=Math.atan2(dz,-dx),
+      fc=(m,w,h,y,u,o)=>{const [X,Z]=at(u,o);plane(m,w,h,X,F+y,Z,ry)};
+     for(const [y,Y,o,col] of [[F,C,0,white],[F,F+.085,.003,metal]]){const [x1,z1]=at(0,o),[x2,z2]=at(1,o);b.q([[x1,y,z1],[x2,y,z2],[x2,Y,z2],[x1,Y,z1]],col)}
+     B(-H,-.45,F,C,hi-.32,E,white);block(-H,-.45,hi-.32,E);for(let i=0;i<10;i++)block(-H,at((i+1)/10,0)[0],A[1]+dz*i/10,A[1]+dz*(i+1)/10);
+     fc(art('斜櫃門',400,732,c=>{c.strokeStyle='#5c5a5a';c.lineWidth=2.4;c.strokeRect(2,2,396,728);c.beginPath();c.moveTo(200,2);c.lineTo(200,730);c.stroke()},true),1,1.83,1.015,.5,.0025);
+     for(const d of [-1,1])fc(clip,.07,.085,1.0,.5+d*.085/D,.004)}
+    // 廁所後牆下方檢修口
+    const v=(p,q,y,Y)=>B(p,q,F+y,F+Y,t,t+.0012,rgb(0x8a8780));v(.03,.033,.1,.48);v(.327,.33,.1,.48);v(.03,.33,.477,.48);v(.03,.33,.1,.103);
+   }
+   if(!a.family){
+    // 3 車輪椅格那側，前兩扇窗中間的小圖示
+    const [w0,w1]=near(1),A=w1[0]+w1[1]/2,Q=w0[0]-w0[1]/2;
+    panel(1,art('窗柱輪椅',128,128,c=>{
+     c.strokeStyle='#4d4a4b';c.fillStyle='#4d4a4b';c.lineCap=c.lineJoin='round';c.lineWidth=9;c.beginPath();c.arc(56,17,9,0,7);c.fill();
+     c.beginPath();c.moveTo(57,34);c.lineTo(60,68);c.lineTo(88,68);c.lineTo(100,102);c.lineTo(111,98);c.stroke();c.beginPath();c.moveTo(59,49);c.lineTo(82,49);c.stroke();
+     c.beginPath();c.arc(60,83,30,-2.0,1.0,true);c.stroke();
+    },true),.055,.055,H-.004,2.49,A+(Q-A)*.36);
+   }
    if(a.family){
     // 7 車前端 x>0 是哺集乳室，靠座椅那面牆上只有求助面板（4-18-2），沒有固定帶
     const mid=front-2.04;
     room(1,.402,mid,front-.056,true);
     tag(-1,sos,.135,.301,1.13,F+1.3,mid-.009);
     // 臺鐵第7車配置、06563、040：1、2 號單座走道側各一塊
-    for(const e of [1,-1])spot(e,.33,.57,p0,p0+.6,false);
     const [z,w]=near(-1)[1],y=F+.739,r=.055,l=w/2+.01;
     const path=[[-H,z-l],[-1.275,z-l+.004],[-1.247,z-l+r],[-1.247,z+l-r],[-1.275,z+l-.004],[-H,z+l]];
     for(let i=1;i<path.length;i++)rod([path[i-1][0],y,path[i-1][1]],[path[i][0],y,path[i][1]],.017,metal);
@@ -814,7 +867,7 @@
  // 384×48 點，中文 32 點、英文 16 點。一頁放得下就停 3 秒，放不下從右邊捲進來，每秒約 70 點（量 5214 次影片）。
  // 左邊白框 5 秒換一次中英文，往上翻。捲長句和車速那頁不顯示時鐘。
  // 停站：本站→This Stop→下一站→Next。開車後：下一站→Next→誤點、歡迎詞和各站時刻（一次）；之後下一站→Next→（100 km/h 以上）車速→下一站→Next→宣導。
- // 未確認：宣導句的英文後半、第 3 車有的影片顯示「多功能」有的是「對號座」（這裡都用對號座）。
+ // 未確認：宣導句的英文後半、第 3 車有的影片顯示「多功能」有的是「對號座」（這裡照 2021-12 試乘影片用多功能，跟車外一致）。
  const LED={k:'',L:[],i:0,t:0,C:new Map},MONO='"Noto Sans Mono","DejaVu Sans Mono",Consolas,Menlo,monospace',CJK='"Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
  const cw=c=>c>'\u00ff'?32:16,lw=s=>{let n=0;for(const c of s)n+=cw(c);return n};
  // 每個字放進固定寬的格子，跟點陣字一樣等寬
@@ -857,10 +910,10 @@
    for(let j=0;j*1024<p.w;j++){const X=x+j*1024*sx;if(X<384&&X+1024*sx>88)o.drawImage(strip(p.s,j),X,0,1024*sx,48)}
    o.restore()}
   if(p&&p.c){const K='#'+clock;let c=LED.C.get(K);if(!c){c=document.createElement('canvas');const a=pen(c,64);[...clock].forEach((h,i)=>cell(a,h,i*10.6,18,19,10.6,CJK,350));dots(a,64);LED.C.set(K,c)}o.drawImage(c,330,0)}
-  // 白框：對號座／RESERVED，騰雲座艙 商務艙／BUSINESS（花蓮、松山兩張照片）
+  // 白框：對號座／RESERVED，騰雲座艙 商務艙／BUSINESS（花蓮、松山兩張照片），第 3、7 車 多功能／MULTI FUNCTION 兩行
   o.save();o.beginPath();o.rect(0,0,86,48);o.clip();o.fillStyle='#f4f1f8';o.fillRect(0,0,86,48);o.fillStyle='#5d5768';o.textAlign='center';o.textBaseline='alphabetic';
-  const Z=u.a.business?'商務艙':'對號座',X=u.a.business?'BUSINESS':'RESERVED';
-  for(let n=0;n<4;n++){const y=n*48-bx;if(y>-48&&y<48)n%2?[...Z].forEach((h,i)=>cell(o,h,6+i*25,y+33,24,25,CJK,400)):[...X].forEach((h,i)=>cell(o,h,2+i*10.3,y+31,18,10.3,MONO,300))}
+  const m7=u.a.n===7||u.a.n===3,Z=u.a.business?'商務艙':m7?'多功能':'對號座',X=u.a.business?'BUSINESS':'RESERVED';
+  for(let n=0;n<4;n++){const y=n*48-bx;if(y>-48&&y<48)n%2?[...Z].forEach((h,i)=>cell(o,h,6+i*25,y+33,24,25,CJK,400)):m7?['MULTI','FUNCTION'].forEach((w,j)=>[...w].forEach((h,i)=>cell(o,h,2+i*10.3,y+20+j*22,18,10.3,MONO,300))):[...X].forEach((h,i)=>cell(o,h,2+i*10.3,y+31,18,10.3,MONO,300))}
   o.restore();t.needsUpdate=true;
  }
  X3.LED=LED;
