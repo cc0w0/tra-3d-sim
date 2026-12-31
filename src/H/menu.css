@@ -89,6 +89,20 @@
  #menu[data-p=go] [data-s=go]{display:flex;min-height:100%}#nHero{width:40%;height:auto;flex:none;position:sticky;top:0;align-self:stretch;max-height:calc(100vh - 128px)}.nGo{flex:1;margin:0;padding:10px 14px}#nFt{padding-top:7px;padding-bottom:7px}#btnStart{height:50px}#mRng select,#mRng i{height:46px}.nSeg{margin-top:8px;display:flex;align-items:center;gap:10px}.nSeg label{margin:0!important;width:44px;flex:none}.nSeg button{height:36px;padding:0 11px}#nFt .info{max-height:56px}}
 @media(prefers-reduced-motion:no-preference){.nBig button,.nT,.nDir button{transition:background .12s,box-shadow .12s}}
 #pause .card,#result .card{font-family:inherit}
+/* 光追與畫質可分開調整。小螢幕橫式也要看得到下方四個操作。 */
+#pause .card>div:last-child .btn{flex:none;min-height:40px}
+@media (min-width:500px) and (max-height:560px){
+  #pause .card{width:min(618px,100%)!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:14px 16px}
+  #pause .card h2{grid-column:1/-1;margin:0}
+  #pause .card .vol{margin:0;min-width:0}
+  #pause .card>div:not(.vol):not(:last-child){display:none}
+  #pause .card>div:last-child{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr}
+  #pause .card select{font-size:14px}
+}
+@media (min-width:500px) and (max-height:300px){
+  #pause .card{gap:5px 12px;padding:8px 12px}
+  #pause .card h2{font-size:16px}
+}
 
 /* 運轉紀錄 */
 #nCon{border:0;border-radius:6px;background:var(--or);color:#1b1206;min-height:56px;padding:8px 16px;display:flex;align-items:center;gap:14px;text-align:left}

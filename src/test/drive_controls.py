@@ -2,6 +2,7 @@
 
 本測試的預讀、限速裕度與進站控制是測試駕駛的操作，未放入車上的速控器。
 加 --shots 目錄可在沿途指定位置載入圖磚並實繪駕駛室。
+加 --rt 在大雨天以極致光追實繪，可搭配 --shots 留存畫面。
 """
 import argparse
 import base64
@@ -85,23 +86,31 @@ DRIVE = """async views=>{
 }"""
 
 
-def run(shots=None):
+def run(shots=None,rt=False):
     with sync_playwright() as pw:
         browser, page, errors=launch(pw,844,390,is_mobile=True,has_touch=True)
         try:
             page.evaluate('window.AudioContext=window.webkitAudioContext=undefined')
             page.set_default_timeout(240000)
+            render=bool(shots or rt)
             if shots:
                 shots.mkdir(parents=True,exist_ok=True)
 
-                def capture(service, pos, data):
+            def capture(service, pos, data):
+                if shots:
                     (shots/f'{int(service)}-{int(pos)}.jpg').write_bytes(base64.b64decode(data))
 
+            if render:
                 page.expose_function('capture',capture)
-            start=START.replace('W3.draw=()=>{};', '') if shots else START
+            start=START.replace('W3.draw=()=>{};', '') if render else START
+            if rt:
+                page.select_option('#menu .vRT','ultra',force=True)
+                start=start.replace("$('btnStart').click();","choose('selWx','heavy');$('btnStart').click();")
             for job,kind,stops,views in CASES:
-                page.evaluate(start,[*job,not shots])
-                result=page.evaluate(DRIVE,views if shots else [])
+                page.evaluate(start,[*job,not render])
+                result=page.evaluate(DRIVE,views if render else [])
+                if rt:
+                    assert page.evaluate("__g().wx==='heavy'&&W3.rayTracing()==='ultra'&&W3._().ren.getContext().getError()===0")
                 print(result,flush=True)
                 assert result['done'] and result['train']==kind and result['s']==job[0]
                 assert not result['atp'] and not result['neut'] and not result['remaining']
@@ -117,4 +126,6 @@ def run(shots=None):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--shots',type=Path)
-    run(cli.parse_args().shots)
+    cli.add_argument('--rt',action='store_true')
+    args=cli.parse_args()
+    run(args.shots,args.rt)
