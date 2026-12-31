@@ -304,7 +304,7 @@ function r3Line(id){if(R3.brW!=null&&window.W3&&W3.br&&!W3.fail)W3.br(R3.brW);R3
 const r3T=()=>{if(G&&G.dep){const d=G.dep;if(d.o&&G.pos<d.o.P)return d.o.T+G.pos-d.o.P;if(d.i&&G.pos>d.i.P)return d.i.T+G.pos-d.i.P;}return R3.map.p2t(G?G.pos:demo.pos);};
 function on3D(){let v=false;if(r3Ln()&&W3.ok){const T=r3T();v=W3.covers(T)&&(R3.on||W3.ready(T));if(!W3.ready(T)&&!G)v=R3.on&&v;}if(v!==R3.on){R3.on=v;$('bView').style.display=v&&G?'':'none';}return v;}
 function hold3D(dt){R3.frameDt=dt;const el=$('w3l');let w=false;
-  if(window.W3&&W3.ok&&R3.map){const T=r3T();W3.tick(T,G&&!G.paused?(Math.abs(G.v)<1?16:G.mult>1?12:6):10,EXT,dt);w=!!G&&!W3.ready(T);if(w){W3.tick(T,38,EXT,0);$('w3b').style.width=Math.round(W3.prog(T)*100)+'%';}}
+  if(window.W3&&W3.ok&&R3.map){const T=r3T();W3.tick(T,G&&!G.paused?(Math.abs(G.v)<1?16:G.mult>1?12:6):10,PHOTO.current?.ext??EXT,dt);w=!!G&&!W3.ready(T);if(w){W3.tick(T,38,PHOTO.current?.ext??EXT,0);$('w3b').style.width=Math.round(W3.prog(T)*100)+'%';}}
   else w=!!G;
   if($('bView').style.display===''&&!G)$('bView').style.display='none';else if(G&&R3.on)$('bView').style.display='';
   if(w){
@@ -429,10 +429,11 @@ function departure217(){
   return lamps.some(([,s,,k,lane])=>k===R3.k&&lane===road&&r3T()<W3.tOf(s))?{n:e.st.n,road}:null;
 }
 function draw3D(vw,vh,tod,cloudK){const T=r3T(),o={vw,vh,foc:FOC*.8,hz:HZ,camX,camY:camY-trackY(camZ),sh:r3Shake(),roll:ROLL,ext:G?EXT:0,light:tod.light,top:tod.top,bot:tod.bot,night:!!tod.night,cloud:cloudK,fogD:tod.fogD,hl:HL.on?HL.k:0,dt:R3.frameDt??.016,run:!!G&&!G.paused&&!R3.wait,len:G?G.T.len:160};
+  if(PHOTO.current){o.photo=PHOTO.current;o.ext=o.photo.ext;o.dt=0}
   const M=R3.map;
   o.sta=R3.sta&&R3.sta.k===M?R3.sta.v:(R3.sta={k:M,v:Object.values(M.pl).map(a=>[a.p,a.q])}).v;o.hw=G?['emu500','emu600','emu700','emu800','emu800b','taroko','pp','dr3100','dr1000','chukuang'].includes(G.T.comp||G.T.id)||/^emu[5-8]00/.test(r3Self().key)/* 看實際的車，800 的車種代號是 local */||!!(G.T.ge||(G.T.freight&&G.cfg.floco!=='e500'&&G.cfg.floco!=='r200')):false;
   if(G){if(G.onc)o.onc={T:ocT(M.p2t(G.onc.z)),ty:G.onc.ty,n:G.onc.cars,k:loopDraw(G.onc.rt,G.onc.z)};if(G.onc2)o.onc2={T:M.p2t(G.onc2.z),ty:G.onc2.ty,n:G.onc2.cars,k:loopDraw(G.onc2.rt,G.onc2.z)};
-    if(G.ovt)o.ovt={T:M.p2t(G.ovt.z+(G.ovt.len||0)),ty:G.ovt.ty,n:G.ovt.cars,k:G.ovt.path};if(G.wt)o.wt={T:M.p2t(G.wt.z),ty:G.wt.ty,n:G.wt.cars,k:sideK(G.wt.n)};if(G.onc&&!G.onc.rt&&R3.k&&Math.abs(W3.sOf(o.onc.T)-307090)<900)o.onc.k=R3.k==='S'?'Lr|瀧溪':'Lf|瀧溪';if(EXT)o.self=r3Self();if(EXT>=5&&!interiorCars(o.self.key)){EXT=o.ext=0;$('bView').textContent='視角';}
+    if(G.ovt)o.ovt={T:M.p2t(G.ovt.z+(G.ovt.len||0)),ty:G.ovt.ty,n:G.ovt.cars,k:G.ovt.path};if(G.wt)o.wt={T:M.p2t(G.wt.z),ty:G.wt.ty,n:G.wt.cars,k:sideK(G.wt.n)};if(G.onc&&!G.onc.rt&&R3.k&&Math.abs(W3.sOf(o.onc.T)-307090)<900)o.onc.k=R3.k==='S'?'Lr|瀧溪':'Lf|瀧溪';if(o.ext)o.self=r3Self();if(o.ext>=5&&!interiorCars(o.self.key)){EXT=o.ext=0;$('bView').textContent='視角';}
     if(o.ext>=5)o.in8=e8In();if(o.self&&o.self.key.startsWith('emu800'))o.self.l8=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:e8Mine(),dr:e8Dr(),op:doorOp()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu800/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l8=Object.assign({},m?e8Info(m[0]):{},{set:e8Oth(m&&m[0],a.ty)});}
     if(/^emu900/.test(r3Self().key))e9Mine();if(o.self&&/^emu900/.test(o.self.key))o.self.l9=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),G.cfg.svc?{}:{kq:1}/* 沒選車次＝區間快車 EMU900 */,{set:e9Mine(),dr:e8Dr(),op:doorOp()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu900/.test(a.ty)){const m=String(b.no||'').match(/\d+/);a.l9=Object.assign({},m?e8Info(m[0]):{},{set:e9Oth(m&&m[0])});}
     if(o.self&&/^emu3000/.test(o.self.key))o.self.l3=Object.assign({},e8Info(G.cfg.svc,G.sched[G.sched.length-1].st.n),{set:300+e3Mine(),dr:e3Dr(),open:e3Open(),lower:e3Lower()});for(const[a,b]of[[o.onc,G.onc],[o.onc2,G.onc2],[o.ovt,G.ovt],[o.wt,G.wt]])if(a&&/^emu3000/.test(a.ty)){const m=String(b.no||'').match(/\d+/),q=m?e3Oth(m[0]):43;a.l3=Object.assign({},m?e8Info(m[0]):{},{set:300+(e3Col(q)===a.ty[7]?q:{r:6,g:27,b:43}[a.ty[7]||'b'])});}
@@ -443,7 +444,37 @@ function draw3D(vw,vh,tod,cloudK){const T=r3T(),o={vw,vh,foc:FOC*.8,hz:HZ,camX,c
   W3.draw(o);}
 // 搖桿（使用者 2026-12-30 要的）：車內＝在車廂裡走動；車外＝上下拉近拉遠、左右平移。看的方向照樣滑畫面。駕駛室視角不出現
 // 旁邊的拍照鍵：只存 3D 畫面，沒有按鈕和儀表。手機跳分享選單、電腦直接下載
-function stkShot(){try{render();}catch(e){}const g=$('gl');if(!g||!g.toBlob)return;const f='台鐵模擬_'+fmtT(G.clock).replace(/:/g,'')+'.jpg',sv=b=>{if(!b){msg('照片沒有存成功','請再按一次','#ffb74d',3);return}let F=null;try{F=new File([b],f,{type:'image/jpeg'})}catch(e){}const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('照片存好了',f,'#9be7a1',3)};if(F&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[F]}))navigator.share({files:[F]}).catch(e=>{if(e&&e.name!=='AbortError')dl()});else dl()};g.toBlob(sv,'image/jpeg',.93)}
+let photoSaving=false;
+async function stkShot(){
+  if(!G||photoSaving||away()||R3.wait)return;
+  const game=G,photo=PHOTO.current,g=$('gl');
+  const report=(t,bad=false)=>{
+    if(game!==G||photo!==PHOTO.current)return;
+    if(photo)PHOTO.note(t);else msg(t,'',bad?'#ffb74d':'#9be7a1',3);
+  };
+  photoSaving=true;
+  try{
+    render();
+    // 在同一幀讀回 WebGL，不合成操作介面與格線。
+    const b=await new Promise(done=>g.toBlob(done,'image/jpeg',.95));
+    if(!b||!b.size)throw Error('empty');
+    if(game!==G||photo!==PHOTO.current)return;
+    const f='台鐵模擬_'+fmtT(G.clock).replace(/:/g,'')+'_'+Date.now()+'.jpg';
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.share){
+      try{
+        const files=[new File([b],f,{type:b.type})];
+        if(navigator.canShare({files})){await navigator.share({files});return}
+      }catch(e){if(e.name==='AbortError')return}
+    }
+    const link=document.createElement('a');
+    const url=URL.createObjectURL(b);
+    try{
+      link.href=url;link.download=f;link.hidden=true;document.body.appendChild(link);link.click();
+      report('照片已交給瀏覽器下載');
+    }finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+  }catch(e){report('照片沒有存成功，請再試一次',true)}
+  finally{photoSaving=false}
+}
 const STK={el:null,id:null,on:null};
 function stkInit(){const e=document.createElement('div'),k=document.createElement('i');e.id='stk';e.setAttribute('aria-label','移動視角');e.appendChild(k);document.body.appendChild(e);STK.el=e;const b=document.createElement('button');b.id='stkShot';b.className='btn';b.textContent='拍照';b.addEventListener('click',stkShot);document.body.appendChild(b);STK.b=b;const set=(x,y)=>{const m=Math.hypot(x,y),q=m>1?1/m:1;x*=q;y*=q;k.style.transform='translate('+x*30+'px,'+y*30+'px)';W3.stick&&W3.stick(Math.abs(x)<.12&&Math.abs(y)<.12?0:x,Math.abs(x)<.12&&Math.abs(y)<.12?0:-y)},mv=v=>{const r=e.getBoundingClientRect();set((v.clientX-r.left-r.width/2)/34,(v.clientY-r.top-r.height/2)/34)},up=v=>{if(v&&v.pointerId!==STK.id)return;STK.id=null;set(0,0)};STK.up=()=>{STK.id=null;set(0,0)};
  e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();if(STK.id!=null)return;STK.id=v.pointerId;try{e.setPointerCapture(v.pointerId)}catch(_){}mv(v)});e.addEventListener('pointermove',v=>{v.stopPropagation();if(v.pointerId===STK.id)mv(v)});for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,v=>{v.stopPropagation();up(v)});addEventListener('blur',STK.up);e.addEventListener('contextmenu',v=>v.preventDefault())}
