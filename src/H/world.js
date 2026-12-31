@@ -25,7 +25,10 @@ function cameraTrack(k,t){
 }
 const W3=window.W3={ok:false,fail:null,view:0,
  kOf:s=>H.kOf(s),sOfK:k=>H.sOfK(k),p2t:p=>H.p2t(p),items:()=>H.items,curves:()=>H.curves,
- resetTrip(){tileFailures.clear();clearTrains();this.cab?.reset?.();SIDX.clear();altA=[];altO=[];altM=0;slow=0;fps=40;st.ox=-1e6;st.ov=0;},
+ resetTrip(unload=false){
+  tileFailures.clear();clearTrains();this.cab?.reset?.();SIDX.clear();altA=[];altO=[];altM=0;slow=0;fps=40;st.ox=-1e6;st.ov=0;
+  if(unload){for(const[k,t]of[...TILES])drop(k,t);job=null}
+ },
  tileMessage,
  roadContact,
  sameRoad(T,path,other){
@@ -38,7 +41,7 @@ const W3=window.W3={ok:false,fail:null,view:0,
    }finally{altM=save}
  },
  crosses(k,a,b){return Math.abs(SW(a,k)-SW(b,k))>1},
- line(h){this.resetTrip();H=h;okp=false;st.k=trip.k=h.k;for(const[k,t]of[...TILES])drop(k,t);job=null;if(LI)own()},
+ line(h){this.resetTrip(true);H=h;okp=false;st.k=trip.k=h.k;if(LI)own()},
  tick(T,ms,ext,dt){st.s=Math.max(20,Math.min(PA[st.k].L-20,T));st.view=ext?2:0;recenter(S_of(st.k,st.s));if((wT+=Math.max(dt,.008))>.35||!TILES.size){wT=0;want()}pump(ms)},
  ready(T){return ready(S_of(st.k,Math.max(20,Math.min(PA[st.k].L-20,T))))},
  prog(T){const L=needKey(S_of(st.k,T));return(L.filter(j=>TILES.get(j)?.state=='on').length+.4)/(L.length+.4)},

@@ -324,7 +324,6 @@ h=r(h,"pantos:[0.03,0.97],minLv:2,noRegen:true,fk:0.8,","pantos:[0.052,0.948],mi
 h=r(h,'lay:(LAYS[base]&&LAYS[base][s[0]])?layParse(LAYS[base][s[0]],!!L.rev):null','lay:r3Lay(L,base,s[0])')
 h=r(h,"function ttGet(no){","ttClip();\nfunction ttGet(no){")
 h=r(h,"dl.innerHTML=TT.map(","dl.innerHTML=TT.filter(seg3).map(")
-h=r(h,"（可能是平溪／內灣／集集等支線列車，或本時刻表無此車次）","（這個版本只有彰化～臺東～花蓮～宜蘭～臺北～樹林，沒經過這段的車次不能開）")
 h=re.sub(r"搜尋車次（全臺鐵時刻表 \d+ 班・含支線）","搜尋車次（有經過彰化～臺東～花蓮～宜蘭～臺北～樹林的都能開）",h,1)
 h=r(h,"例：111、408、1006、2551","例：111、304、3006、3178")
 h=r(h,"TRA ・ 環島路網","TRA ・ 彰化 ↔ 臺東 ↔ 樹林")
