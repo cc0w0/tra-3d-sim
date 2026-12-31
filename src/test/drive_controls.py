@@ -26,7 +26,7 @@ XIKE = [
      [672780,673430,674700,675180,676600,677100,678000,678970,679550,680580]),
 ]
 
-DRIVE = """async views=>{
+DRIVE = """async (views,controls={})=>{
  const G=__g(),F=__fn,A=F.la(),T=G.T,M=F.M(),D=W3._(),start=G.clock;
  const station=e=>e.st.pos-F.soAt(e.st)-G.pos;
  const chainage=()=>Math.round(W3.sOf(M.p2t(G.pos)));
@@ -52,13 +52,15 @@ DRIVE = """async views=>{
  if(!G.scMode)throw Error('應預設速度控制');
  for(let i=0;i<160000&&!G.done;i++){
    const e=G.sched[G.k];if(!e)break;
-   const d=station(e),speed=G.v*3.6;
+   const d=Math.min(station(e),controls.redBuffer!=null&&G.sg?.wait?
+     G.sg.wait.e-controls.redBuffer:Infinity),speed=G.v*3.6;
    peak=Math.max(peak,speed);
-   if(G.doors)F.setNotch(-b);
+   if(G.doors||(G.lamp&&!G.lamp.ok))F.setNotch(-b);
    else{
-     // 兩趟均以 100 km/h 為測試巡航上限，在前方降速點和停車點預留距離。
+     // 預設測試巡航上限 100 km/h，在前方降速點和停車點預留距離。
      const a=.36;
-     let v=Math.max(0,Math.min(104,T.max,G.lim,F.limitAt(G.pos,T.len,A),G.sg?.lim??999)-4);
+     const ceiling=controls.cruise?controls.cruise(d):104;
+     let v=Math.max(0,Math.min(ceiling,T.max,G.lim,F.limitAt(G.pos,T.len,A),G.sg?.lim??999)-4);
      for(let z=G.pos+10;z<G.pos+3200;z+=10){
        const t=A[F.seg(z)]-6;
        if(t<v)v=Math.min(v,Math.sqrt(t*t+2*a*Math.max(z-G.pos-65,0)*12.96));
@@ -73,17 +75,19 @@ DRIVE = """async views=>{
             :speed<1?Math.max(grid===1?3:10,Math.floor(goal)):0;
      }
      // 中性區須回 OFF。進花蓮前若只惰行，可能以超過 80 的速度進入限速區。
-     const coast=G.neut||neutral.some(n=>n.a-115<G.pos&&G.pos<n.b+25);
+     const coast=G.neut||neutral.some(n=>n.a-(controls.cutBefore??115)<G.pos&&G.pos<n.b+25+
+       (controls.wholeTrain?T.len:0));
      if(coast&&cmd>0)cmd=0;
      if(coast&&speed>v+1){
        cmd=-Math.min(b,Math.max(1,Math.ceil((speed-v)*.58)));
        cut++;
      }
-     F.setNotch(cmd);
+     F.setNotch(controls.redBuffer&&G.sg?.wait&&d<.25&&G.v<.1?-4:cmd);
    }
    F.update(.1);
+   controls.observe?.(G);
    idle=G.v<.01&&!G.doors&&d>5?idle+1:0;
-   if(idle>750)throw Error('站外停滯 '+chainage());
+   if(idle>(controls.maxIdle??750))throw Error('站外停滯 '+chainage());
    if(views.length&&i%10===0&&(M.k==='N'?chainage()<=views[0]:chainage()>=views[0])){
      views.shift();await snap();
    }

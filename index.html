@@ -6212,7 +6212,7 @@ function rtBuild(){const base=CUR.base||CUR.id,rid=CUR.id.endsWith('~r')?base:ba
     const stops=r[6].split(',');
     if(stops[0].split(' ')[0]===A[0].st.n)A[0].s=true;
     if(stops[stops.length-1].split(' ')[0]===A[A.length-1].st.n)A[A.length-1].s=true;
-    RT[fw?'F':'L'].push({no:r[0],nm:(r[2].split(/[ （(]/)[0]||'列車'),ty:rtTy(r),cars,len,A,t0:A[0].a,t1:A[A.length-1].d});}}
+    RT[fw?'F':'L'].push({no:r[0],nm:(r[2].split(/[ （(]/)[0]||'列車'),ty:rtTy(r),typeId:r[3],cars,len,A,t0:A[0].a,t1:A[A.length-1].d});}}
 function rtAt(R,t){t+=(R.adv||0)-(R.dl||0);for(const q of[t,t+86400]){if(q<R.t0-60||q>R.t1+60)continue;const A=R.A;if(q<=A[0].d)return [A[0].z,0];for(let i=1;i<A.length;i++){const p=A[i-1],n=A[i];if(q<n.a){const D=p.z-n.z,T=Math.max(1,n.a-p.d),x=q-p.d,ac=.55,s0=p.s?1:0,s1=n.s?1:0,k=s0+s1;if(D<=0)return [p.z,0];if(R.pace?.i===i)return meetAt(R.pace,p.z,T,D,x,ac);let v=D/T,c=k?T*T-2*k*D/ac:0;
           if(k&&c>0)v=ac/k*(T-Math.sqrt(c));else if(k)v=D/(T*(1-k/6));const ta=k&&c<=0?T/3:v/ac;let y,u=v;
           if(s0&&x<ta){y=v*x*x/ta/2;u=v*x/ta;}else if(s1&&x>T-ta){const w=T-x;y=D-v*w*w/ta/2;u=v*w/ta;}else y=(s0?v*ta/2:0)+v*(x-(s0?ta:0));return [p.z-y,u];}
@@ -6484,7 +6484,11 @@ function sgStep(h){
     if(g.own===i)continue;if(g.own>=0&&g.own!==i&&g.occ<0)continue;
     const b=sgBlock(s,g,e);if(!b){if(at?(!G.itl||G.itl.ph>=1)&&now>G.dwellEnd-45:e<(G.shunt?480:2600)){g.own=i;if(g.red===i){g.red=-1;if(!at)msg('號誌開通',s.throat?'進路已出清，可以進入':'單線淨空，可以進入','#9be7a1',4);}}continue;}
     g.wait={R:b,s,i,e};if(!at){g.lim=Math.max(e>14?9:0,Math.sqrt(2*.5*Math.max(0,e-12))*3.6);G.lateOK=(G.lateOK||0)+(Math.abs(G.v)<.3?h:0);}
-    if(g.red!==i){g.red=i;if(!at)msg('前方號誌險阻',(s.throat?'岔區有對向 ':'單線有對向 ')+b.nm+' '+b.no+' 次，在'+(s.lo?s.lo.n+'站':'號誌機')+'前停車等會車','#ffb74d',7);}break;}
+    if(g.red!==i){
+      g.red=i;
+      const planned=b.pace?.station&&b.pace.station===s.lo?.n;
+      if(!at)msg('前方號誌險阻',planned?'等候 '+b.no+' 次，推定在'+s.lo.n+'站交會':(s.throat?'岔區有對向 ':'單線有對向 ')+b.nm+' '+b.no+' 次，在'+(s.lo?s.lo.n+'站':'號誌機')+'前停車等會車','#ffb74d',7);
+    }break;}
   // 冒進
   if(g.wait&&!at&&g.wait.e<1.5&&G.v>.2){G.v=0;G.notch=-9;updateLever();if(!g.hit){g.hit=1;G.score-=100;G.atpN=(G.atpN||0)+1;msg('冒進號誌！','ATP 緊急制動，等對向車通過　−100','#ff3b30',5);sfx('atp');}}else if(!g.wait)g.hit=0;}
 // 比對單線兩端的表定到開。對向若正在遠端站讓車，必須等本車到站
@@ -6554,19 +6558,137 @@ function planMeet(sections){
       R.pace={i,x,y,v,w};
     }
   }
+  planThroughMeet(sections);
 }
 
-function meetAt(plan,z,T,D,x,ac){
-  const {x:a,y:b,v,w}=plan;
-  const t0=v/ac,t1=(v-w)/ac,t2=T-w/ac;
-  if(x<t0)return [z-ac*x*x/2,ac*x];
-  if(x<=a)return [z-b+(a-x)*v,v];
-  if(x<a+t1){
-    const t=x-a;
-    return [z-b-v*t+ac*t*t/2,v-ac*t];
+// 從靜止到岔前的距離 d、時間 dt 及末速 w，反解巡航速度。另一端可倒過來算。
+function meetApproach(d,dt,w,max){
+  const ac=.55,b=ac*dt+w,c=ac*d+w*w/2;
+  if(!(dt>0&&d>0&&b*b>4*c))return null;
+  const v=(b-Math.sqrt(b*b-4*c))/2,x=dt-(v-w)/ac;
+  if(!(v>w&&v*3.6<=max&&x>v/ac))return null;
+  return {x,y:v*(x-v/(2*ac)),v,w,dt,d};
+}
+
+// 共用一個表定站（如花蓮）。以往該站為正方向，從哪邊開都按相同交會順序推算。
+// 來車先收速進交會站，去車在對方車尾出清時仍保有煞停距離。實際聯鎖照常運作。
+function throughProfiles(loop,arriving,leaving,target){
+  const ac=.55,turn=45/3.6,dir=Math.sign(arriving.to-arriving.from);
+  const low=dir>0?loop.c0:-loop.c1,high=dir>0?loop.c1:-loop.c0;
+  const enter=dir>0?loop.zl:-loop.zh,exit=dir>0?loop.zh:-loop.zl;
+  // 對應 sgSec 的單線進入點、sgStep 的拐股緩衝及車尾出岔位置。
+  const clear=high-5,dist=dir*arriving.to-clear,remaining=arriving.end-target;
+  const disc=remaining*remaining-2*dist/ac;
+  if(dist<=0||disc<=0||remaining<=0)return null;
+  const w=ac*(remaining-Math.sqrt(disc));
+  if(!(w>0&&w<=turn&&low+arriving.len<clear))return null;
+  const entry=enter-8,dt=target-arriving.start-(clear-entry)/w;
+  const a=meetApproach(entry-dir*arriving.from,dt,w,arriving.max);
+  if(!a)return null;
+  const release=target-(clear-low-arriving.len)/w;
+  // 去車在兩端巡航，中間整列以拐股上限通過。若對方未到，sgStep 仍會扣車。
+  // 拐股前的制動包絡按 0.5 m/s² 計算，比背景車的 0.55 平緩。以車種上限
+  // 預留兩者的制動距離差，避免每次都被進路限速延誤。
+  const extra=((leaving.max/3.6)**2-turn**2)*(1-1/(2*ac));
+  const front=exit+8+Math.max(0,extra),back=enter-leaving.len-10;
+  const approach=low+5+1+turn*turn/(2*ac);
+  if(approach+leaving.len>high)return null;
+  const b=meetApproach(dir*leaving.from-front,release-leaving.start-(front-approach)/turn,turn,leaving.max);
+  const out=meetApproach(back-dir*leaving.to,leaving.end-release-(approach-back)/turn,turn,leaving.max);
+  if(!b||!out)return null;
+  b.exit=out;
+  return {arriving:a,leaving:b,release};
+}
+
+// 兩車都通過交會站，且在交會站前後兩段單線有相反的優先順序。
+// 只改未列時刻的區間，既有停車交會的方案優先。
+function planThroughMeet(sections){
+  G.ttR=null;
+  const loops=loops3(),order={ord:new Map},km=st=>KM19.get(st.n);
+  for(const s of sections){
+    if(s.throat||!s.lo||!s.hi)continue;
+    const pass=G.passes.find(e=>e.st.i===s.lo.i);
+    if(!pass)continue;
+    const loop=loops.find(l=>l.st.i===s.lo.i);
+    const prior=sections.find(q=>!q.throat&&q.hi?.i===s.lo.i);
+    if(!loop||!prior?.lo||loop.c1-loop.c0<G.T.len)continue;
+    const j=G.sched.findIndex(e=>e.st.pos>s.lo.pos);
+    if(j<=0)continue;
+    const origin=G.sched[j-1],end=G.sched[j];
+    if(origin.dep==null||end.arr==null||origin.boundary||end.boundary||end.arr<=origin.dep)continue;
+    const inbound=end.st.i===s.hi.i;
+    if(!inbound&&origin.st.i!==prior.lo.i)continue;
+    const common=inbound?end.st:origin.st,far=inbound?prior.lo:s.hi;
+    if(!G.passes.some(e=>e.st.i===far.i))continue;
+    const mine={from:origin.st.pos-soAt(origin.st),to:end.st.pos-soAt(end.st),
+      start:origin.dep,end:end.arr,len:G.T.len,max:G.T.max};
+    const myRate=Math.abs(km(origin.st)-km(end.st))/(end.arr-origin.dep);
+    for(const R of RT.L){
+      if(R.pace||R.ty==='freight'||R.len>loop.c1-loop.c0||!sgUse(R,s)||!sgUse(R,prior))continue;
+      const index=R.A.findIndex(q=>q.st?.i===common.i),i=inbound?index+1:index;
+      if(i<=0||i>=R.A.length)continue;
+      const p=R.A[i-1],n=R.A[i];
+      if(!p.s||!n.s||p.z<=s.hz||n.z>=prior.ze||n.a<=p.d)continue;
+      const otherRate=Math.abs(km(p.st)-km(n.st))/(n.a-p.d);
+      if(!(myRate>0&&otherRate>0))continue;
+      // 運行圖的等速交點僅用於取時。兩車在站內交會，不在站間單線相遇。
+      const day=86400*Math.round((inbound?p.d-end.arr:n.a-origin.dep)/86400);
+      const depart=inbound?p.d:origin.dep+day,arrive=inbound?end.arr+day:n.a;
+      const target=depart+(arrive-depart)*(inbound?myRate:otherRate)/(myRate+otherRate);
+      const at=(inbound?otherRate:myRate)*(target-depart);
+      if(!(at>Math.abs(km(common)-km(s.lo))&&at<Math.abs(km(common)-km(far))))continue;
+      if(target<=p.d||target>=n.a||target-day<=origin.dep||target-day>=end.arr)continue;
+      if(sgOrd(R,prior,order)!==1||sgOrd(R,s,order)!==-1)continue;
+      const other={from:p.z,to:n.z,start:p.d-day,end:n.a-day,len:R.len,max:TRAINS[R.typeId]?.max};
+      const pair=throughProfiles(loop,inbound?mine:other,inbound?other:mine,target-day);
+      if(!pair||(inbound?target-day>=pass.t:pair.release<=pass.t))continue;
+      const old=rtWhen(R,inbound?prior.hz:s.ze-R.len);
+      if(old==null||(inbound?old-day>=pair.release:old<=target))continue;
+      R.pace={...(inbound?pair.leaving:pair.arriving),i,station:s.lo.n,release:pair.release,
+        reference:{...mine,pace:inbound?pair.arriving:pair.leaving}};
+    }
   }
-  if(x<t2)return [z-D+w*(T-x-w/(2*ac)),w];
-  return [z-D+ac*(T-x)**2/2,ac*(T-x)];
+}
+
+// 候車時顯示實際擋住進路的對向車。放行時只讀聯鎖狀態，不按推算時鐘解鎖。
+function estimatedMeet(){
+  const wait=G.sg?.wait;
+  if(!wait||wait.s.throat||!wait.s.lo||G.doors||wait.R.pace?.station!==wait.s.lo.n)return null;
+  return wait.s.lo.n+'・'+wait.R.no+' 次';
+}
+
+// 依本車的參考曲線反查通過時刻。只寫畫面上的推算列，不改玩家操縱、表定或通過紀錄。
+function meetRows(rows){
+  for(const r of RT.L){
+    const plan=r.pace;
+    if(!plan?.reference||r.skip)continue;
+    const {from,to,start,end,pace}=plan.reference,duration=end-start;
+    for(const q of rows){
+      if(q.k!=null||q.pass==null||q.pos<=from||q.pos>=to)continue;
+      let a=0,b=duration;
+      for(let k=0;k<32;k++){
+        const m=(a+b)/2;
+        if(-meetAt(pace,0,duration,to-from,m,.55)[0]<q.pos-from)a=m;else b=m;
+      }
+      q.pass=start+b;
+    }
+  }
+  return rows;
+}
+
+// 單一巡航轉慢速後停車，或穿過交會站後再次提速。後半段用距終點的剩餘時間反算。
+function meetAt(plan,z,T,D,x,ac){
+  const reverse=plan.exit&&T-x<plan.exit.dt;
+  const {x:a,y:b,v,w}=reverse?plan.exit:plan;
+  const t=reverse?T-x:x,t0=v/ac,t1=(v-w)/ac;
+  let dist,speed;
+  if(t<t0){dist=ac*t*t/2;speed=ac*t}
+  else if(t<=a){dist=b+(t-a)*v;speed=v}
+  else if(t<a+t1){const u=t-a;dist=b+v*u-ac*u*u/2;speed=v-ac*u}
+  else if(plan.exit)return [z-plan.d-w*(x-plan.dt),w];
+  else if(x<T-w/ac)return [z-D+w*(T-x-w/(2*ac)),w];
+  else return [z-D+ac*(T-x)**2/2,ac*(T-x)];
+  return [reverse?z-D+dist:z-dist,speed];
 }
 
 // 開局、接續時：對向車如果剛好排在我已經佔用的單線裡，退回去另一頭等
@@ -9811,7 +9933,16 @@ function drawEmu700Cab(vw,vh,portrait){const lt=Math.max(.42,Math.min(1,LIGHT+.2
   {const x=vw*.02,y=wb+dh*.47,w=vw*.155,h=dh*.4;ctx.fillStyle=sh('#2d5f9e');rrect(x,y,w,h,5);ctx.fill();ctx.fillStyle=sh('#b9c6a5');ctx.fillRect(x+w*.07,y+h*.1,w*.5,h*.24);ctx.fillStyle='#22301c';ctx.font=fnt(h*.15,700);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(String((G.cfg&&G.cfg.svc)||'----'),x+w*.1,y+h*.23);cabButtons(x+w*.07,y+h*.42,5,3,w*.12,h*.13,w*.045,['#e7e8e5','#e7e8e5','#e7e8e5','#c9ccc9','#d8b64a'].map(sh));for(let i=0;i<3;i++)cabDot(x+w*.68+i*w*.115,y+h*.22,h*.05,['#e53935','#fdd835','#43a047'][i],i===2?!G.doors:i===0?G.ebOn:G.notch<0);}
   // 中央兩面斜向顯示器
   const sx=vw*.245,sw=(X1*.735-sx-10)/2,sy=wb+dh*.13,hh=dh*.66;ctx.fillStyle='#08090a';rrect(sx-6,sy-6,sw+10,hh+12,5);ctx.fill();drawATP(sx,sy,sw-2,hh,Math.abs(G.v)*3.6,false);
-  {const x=sx+sw+8,w=sw-2,y=sy,h=hh;ctx.fillStyle='#08090a';rrect(x-4,y-6,w+10,h+12,5);ctx.fill();ctx.fillStyle='#123a66';ctx.fillRect(x,y,w,h);const f=h*.075;ctx.fillStyle='#e9f1fa';ctx.font=fnt(f,700);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('TCMS　運轉狀態',x+f*.6,y+f);ctx.textAlign='right';ctx.fillText(fmtT(G.clock),x+w-f*.6,y+f);ctx.fillStyle='#0b2747';ctx.fillRect(x+4,y+f*1.9,w-8,h*.27);const n=G.T.cars,cw=(w-20)/n;for(let i=0;i<n;i++){ctx.fillStyle=G.doors?'#d64545':'#8fd0a0';rrect(x+10+i*cw,y+f*2.3,cw-3,h*.13,2);ctx.fill();ctx.fillStyle='#0c1c10';ctx.font=fnt(Math.min(cw*.45,f*.8),800);ctx.textAlign='center';ctx.fillText(i+1,x+10+i*cw+cw/2-1,y+f*2.3+h*.068);}
+  {const x=sx+sw+8,w=sw-2,y=sy,h=hh;ctx.fillStyle='#08090a';rrect(x-4,y-6,w+10,h+12,5);ctx.fill();ctx.fillStyle='#123a66';ctx.fillRect(x,y,w,h);const f=h*.075;ctx.fillStyle='#e9f1fa';ctx.font=fnt(f,700);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('TCMS　運轉狀態',x+f*.6,y+f);ctx.textAlign='right';ctx.fillText(fmtT(G.clock),x+w-f*.6,y+f);ctx.fillStyle='#0b2747';ctx.fillRect(x+4,y+f*1.9,w-8,h*.27);
+   // 極窄視窗載入 3D 時，固定邊距可能比整個 TCMS 還寬。
+   const n=G.T.cars,pad=Math.min(10,w*.1),cw=(w-2*pad)/n,gap=Math.min(3,cw*.25);
+   for(let i=0;cw>0&&i<n;i++){
+     const left=x+pad+i*cw;
+     ctx.fillStyle=G.doors?'#d64545':'#8fd0a0';
+     rrect(left,y+f*2.3,cw-gap,h*.13,2);ctx.fill();
+     ctx.fillStyle='#0c1c10';ctx.font=fnt(Math.min(cw*.45,f*.8),800);ctx.textAlign='center';
+     ctx.fillText(i+1,left+cw/2-gap/3,y+f*2.3+h*.068);
+   }
    const row=(t,v,i,c)=>{const yy=y+h*.46+i*f*1.35;ctx.textAlign='left';ctx.fillStyle='#a9c3e0';ctx.font=fnt(f*.9,600);ctx.fillText(t,x+f*.6,yy);ctx.textAlign='right';ctx.fillStyle=c||'#fff';ctx.font=fnt(f*.95,800);ctx.fillText(v,x+w-f*.6,yy);};
    row('段位',cabNotch(),0,G.notch>0?'#8fd0ff':G.notch<0?'#ffb27a':'#fff');row('速限',G.lim+' km/h',1);row('電車線',(G.kv||0).toFixed(1)+' kV',2);row('電流',Math.round(G.amp||0)+' A',3);row('車門',G.doors?'開':'全閉',4,G.doors?'#ff8a80':'#9be7a1');}
   // 右側斜面板：小液晶速度＋圓鈕＋藍色滑塊
@@ -10759,9 +10890,10 @@ function drawProfile(x,y,w,h){
   ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle='#8c9aab';ctx.fillText('縱斷面 4 km'+(NEUTRAL.some(n=>n.b>z0&&n.a<z1)?'・橘＝中性區間':''),x+w-2,y+h-1);
   ctx.textBaseline='middle';
 }
+const ttHalfMinute=t=>{if(t==null)return '';const f=fmtT(t);return f.slice(0,5)+(+f.slice(6)>=30?'½':'');};
 function ttRows(){
   const R=[];G.sched.forEach((e,k)=>R.push({n:e.st.n,est:e.est,pass:e.boundary?(e.arr??e.dep):undefined,pos:e.st.pos,arr:e.arr,dep:e.dep,taihi:e.taihi,meet:e.meet,k}));
-  G.passes.forEach(p=>R.push({n:p.st.n,pos:p.st.pos,pass:p.t}));R.sort((a,b)=>a.pos-b.pos);return spRows(R);}
+  G.passes.forEach(p=>R.push({n:p.st.n,pos:p.st.pos,pass:p.t}));R.sort((a,b)=>a.pos-b.pos);return meetRows(spRows(R));}
 const htx=(t,x,y)=>{ctx.lineJoin='round';ctx.lineWidth=2.4;ctx.strokeStyle='rgba(4,8,14,.62)';ctx.strokeText(t,x,y);ctx.fillText(t,x,y);};
 function drawTimetable(x,y,w,fs){
   const R=G.ttR||(G.ttR=ttRows());const lh=fs*1.38,rows=7;
@@ -10773,7 +10905,7 @@ function drawTimetable(x,y,w,fs){
   const c1=x+6,c2=x+w*0.44,c3=x+w*0.72;
   ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font=fnt(fs*0.8,800);ctx.textAlign='left';htx((G.cfg.svc?G.cfg.svc+'次 ':'')+G.T.name.split(' ')[0],c1,y+lh*0.58);
   ctx.textAlign='center';ctx.font=fnt(fs*0.72,700);htx('到',c2+w*0.13,y+lh*0.58);htx('開／通過',c3+w*0.14,y+lh*0.58);
-  const hm=t=>{if(t==null)return '';const f=fmtT(t);return f.slice(0,5)+(+f.slice(6)>=30?'½':'');};
+  const hm=ttHalfMinute;
   for(let j=0;j<rows&&st+j<R.length;j++){const r=R[st+j],yy=y+lh*(1.15+j)+lh*0.5,on=st+j===cur;
     if(on){ctx.fillStyle='rgba(245,170,0,.42)';ctx.fillRect(x+2,yy-lh*0.5,w-4,lh);}
     if(st+j<cur){ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(x+2,yy-lh*0.5,w-4,lh);}
@@ -10891,7 +11023,11 @@ function drawHUD(portrait,vw,vh){
   // info
   const lines=[['時刻',fmtT(G.clock)+(G.mult>1?'　×'+G.mult:'')]];
   if(blkOn()&&G.sigDist!=null)lines.push(['號誌',ASP_N[G.sigAhead||'G']+'　'+Math.round(G.sigDist)+' m'+(G.sigLim?'｜限 '+G.sigLim:'')]);
-  {const p=G.passes[G.pi],q=spNext(1)[0];if(q&&q.sg)lines.push(['下一通過',q.n+(q.pass!=null?'　約 '+fmtT(q.pass).slice(0,5):'')]);else if(p&&(!s||p.st.pos<s.st.pos))lines.push(['下一通過',p.st.n+(G.cfg.svc?'　約 '+fmtT(p.t).slice(0,5):'　'+fmtT(p.t))]);}
+  {const p=G.passes[G.pi],q=spNext(1)[0],meet=estimatedMeet();
+    if(meet)lines.push(['推定交會',meet]);
+    else if(q&&(q.sg||G.cfg.svc&&q.pos===p?.st.pos&&q.pass!=null))
+      lines.push(['下一通過',q.n+(q.pass!=null?'　約 '+ttHalfMinute(q.pass):'')]);
+    else if(p&&(!s||p.st.pos<s.st.pos))lines.push(['下一通過',p.st.n+(G.cfg.svc?'　約 '+ttHalfMinute(p.t):'　'+fmtT(p.t))]);}
   
   if(E9||XV){let nx=null;const b0=segOfZ(G.pos)+1,LA=limArr(G.T);for(let i=b0;i<Math.min(NS,b0+180);i++){const l=Math.min(LA[i],G.T.max);if(l<G.lim){nx={v:l,d:i*SEG-G.pos};break;}}
     lines.push(['速限',G.lim+(nx?'　前方 '+nx.v+'｜'+Math.round(nx.d)+' m':'')]);}
@@ -11900,7 +12036,7 @@ if(form.dataset.pending!==undefined){
   if(query.value===pending)findService();
 }
 // 有新版：正式版的編號在 release.sh 填進來，跟網站上的 version.json 比。只在主選單首頁出現，不打斷開車。沒網路就安靜略過
-{const V='63ccd76010f3',b=$('nUpd'),say=t=>{b.textContent=t;b.style.display='';};let nv='',at=-1e9;
+{const V='ab7bb7c393c0',b=$('nUpd'),say=t=>{b.textContent=t;b.style.display='';};let nv='',at=-1e9;
 const look=async()=>{if(location.protocol==='file:'||V[0]==='@'||nv||document.hidden||performance.now()-at<6e4)return;at=performance.now();
  try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(typeof v==='string'&&v&&v!==V){nv=v;say('有新版，點這裡更新');}}catch(e){}};
 b.addEventListener('click',async()=>{b.disabled=true;say('更新中…');

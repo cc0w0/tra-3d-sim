@@ -392,7 +392,11 @@ h=r(h,"  sc.adj=delay;return sc;}","  if(!T.freight&&isTt(CUR.id)){const r=TT.fi
 h=r(h,"ctx.fillText(hm(r.pass),x+w-5,yy);}","ctx.fillText((G.cfg.svc?'約 ':'')+hm(r.pass),x+w-5,yy);}")
 h=r(h,"R.push({n:e.st.n,pos:e.st.pos,arr:e.arr,dep:e.dep,","R.push({n:e.st.n,est:e.est,pos:e.st.pos,arr:e.arr,dep:e.dep,")
 h=r(h,"else{ctx.fillText(hm(r.arr),c3-4,yy);","else{ctx.fillText((r.est?'約':'')+hm(r.arr),c3-4,yy);")
-h=r(h,"lines.push(['下一通過',p.st.n+'　'+fmtT(p.t)]);","lines.push(['下一通過',p.st.n+(G.cfg.svc?'　約 '+fmtT(p.t).slice(0,5):'　'+fmtT(p.t))]);")
+# 左上和右上共用原時刻表的半分表示法。
+_half="t=>{if(t==null)return '';const f=fmtT(t);return f.slice(0,5)+(+f.slice(6)>=30?'½':'');}"
+h=r(h,"const hm="+_half+";","const hm=ttHalfMinute;")
+h=r(h,"function ttRows(","const ttHalfMinute="+_half+";\nfunction ttRows(")
+h=r(h,"lines.push(['下一通過',p.st.n+'　'+fmtT(p.t)]);","lines.push(['下一通過',p.st.n+(G.cfg.svc?'　約 '+ttHalfMinute(p.t):'　'+fmtT(p.t))]);")
 h=r(h,"const td=G.clock-p.t,ad=Math.abs(td),pts=","if(G.cfg.svc){msg('通過 '+p.st.n,'','#9be7a1',2);continue;}\n    const td=G.clock-p.t,ad=Math.abs(td),pts=")
 # 號誌實際位置固定（使用者 2026-12-25：修速度不能動到號誌）
 h=r(h,"SIGP=[];const NORTH_=/^north/.test(base),BLKN={};","SIGP=[];const NORTH_=/^north/.test(base),BLKN={},SG0=r3Sg0(CUR.id);")
@@ -458,9 +462,14 @@ h=r(h,'function horn(){','function horn(seconds=1){')
 h=r(h,'const t=A.currentTime,L=1.0;', 'const t=A.currentTime,L=seconds;')
 h=r(h,'if(G.boot)bootStep(h);','if(G.boot)bootStep(h);if(G.stop30)G.pwr=false;')
 # ---- 號誌站（號）、廢站（廢）＋主選單重排（使用者 2026-12-26） ----
-h=r(h,"R.sort((a,b)=>a.pos-b.pos);return R;}\nfunction drawTimetable","R.sort((a,b)=>a.pos-b.pos);return spRows(R);}\nfunction drawTimetable")
+h=r(h,"R.sort((a,b)=>a.pos-b.pos);return R;}\nfunction drawTimetable","R.sort((a,b)=>a.pos-b.pos);return meetRows(spRows(R));}\nfunction drawTimetable")
 h=r(h,"ctx.fillText(r.n,c1,yy);","if(r.sg)ctx.fillStyle=/廢/.test(r.n)?'#a06a5a':'#2f6f8f';ctx.fillText(r.n,c1,yy);")
-h=r(h,"{const p=G.passes[G.pi];if(p&&","{const p=G.passes[G.pi],q=spNext(1)[0];if(q&&q.sg)lines.push(['下一通過',q.n+(q.pass!=null?'　約 '+fmtT(q.pass).slice(0,5):'')]);else if(p&&")
+# 有車次時，普通通過站也從畫面時刻表讀推算時間，避免沿用交會前的舊值。
+h=r(h,"{const p=G.passes[G.pi];if(p&&","""{const p=G.passes[G.pi],q=spNext(1)[0],meet=estimatedMeet();
+    if(meet)lines.push(['推定交會',meet]);
+    else if(q&&(q.sg||G.cfg.svc&&q.pos===p?.st.pos&&q.pass!=null))
+      lines.push(['下一通過',q.n+(q.pass!=null?'　約 '+ttHalfMinute(q.pass):'')]);
+    else if(p&&""")
 h=r(h,"  h+='<div class=\"cars\">';","  if(TCtab==='main'){const q=spNext(4);if(q.length)h+='<div class=\"kv\" style=\"margin:6px 0\">前方站場<b style=\"white-space:normal\">'+q.map(r=>r.n+' '+((r.pos-G.pos)/1000).toFixed(1)+' km').join('　')+'</b></div>';}\n  h+='<div class=\"cars\">';")
 # ---- 時刻表、資訊改半透明玻璃底（使用者 2026-12-26 14:38），字加深色描邊維持看得清楚 ----
 h=r(h,"function drawTimetable(","const htx=(t,x,y)=>{ctx.lineJoin='round';ctx.lineWidth=2.4;ctx.strokeStyle='rgba(4,8,14,.62)';ctx.strokeText(t,x,y);ctx.fillText(t,x,y);};\nfunction drawTimetable(")
