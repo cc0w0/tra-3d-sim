@@ -1,30 +1,30 @@
-// EMU800 一般速限監控。運安會 3231 次圖 1.9-2 所在頁（PDF 40）。
+// 全車型一般速限監控。依使用者指定，共用 3231 次報告 PDF 頁 40 的 EMU800 規則。
 // 同一次作動由常用升為緊急不重複扣分。解除沿用模擬器原有回差。
-function supervise8(kmh,lim){
+function superviseATP(kmh,lim){
   const reverse=G.v<0&&G.dir<0&&kmh>15;
   const service=atpOverspeed(kmh,lim);
   const emergency=kmh-lim>=5-1e-8||reverse;
-  if(!G.atp)G.atpEB8=false;
+  if(!G.atp)G.atpEmergency=false;
   if(service||reverse){
     const start=!G.atp;
-    const upgrade=emergency&&!G.atpEB8;
+    const upgrade=emergency&&!G.atpEmergency;
     if(start){G.atp=true;G.atpN++;G.score-=20}
-    if(emergency)G.atpEB8=true;
+    if(emergency)G.atpEmergency=true;
     if(start||upgrade){
       const reason=reverse?'後退超過 15 km/h':'超速 '+kmh.toFixed(1)+' km/h（限 '+lim+'）';
-      msg(G.atpEB8?'ATP 緊急緊軔':'ATP 常用緊軔',reason+(start?'　−20':''),G.atpEB8?'#ff5545':'#ffb74d',3.5);
+      msg(G.atpEmergency?'ATP 緊急緊軔':'ATP 常用緊軔',reason+(start?'　−20':''),G.atpEmergency?'#ff5545':'#ffb74d',3.5);
       sfx('atp');
     }
   }
   if(G.atp&&!service&&!reverse&&(G.v<0?kmh<12:kmh<lim-3)){
-    G.atp=false;G.atpEB8=false;
+    G.atp=false;G.atpEmergency=false;
     msg('ATP 制動解除','已降至速限以下，可重新加速','#9be7a1',2.5);
   }
 }
 
 // 螢幕的黃底數字為目標值，當前允許速度紅線只讀實際制動判定的 G.lim。
 // 採 2,000 m 顯示範圍。選擇順序是遊戲推定，不改動號誌、路線速限或電門。
-function target8(){
+function atpTarget(){
   if(G.shunt||depOn()||G.dir<=0||G.v<0)return null;
   let target=null;
   const take=(v,d)=>{
@@ -44,8 +44,8 @@ function target8(){
 }
 
 // ED801 站名、4119 次停站查詢、3231 次圖 1.9-2。所有線與字均由遊戲自繪。
-function drawAtp8(w,h){
-  const v=Math.abs(G.v)*3.6,lim=G.lim,target=target8();
+function drawAtpPanel(w,h){
+  const v=Math.abs(G.v)*3.6,lim=G.lim,target=atpTarget();
   const over=atpOverspeed(v,lim),eb=G.ebOn||G.notch===-9;
   const white='#f2f5f8',black='#101725',yellow='#f5df48',pink='#d693db';
   const q=Math.min(w/640,h/480);
@@ -88,9 +88,11 @@ function drawAtp8(w,h){
     ctx.fillStyle=white;ctx.beginPath();ctx.arc(cx,cy,38,0,2*Math.PI);ctx.fill();
     text(String(Math.round(v)).padStart(3,'0'),cx,cy-4,31,black,69);
     text('km/h',cx,cy+18,11,black);
-    const {j,st,nx}=displayCalls();
-    const names=j>=0?st.slice(j+1,j+10):G.sched.slice(G.k).filter(e=>!e.boundary&&!e.st.dep).slice(0,9).map(e=>e.st.n);
-    const next=names[0]||nx?.st.n;
+    const {j,st,nx,current}=displayCalls();
+    const last=G.sched[G.sched.length-1]?.st;
+    const names=j>=0?st.slice(j+1,j+10).filter(n=>!last?.dep||n!==last.n):
+      G.sched.slice(Math.max(0,G.k)).filter(e=>!e.boundary&&!e.st.dep).slice(0,9).map(e=>e.st.n);
+    const next=names[0]||(!nx?.st.dep&&nx?.st.n!==current&&nx?.st.n);
     if(next){
       c8b(100,352,100,40,pink);
       text(next,cx,372,23,black,95);
@@ -124,4 +126,10 @@ function drawAtp8(w,h){
       if(s)text(s,x+37,456,19,!i||i===3?black:white,68);
     });
   }finally{ctx.restore()}
+}
+
+// 手機直式與其餘儀表位置。各車的 3D 螢幕直接呼叫同一繪製函式。
+function drawATP(x,y,w,h){
+  ctx.save();
+  try{ctx.translate(x,y);drawAtpPanel(w,h)}finally{ctx.restore()}
 }

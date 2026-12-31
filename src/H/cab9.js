@@ -1,7 +1,7 @@
 // ===== EMU900 駕駛室的小螢幕（照使用者的駕駛室照；看不清楚的字留白不編） =====
 Object.assign(C3S,{
   // 速度錶：最上面年月日時分秒、三位數車速、右邊字和綠燈、左下紅字里程。照片是停電中，字亮起來的顏色照同型速度錶用紅色（推定）
-  dsp9(w,h){const v=Math.abs(G.v)*3.6,ov=v>G.lim+.5,d=new Date(),z=q=>String(q).padStart(2,'0');ctx.fillStyle='#141923';ctx.fillRect(0,0,w,h);c8t('年　月　日　時　分　秒',w*.49,h*.05,h*.055,'center','#aeb4bd',w*.8,600);c8b(w*.02,h*.1,w*.95,h*.14,'#3a3f45');c8seg(z(d.getFullYear()%100)+z(d.getMonth()+1)+z(d.getDate())+fmtT(G.clock).replace(/:/g,'').padEnd(6,'0').slice(0,6),w*.04,h*.12,w*.91,h*.1,'#ff5a48');
+  dsp9(w,h){const v=Math.abs(G.v)*3.6,ov=atpOverspeed(v,G.lim),d=new Date(),z=q=>String(q).padStart(2,'0');ctx.fillStyle='#141923';ctx.fillRect(0,0,w,h);c8t('年　月　日　時　分　秒',w*.49,h*.05,h*.055,'center','#aeb4bd',w*.8,600);c8b(w*.02,h*.1,w*.95,h*.14,'#3a3f45');c8seg(z(d.getFullYear()%100)+z(d.getMonth()+1)+z(d.getDate())+fmtT(G.clock).replace(/:/g,'').padEnd(6,'0').slice(0,6),w*.04,h*.12,w*.91,h*.1,'#ff5a48');
     for(let i=0;i<3;i++)c8b(w*(.08+i*.195),h*.29,w*.185,h*.36,'#3d4246','#8f9496',1);ctx.globalAlpha=.14;c8seg('888',w*.08,h*.32,w*.58,h*.3,'#e8ebe6');ctx.globalAlpha=1;c8seg(String(Math.min(199,Math.round(v))).padStart(3,' '),w*.08,h*.32,w*.58,h*.3,ov?'#ff3626':'#ff7a66');
     c8t('實際車速',w*.83,h*.36,h*.062,'center','#aeb4bd',w*.27,600);c8t('Km/hr',w*.83,h*.44,h*.06,'center','#aeb4bd',0,600);ctx.fillStyle='#8dff3a';ctx.beginPath();ctx.arc(w*.83,h*.56,h*.025,0,7);ctx.fill();c8t('電源指示燈',w*.83,h*.64,h*.055,'center','#aeb4bd',w*.3,600);
     c8b(w*.08,h*.7,w*.42,h*.13,'#2a0e10');c8t(((G.pos-OFF)/1000+(CUR.k0||0)).toFixed(1).padStart(6,'0'),w*.29,h*.77,h*.13,'center','#ff4a3c',0,800);c8t('累積公里數　Km',w*.3,h*.9,h*.058,'center','#aeb4bd',0,600);},

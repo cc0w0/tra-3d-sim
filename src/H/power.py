@@ -54,7 +54,7 @@ def patch(h,r):
     h=r(h,"if(b)b.style.background=G&&G.dir<0?", "if(b)b.style.background=G?.e5Dyn?'#9b5217':G&&G.dir<0?")
     h=r(h,"case 'KeyR':revSet(", "case 'KeyD':if(!e.repeat)e5Electric();break;\n    case 'KeyR':revSet(")
     h=r(h,"let cmd=G.notch<0?-G.notch:0;if(eb)cmd=9;",
-        "let cmd=G.notch<0?-G.notch:Math.ceil(tB*NB(T));if(eb)cmd=9;")
+        "let cmd=eb?9:G.atp?NB(T):G.notch<0?-G.notch:Math.ceil(tB*NB(T));")
     h=r(h,"if(wetK>0)aB*=1-0.12*wetK;", "if(wetK>0)aB*=1-0.12*wetK;\n  selectBrake(T,vk,aB,eb);")
     h=r(h,"if(!T.noRegen&&vms>1.4&&G.br>0.02)P-=Math.min(aB,0.9)*M*vms*0.8*(T.loco?0:1)*(typeof tcxMot==='function'?tcxMot(1):1);",
         "if(G.electricBrake>0&&T.id!=='emu500')P-=G.electricBrake*M*vms*.8;")

@@ -8,7 +8,6 @@ const c8s=n=>n>0?n:0;
 function c8St(){const L=e8Is()?e8Led(e8Info(G.cfg.svc,(G.sched[G.sched.length-1]||{st:{}}).st.n).stops||G.sched.map(e=>e.st.n)):null,n=G.sched[G.k];if(!L){const p=G.atIdx>=0?STOPS[G.atIdx]:null;return[p?p.n:'',n&&n.st!==p?n.st.n:'',p?1:2,0];}
   return L.ph===1||L.ph===4?[L.c,L.n1,L.ph,0]:['',L.n1,L.ph,L.ph===3?1:0];}
 Object.assign(C3S,{
-  atp8:drawAtp8,
   // ATP 速度顯示單元：三位數車速（灰白框）、下面紅色小數字是行程（從這趟起點算的公里），左下綠燈。照片右邊的小字看不清楚，留白；「km/h」「km」是遊戲加的單位
   dsp8(w,h){const v=Math.abs(G.v)*3.6,ov=atpOverspeed(v,G.lim);ctx.fillStyle='#14181d';ctx.fillRect(0,0,w,h);c8b(w*.05,h*.045,w*.9,h*.13,'#59605f');c8t(fmtT(G.clock),w*.92,h*.112,h*.115,'right','#ff6a5a',0,700);
     c8b(w*.05,h*.225,w*.7,h*.47,'#3c4242','#c9ccc8',Math.max(1.5,h*.018));ctx.globalAlpha=.16;c8seg('888',w*.09,h*.275,w*.62,h*.37,'#e8ebe6');ctx.globalAlpha=1;c8seg(String(Math.min(199,Math.round(v))).padStart(3,' '),w*.09,h*.275,w*.62,h*.37,ov?'#ff4636':'#ffd9cf');c8t('km/h',w*.965,h*.6,h*.095,'right','#c9cdc8',0,600);c8b(w*.8,h*.26,w*.13,h*.022,'#6d7371');c8b(w*.8,h*.305,w*.1,h*.022,'#6d7371');ctx.fillStyle=ov?'#ff4636':'#6dff4a';ctx.beginPath();ctx.arc(w*.86,h*.43,h*.028,0,7);ctx.fill();
@@ -23,7 +22,7 @@ Object.assign(C3S,{
 // 七段數字：每一段自己畫成斜角方條，大字比較清楚
 function c8seg(s,x,y,w,h,col){const M={'0':63,'1':6,'2':91,'3':79,'4':102,'5':109,'6':125,'7':7,'8':127,'9':111},cw=w/s.length,a=cw*.78,t=h*.13,g=t*.18;ctx.fillStyle=col;[...s].forEach((c,i)=>{const m=M[c]||0,X=x+i*cw+(cw-a)/2,H=h/2,hz=(yy)=>{ctx.beginPath();ctx.moveTo(X+g+t*.5,yy);ctx.lineTo(X+a-g-t*.5,yy);ctx.lineTo(X+a-g-t*.05,yy+t/2);ctx.lineTo(X+a-g-t*.5,yy+t);ctx.lineTo(X+g+t*.5,yy+t);ctx.lineTo(X+g+t*.05,yy+t/2);ctx.fill();},vt=(xx,yy)=>{const L=H-t*.5-2*g;ctx.beginPath();ctx.moveTo(xx+t/2,yy);ctx.lineTo(xx+t,yy+t*.5);ctx.lineTo(xx+t,yy+L-t*.5);ctx.lineTo(xx+t/2,yy+L);ctx.lineTo(xx,yy+L-t*.5);ctx.lineTo(xx,yy+t*.5);ctx.fill();};
   if(m&1)hz(y);if(m&64)hz(y+H-t/2);if(m&8)hz(y+h-t);const T=y+t*.5+g,B=y+H+g;if(m&32)vt(X,T);if(m&2)vt(X+a-t,T);if(m&16)vt(X,B);if(m&4)vt(X+a-t,B);});}
-for(const k of['atp8','dsp8','led8','tt8'])C3W[k]=(g,w,h)=>{const o=ctx;ctx=g;try{C3S[k](w,h);}finally{ctx=o;}};
+for(const k of['dsp8','led8','tt8'])C3W[k]=(g,w,h)=>{const o=ctx;ctx=g;try{C3S[k](w,h);}finally{ctx=o;}};
 // ----- 列車防護無線電：按紅色防護按鈕發報，再按一次解除。燈、警示音、訊息；附近列車跟著減速還沒做（待辦） -----
 // 操作：點駕駛室裡那台米黃色機器、右下「防護」鍵，或鍵盤 P
 const PRS8={n:0,b:''};

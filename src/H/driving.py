@@ -63,8 +63,6 @@ def pass_points(h,r):
     h=r(h,"  sc.adj=delay;return sc;", """  for(let i=0;i<sc.length;i++)if(L[i].boundary)sc[i].boundary=true;
   sc.adj=delay;return sc;""")
     h=r(h,'function soOf(T,st){','function soOf(T,st){if(st.boundary)return 0;')
-    h=r(h,'  const s=G.shunt?null:G.sched[G.k];',
-        '  if(!G.shunt)endPassPoint(G.sched[G.k]);\n  const s=G.shunt?null:nextCall();')
     h=r(h,'  depInit(cfg,sched,tod,C);setPlatformDoors();',
         '  depInit(cfg,sched,tod,C);beginPassPoint(C);setPlatformDoors();')
     h=r(h,"else if(!C)\n  msg('準備發車'","else if(!C&&!sched[0].boundary)\n  msg('準備發車'")
@@ -87,8 +85,16 @@ def pass_points(h,r):
         i=h.index(begin)
         j=h.index(end,i)
         h=h[:i]+h[i:j].replace('G.sched[G.k]','nextCall()')+h[j:]
-    h=r(h,"G.sched.slice(Math.max(G.k,0)).map(q=>q.st.n)",
-        "G.sched.slice(Math.max(G.k,0)).filter(q=>!q.boundary).map(q=>q.st.n)")
-    h=r(h,"function ovrOpen(){if(!G||!G.ovr", "function ovrOpen(){if(!G||!nextCall()||!G.ovr")
+    # 只替換 3D 版。原本的就地開門僅依賴過走旗標，退離月台後仍會到站。
+    i=h.index('function ovrOpen(){')
+    j=h.index('\n',i)
+    h=h[:i]+(ROOT/'door_interlock.js').read_text()+h[j:]
+    i=h.index('  if(G.shunt){const d0=G.sched[0].st.pos-soAt(G.sched[0].st)-G.pos;')
+    j=h.index('  while(G.pi<G.passes.length',i)
+    assert 'if(Math.abs(dist)<=12)arrive(-dist)' in h[i:j]
+    h=h[:i]+'  checkStationArrival();\n'+h[j:]
+    h=r(h,"G.ovr=false;G.ovrUsed=false;G.ovrBtn=false;$('bOvr').style.display='none';",
+        "endOverrun();G.ovrUsed=false;")
+    h=r(h,"else{const n=nextCall();msg('下一站　'", "else{const n=nextCall();if(!n)return;msg('下一站　'")
     h=r(h,"x=>x.nearTrain?","x=>x.boundary?'<tr><td>'+x.n+'</td><td colspan=2>通過</td><td>—</td></tr>':x.nearTrain?")
     return h
