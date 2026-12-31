@@ -376,18 +376,22 @@
   const mc=F_off(deck,[.314,-.014,.004]);
   plate(mc,0,0,.187,.176,'#afb6bd',{m:'me',d:.005});
   const X=-.042,r=.047;
+  // 跟 control30.js 的 mc30 同一條換算（這裡打包在另一個範圍，讀不到那邊）。
+  const mc30=v=>v<0?-40:v===0?-12:v>140?140+(v-140)*2:v;
   box('pl',mc,X,0,.005,.08,.103,.002,K);
   put('me',cy(r,.076,40),mc,[X-.038,0,.005],alloy,[0,PI/2,0]);
-  // 圓弧刻度用共用貼圖冊畫，刻度與操作範圍依遊戲，角度推定。
+  // 圓弧刻度用共用貼圖冊畫，數字與間距照影片，把手指到的位置跟刻度一致。
   for(const d of [-1,1]){
    const uv=alloc(.023,r*PI,(c,w,h)=>{
     c.fillStyle='#bfc6c9';c.fillRect(0,0,w,h);c.fillStyle='#16191b';
-    for(let k=0;k<=140;k+=2){
-     const y=h*(.18+.64*k/140),n=k%10===0;
-     c.fillRect(d<0?w*(n?.6:.82):0,y,w*(n?.4:.18),n?2:1);
-     if(n)tx(c,k,w*(d<0?.29:.71),y,h*.039,'#171b20',600,'center',w*.55);
-    }
-   },'mc30'+d,3200);
+    // 2:46 可見 10～140 長格、每 5 一短格，隔一格後是 150，外側直寫 km/h。最前面兩個位置的字影片讀不清，OFF、INCH 依使用者 2026-12-31 確認。
+    const at=k=>h*(.5+(-.72+(mc30(k)+40)*.00745)/PI),line=(k,l,t)=>c.fillRect(d<0?w*(1-l):0,at(k)-t/2,w*l,t);
+    line(0,.32,2);line(150,.32,2.4);
+    for(let k=5;k<=145;k+=5)line(k,k%10?.18:.32,k%10?1.5:2.4);
+    for(const k of [10,20,30,40,50,60,70,80,90,100,110,120,130,140,150])tx(c,k,w*(d<0?.47:.53),at(k),h*.02,'#171b20',600,'center',w*.32);
+    tx(c,'OFF',w*(d<0?.47:.53),at(-1),h*.02,'#171b20',600,'center',w*.5);tx(c,'INCH',w*(d<0?.42:.58),at(0),h*.02,'#171b20',600,'center',w*.42);
+    c.save();c.translate(w*(d<0?.13:.87),at(60));c.rotate(d*PI/2);tx(c,'km/h',0,0,h*.022,'#171b20',600,'center');c.restore();
+   },'mc30'+d,6000);
    const geo=new THREE.PlaneGeometry(.023,1,1,36),p=geo.attributes.position,u=geo.attributes.uv;
    for(let i=0;i<p.count;i++){
     const a=p.getY(i)*PI;
