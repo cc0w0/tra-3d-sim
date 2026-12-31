@@ -113,7 +113,8 @@ DRIVE = """options=>{
       if(!next.boundary&&d<.25&&d>-3){F.setNotch(-7);if(G.v<1.2)G.v=0}
       else if(v<.06&&G.v<.4){F.setNotch(-5);G.v=0}
       else if(delta<-.05){F.setNotch(-1);G.v=Math.max(0,v,G.v-.3)}
-      else F.setNotch(delta>1?5:delta>.3?2:0);
+      else if(G.scMode)F.setNotch(delta>.3?Math.min(F.NP(G.T),Math.ceil(v*3.6)):0);
+      else F.setNotch(Math.round(F.NP(G.T)*(delta>1?1:delta>.3?.4:0)));
     }
     const stop=G.doors&&G.sched.find(e=>e.st.i===G.atIdx);
     F.update(step);

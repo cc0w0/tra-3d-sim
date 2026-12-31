@@ -8,7 +8,7 @@ from t import launch,sync_playwright
 CHECK="""()=>{
  const {train,ren,cam,scene,dot8,L8T,TR_}=W3._();
  W3.resetTrip();
- const styles=['emu800','emu900|k','emu800b','emu900','emu500','dr3100'];
+ const styles=['emu800','emu900|k','emu800b','emu900','emu500','dr3100','emu3000r','emu3000g','emu3000b'];
  const shared=new Set(),dropped=new Set(),want=new Set();
  let reclaimed=0,cacheMax=0,frames=0;
  const watch=x=>{if(Array.isArray(x))return x.forEach(watch);if(x&&!shared.has(x)){

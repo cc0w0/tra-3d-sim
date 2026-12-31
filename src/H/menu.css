@@ -106,3 +106,4 @@
 #rotT button{width:100%;min-height:48px;border-radius:10px;font-size:16px;font-weight:700;border:0;background:#1f5fb4;color:#fff}#rotT #rotNo{background:transparent;color:#42505f;border:1px solid #c9c3b4}#rotT button[hidden]{display:none}
 #rotT .ph{transform-origin:60px 68px;animation:rotP 2.6s ease-in-out infinite}@keyframes rotP{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(90deg)}100%{transform:rotate(0)}}@media(prefers-reduced-motion:reduce){#rotT .ph{animation:none;transform:rotate(90deg)}}
 #rotT{outline:none}#rotT p{text-wrap:balance}
+#nUpd{border:0;border-radius:6px;background:#fff;color:#0f2f66;min-height:44px;padding:8px 16px;font-size:16px;font-weight:700;text-align:left}

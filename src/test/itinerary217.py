@@ -11,7 +11,7 @@ CHANGE="""([n,tile,toe])=>{
  const events=[];let last='',cleared=false,saw=false;
  G.k=i;G.pos=e.st.pos-F.soAt(e.st);G.clock=e.arr;G.atIdx=e.st.i;G.doors=true;G.dwellEnd=e.dep;
  G.v=0;G.paused=false;G.pendingAdv=true;G.lamp=G.sg=G.itl=G.onc=G.pre=G.ovt=null;G.itlK=-1;
- G.bellDone=G.closeDone=false;G.notch=-8;G.tr=0;G.xev=[];
+ G.bellDone=G.closeDone=false;F.setNotch(-F.NB(G.T));G.tr=0;G.xev=[];
  for(let k=0;k<40000;k++){
    F.update(.02);
    const prev=G.ovt,On=prev&&prev.z+prev.len>M.t2p(W3.tOf(s.s))-80&&prev.z<M.t2p(W3.tOf(s.s))+5;
@@ -26,18 +26,22 @@ CHANGE="""([n,tile,toe])=>{
 SINGLE="""()=>{
  const F=__fn,G=__g(),M=F.M(),RT=F.RTL(),a=RT.L.slice(),L=F.sgSec();
  const i=L.findIndex(s=>Math.abs(M.p2t(s.z1)-499845)<5),s=L[i];
- const R=a.find(R=>!R.skip&&R.A[0].z>s.z1+25&&R.A.at(-1).z<s.z0-220);
+ const R=a.find(R=>!R.skip&&R.A[0].z>s.z1+25&&R.A.at(-1).z+R.len<s.ze-2);
  if(!R)throw Error('找不到實車時刻');
  RT.L=[R];G.doors=false;G.atIdx=-1;G.v=0;G.pos=s.hp-12;
  const time=z=>{let l=R.t0,r=R.t1;for(let n=0;n<48;n++){const t=(l+r)/2;if(F.rtAt(R,t)[0]>z)l=t;else r=t}return l};
  R.dl=0;R.rt=1;G.sg=null;G.clock=time((s.z0+s.z1)/2);F.sgStep(.02);
  const blocked=G.sg.wait?.i===i,limit=G.sg.lim;
- G.clock=time(s.z0-R.len-25);F.sgStep(.02);
- const clear=!G.sg.wait&&G.sg.own===i;
+ // 單線盡頭到兩股拉開之間還有道岔。確認對向車尾越過出清點前後的聯鎖狀態。
+ const edge=s.ze-R.len;
+ G.clock=time(edge+2);F.sgStep(.02);
+ const held=G.sg.wait?.i===i&&G.sg.own!==i&&F.rtAt(R,G.clock)[0]+R.len>s.ze;
+ G.clock=time(edge-2);F.sgStep(.02);
+ const clear=!G.sg.wait&&G.sg.own===i&&F.rtAt(R,G.clock)[0]+R.len<s.ze;
  G.pos=s.z0+60;G.clock=time(s.hz+.3);F.sgStep(.02);
  const other=R.wt>0&&R.rt===0;
  RT.L=a;
- return {no:R.no,blocked,limit,clear,other};
+ return {no:R.no,blocked,limit,held,clear,other,clearance:s.z0-s.ze};
 }"""
 
 if __name__=='__main__':
@@ -45,13 +49,20 @@ if __name__=='__main__':
     out.mkdir(exist_ok=True,parents=True)
     result={}
     with sync_playwright() as pw:
-        for no in ('4035','4124','217'):
+        # 以 12/29 改點後週末運行圖核對。週六 4035 在和平停靠，237 不行駛。
+        # 週日同時段是 4037 待避 237。不能依測試機器的日期決定案例。
+        for no,day,weekday in [('4035','s',6),('4037','u',0),('4124','w',3),('217','w',3)]:
             b,g,er=launch(pw,844,390,is_mobile=True,has_touch=True)
             g.evaluate('W3.draw=()=>{}')
+            g.evaluate("""day=>{
+              const sel=document.getElementById('selDay');
+              sel.value=day;sel.dispatchEvent(new Event('change'));
+            }""",day)
             g.evaluate(SVS,[no,None])
+            assert g.evaluate('__g().serviceDay')==weekday,(no,day)
             g.evaluate(VIEW,574930 if no=='4124' else 540150)
             if no!='217':
-                q=g.evaluate(CHANGE,['和平',225,540670] if no=='4035' else ['永樂',239,574730])
+                q=g.evaluate(CHANGE,['和平',225,540670] if no!='4124' else ['永樂',239,574730])
                 result[no]=q
                 print(q)
             else:
@@ -63,7 +74,10 @@ if __name__=='__main__':
             assert not er,er
             b.close()
     (out/'待避.json').write_text(json.dumps(result,ensure_ascii=False,indent=1))
-    for no,other in [('4035','237'),('4124','406')]:
+    q=result['4035']
+    assert q['key'] is None and not q['on'] and not q['clear'],q
+    assert min(q['limits'])>45 and q['events'][-1][8]=='本線',q
+    for no,other in [('4037','237'),('4124','406')]:
         q=result[no]
         assert q['limits']==[45,45] and q['key']==other and q['on'] and q['clear']
         events=q['events']
@@ -72,8 +86,8 @@ if __name__=='__main__':
         assert all(a[6]=='R' and a[7] and not a[8] for a in events if a[0]<times[-1])
         assert all(a[4] and a[5] for a in events if a[0]>=times[-1])
         assert not events[-1][7]
-    assert result['4035']['events'][-1][8]=='側線'
+    assert result['4037']['events'][-1][8]=='側線'
     assert result['4124']['events'][-1][8]==''
     assert min(result['217'])>45
     x=result['單線']
-    assert x['blocked'] and x['limit']==0 and x['clear'] and x['other']
+    assert x['blocked'] and x['limit']==0 and x['held'] and x['clear'] and x['other'],x

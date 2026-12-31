@@ -16,7 +16,7 @@ function beginPassPoint(carry){
   if(carry?.contig&&carry.motion){
     const m=carry.motion;
     G.pos+=m.overshoot;G.v=m.v;G.notch=m.notch;G.br=m.br;G.tr=m.tr;G.tBd=m.tBd;
-    G.scMode=m.scMode;G.scTgt=m.scTgt;G.scOn=m.scOn;
+    G.scMode=m.scMode;G.scTgt=m.scTgt;G.scOn=m.scOn;G.inchCut=m.inchCut;G.e5Dyn=m.e5Dyn;
   }
   G.annNextAt=G.clock+12;
   if(!carry)msg('區間起點　'+e.st.n,'通過點，車門關閉，可直接起步','#9be7a1',5);
@@ -30,5 +30,5 @@ function carryMotion(){
   const e=G.sched[G.sched.length-1];
   if(!e.boundary)return;
   return {overshoot:G.pos-e.st.pos,v:G.v,br:G.br,tr:G.tr,notch:G.notch,
-          tBd:G.tBd,scMode:G.scMode,scTgt:G.scTgt,scOn:G.scOn};
+          tBd:G.tBd,scMode:G.scMode,scTgt:G.scTgt,scOn:G.scOn,inchCut:G.inchCut,e5Dyn:G.e5Dyn};
 }

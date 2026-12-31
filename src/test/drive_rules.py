@@ -136,6 +136,18 @@ TRANSIT = """()=>{
  Object.assign(g,{k:g.sched.length-1,atIdx:-1,doors:false,pos:last.st.pos-20,notch:0,
     v:12,tr:0,br:0,tBd:0,bq:[],boot:null,lights:2,sg:null,shunt:false,xev:[]});
  g.clock=last.arr-2;g.pi=g.passes.length;
+ const displays=__ev(`()=>{
+   const q=e8In(),words=[],orig=ctx.fillText;
+   try{
+     ctx.fillText=function(t,x,y,...a){if(x<230&&y<69)words.push(t);return orig.call(this,t,x,y,...a)};
+     tcxDraw(960,600);
+   }finally{ctx.fillText=orig}
+   return [words[1],words[2],words[3],q.cur,q.nx,q.led?.c,q.led?.n1];
+ }`);
+ const screen=displays();
+ if(__ev('e8In().led?.ce'))throw Error('通過點誤播終點');
+ const destination=__TT().find(r=>r[0]===g.cfg.svc)[4].split('→')[1];
+ if(screen[0]!==destination||screen.includes('枋寮')||screen[1]!==screen[3]||screen[2]!==screen[4])throw Error('接續前錯站 '+screen);
  const pass=__ev('ttRows()').find(q=>q.n==='枋寮');
  if(!pass||pass.pass==null||__ev('nextCall()')||__ev('sensNow()'))throw Error('通過誤作停靠');
  for(let i=0;i<60&&!g.done;i++)F.update(.05);
@@ -146,7 +158,31 @@ TRANSIT = """()=>{
  const h=__g();
  if(h===g||h.sched[0].st.n!=='枋寮'||!h.sched[0].boundary||h.doors||h.v!==v||h.clock!==t||
     h.score!==g.score||h.atIdx!==-1)throw Error('接續誤開門、停車、跳分或時間錯誤');
+ const after=displays();
+ if(after[0]!==destination||after.includes('枋寮')||after[3]!==screen[3]||after[4]!==h.sched[1].st.n||after[6]!==after[4])
+   throw Error('接續後錯站 '+after);
  return [h.cfg.svc,h.sched[0].st.n,h.sched[1].st.n,Math.round(h.v*3.6)];
+}"""
+
+
+END_SIGN = """()=>{
+ const g=__g(),F=__fn,D=W3.s8(),a=g.sched;
+ const show=i=>{
+   const e=a[i];
+   Object.assign(g,{pos:e.st.pos-F.soAt(e.st),k:i+1,atIdx:e.st.i,doors:true,dOpen:g.clock-5,closeDone:false});
+   const q=__ev('e8In()');
+   D.disp8Tick({run:true},q);
+   return [q.led.c,q.led.n1,q.led.ce,q.led.ne,D.DS8.e0!=null];
+ };
+ // 3277 在潮州清車後還有入庫行程。以真實客運停點索引檢查，保留後面的入庫資料。
+ const stops=a.map((e,i)=>e.st.dep||e.boundary?-1:i).filter(i=>i>=0);
+ const previous=stops.at(-2),p=show(previous),end=show(stops.at(-1));
+ if(p[1]!=='潮州'||p[2]||!p[3]||p[4]||end[0]!=='潮州'||!end[2]||end[3]||!end[4])
+   throw Error('EMU800 終點顯示 '+JSON.stringify([p,end]));
+ const yard=a.findIndex((e,i)=>i>stops.at(-1)&&e.st.dep);
+ if(yard<0||show(yard)[4])throw Error('入庫與客運終點混用');
+ if(show(previous)[4])throw Error('終點跑馬燈殘留');
+ return [p,end];
 }"""
 
 
@@ -181,6 +217,8 @@ def run():
                 print('分段接續',page.evaluate(TRANSIT))
             page.evaluate(START,['217','taitung','f','花蓮','樹林','w',True])
             assert page.evaluate(ANNOUNCE)
+            page.evaluate(START,['3277','south','f','彰化','潮州','w',True])
+            print('EMU800 終點',page.evaluate(END_SIGN))
             assert not errors, errors[:3]
         finally:
             browser.close()

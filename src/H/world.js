@@ -124,7 +124,7 @@ function roadContact(T,x,tail,head){
     Math.abs(dx*u+dz*w)<=2.2+h*U+1.5*W && Math.abs(dx*w-dz*u)<=.88+h*W+1.5*U;
 }
 function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
- const key=[o.vw,o.vh,o.foc|0,o.hz|0,Q,qi,o.ext].join();if(key!=vs){vs=key;ren.setPixelRatio(Math.min(devicePixelRatio||1,QLD[qi][1]));ren.setSize(o.vw,o.vh,true);cam.aspect=o.vw/o.vh;cam.near=o.ext>=5?.12:.4;if(o.ext){cam.fov=(o.vw<o.vh?66:50)+(o.ext>=5?8:0);cam.clearViewOffset()}else{cam.fov=2*Math.atan(o.vh/2/o.foc)*180/Math.PI;cam.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh)}cam.updateProjectionMatrix();shT=null}
+ const key=[o.vw,o.vh,o.foc|0,o.hz|0,Q,qi,o.ext].join();if(key!=vs){vs=key;ren.setPixelRatio(Math.min(devicePixelRatio||1,QLD[qi][1]));ren.setSize(o.vw,o.vh,true);cam.aspect=o.vw/o.vh;cam.near=o.ext>=5?(/^emu3000/.test(o.self?.key)?.035:.12):.4;if(o.ext){cam.fov=(o.vw<o.vh?66:50)+(o.ext>=5?8:0);cam.clearViewOffset()}else{cam.fov=2*Math.atan(o.vh/2/o.foc)*180/Math.PI;cam.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh)}cam.updateProjectionMatrix();shT=null}
  for(const g of o.sidings||[])if(Math.abs(g.T-T)<1500)sideOf(g.key,g.T,g.a,g.n);
  const off=SIDX.size?sideAt:null,oq=off?off(T):0,f=at(k,Math.min(PA[k].L-1,T+40)),of=off?off(T+40):0;const bx=q.x+q.nx*oq,bz=q.z+q.nz*oq;let yaw=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz))*.5+0,ya=Math.atan2(-q.dx,-q.dz),yb=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz));let d=yb-ya;d=Math.atan2(Math.sin(d),Math.cos(d));yaw=ya+d*.5;const pit=(f.h-q.h)/42;
  let viewT=T;
@@ -146,7 +146,7 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  if(o.onc2){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc2.T)),r=train('on2',o.onc2.ty+'|'+o.onc2.n,{n:o.onc2.n});placeTrain(r,ot,HT,o.onc2.k?sdOff(o.onc2.k):null,2600);dyn=dyn||Math.abs(o.onc2.T-T)<170}else hideTrain('on2');
  if(o.ovt&&(oq||o.khs||o.ovt.k)){const r=train('ov',o.ovt.ty,o.ovt.ty=='freight'?{loco:'r200',kind:'cont',n:16}:{n:o.ovt.n});placeTrain(r,k,o.ovt.T,o.ovt.k?sdOff(o.ovt.k):null,2600);dyn=true}else hideTrain('ov');
  if(o.wt){const r=train('wt',o.wt.ty,{n:o.wt.n});placeTrain(r,k,o.wt.T,sdOff(o.wt.k));dyn=dyn||Math.abs(o.wt.T-T)<260}else hideTrain('wt');
- altM=0;if(o.ext&&o.self){const r=train('me',o.self.key,o.self);placeTrain(r,k,T,off);r.hl.forEach(m=>m.visible=!!o.hl);in8(r,o);dyn=true}else hideTrain('me');
+ altM=0;if(o.ext&&o.self){const r=train('me',o.self.key,o.self);placeTrain(r,k,T,off);r.hl.forEach(m=>m.visible=!!o.hl);in8(r,o);dyn=true}else{X3.leave();hideTrain('me')}
  env(o,S,o.ext>=5?cameraTrack(k,viewT):viewT);
  // 平交道障礙車
  (o.obs||[]).forEach((e,i)=>{let m=obs[i];if(!m){m=obs[i]=new THREE.Mesh(CARG,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;scene.add(m)}const {p,a,s}=roadPose(e.T);m.visible=true;m.material.color.set(e.c||'#c3c8cd');m.position.set(p.x+Math.sin(a)*s*(e.x-.6),p.h+.04,p.z+Math.cos(a)*s*(e.x-.6));m.rotation.y=a});for(let i=(o.obs||[]).length;i<obs.length;i++)obs[i].visible=false;

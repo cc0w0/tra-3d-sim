@@ -138,7 +138,8 @@ def end_flow(pg, label):
     complete(pg)
     pg.evaluate("""()=>{
       const g=__g(),st=g.sched[0].st;
-      g.pos=st.pos-(window.__so?__so(st):g.so);g.v=0;g.notch=-8;
+      g.pos=st.pos-(window.__so?__so(st):g.so);g.v=0;
+      if(window.__fn)__fn.setNotch(-__fn.NB(g.T));else g.notch=-8;
     }""")
     pg.evaluate(READY)
     pg.evaluate('tick()')

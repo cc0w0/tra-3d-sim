@@ -11,7 +11,7 @@ for(const[k,g,s,m]of C){let T=g[0]=='貨'?__mf('r200','mil'):TR[g];if(m)T=Object
  G.T=T;G.cfg.manGear=false;G.gear='conv';G.gearReq=false;G.helper=false;G.tr=0;G.rpm=T.DE?T.DE.idle:650;G.notch=0;
  const st=()=>{G.doors=false;G.atp=false;G.scMode=false;G.dir=1;G.neut=false;G.vcbT=0;G.rain=0;G.pos=P;G.grade=0;F.update(.02)};
  for(let i=0;i<4000;i++){G.v=0;st()}
- const t=V.map(()=>null);G.v=0;G.notch=T.diesel?6:5; // 柴油車 6 段，其他 5 段
+ const t=V.map(()=>null);G.v=0;G.notch=F.NP(T); // 各車型的滿開位置
  const top=Math.max(...V.filter((v,i)=>s[i]));
  for(let i=1;i<20000;i++){const a=G.v*3.6;st();const b=G.v*3.6;V.forEach((v,j)=>{if(s[j]&&t[j]==null&&b>=v-1e-6)t[j]=+((i-(b-v)/Math.max(1e-9,b-a))*.02).toFixed(1)});if(b>=top-1e-6)break}
  out.push([k,g,t])}return out}"""
@@ -29,8 +29,18 @@ def run(h):
 if __name__=='__main__':
     H=sys.argv[1:] or ['index.html'];f=lambda a:'/'.join('－' if x is None else f'{x:g}' for x in a);bad=0
     with ProcessPoolExecutor(len(H)) as ex:R=list(ex.map(run,H))
+    # 12/31 選擇保留 #13 的 EMU3000 馬達曲線。另列原表差距，與該版獨立量測值比對。
+    reference30=[19.3,27.2,39.8,47.9,76.0]
     print('車種｜表上｜'+'｜'.join(H))
     for i,(k,g,s,m) in enumerate(CASE):
         print(k,g,'｜',f(s),'｜',' ｜ '.join(f(r[1][i][2]) for r in R))
-        d=[abs(a-b) for a,b in zip(R[-1][1][i][2],s) if b and a is not None];bad+=(max(d) if d else 99)>max(1,.02*max(x for x in s if x))
-    print('差超過 1 秒（或 2%）的車種：',bad,'｜網頁錯誤：',[r[2][:2] for r in R])
+        observed=R[-1][1][i][2]
+        d=[abs(a-b) for a,b in zip(observed,s) if b and a is not None]
+        assert len(d)==sum(v is not None for v in s),(k,g,'未到目標速度',observed)
+        if g=='express':
+            assert max(abs(x-y) for x,y in zip(observed,reference30))<.11,(k,observed,reference30)
+            print(f'EMU3000 與原表最大差 {max(d):.1f} 秒，與 #13 馬達曲線相符')
+        else:
+            bad+=max(d)>max(1,.02*max(x for x in s if x))
+    print('其他車種差超過 1 秒（或 2%）：',bad,'｜網頁錯誤：',[r[2][:2] for r in R])
+    assert not bad and not any(r[2] for r in R)

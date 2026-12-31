@@ -57,7 +57,7 @@ const D8C={g:'#3fe04c',r:'#ff3a2a',o:'#ffa53a'};
 const KC8={837:'g',801:'o'};
 let lt8=0;function led8(o){const now=performance.now()/1000,sk=st.k,dt=Math.max(0,Math.min(.1,now-lt8));lt8=now;for(const[slot,f]of[['me',o.self],['on',o.onc],['on2',o.onc2],['ov',o.ovt],['wt',o.wt]]){const r=TR_.get(slot);if(!r||!r.l8||!f)continue;const I=f.l8||{},k=slot=='on'||slot=='on2'?(sk=='S'?'N':'S'):sk,N=r.cars.length,set=I.set||(r.key.startsWith('emu800b')?881:801),K=D8C[KC8[set]||'g'];lab8(r,set,k);for(const c of r.cars){// 小零件（彈簧、格柵、把手…）近看才畫：手機 45 公尺、電腦 90 公尺內
    const nr=c.nr8??=c.children.find(m=>m.name=='near');if(nr){const a=c.position,b=cam.position,R=mob?45:90;nr.visible=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2<R*R}}
-  for(const c of r.cars)door8t(c,e=>!!I.dr&&(c.userData.flip?-e:e)==I.dr,dt);
+  for(const c of r.cars)door8t(c,e=>!!I.dr&&(c.userData.flip?-e:e)==I.dr,dt,I.op);
   for(const c of r.cars)if(c.sl8)for(const e of[1,-1])c.sl8[e].visible=!!I.dr&&(c.userData.flip?-e:e)==I.dr;
   // 車次（紅）→ 車種 → 路線（沒經過山、海線就跳過）→ 終點（橘）→ 終點英文 → 第幾車（紅）→ 第幾車英文
   const S=[];if(I.no)S.push(['n'+I.no,D8C.r,[I.no+'次']]);S.push(I.kq?['kq'+K,K,['區間快']]:['kc'+K,K,['區間車']]);if(I.via)S.push(['v'+I.via+K,K==D8C.o?D8C.g:K,[I.via]]);if(I.to){S.push(['t'+I.to,D8C.o,['往'+I.to]]);if(I.en)S.push(['e'+I.en,D8C.o,['To',I.en]])}S.push(0,1);const p=S[Math.floor(now/3)%S.length];

@@ -7,9 +7,9 @@ CARS="""()=>{
   const G=__g(),F=__fn,D=W3._(),M=F.M(),results=[];
   const types={emu500s:'emu500s',emu500:'emu500',emu600:'emu600',emu700:'emu700',local:'emu800',semi:'emu900',
     express:'emu3000b',puyuma:'puyuma',taroko:'taroko',pp:'pp',pp500:'pp500',chukuang:'chukuang',dr3100:'dr3100'};
-  G.sidings=[];G.xev=[];G.passes=[];G.doors=false;G.v=0;G.notch=-8;G.paused=false;
+  G.sidings=[];G.xev=[];G.passes=[];G.doors=false;G.v=0;G.paused=false;
   for(const [id,key] of Object.entries(types)){
-    const r=D.trainOf(key),T=__TR()[id];G.T=T;
+    const r=D.trainOf(key),T=__TR()[id];G.T=T;F.setNotch(-F.NB(T));
     if(T.air){const n=T.nCars+1;G.air={n,bp:Array(n).fill(3.6),ar:Array(n).fill(5),ref:Array(n).fill(5),bc:Array(n).fill(3.5),st:Array(n).fill(1)}}
     else G.air=null;
     for(const s of F.STOPS()){
