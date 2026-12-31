@@ -58,11 +58,20 @@ function*fix217n(t){let n=0;for(const[s,o,kind,tag]of N217.fixtures){
 // 樹林站內影片走最左股，左邊的柵欄從那股往外算
 const SD217=s=>{const q=(window.R3SIDE||{})['Tf|樹林'],k=q?(s-q[0])/4:-1;if(k<0||k>=q[1].length-1)return 0;const i=Math.floor(k);return(q[1][i]+(q[1][i+1]-q[1][i])*(k-i))/100};
 const ED217={牆:3.7,板:3.6,板座:3.5,板座高:3.7,板高:3.65,罩:3.7,斜:4.1,柵:3.9,網:3.9,橫:3.5,護:3.9,樁:3.8,座欄:3.7,花欄:3.6,引道:3.6};
-function*edge217n(t){for(const[a,b,sd,ty,h0,h1,c,up,far]of N217.edges){const A=Math.max(a,t.s[0]),B=Math.min(b,t.s[1]);if(A>=B)continue;const g=sd==='L'?-1:1,b0=ED217[ty]+far,base=s=>onBr217(s)&&ty!=='斜'?2.8:b0,O=s=>g<0?SD217(s)-base(s):nOff(s)+base(s),n=Math.max(1,Math.round((B-A)/8)),st=(B-A)/n,lat=[],skip=[];
+function*edge217n(t){for(const[a,b,sd,ty,h0,h1,c,up,far]of N217.edges){const A=Math.max(a,t.s[0]),B=Math.min(b,t.s[1]);if(A>=B)continue;const g=sd==='L'?-1:1,b0=ED217[ty]+far,base=s=>onBr217(s)&&ty!=='斜'?2.8:b0,O=s=>g<0?SD217(s)-base(s):sideClear.bridgeSide(t,s,nOff(s)+base(s)),n=Math.max(1,Math.round((B-A)/8)),st=(B-A)/n,lat=[],skip=[];
   for(let i=0;i<=n;i++){const s=A+st*i;let o=O(s);for(let k=0;k<26;k++){const p=LF(t,s,o);if(t.TD(p[0],p[2])>=2.35)break;o+=g*.45}lat.push(o)}
   // 相鄰格取靠外的，再放緩，牆才不會鋸齒
   for(let k=0;k<3;k++){const w=lat.slice();for(let i=0;i<=n;i++){const m=Math.max(Math.abs(w[i]),Math.abs(w[i-1]??0)-.8,Math.abs(w[i+1]??0)-.8);lat[i]=g*m}}
   for(let i=0;i<n;i++){const s=A+st*i,e=s+st,m=(s+e)/2,om=(lat[i]+lat[i+1])/2,p=LF(t,m,om);if(t.XG.some(x=>Math.abs(x.s-m)<11)||t.plat.some(r=>inside(r.p,p[0],p[2]))||mtT(m)&&mtT(m)[4]!==30&&ty!=='引道')continue;if(Math.abs(om)>Math.abs(O(m))+8)continue;
+    // 兩端各自避開軌道仍可能分處外側線兩邊。逐米檢查整段，不能斜切西正線。
+    if(t.westBores&&g>0){
+      let crossing=false;
+      for(let u=0;u<=Math.ceil(st);u++){
+        const f=u/Math.ceil(st),v=LF(t,s+st*f,lat[i]*(1-f)+lat[i+1]*f);
+        if(t.TD(v[0],v[2])<2.05){crossing=true;break}
+      }
+      if(crossing)continue;
+    }
     const f=(m-a)/(b-a),H=h0+(h1-h0)*f,o0=lat[i],o1=lat[i+1],P=(k,d,y)=>PT_(t,k?e:s,(k?o1:o0)+g*d,y),q=p[3],N_=[-q.nx*g,0,-q.nz*g],v=.9+.2*rand217(Math.floor(m*.37)*g),K=c.map(x=>x*v),y0=ty==='斜'||ty==='牆'?Math.min(GY,mtY(t,m,om+g*.3)??GY)-.4:GY-.45;
     const face=(mt,d0,u,d1,w,col,us=2.4)=>{quad(bl(mt,p[0],p[2]),P(0,d0,u),P(1,d0,u),P(1,d1,w),P(0,d1,w),[s/us,0,e/us,0,e/us,(w-u)/us,s/us,(w-u)/us],N_,col)},wall=(mt,d,w,u,y,col)=>{face(mt,d,u,d,y,col);quad(bl(mt,p[0],p[2]),P(1,d+w,u),P(0,d+w,u),P(0,d+w,y),P(1,d+w,y),[e/2.4,0,s/2.4,0,s/2.4,(y-u)/2.4,e/2.4,(y-u)/2.4],N_.map(x=>-x),col);quad(bl(mt,p[0],p[2]),P(0,d,y),P(1,d,y),P(1,d+w,y),P(0,d+w,y),[0,0,1,0,1,.1,0,.1],[0,1,0],col.map(x=>x*1.12))},
      rail=(ys,w,col)=>{for(const y of ys)bar('col',P(0,0,y),P(1,0,y),w,col)},posts=(d,y,w,col,mt='col')=>{const k=Math.max(1,Math.round(st/d));for(let j=0;j<k;j++){const x=s+st*j/k,z=LF(t,x,o0+(o1-o0)*j/k);box(mt,z[0],y0+.2,z[2],w,y-y0-.2,w,YAW(z[3]),col)}};

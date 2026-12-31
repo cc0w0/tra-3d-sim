@@ -32,7 +32,16 @@ function*photoCan(t,c,s,sq,{P,Y,mid,yaw,Q4,lft,mat}){const a=c.c,m=a.length;
  yield*fenceP(t,s,a,sq,{P,lft});
  // 露天段：站名牌、復古或一般路燈
  for(const j of[4,m-5]){const p=a[j];if(!p||sq[j]>294000||phAt(s.n,sq[j],mid(p)))continue;const o=mid(p),x=p[0]+p[2]*o,z=p[1]+p[3]*o;nbPut(s.n,x,z,h9(c),p[2],p[3])}
- for(let i=2;i<m-2;i+=6){const p=a[i],o=mid(p)+(lft?-.8:.8);if(phAt(s.n,sq[i],mid(p))||sq[i]>256000)continue;const v=P(p,o,PY),old=s.n=='仁德',k=old?[.05,.16,.12]:[.58,.6,.61];box('col',v[0],v[1],v[2],.1,old?2.9:3.7,.1,0,k);if(old)box('col',v[0],v[1]+2.9,v[2],.34,.42,.34,0,[.12,.24,.2]);else{box('lamp',v[0],v[1]+3.7,v[2],.9,.1,.22,yaw(p),[.62,.63,.62])}}yield}
+ for(let i=2;i<m-2;i+=6){const p=a[i],o=mid(p)+(lft?-.8:.8);if(phAt(s.n,sq[i],mid(p))||sq[i]>256000)continue;const v=P(p,o,PY),old=s.n=='仁德',k=old?[.05,.16,.12]:[.58,.6,.61];
+    stationRoof.lamp(t,[v[0],c.h,v[2]],v[1]+(old?3.32:3.8),.46,dy=>{
+      const height=(old?2.9:3.7)+dy;
+      box('col',v[0],v[1],v[2],.1,height,.1,0,k);
+      if(old)box('col',v[0],v[1]+height,v[2],.34,.42,.34,0,[.12,.24,.2]);
+      else box('lamp',v[0],v[1]+height,v[2],.9,.1,.22,yaw(p),[.62,.63,.62]);
+    });
+  }
+  yield;
+}
 // 天橋：底、腰、窗、頂分層；兩端塔
 function brg(t,K){const{s0,s1,o0,o1,y0,yw,y1,c}=K,wc=K.wc||[.1,.12,.13];lbox(t,'col',s0,s1,o0,o1,y0-.35,y0,K.cb||[c[0]*.7,c[1]*.7,c[2]*.7]);lbox(t,K.m||'corr',s0,s1,o0,o1,y0,yw[0],c,3);lbox(t,'col',s0+.05,s1-.05,o0,o1,yw[0],yw[1],wc);lbox(t,K.m||'corr',s0,s1,o0,o1,yw[1],y1,c,3);lbox(t,K.m||'corr',s0-.35,s1+.35,o0-.3,o1+.3,y1,y1+.22,K.rf||[.5,.5,.48],3);
  const n=K.gap||2.6,f=K.solid||.35;for(let o=o0;o<o1;o+=n)lbox(t,'col',s0-.02,s1+.02,o,Math.min(o1,o+n*f),yw[0],yw[1],c);if(K.truss)for(const s of[s0-.05,s1+.05]){for(let o=o0,i=0;o<o1-1;o+=2.4,i++){const A=LF(t,s,o,i%2?yw[0]:y0),B=LF(t,s,Math.min(o1,o+2.4),i%2?y0:yw[0]);bar('col',A.slice(0,3),B.slice(0,3),.14,K.truss)}for(const y of[y0,yw[0]])bar('col',LF(t,s,o0,y).slice(0,3),LF(t,s,o1,y).slice(0,3),.2,K.truss)}

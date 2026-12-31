@@ -257,18 +257,20 @@ const linkPlatforms=(()=>{
   function lamp(ctx,s,o,style){
     const {pole,rod,B}=ctx;
     const c=style==='red'?[.32,.17,.103]:grey;
-    const y=PY+4.35;
-    B(s,o,PY,.42,.38,.42,ctx.n==='北埔'?[.956,.534,.047]:[.35,.324,.282],'nlCast');
-    pole(s,o,PY+.35,y,.047,c,'col',7);
-    if(style==='cap'){
-      pole(s,o,y,y+.22,.135,[.66,.64,.54],'lampn');
-      pole(s,o,y+.22,y+.305,.24,ink);
-    }else for(const d of [-1,1]){
-      rod([s,o,y-.18],[s+.32*d,o,y+.19],.055,c);
-      rod([s+.32*d,o,y+.19],[s+.76*d,o,y+.27],.05,c);
-      B(s+d*.8,o,y+.23,.21,.094,.48,[.17,.17,.155]);
-      B(s+d*.8,o,y+.201,.166,.03,.37,[.68,.68,.6],'lampn');
-    }
+    stationRoof.lamp(ctx.t,ctx.P(s,o,0),PY+4.655,.94,dy=>{
+      const y=PY+4.35+dy;
+      B(s,o,PY,.42,.38,.42,ctx.n==='北埔'?[.956,.534,.047]:[.35,.324,.282],'nlCast');
+      pole(s,o,PY+.35,y,.047,c,'col',7);
+      if(style==='cap'){
+        pole(s,o,y,y+.22,.135,[.66,.64,.54],'lampn');
+        pole(s,o,y+.22,y+.305,.24,ink);
+      }else for(const d of [-1,1]){
+        rod([s,o,y-.18],[s+.32*d,o,y+.19],.055,c);
+        rod([s+.32*d,o,y+.19],[s+.76*d,o,y+.27],.05,c);
+        B(s+d*.8,o,y+.23,.21,.094,.48,[.17,.17,.155]);
+        B(s+d*.8,o,y+.201,.166,.03,.37,[.68,.68,.6],'lampn');
+      }
+    });
   }
   function column(ctx,s,o,y,kind,dim,span){
     const {t,B,pole,rod,n,P}=ctx,[,,,w,,face,post,base]=dim;

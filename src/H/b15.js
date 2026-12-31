@@ -28,7 +28,9 @@ function*photoExtra15(t){if(t.s[1]<349700||!t.mt)return;yield*fields15(t);const 
  // 白色框形柵欄（月台端）
  const wfr=(s,o,txt)=>{if(!I(s))return;const p=LF(t,s,o),c=[.88,.89,.87],P=(e,y)=>[p[0]+p[3].nx*e,PY+y,p[2]+p[3].nz*e];for(const e of[-.95,.95])bar('col',P(e,0),P(e,1.2),.07,c);bar('col',P(-.95,1.2),P(.95,1.2),.07,c);bar('col',P(-.95,.45),P(.95,.45),.05,c);if(txt)for(const f of[1,-1])plane(pane('noen',220,64,(c,w,h)=>{c.fillStyle='#f1f0ec';c.fillRect(0,0,w,h);tx_(c,'禁止通行',w/2,h*.52,30,'#a33a34');for(const x of[24,w-24]){c.fillStyle='#c22d2a';c.beginPath();c.arc(x,h/2,15,0,7);c.fill();c.fillStyle='#fff';c.fillRect(x-10,h/2-3,20,6)}}),1.7,.5,p[0]+p[3].dx*.05*f,PY+.82,p[2]+p[3].dz*.05*f,Math.atan2(p[3].dx*f,p[3].dz*f))};
  // 路燈：柱＋雙圓燈罩
- const lamp2=(s,o,c=[.84,.85,.83],n=2)=>{if(!I(s))return;const p=LF(t,s,o),U=p[3];cylz('col',p[0],p[2],PY,PY+3.7,.07,.055,c,8);bar('col',[p[0]-U.nx*.42*(n>1),PY+3.6,p[2]-U.nz*.42*(n>1)],[p[0]+U.nx*.42,PY+3.6,p[2]+U.nz*.42],.045,c);for(const e of n>1?[-.42,.42]:[.42]){cylz('col',p[0]+U.nx*e,p[2]+U.nz*e,PY+3.55,PY+3.8,.24,.05,[.3,.32,.32],10);cylz('lamp',p[0]+U.nx*e,p[2]+U.nz*e,PY+3.4,PY+3.55,.13,.13,[.8,.81,.76],8)}};
+ const lamp2=(s,o,c=[.84,.85,.83],n=2)=>{
+   if(I(s))stationRoof.twin(t,LF(t,s,o),c,n);
+ };
  // ---- 臺東站出站端：左邊油槽、檢修棚，右邊機務段舊車庫 ----
  if(I(350120)){lbox(t,'conc',350060,350118,-64,-52,GY,7.5,[.6,.57,.5]);roof2(350058,350120,-65,-51,7.5,1.8,[.33,.32,.3]);win(350062,350116,-51.95,1,3,14);win(350062,350116,-51.95,4.4,6.4,14)}
  if(I(350250)){for(const s of[350200,350262]){lbox(t,'conc',s,s+44,-60,-48,GY,10.4,[.6,.565,.48]);roof2(s-1,s+45,-61,-47,10.4,2.2,[.36,.33,.29]);for(const y of[1.2,4.4,7.6])win(s+2,s+42,-47.95,y,y+1.9,11)}yield}

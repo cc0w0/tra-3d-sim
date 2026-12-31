@@ -20,7 +20,7 @@ function wirePoint217(target,spans,limit=1.2){
   return nearest;
 }
 
-function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw],spans){
+function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw,ceiling],spans){
   // 蘇澳新以北（217 次影片全線抽樣 39 處）：管子深灰、比花蓮那段粗，礙子是深灰傘裙
   const no=q0>580134,dir=Math.sign(to-o),grey=no?[.25,.27,.28]:[.37,.396,.412],zinc=no?[.2,.22,.23]:[.27,.305,.32],brown=no?[.13,.125,.12]:[.15,.10,.076];
   const tube=(a,b,w=.036,c=grey)=>bar('col',a,b,no?w*1.45:w,c);
@@ -42,12 +42,18 @@ function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw],spans){
     else if(q0>580018&&q0<580052)h=6.68;
     else if(r?.[4]===21)h=6.75;
     else if(q0>576398&&q0<576426)h=7.16;
-    const tip=P(to+.91,hc+.41),a=P(to+.38,hc+.42);
-    tube(P(to+.91,h),tip,.09,zinc);
+    if(ceiling!=null)h=ceiling;
+    // 低梁底的吊點可能只有十幾公分餘量，連同絕緣子一起收在板下。
+    const rise=Math.min(.42,h-hc-.06);
+    const tip=P(o,hc+rise-.01),a=P(to+Math.sign(o-to)*.38,hc+rise);
+    tube(P(o,h),tip,.09,zinc);
     tube(tip,a,.068,zinc);
-    for(let j=0;j<5;j++)tube(P(to+.42+j*.076,hc+.42),P(to+.453+j*.076,hc+.42),.134,brown);
+    for(let j=0;j<5;j++){
+      const f=.42+j*.076;
+      tube(P(to+(o-to)*f/.91,hc+rise),P(to+(o-to)*(f+.033)/.91,hc+rise),.134,brown);
+    }
     tube(a,contact,.044);
-    tube(P(to+.91,hc+.78),messenger,.031);
+    if(messenger[1]<P(o,h)[1])tube(P(o,Math.min(h,hc+.78)),messenger,.031);
     return;
   }
   if(port&&q0<580134)tube(P(o,hc+1.95),P(o,hc-.26),.12,zinc);
@@ -106,10 +112,11 @@ function herenMasts(t,at,ci,groups,hc,arms){
   const {B,rod}=linkArt.frame(t),grey=[.519,.506,.467],steel=[.426,.442,.425];
   const post=(o,lattice=false)=>{
     const [a,,b]=P(o,0);
-    if(lattice)linkLine.lattice(t,s,o,-.35,top+.69,.433,[.297,.288,.265]);
+    const base=stationRoof.base(t,[a,0,b],-.743,top+.219);
+    if(lattice)linkLine.lattice(t,s,o,Math.max(base,-.35),top+.69,.433,[.297,.288,.265]);
     else{
-      pole(a,b,-.743,top+.219,.218,.161,grey);
-      pole(a,b,-.73,-.152,.356,.319,[.332,.311,.276],6);
+      pole(a,b,base,top+.219,.218,.161,grey);
+      if(base<0)pole(a,b,-.73,-.152,.356,.319,[.332,.311,.276],6);
       for(const h of [hc-.224,hc+1.38])pole(a,b,h-.033,h+.034,.21,.21,steel,6);
     }
     t.mast.push([a,b,Math.sign(o),ci,q.nx,q.nz]);
@@ -271,11 +278,19 @@ function splitWires217(lines){
 
 function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c:t.s[0]>350300?0xb2b8b8:0x6a7072),pipe=HX(0x62686a),ins=HX(0x4a2c1e),br=HX(0x4a342a),cc0=[.36,.35,.33],W=[],wl=(a,b)=>W.push(...a,...b),wh=wireH(t),SD_=[];let n=0;t.mast=[];
  const arms=[],spans=[];
- for(let ci=0;ci<t.cat.length;ci++){const[cx,cz,nx,nz,H,g]=t.cat[ci],yaw=Math.atan2(-nz,nx),P=(o,y,e=0)=>[cx+nx*o-nz*e,y+H,cz+nz*o+nx*e],bs_=Math.abs(H)>.3?H-.3:GY-.1;const q0=ptN(t,cx,cz),hc=wh(q0),steel=Math.abs(H)>.3;
+ for(let ci=0;ci<t.cat.length;ci++){const[cx,cz,nx,nz,H,g]=t.cat[ci],yaw=Math.atan2(-nz,nx),P=(o,y,e=0)=>[cx+nx*o-nz*e,y+H,cz+nz*o+nx*e],ground=Math.abs(H)>.3?H-.3:GY-.1;const q0=ptN(t,cx,cz),hc=wh(q0),steel=Math.abs(H)>.3;
   const sp9=q0>523000&&splS(q0)?nOff(q0):0;const tn9=!sp9&&q0>258000&&(mtT(q0)||TR17.some(r=>q0>r[0]&&q0<r[1]));if(H<-5&&TNU(q0))continue;
   const link=!brOn&&q0>=500608&&q0<580134;
   if(link&&q0>531330&&q0<532060&&herenMasts(t,q0,ci,g,hc,arms)){yield;continue}
-  const hang=o=>arms.push([P,o+.91,o,false,'hung',hc,q0,steel,yaw]);
+  const hang=(o,ceiling)=>arms.push([P,o+.91,o,false,'hung',hc,q0,steel,yaw,ceiling]);
+  // 跨站建築位於股道正上方時直接吊於梁底，不讓門架伸進樓板。
+  if(t.roofGrid?.size){
+    const targets=g.flat(),soffits=targets.map(o=>stationRoof.at(t,P(o+.91,0))?.lo-H);
+    if(targets.length&&soffits.every(y=>y>hc+.45&&y<hc+2.72)){
+      targets.forEach((o,i)=>hang(o,soffits[i]));
+      continue;
+    }
+  }
   if(link&&q0>576398&&q0<576426){
     for(const row of g)for(const o of row)if(Math.abs(o)<.6)hang(o);
     if(g.length===1)continue;
@@ -285,13 +300,23 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
     continue;
   }
   if(H<-5.5||tn9||(q0>181752&&q0<182052)||(q0>211246&&q0<211514)||(q0>226476&&q0<226574)){for(const of of g)for(const o of of){bar('steel',P(o+.9,6.3),P(o+.9,hc+.35),.08,pipe);bar('col',P(o+.85,hc+.45),P(o+.4,hc+.4),.13,ins);bar('steel',P(o+.4,hc+.4),P(o-.1,hc+.1),.04,pipe)}continue}
-  const poleOffset=o=>sideClear.post(t,cx,cz,nx,nz,o,1.88);
-  const lat=(brOn&&q0>576840&&q0<576960)||(q0>171580&&q0<171710)||(q0>179530&&q0<179700),top=hc+(link&&Math.abs(q0-557367.92)<.4?2.1:2.05),mast=(o,own)=>{if(Math.abs(H)<.3||q0>199000)for(const x of[...g.flat(),0,nOff(q0)])if(Math.abs(o-x)<2.05)o=x+(o<x?-2.2:2.2);o=poleOffset(o);const p=P(o,0);if(steel&&q0>199000)pole(p[0],p[2],bs_,top+H,.22,.18,[.62,.62,.6]);else if(steel)box('steel',p[0],H<-1.2?hc-.3+H:bs_,p[2],H<-1.2?.4:.25,top+H-(H<-1.2?hc-.3+H:bs_),.25,yaw,gal);else{{const v=.82+((ci*37+(o<0?5:0))%11)*.035,lt=q0>179700&&q0<182200||q0>199000,cc=!brOn&&q0>580134?[.37*v,.35*v,.31*v]:!brOn&&q0>=500608&&q0<580134?[.78*v,.76*v,.69*v]:brOn&&q0<580300?[.3*v,.265*v,.24*v]:q0>410900&&q0<411510||q0>413540&&q0<416350?[.5*v,.53*v,.52*v]:q0>350400?[1.15*v,1.15*v,1.13*v]:q0>252300?[.6*v,.61*v,.61*v]:lt?[.5*v,.49*v,.465*v]:[cc0[0]*v,cc0[1]*v,cc0[2]*v];if(lat||!brOn&&q0>=526200&&q0<=557516&&linkQing.lattice(q0)&&Math.abs(o)<10||
+  const poleOffset=o=>{
+    // 浮洲左側高鐵護牆外緣取 HSR25 的橫距和同一座橋的半寬。
+    if(q0>704200&&q0<704490&&o<0){
+      const row=HSR25.find(r=>Math.abs(r[3]-q0)<6.1);
+      if(row&&row[4]<0)o=Math.max(o,row[4]+5.75+.48);
+    }
+    return sideClear.post(t,cx,cz,nx,nz,o,1.88);
+  };
+  const lat=(brOn&&q0>576840&&q0<576960)||(q0>171580&&q0<171710)||(q0>179530&&q0<179700),top=hc+(link&&Math.abs(q0-557367.92)<.4?2.1:2.05),mast=(o,own)=>{if(Math.abs(H)<.3||q0>199000)for(const x of[...g.flat(),0,nOff(q0)])if(Math.abs(o-x)<2.05)o=x+(o<x?-2.2:2.2);o=poleOffset(o);const p=P(o,0);
+    const bs_=stationRoof.base(t,p,ground,top+H);
+    if(bs_>=top+H)return;
+    if(steel&&q0>199000)pole(p[0],p[2],bs_,top+H,.22,.18,[.62,.62,.6]);else if(steel)box('steel',p[0],H<-1.2?hc-.3+H:bs_,p[2],H<-1.2?.4:.25,top+H-(H<-1.2?hc-.3+H:bs_),.25,yaw,gal);else{{const v=.82+((ci*37+(o<0?5:0))%11)*.035,lt=q0>179700&&q0<182200||q0>199000,cc=!brOn&&q0>580134?[.37*v,.35*v,.31*v]:!brOn&&q0>=500608&&q0<580134?[.78*v,.76*v,.69*v]:brOn&&q0<580300?[.3*v,.265*v,.24*v]:q0>410900&&q0<411510||q0>413540&&q0<416350?[.5*v,.53*v,.52*v]:q0>350400?[1.15*v,1.15*v,1.13*v]:q0>252300?[.6*v,.61*v,.61*v]:lt?[.5*v,.49*v,.465*v]:[cc0[0]*v,cc0[1]*v,cc0[2]*v];if(lat||!brOn&&q0>=526200&&q0<=557516&&linkQing.lattice(q0)&&Math.abs(o)<10||
    link&&t.s[0]===559200&&o<0&&o>-7.2&&linkLine.nanaoGates.some(v=>Math.abs(v[1]-q0)<.4)){const W=.2,Y0=bs_,Y1=top+H+.15,c=[.2,.225,.225];for(const e of[-1,1])for(const f of[-1,1])bar('steel',P(o+e*W,Y0-H,f*W),P(o+e*W*.9,Y1-H,f*W*.9),.075,c);const m=11;for(let i=0;i<m;i++){const a=Y0+(Y1-Y0)*i/m-H,b=Y0+(Y1-Y0)*(i+1)/m-H,u=i%2?1:-1;for(const f of[-1,1]){bar('steel',P(o-u*W,a,f*W),P(o+u*W,b,f*W),.04,c);bar('steel',P(o+f*W,a,-u*W),P(o+f*W,b,u*W),.04,c)}}}else{pole(p[0],p[2],bs_,top+H,lt?.225:.19,lt?.19:.155,cc);if(!brOn&&(q0>=500608&&q0<580134||q0>580134)){
     const color=[.35,.34,.31];
-    pole(p[0],p[2],bs_-.04,bs_+.49,.31,.29,color,6);
+    if(bs_===ground)pole(p[0],p[2],bs_-.04,bs_+.49,.31,.29,color,6);
     if(Math.abs(o)<8)for(const yy of (mob?[hc+1.3]:[hc+.36,hc+1.3]))pole(p[0],p[2],yy,yy+.07,.224,.224,[.29,.28,.26],6);
-  }if(q0<181800)box('conc',p[0],bs_-.1,p[2],.72,.42,.72,yaw,[.5,.49,.46],3)}};t.mast.push([p[0],p[2],o<0?-1:1,ci,nx,nz]);{const z=g.find(q=>q.some(v=>Math.abs(v)<.01));if(z){const f=SD_[ci]||(SD_[ci]=[0,0]);if(o<z[0]&&o>z[0]-4.6)f[0]=o;if(o>z[z.length-1]&&o<z[z.length-1]+4.6)f[1]=o}}}},
+  }if(q0<181800&&bs_===ground)box('conc',p[0],bs_-.1,p[2],.72,.42,.72,yaw,[.5,.49,.46],3)}};t.mast.push([p[0],p[2],o<0?-1:1,ci,nx,nz]);{const z=g.find(q=>q.some(v=>Math.abs(v)<.01));if(z){const f=SD_[ci]||(SD_[ci]=[0,0]);if(o<z[0]&&o>z[0]-4.6)f[0]=o;if(o>z[z.length-1]&&o<z[z.length-1]+4.6)f[1]=o}}}},
   // 懸臂：上管＋斜管＋定位管＋弧形定位臂
   // 2026-12-26 照 408 次影片（東里–玉里 3:08:40、3:11:12、3:11:39）重做：上管幾乎水平、斜撐由下往上到上管外端、定位管也幾乎水平
   arm=(o,to,push,port)=>{
@@ -331,7 +356,7 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
     }
     if(sp9){const O_=of[n>>1],b_=O_>sp9/2;if(b_?mtTN(q0):mtT(q0)){const w_=b_?sp9:0;for(const o of of)if(Math.abs(o-w_)<1.5){if(link){hang(o);continue}bar('steel',P(o+.9,6.3),P(o+.9,hc+.35),.08,pipe);bar('col',P(o+.85,hc+.45),P(o+.4,hc+.4),.13,ins);bar('steel',P(o+.4,hc+.4),P(o-.1,hc+.1),.04,pipe)}continue}}if(!lat&&n<=2&&!(pf17&&n>1)&&(n<2||of[1]-of[0]<8.5)){const w=steel?2.35:q0>410900&&q0<411510||q0>413540&&q0<416350?3.4:3;if(n==1&&TRS.some(v=>Math.abs(v-q0)<2)){mast(-7);const y0=hc+2.35,y1=y0+.55,c=[.62,.64,.63],K=11;bar('steel',P(-7,hc+1.9),P(-7,y1+.35),.24,[.64,.65,.64]);for(const y of[y0,y1])for(const e of[-.16,.16])bar('steel',P(-7,y,e),P(.35,y,e),.065,c);for(let i=0;i<K;i++){const a=-7+7.35*i/K,b=-7+7.35*(i+1)/K,m=(a+b)/2;for(const e of[-.16,.16]){bar('steel',P(a,y0,e),P(m,y1,e),.035,c);bar('steel',P(m,y1,e),P(b,y0,e),.035,c)}}bar('steel',P(-2.3,y0+.1),P(-2.3,hc+.25),.15,c);arm(-2.3,of[0],push)}else if(n==1){const s=!brOn&&Math.abs(q0-528750.2)<.9&&Math.abs(of[0])<.3?1:sp9&&(PL21.some(r=>q0>=r[0]&&q0<r[1]&&(r[2]=='N')==(of[0]>sp9/2)))?-1:of[0]>0||(q0>256000&&q0<274950&&nOff(q0)<1)||RS14.some(r=>q0>=r[0]&&q0<r[1])?1:-1;mast(of[0]+s*w);arm(of[0]+s*w,of[0],push)}else{const a=of[0]-Math.min(w,wl_||3),b=of[1]+Math.min(w,wr_||3);mast(a);arm(a,of[0],push);mast(b);arm(b,of[1],!push)}}
    else{const ps=[of[0]-(wl_||3)];for(let i=1;i<n;i++)if(of[i]-of[i-1]>6.6&&!pf17)ps.push((of[i]+of[i-1])/2);ps.push(of[n-1]+(wr_||3));for(let i=0;i<ps.length;i++)ps[i]=poleOffset(ps[i]);for(const o of ps)mast(o);const yb=hc+1.95,yt=yb+.62;
-    if(q0>580112&&q0<580207)linkLine.stationPosts(t,q0,bs_,yb,ps);
+    if(q0>580112&&q0<580207)linkLine.stationPosts(t,q0,ground,yb,ps);
     if(!brOn&&(q0>=500608&&q0<580134||q0>580134))for(const o of ps){
       // 門架的柱頂節點板與兩側斜撐
       bar('steel',P(o-.32,yb),P(o+.32,yb),.15,gal);
@@ -342,7 +367,26 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
     for(const o of of){const bd=e=>of.some(q=>q!==o&&Math.abs(q-o-e*1.9)<1.55);let s=ps.some(p=>Math.abs(p-(o+1.9))<1.2)?-1:1;if(bd(s))s=-s;if(bd(s))continue;
       // 36:49.78 兩支吊臂均在股間，避開南澳加高的方間簷口。
       if(link&&Math.abs(q0-561060.37)<.48&&Math.abs(o-4.2)<.3)s=-1;
-      const x=o+s*1.9;if(!link)bar('steel',P(x,yb),P(x,hc-.23),.16,gal);arm(x,o,s>0?push:!push,1)}}}if(++n%5==0)yield}
+      // 門架吊柱向股道中心內收，避免切過月台簷口。
+      let x=o+s*1.9,slab=null;
+      if(t.roofGrid?.size){
+        for(const offset of [1.9,1.6,1.35,1.1,.92,-.92,-1.1,-1.35,-1.6,-1.9]){
+          const candidate=o+s*offset,roof=stationRoof.at(t,P(candidate,0),.09);
+          // 隆田的貨棚低於吊桿。要比較整段高度，不能只判斷平面投影。
+          if(!roof||roof.hi<H+hc-.31){
+            x=candidate;slab=null;break;
+          }
+          if(!slab||roof.hi<slab.hi){x=candidate;slab=roof}
+        }
+      }
+      if(slab){
+        // 上方有完整樓板，腕臂接在板底，不能再從門架穿過樓板。
+        const mount=[o+.91,o-.91,x].map(v=>[v,stationRoof.at(t,P(v,0),.09)])
+          .find(([,roof])=>roof&&roof.lo>H+hc+.1&&roof.lo<=H+yb+.65);
+        if(mount){arms.push([P,mount[0],o,false,'hung',hc,q0,steel,yaw,mount[1].lo-H]);continue}
+      }
+      if(!link)bar('steel',P(x,yb),P(x,hc-.23),.16,gal);
+      arm(x,o,x>o?push:!push,1)}}}if(++n%5==0)yield}
  const S0=t.s[0],sr=(t.s[1]-t.s[0]);
  const KS=(()=>{const a=t.cat.map(c=>ptN(t,c[0],c[1])-S0).sort((a,b)=>a-b),r=[];for(const v of a){const p=r[r.length-1];if(p!=null&&v-p<9)continue;if(p!=null&&v-p>70){const n=Math.round((v-p)/45);for(let i=1;i<n;i++)r.push(p+(v-p)*i/n)}r.push(v)}if(r.length<2)return null;while(r[0]>0)r.unshift(r[0]-45);while(r[r.length-1]<=sr)r.push(r[r.length-1]+45);return r})(),KA=KS&&KS.map(v=>((Math.round((v+S0)/45)%2)+2)%2?-.2:.2);
  const wire=(path,hs,st0)=>{const N=norms(path),cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));const at=s=>{const i=Math.min(path.length-2,Math.max(0,bs(cum,s))),f=(s-cum[i])/((cum[i+1]-cum[i])||1);return[path[i][0]+(path[i+1][0]-path[i][0])*f,path[i][1]+(path[i+1][1]-path[i][1])*f,N[i][0],N[i][1],hs?hs[i]+(hs[i+1]-hs[i])*f:0]},len=cum[cum.length-1],main=len>sr*.7,off=main?0:ptN(t,path[0][0],path[0][1])-S0,s0=(45-((S0+off)%45))%45,k=main?sr/len:1,hh=s=>wh(S0+off+s*k),ki=s=>{const v=s*k;let i=0,j=KS.length-2;while(i<j){const m=(i+j+1)>>1;if(KS[m]<=v)i=m;else j=m-1}return[i,(v-KS[i])/(KS[i+1]-KS[i])]},ph=s=>{if(main&&KS)return ki(s)[1];const f=(s-s0)/45;return f-Math.floor(f)},zz=s=>{if(main&&KS){const[i,f]=ki(s);return KA[i]+(KA[i+1]-KA[i])*f}const f=(s-s0)/45,a=Math.floor(f),A=((a%2)+2)%2?.2:-.2;return A-2*A*(f-a)},m=s=>{const u=ph(s);return hh(s)+1.17-2.2*u*(1-u)};

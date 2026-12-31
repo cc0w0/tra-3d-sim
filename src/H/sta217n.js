@@ -119,7 +119,7 @@ function*ugsta217(t){for(const c of t.can25||[]){const n=LI.st[c.st].n,U=US217[n
    if(i%2===0){const x=P(p,m,0),y=Math.atan2(-p[3],p[2]),w=Math.min(1.1,W*.32);box('lamp',x[0],PY,x[2],w,H-PY,1.05,y,U.p);if(U.b)for(const z of[.75,1.55])box('lamp',x[0],PY+z,x[2],w+.03,.32,1.08,y,U.b);if(i%8===4)nbPut(n,...((v,u)=>[(v[0]+u[0])/2,(v[2]+u[2])/2])(P(p,m,0),P(q,(q[4]+q[5])/2,0)),0,p[2],p[3])}
    if(i%8===7)yield}yield}}
 function*places217n(t,h){const{I}=h;yield*hsr217(t);yield*br704(t);floor217(t);yield*ugsta217(t);
-  for(const K of FB217)yield*foot217(t,K);yield*shed217(t);yield*box217n(t);yield*qidu217(t);
+  yield*box217n(t);
   // 明燈路、逢甲路、俊英街各自跨道路的限高架由 linkCross 按平交道角度產生。
   linkRoads.frontage(t);yield;
   // 624703 墨綠弧形鋼柵棚，兩側水泥基座

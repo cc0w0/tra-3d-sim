@@ -34,9 +34,10 @@ function signs25(t,A,b){if(brOn&&t.s[0]<580300)return;if(!t.TD)trackDist(t);let 
       if(q.lab!=='背')face(B,uf,q.s,q.o,q.y,q.w,q.h,1);else face(B,ub,q.s,q.o,q.y,q.w,q.h,1);face(B,ub,q.s,q.o,q.y,q.w,q.h,-1)}
     // 支架：雨棚下用吊的，露天立桿（同一處兩面以上共用一根桿子）
     const used=new Set;for(const q of it){if(used.has(q))continue;const p=LF(t,q.s,q.o),cv=q.py!=null&&/吊|柱|燈/.test(q.m)&&(/燈/.test(q.m)||mtT(q.s)||underCan(t,p[0],p[2],n,q.s));
-      if(cv){used.add(q);const e=phAt(n,q.s,q.o),top=e?e[5].y+.12:Math.max(q.y+q.h/2+.3,4.1);if(top>q.y+q.h/2+.03)for(const d of q.w>.3?[-.12,.12]:[0])bar('col',PT_(t,q.s,q.o+d,q.y+q.h/2),PT_(t,q.s,q.o+d,top),.028,[.3,.31,.32]);continue}
+      if(cv){used.add(q);const e=phAt(n,q.s,q.o),top=e?e[5].y+.12:Math.max(q.y+q.h/2+.3,4.1);if(top>q.y+q.h/2+.03)for(const d of q.w>.3?[-.12,.12]:[0])bar('col',PT_(t,q.s,q.o+d,q.y+q.h/2),PT_(t,q.s,q.o+d,stationRoof.at(t,LF(t,q.s,q.o+d),.03)?.lo??top),.028,[.3,.31,.32]);continue}
       const G_=it.filter(c=>!used.has(c)&&c.g===q.g&&Math.abs(c.s-q.s)<1.6&&Math.abs(c.o-q.o)<7.5&&(c===q||!/吊|柱|燈/.test(c.m)));if(!G_.includes(q))G_.push(q);G_.forEach(c=>used.add(c));
       const lo=Math.min(...G_.map(c=>c.o-c.w/2)),hi=Math.max(...G_.map(c=>c.o+c.w/2)),y=Math.max(...G_.map(c=>c.y)),hh=Math.max(...G_.map(c=>c.h)),one=hi-lo<1.05,s=q.s+.08,po=(()=>{if(!one)return(lo+hi)/2;const c=q.g>0?[hi+.55,lo-.55]:[lo-.55,hi+.55];const far=v=>{const p=LF(t,s,v);return t.TD(p[0],p[2])>=1.75};if(q.py==null)return c.find(far)??(lo+hi)/2;return c.find(v=>Math.abs(v)>1.95&&on217(t,s,v-.3)!=null&&on217(t,s,v+.3)!=null)??(lo+hi)/2})(),f=LF(t,s,po),y0=q.py??GY-.2;
-      cylz('col',f[0],f[2],y0-.05,y+hh/2+.22,q.m==='臂'?.1:.055,q.m==='臂'?.1:.05,q.m==='臂'?[.4,.47,.52]:grey,8);
+      const cap=stationRoof.at(t,f,.11)?.lo??Infinity;
+      cylz('col',f[0],f[2],y0-.05,Math.min(cap,y+hh/2+.22),q.m==='臂'?.1:.055,q.m==='臂'?.1:.05,q.m==='臂'?[.4,.47,.52]:grey,8);
       const a=one?Math.min(po,(lo+hi)/2):lo+.05,c=one?Math.max(po,(lo+hi)/2):hi-.05;for(const v of q.m==='臂'?[hh/2+.04]:[hh*.36,-hh*.36])bar('col',PT_(t,s,a,y+v),PT_(t,s,c,y+v),q.m==='臂'?.09:.035,q.m==='臂'?[.4,.47,.52]:grey)}}
   if(lit){const tx=lit.A.texture(lit.b,4);const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(lit.b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(lit.b.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(lit.b.u,2));g.setIndex(lit.b.i);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx}));m.userData.tx=1;add(m)}}
