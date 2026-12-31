@@ -1,8 +1,10 @@
 // 提示整合：下一站、距離、停車對標、停車中、待避交會狀態、訊息、停車成績都放在同一條
 function hudBar(mx,my,mw,portrait,s,dist){const w=Math.min(mw,portrait?360:330),x=mx-w/2,ti=t=>fmtT(t).slice(0,5),cut=(t,m)=>{if(ctx.measureText(t).width<=m)return t;while(t.length>1&&ctx.measureText(t+'…').width>m)t=t.slice(0,-1);return t+'…';};
-  const near=s&&!G.doors&&dist<500&&dist>-100,I=G.itl,at=G.doors&&G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null;let L='',R='',c='#eef2f6',dot=null;
+  const near=s&&!s.boundary&&!G.doors&&dist<500&&dist>-100,I=G.itl,at=G.doors&&G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null;let L='',R='',c='#eef2f6',dot=null;
   if(G.doors&&!G.done&&G.dwellEnd<Infinity){dot='#66bb6a';L=(at?at.st.n:'停車中');R=ti(G.dwellEnd)+' 開';
     if(I){const w0=I.ov?(G.ovt?G.ovt.no:at&&at.taihi?at.taihi.no:''):I.W.length?I.W[I.W.length-1].no:'';L+=I.ph===0?(I.ov?'　待避 ':'　等 ')+w0:I.ph<2?'　轉轍器轉換中':I.ph===2?'　定位鎖錠':'　號誌開通';dot=I.ph<3?'#ef5350':'#66bb6a';}else L+='　停車中';}
+  // 跨線通過點全程用公里。最後一公里保留到 0.001 km，不顯示停車對標條。
+  else if(s?.boundary){L='通過　'+s.st.n;R=(Math.max(0,dist)/1000).toFixed(dist<1000?3:1)+' km';}
   else if(s&&s.st.dep){L='入庫　'+s.st.n;}
   else if(s&&G.shunt){L='出庫　'+s.st.n;R=ti(s.dep)+' 開';}
   else if(s){L=s.st.n+'　'+(s.st.side==='I'?'右側':'左側');R=(s.arr!=null&&!near?ti(s.arr)+'　':'')+(dist<0?'超過 ':'')+(Math.abs(dist)>=1000?(dist/1000).toFixed(1)+' km':Math.abs(dist).toFixed(near&&Math.abs(dist)<50?1:0)+' m');if(near&&dist<0)c='#ff8a80';}

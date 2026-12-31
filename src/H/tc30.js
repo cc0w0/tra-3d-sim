@@ -189,9 +189,29 @@
  }
  TCX.T.e3000={home:'gen',scr:'tcms30',ar:H/W,init:()=>({iso:{},pd:{},nm:24,lu:4,vo:2,tb:1,fp:0,sm:0,car:R3.k==='S'?1:12,photo:null}),draw};
  C3W.tcms30=(c,w,h)=>{const old=ctx;ctx=c;try{tcxDraw(w,h)}finally{ctx=old}};
+ // 1:06 站名顯示、無線電控制面板。站名切換時機推定，跟隨客室的實際停靠順序。
+ C3W.sta30=(c,w,h)=>{
+  const {at,current,st,j,nx}=displayCalls();
+  const name=at?.st.n||(j>=0&&st[j+1])||nx?.st.n||current;
+  c.fillStyle='#131a16';c.fillRect(0,0,w,h);
+  if(!name)return;
+  c.fillStyle='#c3e958';c.font=fnt(h*.94,700);c.textAlign='center';c.textBaseline='middle';
+  c.fillText(name,w/2,h*.54,w*.94);
+ };
+ // 通電照可辨淺底、分欄與右側藍列，細字未確認。沿用遊戲行調畫面，區間略過通過點。
+ C3W.rad30=(c,w,h)=>{
+  const {current,st,j,nx}=displayCalls(),next=(j>=0&&st[j+1])||nx?.st.n;
+  const section=current&&next&&next!==current?current+'-'+next:current||next||'';
+  const old=ctx;ctx=c;c.save();
+  try{
+   c.scale(w/320,h/240);
+   C3S.rad9(320,240,section);
+   c.fillStyle='rgba(45,37,17,.14)';c.fillRect(0,0,320,240);
+  }finally{c.restore();ctx=old}
+ };
  C3W.speed30=(c,w,h)=>{
   const old=ctx;ctx=c;
-  try{tcRect(0,0,w,h,'#192959');c8seg(String(Math.round(Math.abs(G.v)*3.6)).padStart(3,'0'),.07*w,.11*h,.87*w,.77*h,'#d5e7ff')}finally{ctx=old}
+  try{tcRect(0,0,w,h,'#141a24');c8seg('888',.07*w,.11*h,.87*w,.77*h,'#29303b');c8seg(String(Math.round(Math.abs(G.v)*3.6)).padStart(3,'0'),.07*w,.11*h,.87*w,.77*h,'#ff5647')}finally{ctx=old}
  };
  // 圖 1.5-2 的三合一開關獨立於 TCMS。切斷牽引、施加 EB，停妥後再按復位（復位方式推定）。
  cv.addEventListener('pointerdown',e=>{

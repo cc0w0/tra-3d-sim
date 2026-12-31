@@ -11,6 +11,10 @@
     right:calc(max(8px,env(safe-area-inset-right)) + 112px);
     bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)));
   }
+  /* EMU3000 右側為旋轉軔閥，速控鍵置於兩把手間的空桌面。 */
+  @media (min-width:560px) and (min-height:330px){
+    #scRow.sc30{right:calc(50% - 78px)}
+  }
   #ctrl.compact{gap:3px}
   #ctrl.compact .btn{height:27px}
   #ctrl.compact .row{gap:3px}

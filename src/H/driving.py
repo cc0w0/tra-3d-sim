@@ -89,9 +89,6 @@ def pass_points(h,r):
         h=h[:i]+h[i:j].replace('G.sched[G.k]','nextCall()')+h[j:]
     h=r(h,"G.sched.slice(Math.max(G.k,0)).map(q=>q.st.n)",
         "G.sched.slice(Math.max(G.k,0)).filter(q=>!q.boundary).map(q=>q.st.n)")
-    h=r(h,"const near=s&&!G.doors&&dist<500","const near=s&&!s.boundary&&!G.doors&&dist<500")
-    h=r(h,"else if(s&&s.st.dep){L=",
-        "else if(s?.boundary){L='通過　'+s.st.n;R=Math.round(Math.max(dist,0))+' m';}\n  else if(s&&s.st.dep){L=")
     h=r(h,"function ovrOpen(){if(!G||!G.ovr", "function ovrOpen(){if(!G||!nextCall()||!G.ovr")
     h=r(h,"x=>x.nearTrain?","x=>x.boundary?'<tr><td>'+x.n+'</td><td colspan=2>通過</td><td>—</td></tr>':x.nearTrain?")
     return h
