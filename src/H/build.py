@@ -123,7 +123,7 @@ for f in sorted(glob.glob((R3D+'/H/site/t/[0-9]*.json'))):
     for q in tile['XG']:xr.append([q['s'],q['sn']])
     # 分塊時有少數第一支電桿在前一塊的線段上，留其絕對位置供兩塊共同判斷。
     start=tile['s'][0]
-    if 500608<start<580134 and tile['cat']:
+    if 500608<start<l['L'][0] and tile['cat']:
         x,z,*rest=tile['cat'][0]
         first217[start]=[round(tile['o'][0]+x,3),round(tile['o'][1]+z,3),*rest]
 xr.sort();X2=[]

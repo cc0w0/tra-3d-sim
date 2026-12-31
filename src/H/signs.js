@@ -7,17 +7,66 @@ const TRS=[312481,312510,312550];// 多良：單邊柱桁架
 const PL21=[];// 分線段：電桿在右股左邊／左股右邊的路段
 const RS14=[[522931,523124],[320010,320625],[321130,321960],[324330,325700],[327600,329950],[330400,331280],[331590,334230],[334790,336080],[346400,346900],[358080,363640],[364290,369090],[369720,379220],[383300,383560],[385560,385640],[392540,404350],[406325,410420],[419560,427960],[447130,457030],[484240,487660],[561534,562703]];
 // 花蓮至蘇澳新。使用實際畫出的接觸線和承力線線段，不以支柱的左右推算之字偏移。
-function wirePoint217(target,spans,limit=1.2){
+function wirePoint217(target,spans,limit=1.2,allowSingle=false){
   let nearest=null,best=limit*limit;
   for(const [a,b,top,end] of spans){
+    if(!top&&!allowSingle)continue;
     const x=b[0]-a[0],z=b[2]-a[2],dx=target[0]-a[0],dz=target[2]-a[2];
     const u=Math.max(0,Math.min(1,(x*dx+z*dz)/(x*x+z*z||1)));
     const d=(dx-u*x)**2+(dz-u*z)**2;
     if(d>=best)continue;
     const point=(p,q)=>p.map((v,i)=>v+(q[i]-v)*u);
-    best=d;nearest=[point(a,b),point(top,end)];
+    best=d;nearest=[point(a,b),top?point(top,end):null];
   }
   return nearest;
+}
+
+// 門架下弦是前後兩根鋼材，吊柱正好在兩根之間。用橫向連接板承托，
+// 柱底留在接觸線之上。南澳斜交道口有兩排桁架，需跨至外側下弦。
+function gateHanger(P,o,hc,w,c,style){
+  const y=hc+(style?.beam??1.95),span=style?.span??.25,twin=style?.mate!=null;
+  const tie=h=>bar('steel',P(o,h,-span),P(o,h,span),.105,c);
+  tie(y);
+  if(twin)tie(y+.62);
+  bar('steel',P(o,y+(twin?.72:0)),P(o,hc+(twin?.54:.36)),w,c);
+}
+
+// 217 次 36:44.3、46.3、48.08、49.8、51.32、52.83。南澳兩正線的腕臂
+// 從股間成對吊下，兩支斜礙子交叉。各畫一半，線夾取實際線段的接點。
+function nanaoArm217(P,o,to,mate,hc,contact,messenger,yaw){
+  const side=Math.sign(to-o),offset=side*.115,root=o-side*.155;
+  const steel=[.33,.351,.36],dark=[.136,.113,.102],rib=[.208,.195,.182];
+  const point=(x,h,e=offset)=>P(x,hc+h,e);
+  const rod=(a,b,w=.036,c=steel)=>bar('col',a,b,w,c);
+  const insulator=(high,low)=>{
+    const a=point(mate,high),b=point(root,low);
+    const at=u=>a.map((v,i)=>v+(b[i]-v)*u);
+    rod(point(mate,high,0),a,.078);
+    rod(a,b,.046);
+    rod(at(.14),at(.85),.078,dark);
+    const n=mob?4:7;
+    for(let j=0;j<n;j++){
+      const u=.17+.60*j/(n-1);
+      rod(at(u),at(u+.036),.123,rib);
+    }
+  };
+  const top=side<0?1.42:1.56,high=point(root,top),low=point(root,.36);
+  insulator(top,top);
+  insulator(.61,.95);
+  rod(high,low,.05);
+  const tip=point(to+side*.50,top-.04),base=point(to+side*.68,.32);
+  rod(high,tip);
+  rod(point(root,.95),point(to+side*.20,top-.034),.031);
+  rod(tip,messenger,.031);
+  rod(low,base,.033);
+  const elbow=base.map((v,i)=>v+(contact[i]-v)*.56);
+  elbow[1]-=.073;
+  rod(base,elbow,.029);
+  rod(elbow,contact,.029);
+  // 只辨識到左紅、右藍的牌面，號碼未確認。
+  const q=point((root+to)*.5,top-.02);
+  rod(q,[q[0],q[1]-.11,q[2]],.017);
+  box('col',q[0],q[1]-.26,q[2],.165,.196,.024,yaw,side<0?[.48,.07,.048]:[.06,.19,.34]);
 }
 
 function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw,ceiling],spans){
@@ -25,7 +74,7 @@ function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw,ceiling],spans){
   const no=q0>580134,dir=Math.sign(to-o),grey=no?[.25,.27,.28]:[.37,.396,.412],zinc=no?[.2,.22,.23]:[.27,.305,.32],brown=no?[.13,.125,.12]:[.15,.10,.076];
   const tube=(a,b,w=.036,c=grey)=>bar('col',a,b,no?w*1.45:w,c);
   const xy=(x,h)=>P(x,hc+h);
-  const centre=xy(to,0),hit=wirePoint217(centre,spans,Math.abs(to)>100?2.5:1.2);
+  const centre=xy(to,0),hit=wirePoint217(centre,spans,Math.abs(to)>100?2.5:1.2,port==='hung');
   // 無電車線的側線不加懸臂，也不就近拉到另一股。
   if(!hit)return;
   const [contact,messenger]=hit;
@@ -53,12 +102,15 @@ function cantilever217(t,[P,o,to,push,port,hc,q0,steel,yaw,ceiling],spans){
       tube(P(to+(o-to)*f/.91,hc+rise),P(to+(o-to)*(f+.033)/.91,hc+rise),.134,brown);
     }
     tube(a,contact,.044);
-    if(messenger[1]<P(o,h)[1])tube(P(o,Math.min(h,hc+.78)),messenger,.031);
+    if(messenger&&messenger[1]<P(o,h)[1])tube(P(o,Math.min(h,hc+.78)),messenger,.031);
     return;
   }
-  if(port&&q0<580134)tube(P(o,hc+1.95),P(o,hc-.26),.12,zinc);
+  if(port){
+    gateHanger(P,o,hc,no?.16:.12,zinc,port);
+    if(port.mate!=null)return nanaoArm217(P,o,to,port.mate,hc,contact,messenger,yaw);
+  }
 
-  const end=to+dir*.33,top=xy(end,1.33),start=xy(o,1.4),low=xy(o,-.22);
+  const end=to+dir*.33,top=xy(end,1.33),start=xy(o,1.4),low=xy(o,port?.42:-.22);
   const lerp=(a,b,u)=>a.map((v,i)=>v+u*(b[i]-v));
   const long=Math.abs(to-o)>1.7;
   // 鋼管近柱端的瓷礙子，芯軸穿過各片傘裙。併入原圖磚，不逐片建 mesh。
@@ -123,7 +175,6 @@ function herenMasts(t,at,ci,groups,hc,arms){
   };
   const arm=(o,to,onBeam=false)=>{
     arms.push([P,o,to,(ci%2===1)===(to>o),onBeam,hc,s,true,yaw]);
-    if(onBeam)rod([s-.25,o,top],[s+.25,o,top],.101,steel);
   };
   const endPost=o=>{
     rod([s,o,top-.06],[s,o,top+.656],.153,steel);
@@ -322,15 +373,16 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
   arm=(o,to,push,port)=>{
     if(!port)o=poleOffset(o);
     if(!brOn&&(q0>=500608&&q0<580134||q0>580134)){arms.push([P,o,to,push,port,hc,q0,steel,yaw]);return}
-    const s=Math.sign(to-o),y1=hc+1.4,ye=hc+1.33,y2=hc-.22,e=to+s*.3,st=push?.2:-.2,tb=to+st*s,D=Math.abs(e-o)-.12,sy=x=>y2+(ye-.03-y2)*Math.max(0,Math.abs(x-o)/D),yr=hc+.4,rb=o+s*D*(yr-y2)/(ye-.03-y2);
+    if(port)gateHanger(P,o,hc,port.width??.16,gal,port);
+    const s=Math.sign(to-o),y1=hc+1.4,ye=hc+1.33,y2=hc+(port?.4:-.22),e=to+s*.3,st=push?.2:-.2,tb=to+st*s,D=Math.abs(e-o)-.12,sy=x=>y2+(ye-.03-y2)*Math.max(0,Math.abs(x-o)/D),yr=hc+.4,rb=o+s*D*(yr-y2)/(ye-.03-y2);
     bar('steel',P(o,y1),P(e,ye),.055,pipe);bar('steel',P(o,y2),P(o+s*D,ye-.03),.055,pipe);
     bar('col',P(o+s*.2,y1-.005),P(o+s*.74,y1-.02),.15,ins);{const a=o+s*.2,b=o+s*.68;bar('col',P(a,sy(a)),P(b,sy(b)),.15,ins)}
     const a=to+s*(push?.95:.3);bar('steel',P(rb,yr),P(a,yr-.045),.045,pipe);bar('steel',P(to,ye),P(to,hc+1.17),.03,br);{const x=(rb+a)/2;bar('steel',P(rb+(a-rb)*.72,yr-.02),P(Math.min(Math.max(rb+(a-rb)*.72,Math.min(o,e)),Math.max(o,e)),ye),.012,br)}
-    if(!steel&&!port){const u=P(o+s*1.2,hc+1.12);box('col',u[0],u[1],u[2],.2,.2,.02,yaw,(to<1.6&&to>-1.6)!==(q0>500640)?[.03,.12,.42]:[.5,.05,.04])}
+    if(!steel&&(!port||port.beam)){const u=P(o+s*1.2,hc+1.12);box('col',u[0],u[1],u[2],.2,.2,.02,yaw,(to<1.6&&to>-1.6)!==(q0>500640)?[.03,.12,.42]:[.5,.05,.04])}
     if(push){bar('steel',P(a-s*.05,yr-.05),P(to+s*.55,hc+.2),.03,pipe);bar('steel',P(to+s*.55,hc+.2),P(tb,hc+.03),.03,pipe)}else{const g=to-s*.95;bar('steel',P(g,yr-.02),P(to-s*.6,hc+.2),.03,pipe);bar('steel',P(to-s*.6,hc+.2),P(tb,hc+.03),.03,pipe)}};
   const push=((Math.round(q0/45)%2)+2)%2==0;
   if(link&&t.s[0]===559200&&linkLine.crossingMast(t,q0,hc)){
-    for(const to of g[0])arm(to+(to<2?.99:-.99),to,push,1);
+    for(const to of g[0])arm(to+(to<2?.99:-.99),to,push,{span:.74});
     continue;
   }
   // 正線左右各自立桿（影片 169189、181296 等處）；側線群才用門型架
@@ -354,7 +406,7 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
         continue;
       }
     }
-    if(sp9){const O_=of[n>>1],b_=O_>sp9/2;if(b_?mtTN(q0):mtT(q0)){const w_=b_?sp9:0;for(const o of of)if(Math.abs(o-w_)<1.5){if(link){hang(o);continue}bar('steel',P(o+.9,6.3),P(o+.9,hc+.35),.08,pipe);bar('col',P(o+.85,hc+.45),P(o+.4,hc+.4),.13,ins);bar('steel',P(o+.4,hc+.4),P(o-.1,hc+.1),.04,pipe)}continue}}if(!lat&&n<=2&&!(pf17&&n>1)&&(n<2||of[1]-of[0]<8.5)){const w=steel?2.35:q0>410900&&q0<411510||q0>413540&&q0<416350?3.4:3;if(n==1&&TRS.some(v=>Math.abs(v-q0)<2)){mast(-7);const y0=hc+2.35,y1=y0+.55,c=[.62,.64,.63],K=11;bar('steel',P(-7,hc+1.9),P(-7,y1+.35),.24,[.64,.65,.64]);for(const y of[y0,y1])for(const e of[-.16,.16])bar('steel',P(-7,y,e),P(.35,y,e),.065,c);for(let i=0;i<K;i++){const a=-7+7.35*i/K,b=-7+7.35*(i+1)/K,m=(a+b)/2;for(const e of[-.16,.16]){bar('steel',P(a,y0,e),P(m,y1,e),.035,c);bar('steel',P(m,y1,e),P(b,y0,e),.035,c)}}bar('steel',P(-2.3,y0+.1),P(-2.3,hc+.25),.15,c);arm(-2.3,of[0],push)}else if(n==1){const s=!brOn&&Math.abs(q0-528750.2)<.9&&Math.abs(of[0])<.3?1:sp9&&(PL21.some(r=>q0>=r[0]&&q0<r[1]&&(r[2]=='N')==(of[0]>sp9/2)))?-1:of[0]>0||(q0>256000&&q0<274950&&nOff(q0)<1)||RS14.some(r=>q0>=r[0]&&q0<r[1])?1:-1;mast(of[0]+s*w);arm(of[0]+s*w,of[0],push)}else{const a=of[0]-Math.min(w,wl_||3),b=of[1]+Math.min(w,wr_||3);mast(a);arm(a,of[0],push);mast(b);arm(b,of[1],!push)}}
+    if(sp9){const O_=of[n>>1],b_=O_>sp9/2;if(b_?mtTN(q0):mtT(q0)){const w_=b_?sp9:0;for(const o of of)if(Math.abs(o-w_)<1.5){if(link){hang(o);continue}bar('steel',P(o+.9,6.3),P(o+.9,hc+.35),.08,pipe);bar('col',P(o+.85,hc+.45),P(o+.4,hc+.4),.13,ins);bar('steel',P(o+.4,hc+.4),P(o-.1,hc+.1),.04,pipe)}continue}}if(!lat&&n<=2&&!(pf17&&n>1)&&(n<2||of[1]-of[0]<8.5)){const w=steel?2.35:q0>410900&&q0<411510||q0>413540&&q0<416350?3.4:3;if(n==1&&TRS.some(v=>Math.abs(v-q0)<2)){mast(-7);const y0=hc+2.35,y1=y0+.55,c=[.62,.64,.63],K=11;bar('steel',P(-7,hc+1.9),P(-7,y1+.35),.24,[.64,.65,.64]);for(const y of[y0,y1])for(const e of[-.16,.16])bar('steel',P(-7,y,e),P(.35,y,e),.065,c);for(let i=0;i<K;i++){const a=-7+7.35*i/K,b=-7+7.35*(i+1)/K,m=(a+b)/2;for(const e of[-.16,.16]){bar('steel',P(a,y0,e),P(m,y1,e),.035,c);bar('steel',P(m,y1,e),P(b,y0,e),.035,c)}}arm(-2.3,of[0],push,{beam:2.35,span:.2,width:.15})}else if(n==1){const s=!brOn&&Math.abs(q0-528750.2)<.9&&Math.abs(of[0])<.3?1:sp9&&(PL21.some(r=>q0>=r[0]&&q0<r[1]&&(r[2]=='N')==(of[0]>sp9/2)))?-1:of[0]>0||(q0>256000&&q0<274950&&nOff(q0)<1)||RS14.some(r=>q0>=r[0]&&q0<r[1])?1:-1;mast(of[0]+s*w);arm(of[0]+s*w,of[0],push)}else{const a=of[0]-Math.min(w,wl_||3),b=of[1]+Math.min(w,wr_||3);mast(a);arm(a,of[0],push);mast(b);arm(b,of[1],!push)}}
    else{const ps=[of[0]-(wl_||3)];for(let i=1;i<n;i++)if(of[i]-of[i-1]>6.6&&!pf17)ps.push((of[i]+of[i-1])/2);ps.push(of[n-1]+(wr_||3));for(let i=0;i<ps.length;i++)ps[i]=poleOffset(ps[i]);for(const o of ps)mast(o);const yb=hc+1.95,yt=yb+.62;
     if(q0>580112&&q0<580207)linkLine.stationPosts(t,q0,ground,yb,ps);
     if(!brOn&&(q0>=500608&&q0<580134||q0>580134))for(const o of ps){
@@ -364,9 +416,16 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
         bar('steel',P(o,yb-.64),P(o+sign*1.1,yb),.072,gal);
     }
     for(let i=0;i<ps.length-1;i++){const a=ps[i],b=ps[i+1];if(b-a<3)continue;for(const y of[yb,yt])for(const e of[-.21,.21])bar('steel',P(a,y,e),P(b,y,e),.07,gal);const k=Math.max(2,Math.round((b-a)/.62));for(let q=0;q<k;q++){const f=a+(b-a)*q/k,h=a+(b-a)*(q+1)/k,u=q%2;for(const e of[-.21,.21])bar('steel',P(f,u?yb:yt,e),P(h,u?yt:yb,e),.034,gal)}}
-    for(const o of of){const bd=e=>of.some(q=>q!==o&&Math.abs(q-o-e*1.9)<1.55);let s=ps.some(p=>Math.abs(p-(o+1.9))<1.2)?-1:1;if(bd(s))s=-s;if(bd(s))continue;
-      // 36:49.78 兩支吊臂均在股間，避開南澳加高的方間簷口。
-      if(link&&Math.abs(q0-561060.37)<.48&&Math.abs(o-4.2)<.3)s=-1;
+    const pair=link&&t.s[0]===559200&&of.includes(0)&&linkLine.nanaoGates.some(([,s])=>Math.abs(s-q0)<.4)
+      &&of.find(x=>Math.abs(x-nOff(q0))<.3);
+    for(const o of of){
+      if(pair&&(o===0||o===pair)){
+        // 以兩股間距換算 36:46.3、48.08 畫面中兩根吊柱的相對橫距，屬推定。
+        const left=pair*.28,right=pair*.58;
+        arm(o===0?left:right,o,push,{mate:o===0?right:left});
+        continue;
+      }
+      const bd=e=>of.some(q=>q!==o&&Math.abs(q-o-e*1.9)<1.55);let s=ps.some(p=>Math.abs(p-(o+1.9))<1.2)?-1:1;if(bd(s))s=-s;if(bd(s))continue;
       // 門架吊柱向股道中心內收，避免切過月台簷口。
       let x=o+s*1.9,slab=null;
       if(t.roofGrid?.size){
@@ -385,19 +444,24 @@ function*catenary(t,S1,N1){const HX=c=>hx(c),gal=HX(brOn&&t.s[0]<580800?0x62615c
           .find(([,roof])=>roof&&roof.lo>H+hc+.1&&roof.lo<=H+yb+.65);
         if(mount){arms.push([P,mount[0],o,false,'hung',hc,q0,steel,yaw,mount[1].lo-H]);continue}
       }
-      if(!link)bar('steel',P(x,yb),P(x,hc-.23),.16,gal);
       arm(x,o,x>o?push:!push,1)}}}if(++n%5==0)yield}
  const S0=t.s[0],sr=(t.s[1]-t.s[0]);
  const KS=(()=>{const a=t.cat.map(c=>ptN(t,c[0],c[1])-S0).sort((a,b)=>a-b),r=[];for(const v of a){const p=r[r.length-1];if(p!=null&&v-p<9)continue;if(p!=null&&v-p>70){const n=Math.round((v-p)/45);for(let i=1;i<n;i++)r.push(p+(v-p)*i/n)}r.push(v)}if(r.length<2)return null;while(r[0]>0)r.unshift(r[0]-45);while(r[r.length-1]<=sr)r.push(r[r.length-1]+45);return r})(),KA=KS&&KS.map(v=>((Math.round((v+S0)/45)%2)+2)%2?-.2:.2);
  const wire=(path,hs,st0)=>{const N=norms(path),cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));const at=s=>{const i=Math.min(path.length-2,Math.max(0,bs(cum,s))),f=(s-cum[i])/((cum[i+1]-cum[i])||1);return[path[i][0]+(path[i+1][0]-path[i][0])*f,path[i][1]+(path[i+1][1]-path[i][1])*f,N[i][0],N[i][1],hs?hs[i]+(hs[i+1]-hs[i])*f:0]},len=cum[cum.length-1],main=len>sr*.7,off=main?0:ptN(t,path[0][0],path[0][1])-S0,s0=(45-((S0+off)%45))%45,k=main?sr/len:1,hh=s=>wh(S0+off+s*k),ki=s=>{const v=s*k;let i=0,j=KS.length-2;while(i<j){const m=(i+j+1)>>1;if(KS[m]<=v)i=m;else j=m-1}return[i,(v-KS[i])/(KS[i+1]-KS[i])]},ph=s=>{if(main&&KS)return ki(s)[1];const f=(s-s0)/45;return f-Math.floor(f)},zz=s=>{if(main&&KS){const[i,f]=ki(s);return KA[i]+(KA[i+1]-KA[i])*f}const f=(s-s0)/45,a=Math.floor(f),A=((a%2)+2)%2?.2:-.2;return A-2*A*(f-a)},m=s=>{const u=ph(s);return hh(s)+1.17-2.2*u*(1-u)};
-  for(let s=0;s<len;s+=st0){const e=Math.min(len,s+st0),a=at(s),b=at(e),oa=zz(s),ob=zz(e),A=[a[0]+a[2]*oa,hh(s)+a[4],a[1]+a[3]*oa],B=[b[0]+b[2]*ob,hh(e)+b[4],b[1]+b[3]*ob];wl(A,B);if(a[4]<-5.5)continue;const A2=[A[0],m(s)+a[4],A[2]],B2=[B[0],m(e)+b[4],B[2]];wl(A2,B2);if(arms.length)spans.push([A,B,A2,B2]);if(Math.round((s-s0)/st0)%2==0&&ph(s)>.02)wl(A,A2)}};
- // t.n 與 t.s 的舊分塊切點相差可達 25 m。只重取電線折線，保留原股道網格。
- if(!brOn&&t.s[1]>500608&&S0<580134){
-   const a=S0<500608?t.n[0]:s2n(S0),b=t.s[1]>=580134?t.n[1]:s2n(t.s[1]);
+  for(let s=0;s<len;s+=st0){const e=Math.min(len,s+st0),a=at(s),b=at(e),oa=zz(s),ob=zz(e),A=[a[0]+a[2]*oa,hh(s)+a[4],a[1]+a[3]*oa],B=[b[0]+b[2]*ob,hh(e)+b[4],b[1]+b[3]*ob];wl(A,B);
+   // 地下段只有接觸線。保留這一段給梁底吊臂定位，不補畫承力線。
+   if(a[4]<-5.5){
+     if(arms.length)spans.push([A,B]);
+     continue;
+   }
+   const A2=[A[0],m(s)+a[4],A[2]],B2=[B[0],m(e)+b[4],B[2]];wl(A2,B2);if(arms.length)spans.push([A,B,A2,B2]);if(Math.round((s-s0)/st0)%2==0&&ph(s)>.02)wl(A,A2)}};
+ // 支點依 S 投影歸塊。順行電線用同一斷面分段，避免支點落在相鄰圖磚。
+ if(!brOn&&t.s[1]>500608){
+   const a=S0<500608?t.n[0]:s2n(S0),b=sr<LI.TL?t.n[1]:s2n(t.s[1]);
    N1=slice('N',a,b,t.o);
  }
  wire(S1.p,S1.h,5);yield;if(N1.p.some(p=>S1.p.every((q,i)=>i%2||(q[0]-p[0])**2+(q[1]-p[1])**2>2)))wire(N1.p,N1.h,5);yield;for(const r of t.R)if(!r.g&&r.e&&r.p.length>1)wire(r.p,r.h,9);
- if(!brOn&&S0===530400)herenEnds(t,spans,wl);
+ if(!brOn&&S0===530400)herenEnds(t,spans.filter(row=>row[2]),wl);
  for(let i=0;i<arms.length;i++){
    cantilever217(t,arms[i],spans);
    if(i%12===11)yield;

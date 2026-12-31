@@ -109,13 +109,15 @@ const linkRiver=(()=>{
           const u=s+R(k+9)*3.16;
           const wet=flows.some(f=>{const [l,h]=bounds(f,x);return u>l&&u<h});
           const h=elevation(t,u,x);if(h>2.65||h< -21)continue;
-          // 三棧溪右橋、立霧溪的草片不可穿入車輛界限，幅寬按實際股心距離限制。
-          const reach=lo===512646||lo===518135?Math.min(Math.abs(x),Math.abs(x-nOff(u)))-1.99:Infinity;
           const pale=lo===532466||lo===518135;
           const meadow=lo===541517&&s>542061&&s<542410;
           const brush=R(k+1)<vegetation*(meadow?1.71:nearEnd?1.16:.48);
           if(!wet&&brush){
             const y=meadow?.88+R(k)*.69:nearEnd?.9+R(k)*3.48:.68+R(k)*1.58;
+            // 把三棧溪、立霧溪的股心退距套用到其餘橋台。低於軌面的草洲保留原寬。
+            const reach=lo===512646||lo===518135||h+.71*y>0
+              ?Math.min(Math.abs(x),Math.abs(x-nOff(u)))-1.99:Infinity;
+            if(reach<=0)continue;
             const c=.66+R(k+5)*.6,p=P(u,x,h-.29*y),theta=Math.atan2(q.nz,q.nx)+R(k+7)*2.79;
             if(y<1.64){
               const w=Math.min(reach,1.7+R(k+4)*2.4);

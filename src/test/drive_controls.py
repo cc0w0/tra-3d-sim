@@ -1,6 +1,7 @@
 """DBG 模擬 4003 及 272 次。只用手把控制速度，不改車速或里程。
 
 加 --xike 改跑 1122 次汐科至七堵、1127 次七堵至汐科，並在沿線實繪。
+加 --nanao 以 217、207、472、224 次檢查南澳兩方向通過和停車。
 本測試的預讀、限速裕度與進站控制是測試駕駛的操作，未放入車上的速控器。
 加 --shots 目錄可在沿途指定位置載入圖磚並實繪駕駛室。
 加 --rt 在大雨天以極致光追實繪，--rt cinema 使用電影級，可搭配 --shots 留存畫面。
@@ -24,6 +25,14 @@ XIKE = [
      [680370,679534,679270,678940,678170,677777,677100,676620,675250,674760,673800,672650]),
     (['1127','taitung','f','七堵','汐科','w'], 'semi', ['百福','五堵','汐止','汐科'],
      [672780,673430,674700,675180,676600,677100,678000,678970,679550,680580]),
+]
+
+GATES = [560904,560935,560953,560992,561022,561039,561091,561170]
+NANAO = [
+    (['217','taitung','f','花蓮','羅東','w'], 'taroko', ['羅東'], GATES),
+    (['207','taitung','f','花蓮','羅東','w'], 'express', ['南澳','羅東'], GATES),
+    (['472','taitung','r','羅東','花蓮','w'], 'express', ['花蓮'], GATES[::-1]),
+    (['224','taitung','r','蘇澳新','新城','w'], 'puyuma', ['南澳','新城'], GATES[::-1]),
 ]
 
 DRIVE = """async (views,controls={})=>{
@@ -98,13 +107,13 @@ DRIVE = """async (views,controls={})=>{
 }"""
 
 
-def run(shots=None,rt=False,xike=False):
+def run(shots=None,rt=False,xike=False,nanao=False):
     with sync_playwright() as pw:
         browser, page, errors=launch(pw,844,390,is_mobile=True,has_touch=True)
         try:
             page.evaluate('window.AudioContext=window.webkitAudioContext=undefined')
             page.set_default_timeout(240000)
-            render=bool(shots or rt or xike)
+            render=bool(shots or rt or xike or nanao)
             if shots:
                 shots.mkdir(parents=True,exist_ok=True)
 
@@ -119,9 +128,12 @@ def run(shots=None,rt=False,xike=False):
                 rt='ultra' if rt is True else rt
                 page.select_option('#menu .vRT',rt,force=True)
                 start=start.replace("$('btnStart').click();","choose('selWx','heavy');$('btnStart').click();")
-            for job,kind,stops,views in (XIKE if xike else CASES):
+            trips=NANAO if nanao else XIKE if xike else CASES
+            # 南澳兩端跨過中性區，測試駕駛等全列通過再給電。
+            drive="views=>("+DRIVE+")(views,{redBuffer:35.5,maxIdle:6000,cutBefore:200,wholeTrain:true})" if nanao else DRIVE
+            for job,kind,stops,views in trips:
                 page.evaluate(start,[*job,not render])
-                result=page.evaluate(DRIVE,views if render else [])
+                result=page.evaluate(drive,views if render else [])
                 if rt:
                     assert page.evaluate("q=>__g().wx==='heavy'&&W3.rayTracing()===q&&W3._().ren.getContext().getError()===0",rt)
                 print(result,flush=True)
@@ -139,7 +151,9 @@ def run(shots=None,rt=False,xike=False):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--shots',type=Path)
-    cli.add_argument('--xike',action='store_true')
+    route=cli.add_mutually_exclusive_group()
+    route.add_argument('--xike',action='store_true')
+    route.add_argument('--nanao',action='store_true')
     cli.add_argument('--rt',nargs='?',const='ultra',choices=['ultra','cinema'])
     args=cli.parse_args()
-    run(args.shots,args.rt,args.xike)
+    run(args.shots,args.rt,args.xike,args.nanao)

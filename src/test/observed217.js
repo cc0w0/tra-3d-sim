@@ -12,12 +12,13 @@ class Mesh {
 const posts=[];
 const h={G:()=>-.65,post(s){posts.push(s)},F:(s,o,y)=>[o,y,s]};
 const sandbox={
+  sdOff:()=>()=>0,linkXincheng:{masts(){}},linkQing:{fixMasts(){},deck(){}},
   window:{R3DATA:{observed}},GY:-.65,PY:1.08,brOn:false,THREE:{Mesh,FrontSide:0,PlaneGeometry:class{}},
   LF:(t,s,o)=>[o,0,s,{dx:0,dz:1}],bar(){},lbox(){},add:m=>pieces.push(m),nOff:()=>4,mtT:()=>null,
   tx_:(c,v)=>c.text.push(v),txt:(c,v)=>c.text.push(v),
   pane:(key,w,height,f)=>{
     const c={text:[],fillRect(){},strokeRect(){},save(){},restore(){},beginPath(){},moveTo(){},
-      lineTo(){},arc(){},translate(){},rotate(){},fill(){}};
+      lineTo(){},closePath(){},arc(){},translate(){},scale(){},rotate(){},fill(){}};
     f(c,w,height);
     return {key,text:c.globalCompositeOperation==='source-in'?[]:c.text};
   }
@@ -27,7 +28,7 @@ const definition=prefix=>glue.split('\n').find(s=>s.startsWith(prefix));
 Object.assign(sandbox,{R3:{DA:{observed},D:{NL:614292}},STOPS:[],SIGP:[],
   isTt:()=>true,isSu:id=>id.startsWith('suao'),r3Map:()=>({t2p:s=>s}),CUR:{id:'taitung'}});
 vm.createContext(sandbox);
-vm.runInContext([read('observed.js'),read('sig.js'),definition('const SG15='),
+vm.runInContext([read('observed.js'),read('linkline.js'),read('sig.js'),definition('const SG15='),
   definition('for(const [n,kind,S]'),definition('function r3Blk15('),
   'this.entries=OBS;this.positions=SG15'].join('\n'),sandbox);
 for(let ti=208;ti<=241;ti++){
@@ -35,13 +36,19 @@ for(let ti=208;ti<=241;ti++){
   for(const _ of sandbox.observedScenery({}, {...h,A0,B0,I})){}
 }
 const textAt=s=>pieces.filter(p=>Math.round(p.p[2])===s).flatMap(p=>p.material.text);
-for(const [s,face] of observed.boards){
-  assert.ok(pieces.some(p=>Math.round(p.p[2])===s),s+' '+face);
+for(const [s,face,o] of observed.boards){
+  // 蘇澳新兩側的警語移至共用門架，左右各一面。
+  if(s===579339||s===579344){
+    const x=o<0?-3:7;
+    assert.ok(pieces.some(p=>Math.round(p.p[2])===579349&&p.p[0]===x&&p.material.text.join('')===face));
+  }else assert.ok(pieces.some(p=>Math.round(p.p[2])===s),s+' '+face);
 }
-assert.deepEqual(textAt(501506),['105','80']);
+const numbersAt=s=>pieces.filter(p=>Math.round(p.p[2])===s&&p.material.text.length)
+  .map(p=>p.material.text.join(''));
+assert.deepEqual(numbersAt(501506),['105','80']);
 assert.deepEqual(textAt(557631),[]);
 assert.deepEqual(textAt(567489),[]);
-assert.deepEqual(textAt(569478),['115']);
+assert.deepEqual(numbersAt(569478),['115']);
 assert.deepEqual(textAt(580121),['60']);
 assert.deepEqual(textAt(580126),['60']);
 for(const s of [559799,559802]){
@@ -125,6 +132,31 @@ const spans=[[[0,5,0],[.4,5.2,10],[0,6,0],[.4,6.1,10]],
   [[4,5,0],[4,5.2,10],[4,6,0],[4,6.1,10]]];
 assert.deepEqual(sandbox.wirePoint217([4.18,5,5],spans).flatMap(v=>Array.from(v)).join(), '4,5.1,5,4,6.05,5');
 assert.equal(sandbox.wirePoint217([20,5,5],spans),null);
+const underground=spans.map(row=>row.slice(0,2));
+assert.equal(sandbox.wirePoint217([4,5,5],underground),null);
+const [contact,messenger]=sandbox.wirePoint217([4,5,5],underground,1.2,true);
+assert.deepEqual(Array.from(contact),[4,5.1,5]);
+assert.equal(messenger,null);
+// 南澳 18/36 門架，兩條接觸線、承力線各自取實際線段。沒有線段時不可只剩吊桿。
+const bars=[];
+Object.assign(sandbox,{bar:(m,a,b,w)=>bars.push({m,a,b,w}),box(){},mob:false});
+const local=(x,y,e=0)=>[x,y,5+e];
+for(const mobile of [false,true]){
+  sandbox.mob=mobile;
+  for(const [x,to,mate] of [[1.17,0,2.43],[2.43,4,1.17]]){
+    bars.length=0;
+    const args=[local,x,to,false,{mate},5,560971.37,false,0];
+    sandbox.cantilever217({},args,[]);
+    assert.equal(bars.length,0);
+    sandbox.cantilever217({},args,spans);
+    const wires=sandbox.wirePoint217(local(to,5),spans);
+    for(const pt of wires)
+      assert.ok(bars.some(({b})=>b.every((n,i)=>n===pt[i])),'腕臂未接到本股電線');
+    assert.ok(bars.every(({a,b})=>a[1]>=5&&b[1]>=5),'吊桿或腕臂低於接觸線');
+    assert.ok(bars.some(({a,b})=>a[0]===x&&b[0]===x&&a[2]<4.79&&b[2]>5.21),'缺少下弦連接板');
+  }
+}
+console.log('通過南澳雙吊桿與兩股接觸線、承力線檢查');
 vm.runInContext(read('fixtures217.js'),sandbox);
 sandbox.brOn=true;
 assert.equal([...sandbox.fixtures217({s:[559200,561600]})].length,0);

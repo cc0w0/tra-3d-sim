@@ -1,4 +1,4 @@
-"""DBG。量測已生成的桿件和站棚三角面。只在測試分頁攔截建模函式。"""
+"""DBG。檢查站棚、門架吊桿、跨圖磚的正線腕臂。只在測試分頁攔截建模函式。"""
 import argparse
 import json
 import os
@@ -10,9 +10,10 @@ from t import U
 
 PROBE = r"""
 window.roofAudit={};
-let inspectTile,inspectFaces,inspectPosts,inspectStart,inspectStage;
+let inspectTile,inspectFaces,inspectPosts,inspectStart,inspectStage,inspectBeams,missedWires;
 function beginStation(t){
   inspectTile=t;inspectFaces=[];inspectPosts=[];inspectStage='station';
+  inspectBeams=[];missedWires=[];
   markRoof();
 }
 function markRoof(){
@@ -37,12 +38,47 @@ function keepPost(shape,x,z,lo,hi,r){
   // 依產生器及零件分辨桿件。一般月台樑柱、磁磚包覆、樓梯和欄杆不在內。
   if(inspectStage==='wire'){
     if(shape==='pole'||shape==='box:steel'&&hi-lo>4)kind='mast';
-    else if(shape==='bar:steel'&&r===.08&&hi-lo>1.8)kind='hanger';
+    else if((shape==='bar:steel'||shape==='bar:col')&&[.06,.075,.08].includes(r)
+            &&hi-lo>1.2&&hi-lo<3.1)kind='hanger';
   }else if(inspectStage==='lamp'&&hi-lo>1.4)kind='lamp';
   else if(inspectStage==='station'&&(shape==='box:col'&&r===.05||shape==='cyl:col'&&r===.07)
           &&Math.abs(hi-lo-3.7)<.01)kind='lamp';
   else if(inspectStage==='board'&&r<=.11&&hi-lo>.7)kind='board';
   if(kind)inspectPosts.push([kind,x,z,lo,hi,r]);
+}
+// 從實際畫出的橫桿檢查連接。投影到吊桿局部座標，短接板須同時跨到前後下弦。
+function checkHangers(t){
+  const wh=wireH(t),faults=[],pairs=[],bases=t.cat.map(([x,z,nx,nz,H])=>[x,z,nx,nz,H,ptN(t,x,z)]);
+  let count=0;
+  for(const [kind,x,z,lo,hi,r] of inspectPosts){
+    if(kind!=='hanger')continue;
+    count++;
+    const s=ptN(t,x,z);
+    let base,best=Infinity;
+    for(const b of bases){
+      if(Math.abs(s-b[5])>35)continue;
+      const d=Math.abs((x-b[0])*b[3]-(z-b[1])*b[2]);
+      if(d<best){base=b;best=d}
+    }
+    if(!base){faults.push(['找不到門架',s]);continue}
+    const [X,Z,nx,nz,H,station]=base,wire=wh(station)+H;
+    const offset=(x-X)*nx+(z-Z)*nz;
+    const level=wire+(r===.075?2.35:1.95);
+    const project=p=>[(p[0]-x)*nx+(p[2]-z)*nz,(p[2]-z)*nx-(p[0]-x)*nz];
+    const rails=[],ties=[];
+    for(const [a,b] of inspectBeams){
+      if(Math.abs(a[1]-level)>.065||Math.abs(b[1]-level)>.065)continue;
+      const [u,v]=project(a),[p,q]=project(b);
+      if(Math.abs(u-p)>1.7&&Math.min(u,p)<.03&&Math.max(u,p)>-.03&&Math.abs(v-q)<.1)
+        rails.push((v+q)/2);
+      if(Math.max(Math.abs(u),Math.abs(p))<r&&v*q<0)ties.push([Math.min(v,q),Math.max(v,q)]);
+    }
+    if(hi<level-.04||!ties.some(([l,h])=>rails.some(v=>v<-.12&&v>=l-.05)&&rails.some(v=>v>.12&&v<=h+.05)))
+      faults.push(['吊桿未連到兩側下弦',s,offset]);
+    if(lo<=wire)faults.push(['吊桿過低',s,offset]);
+    if(!brOn&&s>560900&&s<561165&&offset>0&&offset<nOff(s))pairs.push([s,offset]);
+  }
+  return {count,pairs,faults,missedWires};
 }
 function checkStation(t){
   inspectTile=null;
@@ -66,8 +102,9 @@ function checkStation(t){
     if(hit!==null)issues.push([st.n,kind,...[s,o,lo,hi,hit].map(x=>+x.toFixed(3))]);
   }
   const id=(brS(t)?'branch':'main')+t.s[0];
-  roofAudit[id]={stations:names.map(q=>q.n),counts,issues};
-  inspectFaces=inspectPosts=inspectStart=null;
+  // 從蘇澳支線預載的共用區段不可覆蓋主線本身的量測值。
+  if(!brOn||brS(t))roofAudit[id]={stations:names.map(q=>q.n),counts,issues,gates:checkHangers(t)};
+  inspectFaces=inspectPosts=inspectStart=inspectBeams=null;
 }
 """
 
@@ -82,6 +119,8 @@ def instrument(html):
     call='stationRoof.build' if 'yield* stationRoof.build(t);' in html else 'brStation'
     hook('yield* '+call+'(t);','beginStation(t);','captureRoof();inspectStage=null;')
     hook('yield* catenary(t, S1, N1);',"inspectStage='wire';",'inspectStage=null;')
+    hook('if (!hit) return;',"""if(!hit&&!brOn&&(Math.abs(to)<.3||Math.abs(to-nOff(q0))<.3))
+           missedWires.push([q0,to]);""")
     hook('yield* signBoards(t);',"inspectStage='board';",'inspectStage=null;')
     hook('yield* north217(t);','markRoof();','captureRoof();checkStation(t);')
     if call=='stationRoof.build':
@@ -92,7 +131,9 @@ def instrument(html):
     hook('var cylz = (m, x, z, y0, y1, r0, r1, c, n = 10) => {',
          end="keepPost('cyl:'+m,x,z,y0,y1,r0);")
     hook('function bar(m, a, q, w, col) {',
-         end="""if(Math.hypot(q[0]-a[0],q[2]-a[2])<.18)
+         end="""if(inspectStage==='wire'&&w>=.06&&Math.abs(a[1]-q[1])<.06)
+             inspectBeams.push([a,q]);
+           if(Math.hypot(q[0]-a[0],q[2]-a[2])<.18)
              keepPost('bar:'+m,a[0],a[2],Math.min(a[1],q[1]),Math.max(a[1],q[1]),w/2);""")
     return html
 
@@ -138,5 +179,15 @@ if __name__=='__main__':
     stations={n for row in data.values() for n in row['stations']}
     hits=[x for row in data.values() for x in row['issues']]
     print(len(data),'圖磚',len(stations),'站',len(hits),'處',hits[:6])
+    gates=[row['gates'] for row in data.values()]
+    faults=[x for g in gates for x in g['faults']]
+    missed=[x for g in gates for x in g['missedWires']]
+    pairs=[x for g in gates for x in g['pairs']]
+    print('門架吊桿',sum(g['count'] for g in gates),'異常',len(faults),faults[:3],
+          '正線漏接',len(missed),missed[:3])
     assert len(data)==299 and len(stations)==153
     assert not hits
+    assert not faults and not missed
+    for s in (560919,560971,561016,561060,561107,561147):
+        offsets=sorted(o for p,o in pairs if abs(p-s)<1)
+        assert len(offsets)==2 and offsets[1]-offsets[0]>.8,(s,offsets)
