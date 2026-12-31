@@ -38,7 +38,8 @@ DRIVE = """async views=>{
  }
  if(views.length)await snap();
  let idle=0,cut=0,peak=0;
- const neutral=__nt(),b=F.NB(T);
+ // 速控每 10 km/h 一擋，往下取擋。E500 在 5 以上無段。
+ const neutral=__nt(),b=F.NB(T),grid=T.vv==='e500'?1:10;
  if(!G.scMode)throw Error('應預設速度控制');
  for(let i=0;i<160000&&!G.done;i++){
    const e=G.sched[G.k];if(!e)break;
@@ -54,13 +55,13 @@ DRIVE = """async views=>{
        if(t<v)v=Math.min(v,Math.sqrt(t*t+2*a*Math.max(z-G.pos-65,0)*12.96));
      }
      if(!e.boundary)v=Math.min(v,Math.sqrt(2*a*Math.max(d-1,0)*12.96));
-     let cmd=Math.floor(v);
+     let cmd=Math.floor(v/grid)*grid;
      if(!e.boundary&&d<.25)cmd=-b;
      else if(!e.boundary&&d<100){
        const goal=Math.max(1.8,(Math.sqrt(Math.max(0,d-.8)*.68)-.41)*3.6);
        const need=(speed-goal)/3.6;
        cmd=need>-.35?-Math.min(b,Math.max(1,Math.round((.34+need*.8)*b/T.brk)))
-            :speed<1?Math.max(3,Math.floor(goal)):0;
+            :speed<1?Math.max(grid===1?3:10,Math.floor(goal)):0;
      }
      // 中性區須回 OFF。進花蓮前若只惰行，可能以超過 80 的速度進入限速區。
      const coast=G.neut||neutral.some(n=>n.a-115<G.pos&&G.pos<n.b+25);

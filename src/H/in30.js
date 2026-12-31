@@ -883,7 +883,7 @@
   const two=(z,x,n)=>n?[{s:z+n,c:1},...(e(n)?[{s:x+e(n),c:1}]:[])]:[],N=two('下一站：','Next: ',nx);
   if(st)return[...two('本站：','This Stop: ',cur),...N];
   if(first)return[...N,{f:()=>q0?.wel?.()}];
-  const v=()=>q0.v>=100?Math.round(q0.v)+'km/h':'';
+  const v=()=>q0.v>=100?Math.round(q0.v/5)*5/* 給旅客看的車速以 5 為單位（使用者 2026-12-31） */+'km/h':'';
   return[...N,{f:()=>v()&&'目前車速 '+v(),m:1},{f:()=>v()&&'Train Speed '+v(),m:1},...N,{s:'※敬請將電子用品轉成靜音模式，使用手機請輕聲通話。'}];
  }
  let q0=null;

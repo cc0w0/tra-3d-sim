@@ -43,7 +43,7 @@ SWEEP = """()=>{
        F.setNotch(140);check(g.scTgt===130&&angle()===82,key,'速控上限');
      }else check(g.scOn&&g.scTgt===0&&F.notchLabel(0)!=='OFF',key,'零速');
      F.setNotch(0);check(!g.scOn&&F.notchLabel(0)==='OFF',key,'切斷');
-     F.setNotch(speed/2);check(g.scMode&&g.scTgt===speed/2&&F.handlePower()===.5,key,'半開');
+     const half=Math.round(speed/20)*10;F.setNotch(half);check(g.scMode&&g.scTgt===half&&F.handlePower()===half/speed,key,'半開');
      F.scToggle();
      check(!g.scMode&&!g.notch&&!g.scOn,key,'切換跨接');
    }else{
@@ -150,6 +150,9 @@ BENCH = """()=>{
  g.stop30=true;F.setNotch(100);go(.1);
  check(g.notch===-9&&!g.pwr&&g.ebOn,'三合一開關未鎖定');
  g.stop30=false;
+ start('express',0);for(const v of [0,5,10,20,30]){F.stepLever(1);check(g.scTgt===v,'EMU3000 擋位',g.scTgt)}
+ for(const v of [20,10,5,0]){F.stepLever(-1);check(g.scTgt===v&&g.scOn,'EMU3000 降擋',g.scTgt)}
+ start('local',0);for(const [v,want] of [[97.3,100],[86,90],[4,0],[133,130]]){F.setNotch(v);check(g.scTgt===want,'速控不在擋位',g.scTgt)}
  start('puyuma',130);F.setNotch(25);go(3);
  check(g.airBrake>0&&g.electricBrake>0,'普悠瑪高速合成制動');
  go(13);check(g.airBrake<.01&&Math.abs(g.electricBrake-.58)<.01,'普悠瑪中速電軔');
@@ -170,9 +173,9 @@ def run():
             pg.evaluate('window.AudioContext=window.webkitAudioContext=undefined')
             pg.evaluate(START,['4003','suao','f','蘇澳','頭城','w',True])
             pg.evaluate("()=>{__g().paused=false;document.activeElement.blur()}")
-            for key,n in [('s',0),('z',5),('Shift+z',6),('Shift+a',5),('=',10),('a',5),('q',0),('q',-1),
+            for key,n in [('s',0),('z',10),('Shift+z',20),('Shift+a',10),('=',20),('a',10),('q',0),('q',-1),
                           ('1',-9),('.',-9),(',',-7),(',',-6),('.',-7),('s',0),(',',0),
-                          ('z',5),(',',5),('.',-1),(',',0),('z',5),('Control+.',5)]:
+                          ('z',10),(',',10),('.',-1),(',',0),('z',10),('Control+.',10)]:
                 pg.keyboard.press(key)
                 assert pg.evaluate('__g().notch')==n, (key,n,pg.evaluate('__g().notch'))
             pg.keyboard.press('s')

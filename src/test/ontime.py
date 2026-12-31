@@ -18,7 +18,7 @@ for(let i=0;i<260000&&!G.done;i++){const n=G.sched[G.k];if(!n)break;
     if(l<v)v=Math.min(v,Math.sqrt(l*l+1.1*(j*seg-G.pos)));
   }
   v=Math.min(v,G.T.max/3.6)-.7;if(!n.boundary&&d>-3)v=Math.min(v,Math.sqrt(1.24*Math.max(0,d-.2)));if(G.sg?.lim<900)v=Math.min(v,Math.max(0,G.sg.lim/3.6-.5));if(G.lim<900)v=Math.min(v,Math.max(0,G.lim/3.6-.5));
-  const e=v-G.v;if(!n.boundary&&d<.25&&d>-3){F.setNotch(-7);if(G.v<1.2)G.v=0}else if(v<.06&&G.v<.4){F.setNotch(-5);G.v=0}else if(e<-.05){F.setNotch(-1);G.v=Math.max(0,v,G.v-.13)}else F.setNotch(G.scMode?(e>.2?Math.ceil(v*3.6):0):Math.round(F.NP(G.T)*(e>.6?1:e>.2?.4:0)))}
+  const e=v-G.v;if(!n.boundary&&d<.25&&d>-3){F.setNotch(-7);if(G.v<1.2)G.v=0}else if(v<.06&&G.v<.4){F.setNotch(-5);G.v=0}else if(e<-.05){F.setNotch(-1);G.v=Math.max(0,v,G.v-.13)}else F.setNotch(G.scMode?(e>.2?Math.ceil(v*.36)*10:0):Math.round(F.NP(G.T)*(e>.6?1:e>.2?.4:0)))}
  const was=G.doors;F.update(step);if(!was&&G.doors&&n.arr!=null){late.push(Math.round(G.clock-n.arr));err.push(Math.abs(n.st.pos-F.soAt(n.st)-G.pos))}}
 return{done:G.done,ty:G.T.name,n:late.length,end:late.at(-1),max:Math.max(...late),atp:G.atpN,err:+Math.max(...err).toFixed(2),late}}"""
 HILL="""()=>{const G=__g(),F=__fn,P=G.pos,o=[];G.paused=true;G.boot=null;G.shunt=false;window.__flat=.016;
