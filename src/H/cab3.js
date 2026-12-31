@@ -119,7 +119,20 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
    const A=proj(hole[0],o),B=proj(hole[1],o);pw=A.map((h,i)=>[h,B[i]]);dirty=2}
   const L=o.light,dk=Math.pow(Math.max(.02,L),1.5),t=o.tun||0,n=o.night?1:0,day=(n?.045:dk)*(1-t*.94);
   hem.intensity=.95*day+(o.style==='e3000'?.19:.035);key.intensity=3.1*day*(1-(o.cloud||0)*.75);fil.intensity=.95*day;scl.intensity=n||t>.5?.16:.02;dome.intensity=0;const e=Math.max(.03,day);mats.pl.envMapIntensity=.6*e;mats.gl.envMapIntensity=.8*e;mats.me.envMapIntensity=1.1*e;mats.wa.envMapIntensity=.5*e;mats.at.envMapIntensity=.35*e;mats.gs.envMapIntensity=1.5*e;mats.gf.emissiveIntensity=(1-Math.min(1,day*1.6))*.34;if(mats.at.userData.e)mats.at.emissiveIntensity=.12+(1-Math.min(1,day*1.6))*.3;
-  for(const f of upd)f(o.s);const now=performance.now();let b=0;if(!o.portrait)for(let i=0;i<scr.length;i++){const s=scr[(rr+i)%scr.length];if(!s.first&&(now<s.next||b>1))continue;b++;if(b==2)rr=(rr+i+1)%scr.length;s.first=0;s.next=now+s.ms;const g=s.c.getContext('2d');g.setTransform(s.q*1,0,0,s.q*1,0,0);g.clearRect(0,0,s.W,s.H);const f=o.scr[s.name];if(f)f(g,s.W,s.H);s.t.needsUpdate=true}
+  for(const f of upd)f(o.s);
+  // 本幀的起點固定。若在遍歷中讀回已更新的 rr，換車時可能漏掉整面新螢幕。
+  const now=performance.now(),start=rr;
+  let b=0;
+  if(!o.portrait)for(let i=0;i<scr.length;i++){
+   const s=scr[(start+i)%scr.length];
+   if(!s.first&&(now<s.next||b>=2))continue;
+   if(++b===2)rr=(start+i+1)%scr.length;
+   s.first=0;s.next=now+s.ms;
+   const g=s.c.getContext('2d');
+   g.setTransform(s.q,0,0,s.q,0,0);g.clearRect(0,0,s.W,s.H);
+   const f=o.scr[s.name];if(f)f(g,s.W,s.H);
+   s.t.needsUpdate=true;
+  }
   const br=n||t>.5?.82:1;for(const s of scr)s.M.material.color.setScalar(br);
   {const h=o.sh;/* 頭跟車體不是黏在一起：車體晃得比頭多，儀表台會相對視線微微移動 */if(h){cc.position.set(-.32*h.x,cc._y-.34*h.y,0);cc.rotation.set(-.3*h.p-.45*h.b,-.3*h.w,-.28*h.r)}}ren.autoClear=false;ren.clearDepth();if(Q>0&&dirty){ren.shadowMap.needsUpdate=true;dirty--}else ren.shadowMap.needsUpdate=false;ren.render(sc,cc);ren.autoClear=true;return pw}
  return{frame,reset,hit,quad,_scr:()=>scr,has:s=>!!CAB[s],win:()=>pw}})();
