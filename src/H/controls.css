@@ -34,3 +34,12 @@
 #stkShot{display:none;position:fixed;z-index:5;width:54px;height:32px;font-size:12px;padding:0;left:calc(max(12px,env(safe-area-inset-left)) + 122px);bottom:calc(max(6px,env(safe-area-inset-bottom)) + 14vh)}
 /* 直式：3D 畫面在上半部，搖桿放在畫面區左下，不蓋儀表 */
 @media (orientation:portrait){#stk{bottom:calc(49vh + 8px)}#stkShot{bottom:calc(49vh + 8px)}}
+
+#lever div{font-size:var(--control-size,11px)}
+#lever .range{position:relative;text-align:right;display:flex;align-items:flex-start;justify-content:space-between;flex-direction:column;overflow:hidden;background:#122333;color:#a8d8f5}
+#lever .range span{max-height:33%;padding-left:6px;line-height:1;z-index:1}
+#lever .range::before{content:"";position:absolute;top:2px;bottom:2px;left:31%;width:5px;background:linear-gradient(to bottom,#65bafb 0 var(--knob),#354857 var(--knob) 100%);border-radius:3px}
+#lever .range::after{content:"";position:absolute;inset:0 0 0 36%;background:repeating-linear-gradient(to bottom,#dceeff61 0 1px,transparent 1px 10%);width:6%}
+#lever .range b{position:absolute;top:50%;left:44%;right:2px;transform:translateY(-50%);padding:1px 0;text-align:center;color:#9fb9ce;border-radius:4px;font-size:min(11px,var(--control-size,11px));white-space:nowrap}
+#lever .range.active b{background:#ffd060;color:#0b1926}
+#lever .range b.narrow{font-size:min(9px,var(--control-size,9px))}

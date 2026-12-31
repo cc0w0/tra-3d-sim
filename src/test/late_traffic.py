@@ -16,7 +16,7 @@ CASES = [
 ]
 HOLD = """seconds=>{
   const G=__g(),F=__fn,p=G.pos;
-  F.setNotch(-8);
+  F.setNotch(-F.NB(G.T));
   for(let i=0;G.doors&&i<4800;i++)F.update(.25);
   if(G.doors||G.shunt)throw Error('未完成發車程序');
   const t=G.clock;

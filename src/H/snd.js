@@ -1,9 +1,23 @@
 // ===== 隔音、走行音、隧道回音、雨打玻璃；會車與被追越列車的馬達聲（VVVF／柴油引擎）=====
 // 全部合成。隧道不做風切（使用者 2026-12-27 指定），只有走行音轟隆聲和回音
-const TNS={a:null,m:[],f:0,p:null,sh:1};
-function tunMerge(){if(TNS.a===TUNS)return TNS.m;const M=[];for(const t of TUNS.map(t=>[OFF+t[0]*1000,OFF+t[1]*1000,t[3]==='shed']).sort((a,b)=>a[0]-b[0])){const l=M[M.length-1];if(l&&t[0]-l[1]<6&&l[2]===t[2])l[1]=Math.max(l[1],t[1]);else M.push(t)}TNS.a=TUNS;return TNS.m=M;}
-// 司機頭部位置在洞裡的程度：進洞 10 公尺內就到滿，出洞 7 公尺內就歸零
-function tunF(p){let f=0,sh=1,ap=0;for(const t of tunMerge()){if(p>t[0]-30&&p<t[1]+7){if(p<t[0])ap=Math.max(ap,1-(t[0]-p)/30);const k=Math.min(clamp((p-t[0]+3)/10,0,1),clamp((t[1]+4-p)/7,0,1));if(k>f){f=k;sh=t[2]?.45:Math.min(1,.55+(t[1]-t[0])/500)}}}return[f,sh,ap];}
+// 行車一律以車頭所在的遊戲里程查詢。不要把 10 m 地形格、後弓或外部鏡頭當成駕駛位置。
+// 各洞沿該股里程依序排列，洞口採 [進, 出)。地下化區間另由結構表取得。
+const TNS={f:0,p:null};
+function driverBore(p){
+  const km=(p-OFF)/1000;
+  let l=0,h=TUNS.length;
+  while(l<h){const i=(l+h)>>1;if(TUNS[i][0]<=km)l=i+1;else h=i}
+  return l&&km<TUNS[l-1][1]?TUNS[l-1]:null;
+}
+function driverTunnel(p){return !!driverBore(p)||structOff(p)<=-6.5}
+function tunF(p){
+  const b=driverBore(p);
+  if(!b)return structOff(p)<=-6.5?[1,1,0]:[0,1,0];
+  // 只在洞內漸強，讓 Web Audio 的短包絡處理音量交界，不跨過露天空隙。
+  const d=p-(OFF+b[0]*1000),left=OFF+b[1]*1000-p;
+  const f=.52+.48*clamp(Math.min(d/10,left/7),0,1);
+  return [f,b[3]==='shed'?.45:Math.min(1,.55+(b[1]-b[0])*2),0];
+}
 function sndInit(){const A=AU.ctx,S={};AU.x3=S;
   const noise=()=>{const s=A.createBufferSource();s.buffer=AU.buf;s.loop=true;s.start(0,Math.random()*1.5);return s},G_=(v=0)=>{const g=A.createGain();g.gain.value=v;return g},F_=(t,f,q=.7)=>{const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b};
   // 車外聲音全部先過「隔音」再進駕駛室：走行音、隧道、會車、平交道、轉轍器都走這條（xb）；車外視角才全開

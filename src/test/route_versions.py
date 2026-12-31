@@ -52,7 +52,7 @@ TOUCHENG = """async ()=>{
   if(M.p2t(G.pos)>614200)throw Error('未從頭城站出發');
   let before=null;
   for(let i=0;i<4000;i++){
-    if(!G.doors)F.setNotch(G.v*3.6<80?4:0);
+    if(!G.doors)F.setNotch(G.v*3.6<80?(G.scMode?80:Math.round(F.NP(G.T)*.8)):0);
     F.update(.125);
     const t=M.p2t(G.pos);
     if(i%48===0||t>=617300){

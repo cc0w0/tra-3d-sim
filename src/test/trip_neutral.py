@@ -1,4 +1,4 @@
-"""電力車以 N 檔惰行入中性區後，從原存檔、舊版無速度檔、已停車檔實際續開。"""
+"""電力車以 OFF 惰行入中性區後，從原存檔、舊版無速度檔、已停車檔實際續開。"""
 from loopmeet import DRIVE, START, launch, sync_playwright
 
 # 潮州－崁頂是單線，順行的三塊厝－鼓山位於另一方向，需用各自的中性區里程。
@@ -13,7 +13,7 @@ SAVE = """name=>{
   const a=n.a+G.T.len*Math.min(...G.T.pantos),b=n.b+G.T.len*Math.max(...G.T.pantos);
   for(let i=0;i<16000&&G.pos<b;i++){
     const v=Math.min(70,G.lim-3,G.sg?.lim??999)/3.6;
-    F.setNotch(G.doors?-8:G.pos>n.a-180?0:G.v<v-.5?5:G.v>v+1?-2:0);
+    F.setNotch(G.doors?-F.NB(G.T):G.pos>n.a-180?0:G.v<v-.5?F.NP(G.T):G.v>v+1?-2:0);
     F.update(.1);
     if(G.neut&&G.pos>a+12&&G.pos<b-5&&G.v>3&&G.notch===0){
       __rl()[2](true);
@@ -41,7 +41,7 @@ CLEAR = """s=>{
   if(G.paused||document.querySelector('#pause h2').textContent.includes('中性區'))
     throw Error('暫停未正常還原');
   for(let i=0;i<1200;i++){
-    if(G.pos<s.a-90)F.setNotch(5);
+    if(G.pos<s.a-90)F.setNotch(F.NP(G.T));
     else F.setNotch(0);
     F.update(.1);
     if(G.pos>s.b&&!G.neut&&G.v>1)return [G.pos,G.clock,G.v];

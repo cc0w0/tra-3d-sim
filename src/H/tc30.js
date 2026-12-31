@@ -26,9 +26,12 @@
  // 每節軔缸（kg/cm² → bar）；遊戲的第 0 節是車頭
  const bc=c=>{const a=G.air&&G.air.bc,i=front()===1?c-1:12-c,n=a?a.length:0;return Math.max(0,(n?a[Math.min(n-1,Math.round(i*(n-1)/11))]:G.bcAvg||0)*.980665)};
  const isoN=(S,c)=>[1,2,3,4].filter(m=>S.iso[c+'_'+m]).length;
- const pow=()=>live()?G.tr*(G.pf??1):0,reg=()=>live()&&G.notch<0&&!eb()&&G.br>.02&&kmh()>5?Math.min(1,G.br):0;
+ const pow=()=>live()?G.tr*(G.pf??1):0,reg=()=>live()&&!eb()&&kmh()>5?Math.min(1,(G.electricBrake||0)/G.T.brk):0;
  const note=(S,t)=>{S.nt=t;S.nt0=performance.now()};
- const names=()=>{const L=G.sched,k=Math.min(G.k,L.length-1),at=G.atIdx>=0?L.findIndex(e=>e.st.i===G.atIdx):-1,a=at>=0?at:Math.max(0,k-1);return [L[a].st.n,L[Math.min(L.length-1,a+1)].st.n,L[L.length-1].st.n]};
+ const names=()=>{
+  const {current,nx,st,j,end}=displayCalls();
+  return [current,j>=0&&st[j+1]||nx?.st.n||end,end];
+ };
  let ptn=null;
  function grid(){// 螢幕底紋：8 點一格的細格
   if(!ptn){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.fillStyle='rgba(150,180,205,.13)';g.fillRect(0,0,16,3);g.fillRect(0,0,3,16);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(8,8,5,5);ptn=c}
@@ -91,7 +94,7 @@
   if(S.nt&&performance.now()-S.nt0<2600)X(S.nt,706,570,17,'#5cc8f5','left',{mw:240});
  }
  const box=(x,y,w,h,s,c=F,f=CK,sz=18)=>{tcRect(x,y,w,h,f,LN,1.3);if(s!=='')X(s,x+w/2,y+h/2+1,sz,c,'center',{mw:w-6})};
- const reqV=()=>G.notch>0?label30(G.notch):G.scOn?'0 km/h':'OFF',bvV=()=>eb()?'EB':G.notch<0?'B'+-G.notch:'OFF';
+ const reqV=()=>G.notch>0?notchLabel(G.notch):G.scOn?'0 km/h':'OFF',bvV=()=>eb()?'EB':G.notch<0?'B'+-G.notch:'OFF';
  function gen(S){
   head(S,'一般');train(S);
   const kv=(G.kv||0).toFixed(1),on=live(),cp=G.cmp&&on,amp=c=>Math.round(mI(kmh())*(pow()||reg())*(1-isoN(S,c)/4));
@@ -196,7 +199,7 @@
   const r=cv.getBoundingClientRect();
   if(!W3.cab.hit('stop30',(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height))return;
   if(G.stop30){if(Math.abs(G.v)<.01){G.stopFrom30=e3Lower();G.stopTime30=G.clock;G.stop30=false;G.vcbT=2;msg('緊急開關復位','請確認司軔閥位置','#eabe64',3)}return}
-  G.stopFrom30=e3Lower();G.stopTime30=G.clock;G.stop30=true;set30(-9);horn(3);
+  G.stopFrom30=e3Lower();G.stopTime30=G.clock;G.stop30=true;setNotch(-9);horn(3);
   msg('緊急緊軔','停妥後再按開關復位','#ff654e',5);
  });
 }

@@ -1,0 +1,119 @@
+"""DBG 模擬 4003 及 272 次。只用手把控制速度，不改車速或里程。
+
+本測試的預讀、限速裕度與進站控制是測試駕駛的操作，未放入車上的速控器。
+加 --shots 目錄可在沿途指定位置載入圖磚並實繪駕駛室。
+"""
+import argparse
+import base64
+from pathlib import Path
+
+from loopmeet import START, launch, sync_playwright
+
+
+CASES = [
+    (['4003','suao','f','蘇澳','羅東','w'], 'semi', ['蘇澳新','冬山','羅東'],
+     [579040,580480,580563,580688,584874,585265,590185]),
+    (['272','taitung','r','蘇澳新','花蓮','w'], 'pp500', ['新城','花蓮'],
+     [579548,568262,559893,525440,502510,502192,502074,500392]),
+]
+
+DRIVE = """async views=>{
+ const G=__g(),F=__fn,A=F.la(),T=G.T,M=F.M(),D=W3._(),start=G.clock;
+ const station=e=>e.st.pos-F.soAt(e.st)-G.pos;
+ const chainage=()=>Math.round(W3.sOf(M.p2t(G.pos)));
+ let seed=27;
+ Math.random=()=>(seed=seed*16807%2147483647)/2147483647;
+ async function snap(){
+   G.paused=true;
+   const t=M.p2t(G.pos);
+   for(let i=0;;++i){
+     W3.tick(t,58,0,.1);
+     if(i>4&&W3.ready(t)&&[...D.TILES.values()].every(e=>e.state==='on'))break;
+     if(i===3000)throw Error('圖磚逾時 '+chainage());
+     if(i%4===0)await new Promise(r=>setTimeout(r,3));
+   }
+   __step(2,16);
+   await capture(G.cfg.svc,chainage(),document.getElementById('gl').toDataURL('image/jpeg',.9).split(',')[1]);
+   G.paused=false;
+ }
+ if(views.length)await snap();
+ let idle=0,cut=0,peak=0;
+ const neutral=__nt(),b=F.NB(T);
+ if(!G.scMode)throw Error('應預設速度控制');
+ for(let i=0;i<160000&&!G.done;i++){
+   const e=G.sched[G.k];if(!e)break;
+   const d=station(e),speed=G.v*3.6;
+   peak=Math.max(peak,speed);
+   if(G.doors)F.setNotch(-b);
+   else{
+     // 兩趟均以 100 km/h 為測試巡航上限，在前方降速點和停車點預留距離。
+     const a=.36;
+     let v=Math.max(0,Math.min(104,T.max,G.lim,F.limitAt(G.pos,T.len,A),G.sg?.lim??999)-4);
+     for(let z=G.pos+10;z<G.pos+3200;z+=10){
+       const t=A[F.seg(z)]-6;
+       if(t<v)v=Math.min(v,Math.sqrt(t*t+2*a*Math.max(z-G.pos-65,0)*12.96));
+     }
+     if(!e.boundary)v=Math.min(v,Math.sqrt(2*a*Math.max(d-1,0)*12.96));
+     let cmd=Math.floor(v);
+     if(!e.boundary&&d<.25)cmd=-b;
+     else if(!e.boundary&&d<100){
+       const goal=Math.max(1.8,(Math.sqrt(Math.max(0,d-.8)*.68)-.41)*3.6);
+       const need=(speed-goal)/3.6;
+       cmd=need>-.35?-Math.min(b,Math.max(1,Math.round((.34+need*.8)*b/T.brk)))
+            :speed<1?Math.max(3,Math.floor(goal)):0;
+     }
+     // 中性區須回 OFF。進花蓮前若只惰行，可能以超過 80 的速度進入限速區。
+     const coast=G.neut||neutral.some(n=>n.a-115<G.pos&&G.pos<n.b+25);
+     if(coast&&cmd>0)cmd=0;
+     if(coast&&speed>v+1){
+       cmd=-Math.min(b,Math.max(1,Math.ceil((speed-v)*.58)));
+       cut++;
+     }
+     F.setNotch(cmd);
+   }
+   F.update(.1);
+   idle=G.v<.01&&!G.doors&&d>5?idle+1:0;
+   if(idle>750)throw Error('站外停滯 '+chainage());
+   if(views.length&&i%10===0&&(M.k==='N'?chainage()<=views[0]:chainage()>=views[0])){
+     views.shift();await snap();
+   }
+ }
+ return {train:T.id,done:G.done,s:G.cfg.svc,duration:Math.round(G.clock-start),
+    peak:Math.round(peak),atp:G.atpN,neut:G.neutPen,brakingDuringCoast:cut,remaining:views.length,
+    stops:G.results.map(r=>[r.n,r.err,r.miss])};
+}"""
+
+
+def run(shots=None):
+    with sync_playwright() as pw:
+        browser, page, errors=launch(pw,844,390,is_mobile=True,has_touch=True)
+        try:
+            page.evaluate('window.AudioContext=window.webkitAudioContext=undefined')
+            page.set_default_timeout(240000)
+            if shots:
+                shots.mkdir(parents=True,exist_ok=True)
+
+                def capture(service, pos, data):
+                    (shots/f'{int(service)}-{int(pos)}.jpg').write_bytes(base64.b64decode(data))
+
+                page.expose_function('capture',capture)
+            start=START.replace('W3.draw=()=>{};', '') if shots else START
+            for job,kind,stops,views in CASES:
+                page.evaluate(start,[*job,not shots])
+                result=page.evaluate(DRIVE,views if shots else [])
+                print(result,flush=True)
+                assert result['done'] and result['train']==kind and result['s']==job[0]
+                assert not result['atp'] and not result['neut'] and not result['remaining']
+                assert [r[0] for r in result['stops']]==stops
+                assert all(not miss and abs(d)<.5 for _,d,miss in result['stops'])
+                if job[0]=='272':
+                    assert result['brakingDuringCoast']>0
+                assert not errors,errors[:4]
+        finally:
+            browser.close()
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--shots',type=Path)
+    run(cli.parse_args().shots)

@@ -37,8 +37,19 @@ def drive(browser, url, no, station):
         page.fill('#svcQ', no)
         page.tap('#svcGo')
         page.wait_for_selector('#btnStart:visible')
+        # 161 搜尋先帶到南港所在的可玩路段。從路線頁切到彰化往枋寮，
+        # 再選同一班，不能讓兩種入口或兩個路段互相替代。
+        if no=='161' and station=='彰化':
+            assert page.input_value('#selLine')=='taitung'
+            page.tap('#nBack')
+            page.tap('#nBack')
+            page.tap('#nLines [data-l="south"][data-d="f"]')
+            page.tap('#nCars [data-no="161"]')
+            assert page.input_value('#selLine')=='south'
+            assert page.input_value('#selTrain')=='express'
+        assert page.input_value('#selSvc')==no
         value = page.eval_on_selector(
-            '#selFrom', '(s,n)=>[...s.options].find(o=>o.textContent.startsWith(n))?.value', station)
+            '#selFrom', '(s,n)=>[...s.options].find(o=>o.textContent.split("　",1)[0]===n)?.value', station)
         assert value is not None, (no, station)
         page.select_option('#selFrom', value)
         # 不依賴 DBG。直接記錄遊戲進入駕駛室後交給串流器的第一個位置。
@@ -72,7 +83,7 @@ def drive(browser, url, no, station):
         assert {'line.js','far3.js'} <= tiles, tiles
         assert any(t[:-3].isdigit() for t in tiles), tiles
         pos=page.evaluate('window.startS')
-        expected={'臺北':694783.6,'樹林':707329.6,'頭城':613643.8}
+        expected={'彰化':1486.2,'臺北':694783.6,'樹林':707329.6,'頭城':613643.8}
         if station in expected:
             assert abs(pos-expected[station])<250,(no,station,pos)
         print(no, station, round(pos,1), '駕駛室、暫停、繼續正常', sorted(tiles), flush=True)
@@ -90,7 +101,7 @@ if __name__ == '__main__':
                 args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
             try:
                 for no, station in [('217','花蓮'),('4521','關山'),('4516','關山'),
-                                    ('22','臺北'),('238','樹林'),('4003','頭城')]:
+                                    ('22','臺北'),('238','樹林'),('4003','頭城'),('161','彰化')]:
                     drive(browser, url, no, station)
             finally:
                 browser.close()

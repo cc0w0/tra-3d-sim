@@ -154,7 +154,7 @@ def main():
             cancel = page.evaluate(CANCEL)
             print('取消讀取', json.dumps(cancel), flush=True)
             cabs = []
-            for style in ['local', 'local', 'semi']:
+            for style in ['local', 'local', 'semi', 'express']:
                 assert page.evaluate(START, ['south','f',style,'彰化','枋寮','night','clear']) == 'none'
                 data = page.evaluate(CAB)
                 cdp.send('HeapProfiler.collectGarbage')

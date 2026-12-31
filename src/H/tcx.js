@@ -50,7 +50,7 @@ function tcxIso(S,k){S.iso[k]=!S.iso[k];const q=tcxMot();msg('馬達隔離',q<1?
 // ----- 運轉記錄、事件記錄、統計：每秒一筆，只讀遊戲的狀態。pw＝扭力 %（力行正、電軔負），D＝訊號清單 -----
 const tcxR0=()=>({op:[],ev:[],tr:[],st:{km:0,kd:0,kr:0,cp:0,vc:0}});
 function tcxRec(S,pw,D){const t=G.clock;if(S.lc==null||t<S.lc){S.lc=t;S.lp=G.pos;S.lo=0;S.dv=null;return 0;}const d=Math.min(10,t-S.lc);if(d<=0)return 0;S.lc=t;const s=S.st,P=(G.amp||0)*25;s.km+=Math.abs(G.pos-S.lp)/1000;S.lp=G.pos;if(P>0)s.kd+=P*d/3600;else s.kr-=P*d/3600;if(!G.neut)s.vc+=d;if(G.cmp&&!G.neut)s.cp+=d;
-  const km=Math.max(0,(G.pos-G.sched[0].st.pos)/1000),v=Math.abs(G.v)*3.6;if(t-S.lo>=1){S.lo=t;S.op.push({t,v,kv:G.kv||0,km,pw,n:G.notch>0?'P'+G.notch:G.notch===-9?'EB':G.notch<0?'B'+-G.notch:'N'});if(S.op.length>600)S.op.shift();}
+  const km=Math.max(0,(G.pos-G.sched[0].st.pos)/1000),v=Math.abs(G.v)*3.6;if(t-S.lo>=1){S.lo=t;S.op.push({t,v,kv:G.kv||0,km,pw,n:notchLabel(G.notch)});if(S.op.length>600)S.op.shift();}
   if(S.dv)D.forEach(([n,on],i)=>{if(on!==S.dv[i]){S.ev.push({t,n,on,v,km});if(S.ev.length>200)S.ev.shift();}});S.dv=D.map(e=>e[1]);return d;}
 // 主要訊號和數值：DI／AI 頁、事件記錄共用
 const tcxDI=()=>[['車門全關',!G.doors],['VCB 投入',!G.neut],['逆轉機 前',G.dir>0],['逆轉機 後',G.dir<0],['主控 力行',G.notch>0],['司軔閥 常用緊軔',G.notch<0&&G.notch>-9],['緊急緊軔',!!(G.ebOn||G.notch===-9)],['空壓機 運轉',!!G.cmp&&!G.neut],['頭燈',G.lights>0],['防護無線電 發報',!!(G.prs&&G.prs.on)]];
@@ -60,6 +60,3 @@ const TCE=[['atp','ATP 強制制動',()=>G.atp],['over','超速',()=>G.over],['e
 function tcxLog(k,name,on){const S=G.tcx,at=G.atIdx>=0?STOPS[G.atIdx]:null,n=G.sched[G.k],p=G.sched[G.k-1];S.log.unshift({k,name,on,t:G.clock,v:Math.abs(G.v)*3.6,km:Math.max(0,(G.pos-G.sched[0].st.pos)/1000),st:at?at.n:p?p.st.n:n?n.st.n:''});if(S.log.length>200)S.log.pop();}
 function tcxTick(){if(!R3.on||!TCX.T[cabKey()])return;const S=tcxS(),T=TCX.T[S.k];if(T.tick)T.tick(S);if(S.np0==null)S.np0=G.neutPen;for(const[k,n,f]of TCE){const a=!!f();if(a!==!!S.act[k]){S.act[k]=a?G.clock:0;tcxLog(k,n,a);if(a)S.last={n,t:G.clock};}}}
 const tcAct=S=>TCE.filter(e=>S.act[e[0]]);
-
-// ----- 馬達隔離：S.iso['車_馬達']＝隔離，S.nm＝全列車幾顆。回傳還有出力的比例（線上版已有同名函式，合併時留線上版） -----
-function tcxMot(r){const S=G&&G.tcx;if(!S||!S.iso||!S.nm)return 1;let n=0;for(const k in S.iso)if(S.iso[k])n++;return Math.max(0,1-n/S.nm);}

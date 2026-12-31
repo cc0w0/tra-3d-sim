@@ -99,7 +99,7 @@ out=r(out,"ribbon('track',p,hs,-.172+idx*.0004,-1.5,1.5,[1,4.8])","ribbon('track
 out=r(out,"if(!hs||1)ribbon('track',","if(idx!==1||!observedTrackBed(CTX.d))ribbon('track',")
 out=open(R3D+'/H/compat.js').read()+'\n'+out
 os.chdir((R3D+'/app'));open('hyb.js','w').write(out)
-subprocess.run('npx esbuild hyb.js --bundle '+('' if os.environ.get('DBG') else '--minify')+' --format=iife --outfile=hyb.min.js --log-level=error',shell=True,check=True)
+subprocess.run(['node','bundle.cjs'],check=True)
 W=open('hyb.min.js').read().replace('</script','<\\/script')
 # ---- 2. 車站與平交道對照 ----
 l=json.load(open((R3D+'/H/site/t/line.json')))
@@ -369,8 +369,8 @@ h,_c=re.subn(r"neutral:\[\[.*?\]\]",_nz,h);assert _c==7,_c
 h=r(h,"空調 '+(G.pf<1&&!T.air?'暫停':'運轉')+'","空調 運轉");h=r(h,'該動力單元無電，空調亦暫停。','該動力單元無電。')
 h=r(h,"a:OFF+n[0]*1000,b:OFF+n[0]*1000+50,name","a:OFF+n[0]*1000-2.581,b:OFF+n[0]*1000+2.581,name");h=r(h,"map(n=>[f(n[0])-0.05,n[1]])","map(n=>[f(n[0]),n[1]])")  # 絕緣器長 5.162 m（Blair's 鐵道攝影 2015）；L.neutral 存中心
 h=r(h,"add(n.a-500,{t:'neut',x:-4.1,k:'pre'});add(n.a-10,","add(n.a-219,{t:'neut',x:-4.1,k:'pre'});add(n.a-19,").replace("add(n.b+5,{t:'neut'","add(n.b+19,{t:'neut'")
-h=r(h,"中性區間（分相無電區）：看到橘色「預」牌後，在紅色「切」牌前回到 N，綠色「復」牌之後才可加速；集電弓在無電區時該動力單元無牽引力。","中性區：「預」（橘紅框）到「切」（紅框）約 200 m，「切」到「復」（綠框）約 43 m。切之前回 N 惰行，過了復再加速；真正沒電的是兩面牌中間那一小段絕緣器（約 5 m），位置照衛星圖上的併桿和軌道內亮點量；牌子照影片，兩者不一定剛好對齊。看不到的（鼓山地下、枋寮、菩安、大武、善化）仍是推估。")
-h=r(h,"  // 任一集電弓位於中性區間：","  if(R3.on&&G.v>1&&T.pantos.length)for(const n of NEUTRAL){const d=n.a-19-G.pos;if(d<330&&d>0&&G.nzM!==n){G.nzM=n;msg('前方中性區（'+n.name+'）','約 '+Math.round(d/10)*10+' m，請先回 N 惰行','#ffb74d',4);}}\n  // 任一集電弓位於中性區間：")
+h=r(h,"中性區間（分相無電區）：看到橘色「預」牌後，在紅色「切」牌前回到 N，綠色「復」牌之後才可加速；集電弓在無電區時該動力單元無牽引力。","中性區：「預」（橘紅框）到「切」（紅框）約 200 m，「切」到「復」（綠框）約 43 m。在「切」之前回 OFF 惰行，過「復」後再加速。真正沒電的是兩面牌中間那一小段絕緣器（約 5 m），位置照衛星圖上的併桿和軌道內亮點量；牌子照影片，兩者不一定剛好對齊。看不到的（鼓山地下、枋寮、菩安、大武、善化）仍是推估。")
+h=r(h,"  // 任一集電弓位於中性區間：","  if(R3.on&&G.v>1&&T.pantos.length)for(const n of NEUTRAL){const d=n.a-19-G.pos;if(d<330&&d>0&&G.nzM!==n){G.nzM=n;msg('前方中性區（'+n.name+'）','約 '+Math.round(d/10)*10+' m，請先回 OFF 惰行','#ffb74d',4);}}\n  // 任一集電弓位於中性區間：")
 # ---- 時刻以運行圖／官方時刻表為準（使用者 2026-12-25） ----
 # 客車到、開時刻一律用表定，不再因為遊戲跑不到而往後延；貨車沒有公開時刻，維持推算
 h=r(h,"if(arr-p.dep<need){arr=Math.ceil((p.dep+need)/30)*30;delay=arr-L[k].arr;}","if(T.freight&&arr-p.dep<need){arr=Math.ceil((p.dep+need)/30)*30;delay=arr-L[k].arr;}")
@@ -397,24 +397,28 @@ h=r(h,"/^(local|semi|emu|dr1000|freight)/","/^(local|semi|emu|dr1000|lanpi|freig
 h=r(h,"const l=/^pp/.test(id)?LOCO:0,lo=l||","if(id==='lanpi')return r3Lan(k,a,c1,m,len);const l=/^pp/.test(id)?LOCO:0,lo=l||")
 h=r(h,"!!(G.T.ge||(G.T.freight","!!(G.T.ge||G.T.comp==='lanpi'||(G.T.freight")
 # ---- 加速性能照使用者提供的「從停止加速到指定速度的秒數」表（ref/perf.json，曲線由 H/perffit.py 反推） ----
-_pf={k:v for k,v in json.load(open(R3D+'/H/ref/perf.json',encoding='utf8'))['車種'].items() if k in('EMU800','EMU3000')};_pj={}# 其他車種的資料在表裡，還沒套用
+_pf=json.load(open(R3D+'/H/ref/perf.json',encoding='utf8'))['車種'];_pj={}
 for _c in _pf.values():
     for _k in _c['遊戲']:
         _t='0→'+'／'.join(str(v) for v,q in zip((60,80,100,109,130),_c['秒']) if q)+' km/h 約 '+'／'.join(str(q) for q in _c['秒'] if q)+' 秒'
+        if _k=='express':
+            # 第 13 號 PR 的馬達曲線。顯示實測時間，原表保留在 perf.json。
+            _t='馬達曲線模擬 0→60／80／100／109／130 km/h 約 19.3／27.2／39.8／47.9／76 秒'
         _pj['r200' if _k=='貨物 R200' else _k]={**({'tf':_c['tf']} if 'tf' in _c else {'acc':_c['acc']}),'t':_t}
 # 重量、緊急減速度：只套官方文件查得到的（ref/perf.json 的「規格」，每項有來源）
-for _k,_m0,_m1,_t0,_t1 in(('local',316,320,'・316 t・','・320 t・'),):
+for _k,_m0,_m1,_t0,_t1 in(('emu500',340,324,None,None),('local',316,320,'・316 t・','・320 t・'),('taroko',302,328,'約 302 t','328 t'),('puyuma',317,345,'約 317 t','345 t')):
     _i=h.index("  %s:{id:'%s'"%(_k,_k));_j=h.index('\n  ',h.index('spec:',_i));_b=r(h[_i:_j],'mass:%d,'%_m0,'mass:%d,'%_m1)
     if _t0:_b=r(_b,_t0,_t1)
-    if _k=='local':_b=r(r(_b,'eb:1.3,','eb:1.2,'),'緊急 4.68','緊急 4.32')
     h=h[:_i]+_b+h[_j:]
 # EMU3000：運安會 229 次表 1.5-1 緊急 1.4 m/s²；TCMS 運轉畫面（臺鐵報告 C11300348 圖 124）常用軔機 B1～B7
 h=r(h,"mass:545,power:4.56,a0:0.7,v1:42,k:0.8,v2:999,brk:1.0,eb:1.2,","mass:545,power:4.56,a0:0.7,v1:42,k:0.8,v2:999,brk:1.0,eb:1.36,")
-# 1.36＋行駛阻力約 0.04＝實測定義的 1.4。空走約 2 秒：423 次 1332:42 拉緊急、1332:44 仍 88～89 km/h（運安會圖 1.9-1、1.9-2）；這樣 130 停車才會落在官方 600 m ±10%
+# 沿用 #13 的 1.36 和 1.9 秒推定值，未定案。423 次的兩個事件時間不能直接視為空走時間，見 vehicles.md。
 h=r(h,"G.bq.push([G.clock+0.3,tB]);","G.bq.push([G.clock+(eb&&T.id==='express'?1.9:0.3),tB]);")
 h=r(h,"0–130 平均 1.08 km/h/s・常用 3.6／緊急 4.32 km/h/s","0–130 平均 1.08 km/h/s・常用 3.6／緊急 5.04 km/h/s")
+h=r(h,"・康明斯 N14-R 約 350 HP×3・","・康明斯 NTA855-R1 350 HP×3・")
 # 說明文字裡舊的加速數字拿掉，換成表上的秒數（機車牽引的重量跟表上不同，不寫秒數）
 _old=['・加速 2.52／1.44／0.72 km/h/s（0–50／50–110／110–130）','・加速 2.52／1.44／0.72 km/h/s','・起動約 3.0 km/h/s（依出力推估）','・加速 0–50 0.7 m/s²／0–100 平均 0.4 m/s²','・0–30 2.52、0–130 平均 1.08 km/h/s','・最大 2.2、0–50 平均 1.88、0–130 平均 0.72 km/h/s','・0–50 平均 1.84、0–130 平均 1.19 km/h/s','・0→100 約 70 秒','・起動 0.5 km/h/s・16‰ 牡丹坡均衡速度約 55～60 km/h、雨天易空轉']
+h=r(h,'・加減速比照 EMU500','')
 h=r(h,"function aNet(T,vk){if(T.acc)","const R3PERF="+json.dumps(_pj,ensure_ascii=False,separators=(',',':'))+",R3POLD="+json.dumps(_old,ensure_ascii=False)+""";
 for(const k in R3PERF)for(const n of[k,k+'s']){const T=TRAINS[n],p=R3PERF[k];if(!T)continue;if(p.tf)T.tf=p.tf;else T.acc=p.acc;for(const o of R3POLD)T.spec=T.spec.replace(o,'');if(p.acc)T.spec+='・'+p.t;}
 const tabAt=(A,x)=>{const n=A.length;if(x>=A[n-1][0])return A[n-1][1];let i=0;while(x>A[i+1][0])i++;return A[i][1]+(A[i+1][1]-A[i][1])*(x-A[i][0])/(A[i+1][0]-A[i][0])};
@@ -422,60 +426,25 @@ const tabAt=(A,x)=>{const n=A.length;if(x>=A[n-1][0])return A[n-1][1];let i=0;wh
 function aNet(T,vk,gr){if(T.tf){const m=T.mass*1060,Ft=tabAt(T.tf,vk)*1000,F0=Math.min(T.TE*1000,T.P*1000/Math.max(vk/3.6,.5));return Math.min(Math.max(Ft,F0),Ft+Math.max(0,gr||0)*m)/m-resist(vk);}if(T.acc)""")
 h=r(h,"const aMax=(aNet(T,vk)+resist(vk))","const aMax=(aNet(T,vk,gr)+resist(vk))")
 h=r(h,"aT=(aNet(T,vk)+resist(vk))*G.load*","aT=(aNet(T,vk,G.grade*9.8/1.06)+resist(vk))*G.load*")
-h=r(h,"else aT=(aNet(T,vk)+resist(vk))*G.tr*pf*","else aT=(aNet(T,vk,G.grade*9.8/1.06)+resist(vk))*G.tr*pf*(typeof tcxMot==='function'?tcxMot():1)*")
-h=r(h,"let F=G.tr>0.02?Math.min(","let F=G.tr>0.02?T.acc&&T.id==='local'?(aNet(T,vk)+resist(vk))*M*(G.gear==='conv'?load*clamp((100-vk)/18,.15,1):G.tr*clamp((vk-30)/25,.12,1)):Math.min(")
+h=r(h,"else aT=(aNet(T,vk)+resist(vk))*G.tr*pf*","else aT=(aNet(T,vk,G.grade*9.8/1.06)+resist(vk))*G.tr*pf*")
+h=r(h,"let F=G.tr>0.02?Math.min(","let F=G.tr>0.02?T.acc?(aNet(T,vk)+resist(vk))*M*(G.gear==='conv'?load*clamp((100-vk)/18,.15,1):G.tr*clamp((vk-30)/25,.12,1)):Math.min(")
+h=r(h,"nCars:K.cars,TE:L.TE,P:L.P,","nCars:K.cars,TE:L.TE,P:L.P,tf:L.tf,")
+h=r(h,"function makeFreight(lk,kk){","FLOCO.r200.tf=R3PERF.r200.tf;\nfunction makeFreight(lk,kk){")
 h=r(h,"if(T.ge)return 'ge';return {local:","if(T.ge)return 'ge';if(id==='lanpi')return 'r100';return {local:")
 h=r(h,"if(T.ge)return 3.08;return EYE","if(T.ge)return 3.08;if(T.comp==='lanpi')return 3.0;return EYE")
-h=r(h,'  let wasTun=false;','  r3Lim0([LIM,LIMT,LIMO,LIMF]);r3Lim25([LIM,LIMT,LIMO,LIMF]);\n  let wasTun=false;')
+h=r(h,'  let wasTun=false;','  westLimits();\n  let wasTun=false;')
 sys.path.insert(0,(R3D+"/H"))
-NOTCH=r"""// 段位：NP＝力行段數、NB＝常用軔機段數
-// EMD（R20／R100／R150／R180）油門 8 段：維基「台鐵R100型柴電機車」；26L 自閥位置（釋放、最小減壓、常用區、全常用／抑制、緊急）：prosebox.net/entry/716289、716086
-// EMU500／600 常用軔力 7 段：維基「台鐵EMU500型電聯車」。柴聯車 DR2800～3100、DR1000：MC19 主控制器油門 6 段＋液聯／直聯手把（巴哈姆特 enterprise〈鐵路柴油客車用MC19型主控制器〉）。其他車種查不到段數，維持 5／8
-const NP=T=>T&&(T.comp==='lanpi'||(T.freight&&/^r(180|150|100|20)$/.test((G&&G.cfg&&G.cfg.floco)||T.floco||'')))?8:T&&T.diesel?6:5;
-const NB=T=>T&&/^emu(500|600)/.test(T.comp||T.id||'')?7:8;
-const BL26=n=>n===-9?'緊急':n===-8?'全常用':n===-1?'最小減壓':'常用'+(-n);
-const airLbl=n=>n>0?(NP(G.T)===8?'油門'+n:'P'+n):n===0?(NP(G.T)===8?'怠速':'運轉'):BL26(n);
-const thrLbl=n=>n>0?'油門'+n:n===0?'中立':n===-9?'緊急':'B'+(-n);
-function leverBuild(){const el=document.getElementById('lever');if(!el)return;const T=G?G.T:null,A=!!(T&&T.air),np=NP(T),nb=NB(T);el.innerHTML='';if(drive30(T))return lever30(el);for(let n=np;n>=-9;n--){if(n<-nb&&n>-9)continue;const d=document.createElement('div');d.dataset.n=n;d.textContent=A?airLbl(n):np===6?thrLbl(n):n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);d.className=n===-9?'eb':n===0?'n':n>0?'p':'b';el.appendChild(d);}leverFs();}
-function leverFs(){const el=document.getElementById('lever'),n=el&&el.children.length;if(n){const f=Math.max(7,Math.min(12,Math.floor(el.clientHeight/n)-1)),l=[...el.children].some(d=>d.textContent.length>3)&&f>11?11:f;for(const d of el.children)d.style.fontSize=l+'px';}}
-addEventListener('resize',()=>setTimeout(leverFs,60));
-"""
 h=r(h,'#lever{height:min(300px,calc(100vh - 230px))!important}','#lever{height:min(300px,calc(100vh - 246px))!important}\n#lever div{min-height:0;overflow:hidden}\n@media (orientation:landscape) and (max-height:480px){#ctrl .btn{height:34px}#lever{height:calc(100vh - 212px)!important}}')
-# ---- 段位照實車（使用者 2026-12-26）：EMD 柴電油門怠速＋8 段、26L 自閥位置；EMU500／600 常用軔機 7 段 ----
-h=r(h,"const notchLabel=n=>n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);","const notchLabel=n=>drive30(G?.T)?label30(n):G&&NP(G.T)===8?(n>0?'油門'+n:n===0?'怠速':BL26(n)):G&&NP(G.T)===6?thrLbl(n):n>0?'P'+n:n===0?'N':n===-9?'EB':'B'+(-n);\n"+NOTCH)
-_a="G.notch>0?'P'+G.notch:G.notch===0?'運轉':G.notch===-9?'緊急':'常'+(-G.notch)";assert h.count(_a)>=4,h.count(_a);h=h.replace(_a,"airLbl(G.notch)")
-i=h.index("[...lever.children].forEach((d,k)=>d.textContent=L[k]);}");j=h.rindex("const L=",0,i);print('lever',h[j-160:j]);h=h[:j]+"leverBuild();}"+h[i+len("[...lever.children].forEach((d,k)=>d.textContent=L[k]);}"):]
-h=r(h,"n=clamp(Math.round(n),-9,5);if(G.notch===-9&&n<-9)n=-9;","n=clamp(Math.round(n),-9,NP(G.T));{const b=NB(G.T);if(n<-b&&n>-9)n=G.notch===-9?-b:n<=-9+(8-b)&&G.notch===-b&&0?-9:-b;}")
-h=r(h,"if(G.notch>0)tT=G.notch/5;","if(G.notch>0)tT=G.notch/NP(T);");h=r(h,"else tB=-G.notch/8;","else tB=Math.min(1,-G.notch/NB(T));")
-h=r(h,"const NB=T=>T&&/^emu(500|600)/.test(T.comp||T.id||'')?7:8;","const NB=T=>T&&/^(emu(500|600)|express$)/.test(T.comp||T.id||'')?7:8;")
-h=r(h,"cap=G.notch/5;","cap=G.notch/NP(T);")
-h=r(h,"const idx=5-G.notch;[...lever.children].forEach((d,k)=>d.classList.toggle('on',k===idx));","{const b=NB(G.T);if(G.notch<-b&&G.notch>-9)G.notch=-b;}[...lever.children].forEach(d=>d.classList.toggle('on',+d.dataset.n===G.notch));if(lever.clientHeight!==lever._h){lever._h=lever.clientHeight;leverFs();}")
-h=r(h,"NOTCH_LBL.forEach((l,k)=>{const d=document.createElement('div');d.textContent=l;d.className=l==='EB'?'eb':l==='N'?'n':l[0]==='P'?'p':'b';lever.appendChild(d);});","leverBuild();")
-h=r(h,"const k=clamp(Math.floor((e.clientY-r.top)/r.height*15),0,14);setNotch(k-9);","const c=lever.children,k=clamp(Math.floor((e.clientY-r.top)/r.height*c.length),0,c.length-1),q=c[c.length-1-k];setNotch(+q.dataset.n);")
-h=h.replace("G.notch/5:0","G.notch/NP(G.T):0").replace("clamp(G.notch,0,5)/5","clamp(G.notch,0,NP(G.T))/NP(G.T)")
+import power;h=power.patch(h,r)
 h=r(h,'<input type="checkbox" id="chkGear">','<input type="checkbox" id="chkGear" checked>')
-h=r(h,"（P5〜P1 加速、N 惰行、B1〜B8 制動、EB 緊急制動）","（電車：P5〜P1 加速、N 惰行、B1〜B8 制動、EB 緊急；EMU500／600 常用制動 7 段；EMD 柴電機車：怠速＋油門 1〜8；柴油客車：油門 1〜6，另有液聯／直聯手把，約 60〜70 km/h 收回中立後按「液聯／直聯」鈕）")
 h=r(h,"    if(G.shiftQ){G.shiftQ=false;","    if(G.T.diesel&&G.cfg.manGear){const k_=Math.abs(G.v)*3.6,w=G.gear==='conv'?(k_>=66&&G.notch>0?1:0):(k_<50&&G.notch>=0?2:0);if(w&&G.gHint!==w){G.gHint=w;msg(w===1?'可切換直聯':'請切回液聯',w===1?'主控制器收回中立後按「液聯／直聯」鈕（X）':'直聯位不能低速起步，收回中立後按「液聯／直聯」鈕（X）','#ffd54f',3.5);}else if(!w&&(k_<45||k_>75))G.gHint=0;}\n    if(G.shiftQ){G.shiftQ=false;")
 h=r(h,"const on=G&&G.T.diesel&&G.cfg.manGear;r.style.display=on?'':'none';","const on=!!(G&&G.T.diesel&&G.cfg.manGear);r.style.display='none';{const g=$('bGear'),w=$('viewRow');if(g.parentNode!==w)w.appendChild(g);g.style.display=on?'':'none';}")
 h=r(h,"b.textContent=(G.gearReq?'換檔待收光…':'換檔')+'（'+(G.gear==='dir'?'直聯':'液聯')+'）';","b.textContent=G.gearReq?'待收光':G.gear==='dir'?'直聯':'液聯';")
-h=r(h,"推 P':'綠燈亮後把控制桿推到 P'","推 '+(NP(T)===5?'P':'油門'):'綠燈亮後把控制桿推到 '+(NP(T)===5?'P':'油門 1')")
 h=r(h,"主控制器收回 N（引擎回怠速）才能換檔","油門收回中立（引擎回怠速）才能換檔")
-# 3000 的實車電門是速控，手動改用百分比。其他車種維持原行程和控制。
-h=r(h,"function setNotch(n){if(!G)return;",open(R3D+'/H/control30.js').read()+"\nfunction setNotch(n){if(!G)return;if(drive30(G.T))return set30(n);")
+# 3000 與其他車共用控制器，保留緊急開關的斷電與三秒汽笛。
 h=r(h,'function horn(){','function horn(seconds=1){')
 h=r(h,'const t=A.currentTime,L=1.0;', 'const t=A.currentTime,L=seconds;')
 h=r(h,'if(G.boot)bootStep(h);','if(G.boot)bootStep(h);if(G.stop30)G.pwr=false;')
-h=r(h,'scMode:false,scTgt:0','scMode:drive30(T),scTgt:0')
-h=r(h,'function levPick(e){','function levPick(e){if(drive30(G?.T))return pick30(e);')
-h=r(h,'function updateLever(){if(!G)return;', 'function updateLever(){if(!G)return;if(drive30(G.T))return paint30();')
-h=r(h,'function scToggle(){if(!scOK())return;', 'function scToggle(){if(!scOK())return;if(drive30(G.T))return mode30();')
-h=r(h,'function scAdj(d){if(!scOK()||!G.scMode)return;', 'function scAdj(d){if(!scOK()||!G.scMode)return;if(drive30(G.T))return step30(d);')
-h=r(h,"b.textContent=G.scMode?'速控 '+G.scTgt:'手動';","b.textContent=drive30(G.T)?(G.scMode?'速控':'牽引力'):G.scMode?'速控 '+G.scTgt:'手動';")
-h=r(h,'if(G.scMode&&G.notch>0&&!G.doors','if(G.scMode&&(drive30(T)?G.scOn&&G.notch>=0:G.notch>0)&&!G.doors')
-h=r(h,'let eff=Math.min(G.scTgt,lim-2);','let eff=drive30(T)?G.scTgt:Math.min(G.scTgt,lim-2);if(!drive30(T))')
-h=r(h,'cap=G.notch/NP(T);','cap=drive30(T)?1:G.notch/NP(T);')
-for key,step in [('KeyZ',1),('ArrowDown',1),('ArrowUp',-1),('KeyA',-1)]:
-    h=r(h,"case '"+key+"':setNotch(", "case '"+key+"':if(drive30(G.T)){step30("+("G.notch<0?1:G.notch>0?-1:0" if key=='KeyA' else str(step))+");break;}setNotch(")
 # ---- 號誌站（號）、廢站（廢）＋主選單重排（使用者 2026-12-26） ----
 h=r(h,"R.sort((a,b)=>a.pos-b.pos);return R;}\nfunction drawTimetable","R.sort((a,b)=>a.pos-b.pos);return spRows(R);}\nfunction drawTimetable")
 h=r(h,"ctx.fillText(r.n,c1,yy);","if(r.sg)ctx.fillStyle=/廢/.test(r.n)?'#a06a5a':'#2f6f8f';ctx.fillText(r.n,c1,yy);")
@@ -521,9 +490,6 @@ h=r(h,"function aspAt(p){","function aspAt(p){if(G&&G.sg&&G.sg.wait&&Math.abs(p-
 h=r(h,"  if(s.kind==='dep'){if(depOn()","  if(G.sg&&G.sg.wait&&(s.kind==='dep'&&G.sg.wait.s.lo&&s.gs===G.sg.wait.s.lo.i))return 'R';\n  if(s.kind==='dep'){if(depOn()")
 h=r(h,"  const td=G.clock-s.arr,ad=Math.abs(td);\n  const ts=","  const td=G.clock-s.arr,ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;\n  const ts=")
 # 平交道障礙：扣分改輕、講清楚撞到的是什麼；處理障礙的時間不算晚點
-h=h.replace("G.score-=300;G.xHit++;G.results.push({n:'平交道障礙',xev:true,ok:false,tot:-300});","G.score-=100;G.xHit++;G.results.push({n:'平交道障礙',xev:true,ok:false,tot:-100});").replace("msg('撞擊平交道障礙物　−300','未能於平交道前停車'","msg('撞到平交道上的障礙車　−100','梅花燈閃時要在平交道前停下來'").replace("msg('撞擊平交道障礙物　−300','障礙尚未排除即進入平交道'","msg('撞到平交道上的障礙車　−100','車還沒開走就進了平交道'")
-assert '−300' not in h[h.index('// 平交道障礙（特殊'):h.index('// 平交道障礙（特殊')+4000]
-h=r(h,"  for(const e of G.xev){const d=e.z-G.pos;\n","  for(const e of G.xev){const d=e.z-G.pos;if(e.st==='alarm'||e.st==='stopped'||e.st==='clear'&&e.sp&&e.sp.go&&G.clock-e.sp.go<60)G.lateOK=(G.lateOK||0)+h;\n")
 h=r(h,"ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;","ad=td>0?Math.max(0,td-(G.lateOK||0)):-td;G.lateOK=Math.min(G.lateOK||0,Math.max(0,td));")
 if os.environ.get('DBG'):h=r(h,'function khTw(no,k){','function khTw(no,k){if(window.__khF!=null)return window.__khF;')
 if os.environ.get('DBG'):h=r(h,'function todOf(t){','window.__bs=(...a)=>buildSchedSvc(...a);window.__svc=()=>SVC;window.__TT=()=>TT;window.__TR=()=>TRAINS;window.__ll=id=>loadLine(id);window.XI=()=>XINGS;window.__R3=()=>R3;\nfunction todOf(t){')
@@ -544,8 +510,9 @@ h=r(h,"function annNext(){const s=G&&G.sched[G.k];if(!s)return;","function annNe
 h=r(h,"  if(G.pendingAdv){G.k++;G.pendingAdv=false;}\n  G.atIdx=-1;","  if(G.pendingAdv){G.k++;G.pendingAdv=false;}\n  if(xfOf(G.sched[G.k])){G.annNextAt=1e12;G.xfW=1;}else G.xfW=0;\n  G.atIdx=-1;")
 h=r(h,"function announce(text,music,en){","function announce(text,music,en,then){")
 h=r(h,"if(en)speak(en,'en-US');}catch(e){}},wait);","if(en)speak(en,'en-US');if(then)then();}catch(e){}},wait);")
-if os.environ.get('DBG'):h=r(h,"function cabKey(){if(!G)return '';","function cabKey(){if(!G)return '';if(window.__ck)return window.__ck;");h=r(h,'function r3Self(){','function r3Self(){if(window.__sk)return{key:window.__sk,loco:window.__sk.split("|")[1]};');h=r(h,'function viewCycle(){','window.__ev=c=>eval(c);window.__e8=()=>e8Mine();window.__tcx=()=>TCX;window.__g=()=>G;window.__khU=()=>khU();window.__off=()=>OFF;window.__nt=()=>NEUTRAL;window.__lim=()=>z=>LIM[segOfZ(z)];window.__sg=()=>SIGP;window.__so=s=>soAt(s);window.__ext=v=>{EXT=v};window.__fn={ttGet,svcStops,sgSched,sgOrd,runsOn,depLim,crossingCanRestart,realKm,avgGrade,flag:z=>FL[segOfZ(z)],departure217,sgSec,loops3,loopDraw,sideK:n=>sideK(n),switchStep217,lampOn,depart,lampUpdate,dspOf,aspAt,r3Asp,r3Zone,itlStep,sgStep,r3Head,r3Rail:(...a)=>r3Rail(...a),r3Shake:()=>r3Shake(),LINES:()=>LINES,rtBuild,rtAt,RTL:()=>RT,rtStep,setNotch,update,limitAt,r3X,la:()=>limArr(G.T),STOPS:()=>STOPS,CURV:()=>CURV,seg:z=>segOfZ(z),OV:(...a)=>ttOvertake(...a),M:()=>R3.map,soAt};\nfunction viewCycle(){')
+if os.environ.get('DBG'):h=r(h,"function cabKey(){if(!G)return '';","function cabKey(){if(!G)return '';if(window.__ck)return window.__ck;");h=r(h,'function r3Self(){','function r3Self(){if(window.__sk)return{key:window.__sk,loco:window.__sk.split("|")[1]};');h=r(h,'function viewCycle(){','window.__ev=c=>eval(c);window.__e8=()=>e8Mine();window.__tcx=()=>TCX;window.__g=()=>G;window.__khU=()=>khU();window.__off=()=>OFF;window.__nt=()=>NEUTRAL;window.__lim=()=>z=>LIM[segOfZ(z)];window.__sg=()=>SIGP;window.__so=s=>soAt(s);window.__ext=v=>{EXT=v};window.__fn={profile,NB:t=>NB(t),NP,scToggle,stepLever,scAdj,handlePower:()=>handlePower(),handleBrake:()=>handleBrake(),notchLabel,ttGet,svcStops,sgSched,sgOrd,runsOn,depLim,crossingCanRestart,realKm,avgGrade,flag:z=>FL[segOfZ(z)],departure217,sgSec,loops3,loopDraw,sideK:n=>sideK(n),switchStep217,lampOn,depart,lampUpdate,dspOf,aspAt,r3Asp,r3Zone,itlStep,sgStep,r3Head,r3Rail:(...a)=>r3Rail(...a),r3Shake:()=>r3Shake(),LINES:()=>LINES,rtBuild,rtAt,RTL:()=>RT,rtStep,setNotch,update,limitAt,r3X,la:()=>limArr(G.T),STOPS:()=>STOPS,CURV:()=>CURV,seg:z=>segOfZ(z),OV:(...a)=>ttOvertake(...a),M:()=>R3.map,soAt};\nfunction viewCycle(){')
 import stability;h=stability.patch(h,r)
+import driving;h=driving.patch(h,r)
 os.makedirs((R3D+'/H/site'),exist_ok=True);open((R3D+'/H/site/index.html'),'w',encoding='utf8').write(h)
 if '-t' in sys.argv or not os.path.exists((R3D+'/H/site/t')):subprocess.run(('rm -rf '+R3D+'/H/site/t;cp -r '+R3D+'/L/t '+R3D+'/H/site/t'),shell=True)
 shutil.copy((R3D+'/H/ref/ui.js'),(R3D+'/H/site/t/ui.js'))

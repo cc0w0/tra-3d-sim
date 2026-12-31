@@ -20,7 +20,7 @@ START = """([no,depot])=>{
   const el=id=>document.getElementById(id);
   el('svcQ').value=no;hit('svcGo');
   const from=el('selFrom');
-  from.value=[...from.options].find(o=>o.textContent.startsWith('萬榮')).value;
+  from.value=[...from.options].find(o=>o.textContent.split("　",1)[0]==='萬榮').value;
   from.dispatchEvent(new Event('change'));
   for(const id of ['chkObs','chkSound','chkAnn','chkDepot']){
     el(id).checked=id==='chkDepot'&&depot;el(id).dispatchEvent(new Event('change'));
@@ -138,7 +138,8 @@ def end_flow(pg, label):
     complete(pg)
     pg.evaluate("""()=>{
       const g=__g(),st=g.sched[0].st;
-      g.pos=st.pos-(window.__so?__so(st):g.so);g.v=0;g.notch=-8;
+      g.pos=st.pos-(window.__so?__so(st):g.so);g.v=0;
+      if(window.__fn)__fn.setNotch(-__fn.NB(g.T));else g.notch=-8;
     }""")
     pg.evaluate(READY)
     pg.evaluate('tick()')

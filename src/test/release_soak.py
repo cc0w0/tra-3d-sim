@@ -1,5 +1,8 @@
 """正式版長途資源實繪。預設至少 420 秒，--smoke 只驗一次換線。
 
+--arrays 另跑固定十趟，四次在同一里程記錄 V8 的 array 與 code 類別。
+快照解析較耗記憶體，只取類別大小，不存整份快照。此模式不替代 420 秒長測。
+
 使用單一分頁和正式版 W3 的圖磚串流、繪圖介面。快速移到各個觀測點，
 不改正式版內容。回到相同區段後比較貼圖、幾何及受追蹤的存活畫布。
 """
@@ -41,7 +44,7 @@ START = """async east=>{
    e.dispatchEvent(new Event('change'));
  };
  const station=(key,name)=>{
-   const o=[...$(key).options].find(x=>x.textContent.startsWith(name));
+   const o=[...$(key).options].find(x=>x.textContent.split("　",1)[0]===name);
    if(!o)throw Error('無站 '+name);
    change(key,o.value);
  };
@@ -112,7 +115,31 @@ MEM = """()=>{
 }"""
 
 
-def run(browser, url, seconds, smoke):
+def heap_categories(cdp):
+    """加總 V8 節點本身的大小，不含節點指向的其他物件。"""
+    chunks=[]
+    def receive(event):
+        chunks.append(event['chunk'])
+    cdp.on('HeapProfiler.addHeapSnapshotChunk',receive)
+    try:
+        cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False})
+    finally:
+        cdp.remove_listener('HeapProfiler.addHeapSnapshotChunk',receive)
+    snapshot=json.loads(''.join(chunks))
+    chunks.clear()
+    meta=snapshot['snapshot']['meta']
+    fields=meta['node_fields']
+    types=meta['node_types'][fields.index('type')]
+    t=fields.index('type')
+    size=fields.index('self_size')
+    nodes=snapshot['nodes']
+    totals=[0]*len(types)
+    for i in range(0,len(nodes),len(fields)):
+        totals[nodes[i+t]]+=nodes[i+size]
+    return {key+'Bytes':totals[types.index(key)] for key in ('array','code')}
+
+
+def run(browser, url, seconds, smoke, arrays=False):
     page=browser.new_page(viewport={'width':568,'height':320},is_mobile=True,has_touch=True)
     page.set_default_timeout(100000)
     errors=[]
@@ -126,10 +153,15 @@ def run(browser, url, seconds, smoke):
     east=[500540,503752,522002,528721,532119,540041,542121,557352,560674,568925,574906,
           576418,579974,589581,602430,660812,668743,706440]
     west=[3240,105426,144600,190440,225300]
-    if smoke:
+    if arrays:
+        east=[500540,540041,706440]
+        west=[105426,190440]
+        cdp.send('HeapProfiler.enable')
+    elif smoke:
         east=[500540,706440]
         west=[190440]
     results=[]
+    trips=10 if arrays else 3 if smoke else None
     trip=0
     start=None
     print('正式版單頁繪圖',flush=True)
@@ -153,19 +185,25 @@ def run(browser, url, seconds, smoke):
                 r['backingMiB']=round(heap['backingStorageSize']/1048576,3)
             if r['gc']:
                 r.update(cdp.send('Memory.getDOMCounters'))
+            if arrays and s==190440 and trip>=4:
+                r.update(heap_categories(cdp))
             r.update(trip=trip,seconds=round(time.monotonic()-start,2))
             results.append(r)
             print(json.dumps(r),flush=True)
             assert not errors and not r['lost'],errors[:4]
-            if not smoke and time.monotonic()-start>=seconds:
+            if trips is None and time.monotonic()-start>=seconds:
                 break
-        if (smoke and trip>=3) or (not smoke and time.monotonic()-start>=seconds):
+        if (trip>=trips if trips is not None else time.monotonic()-start>=seconds):
             break
     elapsed=time.monotonic()-start
     page.close()
     print('實繪秒數',round(elapsed,2),'繪圖次數',len(results),'換線次數',trip-1,flush=True)
-    assert smoke or elapsed>=seconds
-    if seconds>=420 or smoke:
+    if arrays:
+        series=[r['arrayBytes'] for r in results if 'arrayBytes' in r]
+        assert len(series)==4
+        print('第 4、6、8、10 趟 V8 陣列占用 bytes',series)
+    assert trips is not None or elapsed>=seconds
+    if seconds>=420 or trips is not None:
         assert trip>=3 and len(results)>=5
     for s in (500540,706440,190440):
         rows=[r for r in results if r['s']==s]
@@ -185,7 +223,9 @@ def run(browser, url, seconds, smoke):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--seconds',type=int,default=420)
-    cli.add_argument('--smoke',action='store_true')
+    mode=cli.add_mutually_exclusive_group()
+    mode.add_argument('--smoke',action='store_true')
+    mode.add_argument('--arrays',action='store_true')
     opt=cli.parse_args()
     handler=functools.partial(Quiet,directory=str(ROOT))
     with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
@@ -194,6 +234,6 @@ if __name__=='__main__':
             browser=pw.chromium.launch(executable_path=os.environ['CHROME'],
                 args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
             try:
-                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke)
+                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays)
             finally:
                 browser.close()
