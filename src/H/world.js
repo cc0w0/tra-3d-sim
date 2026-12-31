@@ -123,18 +123,53 @@ function roadContact(T,x,tail,head){
   return Math.abs(dx)<=h+2.2*U+.88*W && Math.abs(dz)<=1.5+2.2*W+.88*U &&
     Math.abs(dx*u+dz*w)<=2.2+h*U+1.5*W && Math.abs(dx*w-dz*u)<=.88+h*W+1.5*U;
 }
+// 取景用既有四個車外視角起步，與行車視角、車內走動和列車里程分開。
+function photoCamera(o,k,T,viewT){
+ const a=o.photo;
+ if(!a.position){
+  a.position=cam.position.clone();
+  a.yaw=cam.rotation.y-look[0];a.pitch=cam.rotation.x-look[1];
+ }
+ a.yaw+=a.turn;a.pitch=Math.max(-1.56,Math.min(1.56,a.pitch+a.tilt));
+ a.turn=a.tilt=0;
+ const p=a.position,c=Math.cos(a.yaw),s=Math.sin(a.yaw);
+ if(a.travel){
+  const step=a.travel/Math.max(1,Math.hypot(a.right,a.forward,a.up));
+  p.x+=step*(a.right*c-a.forward*s);
+  p.z-=step*(a.right*s+a.forward*c);
+  p.y+=step*a.up;a.travel=0;
+ }
+ // 近車取景範圍限制在已載入的路段，不要求載入遠方圖磚。
+ const origin=at(k,T),d=Math.hypot(p.x-origin.x,p.z-origin.z),radius=Math.max(380,o.len+70);
+ if(d>radius){
+  p.x=origin.x+(p.x-origin.x)*radius/d;
+  p.z=origin.z+(p.z-origin.z)*radius/d;
+ }
+ cam.position.copy(p);
+ const t=cameraTrack(k,viewT),ground=at(k,t);
+ p.y=Math.max(ground.h+.25,Math.min(ground.h+100,p.y));
+ cam.position.copy(p);
+ cam.rotation.set(a.pitch,a.yaw,0,'YXZ');
+ const fov=2*Math.atan(Math.tan((o.vw<o.vh?33:25)*Math.PI/180)/a.zoom)*180/Math.PI;
+ if(cam.fov!==fov||cam.near!==.075){
+  cam.near=.075;cam.fov=fov;cam.updateProjectionMatrix();
+ }
+ return t;
+}
 function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
- const key=[o.vw,o.vh,o.foc|0,o.hz|0,Q,qi,o.ext].join();if(key!=vs){vs=key;ren.setPixelRatio(Math.min(devicePixelRatio||1,QLD[qi][1]));ren.setSize(o.vw,o.vh,true);cam.aspect=o.vw/o.vh;cam.near=o.ext>=5?(/^emu3000/.test(o.self?.key)?.035:.12):.4;if(o.ext){cam.fov=(o.vw<o.vh?66:50)+(o.ext>=5?8:0);cam.clearViewOffset()}else{cam.fov=2*Math.atan(o.vh/2/o.foc)*180/Math.PI;cam.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh)}cam.updateProjectionMatrix();shT=null}
+ const key=[o.vw,o.vh,o.foc|0,o.hz|0,Q,qi,o.ext,!!o.photo].join();if(key!=vs){vs=key;ren.setPixelRatio(Math.min(devicePixelRatio||1,QLD[qi][1]));ren.setSize(o.vw,o.vh,true);cam.aspect=o.vw/o.vh;cam.near=o.ext>=5?(/^emu3000/.test(o.self?.key)?.035:.12):.4;if(o.ext){cam.fov=(o.vw<o.vh?66:50)+(o.ext>=5?8:0);cam.clearViewOffset()}else{cam.fov=2*Math.atan(o.vh/2/o.foc)*180/Math.PI;cam.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh)}cam.updateProjectionMatrix();shT=null}
  for(const g of o.sidings||[])if(Math.abs(g.T-T)<1500)sideOf(g.key,g.T,g.a,g.n);
  const off=SIDX.size?sideAt:null,oq=off?off(T):0,f=at(k,Math.min(PA[k].L-1,T+40)),of=off?off(T+40):0;const bx=q.x+q.nx*oq,bz=q.z+q.nz*oq;let yaw=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz))*.5+0,ya=Math.atan2(-q.dx,-q.dz),yb=Math.atan2(-(f.x+f.nx*of-bx),-(f.z+f.nz*of-bz));let d=yb-ya;d=Math.atan2(Math.sin(d),Math.cos(d));yaw=ya+d*.5;const pit=(f.h-q.h)/42;
  let viewT=T;
  if(!o.ext){{const h=o.sh||{x:0,y:0,r:0,p:0,w:0,b:0},X=o.camX+h.x;cam.position.set(bx+q.nx*X,q.h+o.camY+h.y,bz+q.nz*X);cam.rotation.set(pit+h.p+h.b*.7,yaw+h.w,o.roll+h.r,'YXZ')}}
- else{const L=o.len,V=[null,[8.5,4.2,-10,-.5],[0,9.5,24,0],[5.2,2.2,-38,0],[2.2,4.6,L+22,0]][o.ext]||[0,9.5,24,0];viewT=Math.min(PA[k].L-5,Math.max(5,T-V[2]));
+ else{const L=o.len,V=[null,o.photo?[4.6,2.55,-10,0]:[8.5,4.2,-10,-.5],[0,9.5,24,0],[5.2,2.2,-38,0],[2.2,4.6,L+22,0]][o.ext]||[0,9.5,24,0];viewT=Math.min(PA[k].L-5,Math.max(5,T-V[2]));
  const u=at(k,viewT),uo=off?off(viewT):0;
  const w=Math.max(portalClearance(viewT),S<251000&&u.h<-5?1:0);
  let h=V[1]+(Math.min(V[1],4.9)-V[1])*w,x=V[0]+(Math.min(V[0],1.95)-V[0])*w;
- cam.position.set(u.x+u.nx*(x+uo),u.h+h,u.z+u.nz*(x+uo));const tg=at(k,o.ext==2?Math.min(PA[k].L-5,T+45):o.ext==4?Math.max(5,T-L*.5):Math.max(5,T-14)),to=off?off(o.ext==2?T+45:o.ext==4?T-L*.5:T-14):0;const ax=tg.x+tg.nx*to-cam.position.x,az=tg.z+tg.nz*to-cam.position.z;cam.rotation.set(Math.atan2(tg.h+1.9-cam.position.y,Math.hypot(ax,az))+look[1],Math.atan2(-ax,-az)+look[0],0,'YXZ');
- if(o.ext<=4)viewT=extMove(k,T,o.ext,L)??viewT;
+ cam.position.set(u.x+u.nx*(x+uo),u.h+h,u.z+u.nz*(x+uo));const aim=o.ext===2?T+45:o.ext===4?T-L*.5:T-(o.photo&&o.ext===1?5:14);
+ const tg=at(k,Math.max(5,Math.min(PA[k].L-5,aim))),to=off?off(aim):0;const ax=tg.x+tg.nx*to-cam.position.x,az=tg.z+tg.nz*to-cam.position.z;cam.rotation.set(Math.atan2(tg.h+1.9-cam.position.y,Math.hypot(ax,az))+look[1],Math.atan2(-ax,-az)+look[0],0,'YXZ');
+ if(o.photo)viewT=photoCamera(o,k,T,viewT);
+ else if(o.ext<=4)viewT=extMove(k,T,o.ext,L)??viewT;
  }
  if(o.ext>=5&&o.self){
    const c=train('me',o.self.key,o.self).cars[o.ext-5];
@@ -152,7 +187,7 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  (o.obs||[]).forEach((e,i)=>{let m=obs[i];if(!m){m=obs[i]=new THREE.Mesh(CARG,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;scene.add(m)}const {p,a,s}=roadPose(e.T);m.visible=true;m.material.color.set(e.c||'#c3c8cd');m.position.set(p.x+Math.sin(a)*s*(e.x-.6),p.h+.04,p.z+Math.cos(a)*s*(e.x-.6));m.rotation.y=a});for(let i=(o.obs||[]).length;i<obs.length;i++)obs[i].visible=false;
  const bl_=fc%16<8;for(const t of TILES.values())for(const x of t.xsg||[]){const on=x.S!=null?k=='S'&&(o.alarm||[]).length>0&&(o.obs||[]).some(e=>e.T-x.S>-20&&e.T-x.S<1500):(o.alarm||[]).some(z=>Math.abs(z-x.xz)<5);x.sp.forEach((s,i)=>s.visible=on&&(i%2==0)==bl_)}
  const fw=o.ext?(o.ext==2?10:-8):48;shadow(q.x+q.dx*fw,q.z+q.dz*fw,dyn&&fc%3==0);crossings(o.dt,performance.now()/1000);lampSet(o);glowT(o);pidTick(S,o.dt);redTick(k,S,o);rainPre(o,S,k,T);ren.render(scene,cam);rainPost(o);
- tuneQ(o)}
+ if(!o.photo)tuneQ(o)}
 // 自動畫質：一格一格升降，先動解析度，最後才關陰影（換 Q 要重編材質，會頓一下）。[Q, 解析度倍數]
 // 降：連續 5 秒不到 22 格（不到 14 格時 3 秒、一次三格）；升：連續 15 秒超過 27 格（手機省電模式最多 30 格也升得上去）。
 // 升完 10 秒內慢了四分之一以上就退回，3 分鐘內不再試。剛開始、暫停回來、載入時卡一下都不算

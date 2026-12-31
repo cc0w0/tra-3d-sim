@@ -1,0 +1,25 @@
+<section id="photoMode" hidden role="dialog" aria-modal="true" aria-label="拍照模式">
+  <div id="photoView" aria-label="拖曳轉動鏡頭，雙指縮放"></div>
+  <div id="photoGrid" hidden></div>
+  <div class="photoTop">
+    <button type="button" id="photoExit" title="離開拍照模式 (Esc)">‹ 返回</button>
+    <span class="photoName">PHOTO MODE</span>
+    <button type="button" id="photoPreset" title="切換起點 (V)">車側</button>
+    <button type="button" id="photoLines" aria-pressed="false" title="三分格線 (G)">格線</button>
+    <button type="button" id="photoReset" title="還原構圖 (R)">重設</button>
+    <button type="button" id="photoHide" title="輕點畫面或按 H 恢復">隱藏介面</button>
+  </div>
+  <div class="photoTools">
+    <div id="photoPad" role="group" aria-label="移動相機"><i></i></div>
+    <div class="photoHeight">
+      <button type="button" id="photoUp" aria-label="升高 (E)">↑</button>
+      <button type="button" id="photoDown" aria-label="降低 (Q)">↓</button>
+    </div>
+    <div class="photoZoom">
+      <output id="photoScale" for="photoZoom">1.0×</output>
+      <input id="photoZoom" type="range" min="0.6" max="4" step="0.05" value="1" aria-label="鏡頭倍率">
+    </div>
+    <button type="button" id="photoSave" title="儲存照片（空白鍵）" aria-label="儲存照片"></button>
+  </div>
+  <div id="photoNote" role="status"></div>
+</section>
