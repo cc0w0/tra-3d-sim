@@ -4,7 +4,7 @@
 const controllerProfiles={
   // [電門最高刻度、油門段數、常用軔段數]。0,0 只有無段牽引力。
   emu500:[140,0,7],emu600:[140,0,7],emu700:[140,0,8],local:[140,0,7],
-  semi:[140,0,7],taroko:[140,0,8],puyuma:[140,0,7],express:[140,0,7],
+  semi:[140,0,7],taroko:[140,0,8],puyuma:[140,0,7],express:[150,0,7],
   pp:[0,0,8],pp500:[130,0,8],chukuang:[130,0,8],ge:[0,0,8],
   dr3100:[0,6,8],dr1000:[0,6,8],lanpi:[0,8,8],
   e500:[130,0,8],emd:[0,8,8],r200:[0,5,8]
@@ -33,6 +33,13 @@ function e5Angle(){
   if(G.notch<=0)return 0;
   if(!G.scMode)return .82*G.notch;
   return inchOn()?12:20+62*(G.notch-5)/125;
+}
+// 速控的設定速度每 10 km/h 一擋（使用者 2026-12-31 指定）。E500 依上面報告 5 至 130 無段，只取整數。
+// EMU3000 另留 5 km/h，運安會兩次紀錄起步都先停在這裡。
+function speedDetent(n){
+  if(e5Speed())return Math.round(n);
+  if(speed30()&&n>2.5&&n<7.5)return 5;
+  return Math.round(n/10)*10;
 }
 function e5Step(d){
   const n=Math.max(0,G.notch);
@@ -113,6 +120,7 @@ function setNotch(n,speedZero=false){
   if(G.stop30)n=-9;
   const t=G.T,discrete=!!throttleSteps(t),b=NB(t);
   if(n<0||discrete)n=Math.round(n);
+  else if(G.scMode&&canSpeed(t))n=speedDetent(n);
   else n=Math.round(n*10)/10;
   if(n<=-9)n=-9;
   else n=clamp(n,-b,NP(t));
@@ -136,11 +144,12 @@ function setNotch(n,speedZero=false){
 function scAdj(d){
   if(!scOK())return;
   if(speed30())return step30(d);
+  if(G.scMode&&!e5Speed())d=Math.sign(d)*10;
   const value=e5Speed()?e5Step(d):clamp(Math.max(0,G.notch)+d,0,NP(G.T));
   setNotch(value,G.scMode&&value===0);
 }
 function stepLever(d,fine=false){
-  const n=G.notch,b=NB(G.T),step=throttleSteps(G.T)||fine?1:5;
+  const n=G.notch,b=NB(G.T),step=throttleSteps(G.T)?1:G.scMode&&canSpeed(G.T)&&!e5Speed()?10:fine?1:5;
   if(n<0){
     if(n===-9&&d<0)return;
     setNotch(n===-9?-b:Math.max(-b,n+d));
