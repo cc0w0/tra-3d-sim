@@ -569,7 +569,7 @@ function annXf(s){const X=xfOf(s),k=G.k;if(!X)return false;G.xfs={k,t:G.clock,w:
 // 0＝沒有，1＝正在念，2＝念完了（字跑完這一遍就收）。沒開聲音、超過 2 倍速就只跑一遍字
 const xfGo=()=>{if(G.annNextAt||!xfOf(G.sched[G.k]))return 0;const F=G.xfs&&G.xfs.k===G.k?G.xfs:null;if(F&&annCan()&&G.mult<=2&&TNOW-F.w<70&&(TNOW-F.w<3||speechSynthesis.speaking))return 1;return G.clock<(F?F.t:G.xfT||-1e9)+75?2:0;};
 const e8Is=()=>R3.on&&r3Self().key.startsWith('emu800');
-function e8Led(st){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,p=G.sched[G.k-1],n=G.sched[G.k],mk=(ph,c,lamp)=>{const j=st.indexOf(c.st.n),r=j>=0?st.slice(j+1,j+3):[n&&n!==c?n.st.n:''],a=r[0]||'',b=r[1]||'';return{ph,lamp:!!lamp,xs:ph==2?xfGo():0,id:c.st.n,c:c.st.n,cE:EN8(c.st.n),n1:a,n1E:a&&EN8(a),n2:b,n2E:b&&EN8(b)};};
+function e8Led(st){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,p=G.sched[G.k-1],n=G.sched[G.k],mk=(ph,c,lamp)=>{const j=st.indexOf(c.st.n),r=j>=0?st.slice(j+1,j+3):[n&&n!==c?n.st.n:''],a=r[0]||'',b=r[1]||'';return{ph,lamp:!!lamp,ce:j>=0&&j==st.length-1,ne:j>=0&&j==st.length-2,xs:ph==2?xfGo():0,id:c.st.n,c:c.st.n,cE:EN8(c.st.n),n1:a,n1E:a&&EN8(a),n2:b,n2E:b&&EN8(b)};};
   if(at)return mk(1,at);if(!n)return p?mk(1,p):null;if(G.shunt)return mk(1,n);
   const N=sensNow(),mv=Math.abs(G.v)>.02;if(N.s)return mk(mv?4:1,n,mv);if(!p)return mk(2,n);if(Math.abs(G.pos-p.st.pos+soAt(p.st))<LED8P.leave)return mk(1,p);
   return mk(N.a?3:2,p,N.a);}
