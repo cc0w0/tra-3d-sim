@@ -512,6 +512,15 @@ h=r(h,"function announce(text,music,en){","function announce(text,music,en,then)
 h=r(h,"if(en)speak(en,'en-US');}catch(e){}},wait);","if(en)speak(en,'en-US');if(then)then();}catch(e){}},wait);")
 if os.environ.get('DBG'):h=r(h,"function cabKey(){if(!G)return '';","function cabKey(){if(!G)return '';if(window.__ck)return window.__ck;");h=r(h,'function r3Self(){','function r3Self(){if(window.__sk)return{key:window.__sk,loco:window.__sk.split("|")[1]};');h=r(h,'function viewCycle(){','window.__ev=c=>eval(c);window.__e8=()=>e8Mine();window.__tcx=()=>TCX;window.__g=()=>G;window.__khU=()=>khU();window.__off=()=>OFF;window.__nt=()=>NEUTRAL;window.__lim=()=>z=>LIM[segOfZ(z)];window.__sg=()=>SIGP;window.__so=s=>soAt(s);window.__ext=v=>{EXT=v};window.__fn={profile,NB:t=>NB(t),NP,scToggle,stepLever,scAdj,handlePower:()=>handlePower(),handleBrake:()=>handleBrake(),notchLabel,ttGet,svcStops,sgSched,sgOrd,runsOn,depLim,crossingCanRestart,realKm,avgGrade,flag:z=>FL[segOfZ(z)],departure217,sgSec,loops3,loopDraw,sideK:n=>sideK(n),switchStep217,lampOn,depart,lampUpdate,dspOf,aspAt,r3Asp,r3Zone,itlStep,sgStep,r3Head,r3Rail:(...a)=>r3Rail(...a),r3Shake:()=>r3Shake(),LINES:()=>LINES,rtBuild,rtAt,RTL:()=>RT,rtStep,setNotch,update,limitAt,r3X,la:()=>limArr(G.T),STOPS:()=>STOPS,CURV:()=>CURV,seg:z=>segOfZ(z),OV:(...a)=>ttOvertake(...a),M:()=>R3.map,soAt};\nfunction viewCycle(){')
 import stability;h=stability.patch(h,r)
+# 只在 3D 版的 EMU800 使用分級介入及專用面盤，包含手機直式的儀表。
+h=r(h,'// ===== EMU800 駕駛室的螢幕',Path(R3D,'H/atp8.js').read_text()+'\n// ===== EMU800 駕駛室的螢幕')
+h=r(h,'G.atp=true;G.notch=-9;', "G.atp=true;if(G.T.id==='local')G.atpEB8=true;G.notch=-9;")
+h=r(h,'  if(!G.atp&&atpOverspeed(kmh,lim)){',"  if(T.id==='local')supervise8(kmh,lim);else{\n  if(!G.atp&&atpOverspeed(kmh,lim)){")
+h=r(h,'  G.over=atpOverspeed(kmh,lim);','  }\n  G.over=atpOverspeed(kmh,lim);')
+h=r(h,'if(G.atp){tT=0;tB=1;eb=true;}',"if(G.atp){tT=0;tB=1;eb=eb||T.id!=='local'||!!G.atpEB8;}")
+h=r(h,'function drawATP(x,y,w,h,kmh,portrait){',"""function drawATP(x,y,w,h,kmh,portrait){
+  if(G.T.id==='local'){ctx.save();ctx.translate(x,y);try{drawAtp8(w,h)}finally{ctx.restore()}return}
+""")
 import driving;h=driving.patch(h,r)
 # Photo Mode 只在 3D 版裝入，以原本的遊戲時鐘暫停並共用 WebGL 畫布。
 h=r(h,'</style>',Path(R3D,'H/photo.css').read_text()+'</style>')
