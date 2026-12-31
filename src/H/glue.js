@@ -592,7 +592,7 @@ function e8Led(st,previous){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx
 // 只在關門後 150 秒內給；中途才進車內就不從頭播
 function w30(I,cu,rest){if(!cu||!rest.length||G.dClose==null||G.clock-G.dClose>150)return null;
   const p2=v=>String(v).padStart(2,'0'),hh=t=>t==null?'':p2(Math.floor(t/3600)%24)+':'+p2(Math.floor(t/60)%60),row=I.no&&TT.find(x=>x[0]===I.no),T=row?row[6].split(',').map(x=>x.split(' ')):G.sched.map(e=>[e.st.n,hh(e.arr??e.dep)]);
-  const tm=n=>{const q=T.find(x=>x[0]===n);return q&&q[1]?'('+q[1].slice(0,5)+')':''},to=I.to||rest[rest.length-1],late=cu.dep!=null?Math.floor((G.dClose-cu.dep)/60):0,en=n=>EN8(n)||'';
+  const tm=n=>{const q=T.find(x=>x[0]===n);const v=q&&q[1]?q[1].replace(/\D/g,''):'';return v.length>3?'('+v.slice(0,2)+':'+v.slice(2,4)+')':''/* 時刻表是時分秒連寫，只取時:分 */},to=I.to||rest[rest.length-1],late=cu.dep!=null?Math.floor((G.dClose-cu.dep)/60):0,en=n=>EN8(n)||'';
   const zh=(late>0?'目前延遲:'+late+'分鐘。Delay '+late+' Minutes. ':'')+'各位旅客您好:歡迎您的光臨，本列車是'+(I.no?I.no+'次，':'')+(I.via?I.via.replace('經','經由'):'')+'開往'+to+'站的自強號，沿途停靠'+rest.map(n=>n+tm(n)).join('、')+'等站。祝您旅途愉快。';
   return zh+(rest.every(en)&&en(to)?'Welcome on board, train'+(I.no?' number '+I.no:'')+(I.via==='經山線'?' along Mountain Line':'')+' bound for '+en(to)+' station, type Tze-Chiang, we will stop at '+rest.map(n=>en(n)+tm(n)).join('、')+' stations, have a pleasant journey.':'');}
 // 乘客顯示器和 EMU3000 駕駛台共用全車次停靠順序，跨段時不能把通過點當成本次或前次停靠。

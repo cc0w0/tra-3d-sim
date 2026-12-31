@@ -66,6 +66,7 @@ def check(page, case, shots):
     page.keyboard.press('s')
     page.evaluate('__step(2,16)')
     photo('cab')
+    # 第 3 車兩端應選 A、B，第 7 車應選 B、C，清潔通報貼紙另取圖。
     for car in [3,7]:
         shown=page.evaluate("""car=>{
           const i=__fn.M().k==='S'?car-1:12-car;
@@ -73,6 +74,21 @@ def check(page, case, shots):
           return W3.e9t().X3.active?.parent?.userData.t3;
         }""",car)
         assert shown==car,(no,car,shown)
+        page.wait_for_function('window.R3AD?.ready',polling=80,timeout=30000)
+        ads=page.evaluate('''()=>{
+          const material=R3AD.m(),image=material.map.image,keys=new Set();
+          if(!material.visible||image.width!==1440||image.height!==1668)throw Error('車內圖集尺寸或材質錯誤');
+          const sources=['A','B','C','s'].map(k=>[k,R3AD.uv(k,.482,.322)]);
+          W3.e9t().X3.active.traverse(o=>{
+            if(o.material!==material)return;
+            const uv=o.geometry.attributes.uv;
+            for(let i=0;i<uv.count;i++)for(const [key,[x,y]] of sources){
+              if(Math.abs(uv.getX(i)-x)<1e-6&&Math.abs(uv.getY(i)-y)<1e-6)keys.add(key);
+            }
+          });
+          return [...keys].sort()
+        }''')
+        assert ads==(['A','B','s'] if car==3 else ['B','C','s']),(no,car,ads)
         photo(str(car))
     page.evaluate('__ext(0);__step(2,16)')
     assert page.evaluate('!W3.e9t().X3.active')
@@ -90,6 +106,19 @@ def run(shots=None):
             for job in [['161','south','f','彰化','枋寮'],['168','southlink','r','臺東','枋寮']]:
                 check(p,job,shots)
                 assert not err,err[:4]
+            # 301 次的屏東到站時間含秒。驗證完整中文跑馬燈與中英文單站格式。
+            p.evaluate(START,['301','south','f','臺南','枋寮','w',True])
+            assert p.evaluate('''()=>__ev(`(()=>{
+              const row=TT.find(r=>r[0]==='301'),st='屏東';
+              const v=row[6].split(',').find(t=>t.startsWith(st+' ')).split(' ')[1];
+              if(v.length!==6)throw Error('案例需含秒數');
+              G.dClose=G.clock;
+              const q=e8In(),tm='('+v.slice(0,2)+':'+v.slice(2,4)+')';
+              const text=w30(e8Info('301'),G.sched[0],[st]);
+              return q.wel().includes(st+tm)&&text.includes(st+tm)&&text.includes(EN8(st)+tm);
+            })()`)''')
+            print('301 次中英文時刻與三張橫式廣告通過')
+            assert not err,err[:4]
         finally:
             b.close()
 
