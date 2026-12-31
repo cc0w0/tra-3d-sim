@@ -28,6 +28,7 @@ CHECK = """()=>{
    if(__ev('cabKey()')!==style)throw Error(key+' 駕駛台不符');
    step();
    const screens=W3.cab._scr(),names=screens.map(x=>x.name);
+   if(names.filter(n=>n==='atp').length!==1)throw Error(key+' ATP 面盤未統一');
    if(expected&&names.join(' ')!==expected)throw Error(key+' '+names);
    for(const s of screens){
     if(s.first)throw Error(key+' 第一幀漏畫 '+s.name);

@@ -147,8 +147,7 @@ h=open((R3D+'/tra_sim.html'),encoding='utf8').read()
 # 3D 的 ATP、超速累計、儀表和說明使用同一容許值。倒車和冒進另有保護。
 h=r(h,'kmh>lim+6','atpOverspeed(kmh,lim)')
 h=r(h,'G.over=kmh>lim+1;','G.over=atpOverspeed(kmh,lim);')
-h=r(h,'over=kmh>lim+0.5','over=atpOverspeed(kmh,lim)')
-h=r(h,'超過速限會警告，超速 6 km/h 以上 ATP 會強制制動。','速限容許值為 +3 km/h，超過容許值會警告並由 ATP 強制制動。')
+h=r(h,'超過速限會警告，超速 6 km/h 以上 ATP 會強制制動。','全車型一般速限容許 +3 km/h，超過 +3 時 ATP 告警及常用制動，達 +5 時緊急制動。')
 if os.environ.get('DBG'):h=h.replace('<head>','<head><link rel="icon" href="data:,">',1)
 # 時刻表：12/29 改點後（臺鐵開放資料 2027/1/6 平日、1/9 週六、1/10 週日；M/tt17.py 轉的）
 _i=h.index('const TT=[[');_j=h.index('\n',_i);h=h[:_i]+'const TT='+open((R3D+'/H/ref/tt.json'),encoding='utf8').read()+';'+h[_j:]
@@ -512,15 +511,15 @@ h=r(h,"function announce(text,music,en){","function announce(text,music,en,then)
 h=r(h,"if(en)speak(en,'en-US');}catch(e){}},wait);","if(en)speak(en,'en-US');if(then)then();}catch(e){}},wait);")
 if os.environ.get('DBG'):h=r(h,"function cabKey(){if(!G)return '';","function cabKey(){if(!G)return '';if(window.__ck)return window.__ck;");h=r(h,'function r3Self(){','function r3Self(){if(window.__sk)return{key:window.__sk,loco:window.__sk.split("|")[1]};');h=r(h,'function viewCycle(){','window.__ev=c=>eval(c);window.__e8=()=>e8Mine();window.__tcx=()=>TCX;window.__g=()=>G;window.__khU=()=>khU();window.__off=()=>OFF;window.__nt=()=>NEUTRAL;window.__lim=()=>z=>LIM[segOfZ(z)];window.__sg=()=>SIGP;window.__so=s=>soAt(s);window.__ext=v=>{EXT=v};window.__fn={profile,NB:t=>NB(t),NP,scToggle,stepLever,scAdj,handlePower:()=>handlePower(),handleBrake:()=>handleBrake(),notchLabel,ttGet,svcStops,sgSched,sgOrd,runsOn,depLim,crossingCanRestart,realKm,avgGrade,flag:z=>FL[segOfZ(z)],departure217,sgSec,loops3,loopDraw,sideK:n=>sideK(n),switchStep217,lampOn,depart,lampUpdate,dspOf,aspAt,r3Asp,r3Zone,itlStep,sgStep,r3Head,r3Rail:(...a)=>r3Rail(...a),r3Shake:()=>r3Shake(),LINES:()=>LINES,rtBuild,rtAt,RTL:()=>RT,rtStep,setNotch,update,limitAt,r3X,la:()=>limArr(G.T),STOPS:()=>STOPS,CURV:()=>CURV,seg:z=>segOfZ(z),OV:(...a)=>ttOvertake(...a),M:()=>R3.map,soAt};\nfunction viewCycle(){')
 import stability;h=stability.patch(h,r)
-# 只在 3D 版的 EMU800 使用分級介入及專用面盤，包含手機直式的儀表。
-h=r(h,'// ===== EMU800 駕駛室的螢幕',Path(R3D,'H/atp8.js').read_text()+'\n// ===== EMU800 駕駛室的螢幕')
-h=r(h,'G.atp=true;G.notch=-9;', "G.atp=true;if(G.T.id==='local')G.atpEB8=true;G.notch=-9;")
-h=r(h,'  if(!G.atp&&atpOverspeed(kmh,lim)){',"  if(T.id==='local')supervise8(kmh,lim);else{\n  if(!G.atp&&atpOverspeed(kmh,lim)){")
-h=r(h,'  G.over=atpOverspeed(kmh,lim);','  }\n  G.over=atpOverspeed(kmh,lim);')
-h=r(h,'if(G.atp){tT=0;tB=1;eb=true;}',"if(G.atp){tT=0;tB=1;eb=eb||T.id!=='local'||!!G.atpEB8;}")
-h=r(h,'function drawATP(x,y,w,h,kmh,portrait){',"""function drawATP(x,y,w,h,kmh,portrait){
-  if(G.T.id==='local'){ctx.save();ctx.translate(x,y);try{drawAtp8(w,h)}finally{ctx.restore()}return}
-""")
+# 3D 全車型共用 ATP 面盤和超速級距。各車保留本身的軔機模型。
+i=h.index('function drawATP(x,y,w,h,kmh,portrait){')
+j=h.index('function drawSpeedo(',i)
+h=h[:i]+Path(R3D,'H/atp.js').read_text()+'\n'+h[j:]
+h=r(h,'G.atp=true;G.notch=-9;', 'G.atp=true;G.atpEmergency=true;G.notch=-9;')
+i=h.index('  if(!G.atp&&atpOverspeed(kmh,lim)){')
+j=h.index('  G.over=atpOverspeed(kmh,lim);',i)
+h=h[:i]+'  superviseATP(kmh,lim);\n'+h[j:]
+h=r(h,'if(G.atp){tT=0;tB=1;eb=true;}','if(G.atp){tT=0;tB=1;eb=eb||!!G.atpEmergency;}')
 import driving;h=driving.patch(h,r)
 # Photo Mode 只在 3D 版裝入，以原本的遊戲時鐘暫停並共用 WebGL 畫布。
 h=r(h,'</style>',Path(R3D,'H/photo.css').read_text()+'</style>')

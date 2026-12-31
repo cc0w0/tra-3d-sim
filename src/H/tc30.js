@@ -22,7 +22,7 @@
  }
  // 一輛四顆馬達的電流合計（A）：報告圖 68 藍線，低速取 W1（空車）
  const MI=[[0,717],[57,717],[60,711],[66,700],[75,712],[82,641],[94,555],[109,476],[123,422],[137,382],[151,352]],mI=v=>tabAt(MI,Math.min(150,v));
- const kmh=()=>Math.abs(G.v)*3.6,front=()=>R3.k==='S'?1:12,live=()=>!G.neut&&!G.stop30&&!(G.boot&&G.shunt&&!G.boot.vcb),eb=()=>G.atp||G.ebOn||G.notch===-9;
+ const kmh=()=>Math.abs(G.v)*3.6,front=()=>R3.k==='S'?1:12,live=()=>!G.neut&&!G.stop30&&!(G.boot&&G.shunt&&!G.boot.vcb),eb=()=>G.ebOn||G.notch===-9;
  // 每節軔缸（kg/cm² → bar）；遊戲的第 0 節是車頭
  const bc=c=>{const a=G.air&&G.air.bc,i=front()===1?c-1:12-c,n=a?a.length:0;return Math.max(0,(n?a[Math.min(n-1,Math.round(i*(n-1)/11))]:G.bcAvg||0)*.980665)};
  const isoN=(S,c)=>[1,2,3,4].filter(m=>S.iso[c+'_'+m]).length;
