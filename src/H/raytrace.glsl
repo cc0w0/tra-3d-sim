@@ -1,86 +1,27 @@
 // WebGL 2。座標以本次 BVH 中心為原點，長度單位為公尺。
 varying vec3 relativePosition,worldNormal;
-uniform highp sampler2D rtTree;
 uniform vec3 rtOrigin,rtSun,rtSky;
-uniform vec4 rtCars[24],rtLamp;
-uniform int rtEnd,rtCount,rtKind;
+uniform vec4 rtLamp;
+uniform int rtKind;
 uniform float rtRange,rtDay,rtWet;
-uniform bool rtRich,rtUltra;
+uniform bool rtUltra;
 uniform vec3 rtBeam;
 uniform float rtOpen,rtClock,rtNight;
 varying vec2 surfaceUV;
 varying float localHeight;
 uniform vec2 rtWetOrigin;
 uniform int rtSources;
+#ifdef CINEMA
+uniform float rtStorm,rtPhase;
+uniform vec2 rtGatherPx;
+uniform vec4 rtBand;
+bool behindDesk(vec2 uv,float pad){
+  return (uv.y<rtBand.x-pad||uv.y>rtBand.y+pad)&&uv.x>rtBand.z+pad&&uv.x<rtBand.w-pad;
+}
+uniform highp sampler2D rtCloudAtlas;
+uniform bool rtStill;
+#endif
 uniform vec4 rtLights[16];
-
-vec4 readNode(int i){return texelFetch(rtTree,ivec2(i&255,i>>8),0);}
-vec3 inverseDir(vec3 d){
-  return mix(vec3(-1.),vec3(1.),step(vec3(0.),d))/max(abs(d),vec3(.000001));
-}
-vec2 boxRange(vec3 a,vec3 b,vec3 inv){
-  vec3 l=min(a*inv,b*inv),h=max(a*inv,b*inv);
-  return vec2(max(l.x,max(l.y,l.z)),min(h.x,min(h.y,h.z)));
-}
-
-// 回傳最近交點。僅判斷遮擋時遇到第一個交點即可停止。
-struct Hit {float t; int tint; vec3 n;};
-Hit castRay(vec3 p,vec3 d,float maxT,bool shadow){
-  Hit hit=Hit(maxT,0,vec3(0.));
-  for(int k=0;k<8;k++){
-    if(k>=rtCount)break;
-    vec4 car=rtCars[k*3];
-    vec3 diff=p-car.xyz;
-    float bound=car.w+2.2+hit.t;
-    if(dot(diff,diff)>bound*bound)continue;
-    vec3 x=rtCars[k*3+1].xyz,z=rtCars[k*3+2].xyz,y=cross(z,x);
-    mat3 frame=mat3(x,y,z);
-    vec3 q=diff*frame-vec3(0.,2.45,0.);
-    vec3 ext=vec3(1.45,1.5,car.w-.2);
-    vec3 dir=d*frame;
-    // 車頭較車身窄，忽略從簡化車體內部或表面出發的自遮蔽。
-    if(all(lessThan(abs(q),ext+vec3(.075,.08,.22))))continue;
-    vec2 r=boxRange(-ext-q,ext-q,inverseDir(dir));
-    if(r.x>0.&&r.x<min(hit.t,r.y)){
-      hit.t=r.x;hit.tint=65536;
-      if(shadow)return hit;
-      vec3 v=(q+dir*r.x)/ext;
-      hit.n=frame*(sign(v)*step(vec3(.9999),abs(v)));
-    }
-  }
-  int at=0;
-  vec3 inv=inverseDir(d);
-  for(int j=0;j<112;j++){
-    if(at>=rtEnd||(!rtRich&&j>=64))break;
-    vec4 lo=readNode(at),hi=readNode(at+1);
-    vec2 r=boxRange(lo.xyz-p,hi.xyz-p,inv);
-    if(max(0.,r.x)>min(hit.t,r.y)){at=int(lo.w);continue;}
-    at+=2;
-    // Möller–Trumbore，兩面都能擋光，包含月台棚背面。
-    for(int k=0;k<4;k++){
-      if(k>=int(hi.w))break;
-      vec4 a=readNode(at);
-      vec3 b=readNode(at+1).xyz,c=readNode(at+2).xyz;
-      at+=3;
-      vec3 h=cross(d,c);
-      float det=dot(b,h);
-      if(abs(det)<.000001)continue;
-      vec3 q=p-a.xyz;
-      float u=dot(q,h)/det;
-      if(u<0.||u>1.)continue;
-      vec3 v=cross(q,b);
-      float w=dot(d,v)/det;
-      if(w<0.||w>1.||(a.w<32768.&&u+w>1.))continue;
-      float t=dot(c,v)/det;
-      if(t<.016||t>=hit.t)continue;
-      hit.t=t;
-      if(shadow)return hit;
-      hit.tint=int(a.w)&32767;
-      hit.n=normalize(cross(b,c))*sign(det);
-    }
-  }
-  return hit;
-}
 
 vec3 albedo(int tint){
   if(tint==65536)return vec3(.46,.52,.55);
@@ -98,6 +39,33 @@ float noise(vec2 v){
 #ifdef GATHER
 uniform highp sampler2D rtHistory;
 uniform float rtSample;
+#ifdef CINEMA
+uniform mat4 rtPrevView;
+uniform vec3 rtPrevEye;
+uniform bool rtValid;
+// 行駛時只沿用同一處地表的間接光。離開前一個視錐、越過深度斷層或
+// 貼近移動車廂即捨棄歷史。車身、反射與號誌的全解析畫面不走這段歷史。
+vec3 temporalLight(vec3 p,vec3 current){
+  vec3 world=p+rtOrigin;
+  vec4 clip=rtPrevView*vec4(world,1.);
+  if(clip.w<=.02)return current;
+  vec2 uv=clip.xy/clip.w*.5+.5;
+  if(any(lessThanEqual(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return current;
+  for(int i=0;i<8;i++){
+    if(i>=rtCount)break;
+    vec3 v=p-rtCars[i*3].xyz;
+    float lateral=abs(dot(v,rtCars[i*3+1].xyz));
+    float along=abs(dot(v,rtCars[i*3+2].xyz));
+    if(lateral<2.1&&along<rtCars[i*3].w+.5)return current;
+  }
+  vec4 last=textureLod(rtHistory,uv,0.);
+  float oldZ=mod(floor(last.a*255.+.5),128.)/127.;
+  float z=length(world-rtPrevEye),delta=abs(oldZ*oldZ*96.-z);
+  float w=1.-smoothstep(.105+.012*z,.20+.027*z,delta);
+  vec3 residual=clamp(last.rgb-current,vec3(-.145),vec3(.145));
+  return current+residual*(.78*w);
+}
+#endif
 // 燈池取自真實幾何中的燈面，不額外放置燈具。只對照度貢獻最大的光源查遮擋。
 float localLight(vec3 p,vec3 n){
   float light=0.;
@@ -118,6 +86,9 @@ float localLight(vec3 p,vec3 n){
 // 對餘弦加權半球取樣，命中面按其固有色、朝向及能否看見太陽估算一次漫反射。
 // 儲存環境光及接觸遮蔽的合計，alpha 共用於遮雨和平方根距離。
 void main(){
+  #ifdef CINEMA
+    if(behindDesk(gl_FragCoord.xy*rtGatherPx,.02)){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  #endif
   vec3 e=relativePosition-(cameraPosition-rtOrigin);
   float dist=length(e);
   if(dist>rtRange){gl_FragColor=vec4(0.,0.,0.,1.);return;}
@@ -126,13 +97,20 @@ void main(){
   vec3 p=relativePosition+n*.032;
   vec3 side=normalize(cross(n,abs(n.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.)));
   vec3 along=cross(n,side);
-  float phi=noise(gl_FragCoord.xy)*6.283185+rtSample*2.399963;
+  float phase=rtSample;
+  #ifdef CINEMA
+    phase=rtPhase;
+  #endif
+  float phi=noise(gl_FragCoord.xy)*6.283185+phase*2.399963;
   float nearOcc=0.;
   vec3 bounce=vec3(0.);
   int samples=rtUltra?4:3;
-  for(int i=0;i<4;i++){
+  #ifdef CINEMA
+    samples=rtStill?6:3;
+  #endif
+  for(int i=0;i<6;i++){
     if(i>=samples)break;
-    float f=(float(i)+fract(.5+rtSample*.414214))/float(samples);
+    float f=(float(i)+fract(.5+phase*.414214))/float(samples);
     float angle=phi+float(i)*2.399963;
     vec3 d=sqrt(1.-f)*n+sqrt(f)*(cos(angle)*side+sin(angle)*along);
     float reach=rtUltra?12.:4.;
@@ -161,6 +139,9 @@ void main(){
   if(rtSources>0&&rtOpen<.91)
     energy+=vec3(.92,1.05,1.16)*localLight(p,n)*(1.-rtOpen);
   vec3 enc=clamp(.45+.54*energy,.0,1.);
+  #ifdef CINEMA
+    if(rtValid)enc=temporalLight(relativePosition,enc);
+  #endif
   if(rtSample>.0){
     vec3 last=texelFetch(rtHistory,ivec2(gl_FragCoord.xy),0).rgb;
     enc=mix(enc,last,rtSample/(rtSample+1.));
@@ -203,6 +184,12 @@ vec3 sky(vec3 d){
   float h=max(0.,d.y);
   vec2 uv=vec2(fract(atan(d.z,d.x)/6.283185+rtAzimuth),asin(h)/1.570796);
   vec3 clouds=textureLod(rtPanorama,uv,0.).rgb;
+  #ifdef CINEMA
+    if(rtStorm>.25){
+      vec4 layer=textureLod(rtCloudAtlas,vec2(.5+atan(d.z,d.x)/6.283185+rtClock*.00016,uv.y),.0);
+      return sqrt(max(vec3(0.),rtSky*(1.11-.77*layer.r+.52*layer.g-.16*layer.a)));
+    }
+  #endif
   return sqrt(max(vec3(0.),mix(rtSky,clouds,rtCloud*rtOpen*smoothstep(.04,.45,h))));
 }
 vec3 radiance(Hit h,vec3 d,vec3 p){
@@ -254,6 +241,11 @@ vec3 planeReflection(vec3 pos,vec3 d,bool platform,float rough){
   if(weight<=.0)return sky(d);
   // 積水中央保留細節。微表面越粗糙，取樣足跡越大，燈光沿鏡射方向拉長。
   float lod=.15+rough*2.65;
+  #ifdef CINEMA
+    vec2 size=platform?vec2(textureSize(rtPlatform,0)):vec2(textureSize(rtTrack,0));
+    float spreadPixels=max(size.x,size.y)/1000.;
+    lod=max(.0,lod-.25+log2(max(.55,spreadPixels)));
+  #endif
   vec2 spread=vec2(.00045,.0023)*rough*(1.+rough*2.);
   vec3 color;
   if(platform){
@@ -277,6 +269,18 @@ vec3 planeReflection(vec3 pos,vec3 d,bool platform,float rough){
     }
     color+=streak*(.5+.6*rough);
   }
+  #ifdef CINEMA
+    // 額外的寬高光只取鏡面中的亮部，在濕地沿倒影延伸，並保留中央輪廓。
+    if(rtOpen<.8){
+      for(int i=0;i<4;i++){
+        float s=float(i)+1.,k=1.5+s*.65;
+        vec2 r=vec2(0.,(.004+.003*rough)*s*s);
+        vec3 halo=platform?textureLod(rtPlatform,uv+r,k).rgb+textureLod(rtPlatform,uv-r,k).rgb:
+                           textureLod(rtTrack,uv+r,k).rgb+textureLod(rtTrack,uv-r,k).rgb;
+        color+=max(halo-vec3(.07),vec3(0.))*((5.-s)*.035);
+      }
+    }
+  #endif
   // 離屏畫面是線性色彩，保留亮點，以免積水中的燈管只剩灰色。
   color=sqrt(max(color,vec3(0.)))+color*color*.28;
   return mix(sky(d)*.79,color,weight);
@@ -296,7 +300,13 @@ vec3 detailNormal(vec3 n){
   vec3 grad=(dFdx(h)*x+dFdy(h)*y)*sign(det)/max(.000001,abs(det));
   return normalize(n-grad/max(1.,length(grad)*1.55));
 }
+#ifdef CINEMA
+//@@CINEMA_MATERIALS
+#endif
 void main(){
+  #ifdef CINEMA
+    if(behindDesk(gl_FragCoord.xy*rtPixel,.0)){gl_FragColor=vec4(0.);return;}
+  #endif
   vec3 pos=relativePosition;
   vec3 e=pos-(cameraPosition-rtOrigin);
   float dist=length(e);
@@ -305,6 +315,11 @@ void main(){
   bool steel=rtKind==1,water=rtKind==2,road=rtKind==3,slab=rtKind==4,train=rtKind==7;
   vec3 normal=n;
   if(rtUltra&&(road||rtKind==5||rtKind==6))normal=detailNormal(n);
+  #ifdef CINEMA
+    if(slab)normal=normalize(mix(n,detailNormal(n),.34));
+    vec3 relief=vec3(1.);
+    if(rtKind==6)relief=trackRelief(n,e,dist);
+  #endif
   gl_FragColor=vec4(0.);
   if(dist>=rtRange)return;
   vec3 eye=e/max(.0001,dist);
@@ -348,12 +363,21 @@ void main(){
   }
   if(tile&&rtUltra&&max(max(base.r,base.g),base.b)>.86)return;
   float puddle=.5,rough=.04,tie=0.;
+  #ifdef CINEMA
+    float glass=train?glassMask(base):0.;
+    vec3 world=pos+rtOrigin;
+    if(train&&abs(n.y)<.7)normal=beadNormal(n,vec2(localPoint.z+localPoint.x,localPoint.y),rtWet,dist);
+  #endif
   bool bed=rtKind==5||rtKind==6;
   if(water||wet>.03){
     vec2 q=mod(relativePosition.xz+rtOrigin.xz+rtWetOrigin,512.);
     // 大片積水、中型水痕與細粒各自使用不同頻率，避免重複格紋。
     float depth=.58*rainNoise(q*.4375)+.27*rainNoise(q*1.5)+.15*rainNoise(q*6.);
-    puddle=smoothstep(.40,.61,depth+.19*(wet-.75));
+    #ifdef CINEMA
+      puddle=rainfall(q,wet);
+    #else
+      puddle=smoothstep(.40,.61,depth+.19*(wet-.75));
+    #endif
     if(rtKind==6){
       vec2 uv=abs(fract(surfaceUV*vec2(1.,8.))-.5);
       tie=(1.-smoothstep(.157,.2,uv.y))*(1.-smoothstep(.269,.3,uv.x));
@@ -375,6 +399,9 @@ void main(){
       slope+=drops*.062*wet*(1.-smoothstep(4.,24.,dist))*(.23+.77*puddle);
     }
     normal=normalize(n+vec3(slope.x,0.,slope.y));
+    #ifdef CINEMA
+      if(wet>.03&&!bed&&!steel)normal=rainFinish(world+vec3(rtWetOrigin.x,0.,rtWetOrigin.y),normal,puddle,wet,dist);
+    #endif
   }
   float amount=0.;
   vec3 reflection=vec3(0.);
@@ -401,6 +428,17 @@ void main(){
       if(h.t<reach)reflection=mix(radiance(h,d,p),bg,smoothstep(reach*.73,reach,h.t));
       else reflection=bg;
     }
+    #ifdef CINEMA
+      if(train){
+        reflection=windowReflection(world,normal,reflection,glass,rtWet);
+        amount=(.065+.16*grazing+(.32+.39*grazing)*glass)*(.37+.63*smoothstep(.86,1.43,localHeight))*(1.-.67*up);
+      }
+      if(planar&&wet>.04&&(slab||road)){
+        amount*=.88+.17*puddle;
+      }
+      if(rtKind==6)amount*=mix(.84,1.08,tie);
+      amount=min(.87,amount);
+    #endif
     if(rtUltra){
       float glint=pow(max(0.,dot(d,rtSun)),water?390.:130.);
       reflection+=vec3(1.,.86,.65)*rtDay*glint*1.9;
@@ -427,6 +465,30 @@ void main(){
     light+=nightFill*.26*up;
     color*=1.-wet*(.10+.17*puddle);
     color+=(1.-base)*light;
+    #ifdef CINEMA
+      if(rtKind==6)color*=relief;
+    if(platform&&wet>.03){
+      // 黃線和月台邊緣使用不同的塗層。維持既有帶寬與位置。
+      float paint=smoothstep(.015,.145,min(base.r,base.g)-base.b);
+      amount*=1.-.72*paint;
+    }
+    if(steel){
+      float wear=1.-smoothstep(.18,.49,abs(surfaceUV.x-.50));
+      color*=mix(vec3(.63,.51,.46),vec3(1.02,1.07,1.09),wear);
+      color+=vec3(.10,.109,.125)*wear*(rtOpen+.38*beamHere);
+    }
+      if(steel||train||water||wet>.04){
+        float roughness=steel?.25:train?mix(.36,.17,glass):water?.21:mix(.56,.19,puddle);
+        float specular=steel?.51:train?.12:.043;
+        vec3 highlight=rtDay*step(.02,direct)*vec3(1.,.91,.79)*gloss(normal,eye,rtSun,roughness,specular);
+        if(beamHere>.05)highlight+=vec3(.89,.94,1.)*beamHere*gloss(normal,eye,
+          normalize(rtLamp.xyz-p),roughness,specular);
+        color=mix(color,reflection,amount);
+        color+=(1.-color)*min(vec3(.83),highlight*.72);
+        gl_FragColor=vec4(color,fade);
+        return;
+      }
+    #endif
     gl_FragColor=vec4(mix(color,reflection,amount),fade);
   }else{
     float fill=max(0.,gi.g)*.48;

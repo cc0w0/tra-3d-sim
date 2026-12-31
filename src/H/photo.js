@@ -16,6 +16,15 @@ const PHOTO=(()=>{
   function center(){
     stick=null;x=y=0;pad.firstElementChild.style.transform='';
   }
+  let shown=0;
+  function progress(){
+    const b=$('photoSave'),n=shot?W3.photoSamples():0;
+    if(n===shown)return;
+    shown=n;
+    if(!n){b.style.removeProperty('--rt');b.classList.remove('sampling','exposed');return}
+    b.style.setProperty('--rt',(n/32)+'turn');
+    b.classList.toggle('sampling',n<32);b.classList.toggle('exposed',n>=32);
+  }
   function release(){
     center();keys.clear();drag.clear();height.clear();
   }
@@ -43,7 +52,7 @@ const PHOTO=(()=>{
   }
   function close(resume=true){
     if(!shot)return;
-    release();shot=null;clearTimeout(timer);
+    release();shot=null;progress();clearTimeout(timer);
     ui.hidden=true;ui.classList.remove('clean');document.body.classList.remove('photoMode');
     if(!G||!resume)return;
     setPause(fromPause);
@@ -145,5 +154,5 @@ const PHOTO=(()=>{
   addEventListener('blur',release);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
   $('gl').addEventListener('webglcontextlost',()=>close(false));
-  return {get current(){return shot},tick,note,close};
+  return {get current(){return shot},tick,note,close,progress};
 })();

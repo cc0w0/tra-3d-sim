@@ -1,3 +1,17 @@
+// 一次往返所需的秒數，間歇模式另有停放時間。
+const wipeSeconds=[0,1.5,1.7,1.05];
+function nextWiperMode(){
+  const returning=G.wipMode?G.wipT>=wipeSeconds[G.wipMode]*.5:G.wipP>0;
+  G.wipMode=(G.wipMode+1)%4;
+  // 用當前角度和方向換算新週期，換檔時不跳到另一側。
+  const phase=Math.acos(clamp(1-2*G.wipP,-1,1))/(2*Math.PI);
+  G.wipT=wipeSeconds[G.wipMode]*(returning&&phase>0?1-phase:phase);
+}
+function wxStep(dt,vw,vh){
+  if(!G)return;
+  const inTun=driverTunnel(G.pos);
+  if(G.rainBase>0)G.rain=G.rainBase*(.75+.25*Math.sin(G.clock/47)+.1*Math.sin(G.clock/9));
+  const kmh=Math.abs(G.v)*3.6,rk=inTun?0:G.rain;
   // 擋風玻璃水珠：小的黏著不動、大的才會跑；停車往下流、有速度被風往上往外推，路過的小水珠會被吃掉
   // 進入橋下、雨棚或隧道時，連已附在玻璃上的水珠和水膜一起清掉，避免大水珠繼續分裂。
   const cv_=covAt(),covered=inTun||(cv_[0]&&cv_[1]&&cv_[2]),rk2=EXT||covered?0:rk;
@@ -15,3 +29,36 @@
       const R=d.r*.0014;if((d.k=((d.k||0)+1)%5)==0)for(const q of DROPS){if(q===d||q.dead||q.r>d.r)continue;const x=(q.u-d.u)*asp,y=q.v-d.v;if(x*x+y*y<R*R&&q.r*1.0<d.r){q.dead=true;d.r=Math.min(6.4,Math.cbrt(d.r**3+q.r**3));}}
     }else{d.run=0;if(!rk2)d.r-=dt*.05;else d.r+=dt*rk2*.05;if(d.r<.6)d.dead=true;}}
   for(const q of add)DROPS.push(q);}
+  // 原有間歇、低、高三種週期。掉幀時一幀可能越過頂點或停放點，
+  // 即使首尾角度相同，中間經過的扇形也必須在當幀刷乾淨。
+  const m=G.wipMode,prev=G.wipP;
+  let p=0,top=false,park=false;
+  if(m>0){
+    const sw=wipeSeconds[m],period=m===1?5:sw;
+    const start=G.wipT,end=start+dt;
+    top=start<sw*.5&&end>=sw*.5;
+    park=start<sw&&end>=sw;
+    G.wipT=end%period;
+    p=G.wipT<sw?(1-Math.cos(G.wipT/sw*2*Math.PI))*.5:0;
+    if(park&&!EXT)wipThunk();
+  }else p=Math.max(0,prev-dt*1.2);
+  G.wipRate=dt>0?(p-prev)/dt:0;
+  G.wipP=p;
+  if(p!==prev||top||park){
+    const low=park?0:Math.min(prev,p),high=top?1:Math.max(prev,p);
+    for(const w of wiperGeo(vw,vh)){
+      const lo=w.a0-high*WIP_SWEEP-.03,hi=w.a0-low*WIP_SWEEP+.03;
+      gfWipe(w,lo,hi,vw,vh,top);
+      for(const d of DROPS){
+        if(d.dead)continue;
+        const dx=d.u*vw-w.px,dy=d.v*vh-w.py,a=Math.atan2(dy,dx);
+        const r2=dx*dx+dy*dy;
+        if(a>=lo&&a<=hi&&r2<w.len*w.len&&r2>=.01*w.len*w.len)d.dead=true;
+      }
+    }
+  }
+  for(let i=DROPS.length-1;i>=0;i--){
+    const d=DROPS[i];
+    if(d.dead||d.v<.02||d.v>1||d.u<0||d.u>1)DROPS.splice(i,1);
+  }
+}

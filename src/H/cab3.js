@@ -63,7 +63,8 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
  // ---- 車體內裝 ----
  const rpath=(P,r)=>{const out=[],n=P.length;for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],R=b[2]??r,u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u),lv=Math.hypot(...v),d=Math.min(R,lu*.48,lv*.48),p=[b[0]+u[0]/lu*d,b[1]+u[1]/lu*d],q=[b[0]+v[0]/lv*d,b[1]+v[1]/lv*d];for(let k=0;k<=8;k++){const t=k/8;out.push([(1-t)*(1-t)*p[0]+2*t*(1-t)*b[0]+t*t*q[0],(1-t)*(1-t)*p[1]+2*t*(1-t)*b[1]+t*t*q[1]])}}return out};
  const front=(holes,o)=>{const z=o.z??-1.38,S=new THREE.Shape;const X0=o.x0??-2.4,X1=o.x1??2.4;S.moveTo(X0,-1.4);S.lineTo(X1,-1.4);S.lineTo(X1,1.3);S.lineTo(X0,1.3);const T=o.t||.1,HP=holes.map(h=>rpath(h,o.r??.07));for(const h of HP)S.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(...p))));put('wa',new THREE.ExtrudeGeometry(S,{depth:T,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelOffset:-.012,bevelSegments:3}),null,[0,0,z],o.c);for(const h of HP){const c=new THREE.CatmullRomCurve3(h.map(p=>V3(p[0],p[1],z+(o.gz??.012))),true,'catmullrom',.1);put('gl',new THREE.TubeGeometry(c,220,o.g||.013,7,true),null,[0,0,0],o.gc||'#0f1011');if(o.trim){const e=h.map((p,i)=>{const a=h[(i+h.length-1)%h.length],b=h[(i+1)%h.length];let nx=b[1]-a[1],ny=-(b[0]-a[0]);const l=Math.hypot(nx,ny)||1;return V3(p[0]+nx/l*.03,p[1]+ny/l*.03,z+T+.012)});put('gl',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e,true,'catmullrom',.1),220,.006,6,true),null,[0,0,0],o.trim)}}hole=[HP.map(h=>h.map(p=>V3(p[0],p[1],z+T))),HP.map(h=>h.map(p=>V3(p[0],p[1],z)))]};
- const side=(sg,o)=>{const x=sg*(o.x||1.3),S=new THREE.Shape;S.moveTo(-.6,-1.5);S.lineTo(1.5,-1.5);S.lineTo(1.5,1.3);S.lineTo(-.6,1.3);if(o.win){S.holes.push(new THREE.Path(rpath(o.win,.08).map(p=>new THREE.Vector2(...p))))}put('wa',new THREE.ExtrudeGeometry(S,{depth:.03,bevelEnabled:false}),null,[x,0,0],o.c,[0,PI/2,0]);if(o.win){const h=rpath(o.win,.08);put('me',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(h.map(p=>V3(x-sg*.004,p[1],-p[0])),true,'catmullrom',.1),160,.016,7,true),null,[0,0,0],o.wc||'#a9adb0')}};
+ const sideWindows=[];
+ const side=(sg,o)=>{const x=sg*(o.x||1.3),S=new THREE.Shape;S.moveTo(-.6,-1.5);S.lineTo(1.5,-1.5);S.lineTo(1.5,1.3);S.lineTo(-.6,1.3);if(o.win){sideWindows.push({x,points:o.win});S.holes.push(new THREE.Path(rpath(o.win,.08).map(p=>new THREE.Vector2(...p))))}put('wa',new THREE.ExtrudeGeometry(S,{depth:.03,bevelEnabled:false}),null,[x,0,0],o.c,[0,PI/2,0]);if(o.win){const h=rpath(o.win,.08);put('me',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(h.map(p=>V3(x-sg*.004,p[1],-p[0])),true,'catmullrom',.1),160,.016,7,true),null,[0,0,0],o.wc||'#a9adb0')}};
  const ceil=(y,c,o={})=>{box('wa',null,0,y,-.35,2.7,.03,2.2,c);box('wa',null,0,y-.05,-1.2,2.7,.13,.12,o.c2||c,[.35,0,0]);if(o.visor){const [a,b,vy,vh,vc]=o.visor;put('gl',plG(b-a,vh*.62,.006,.012),null,[(a+b)/2,vy+.035,-1.2],vc||'#1b1d20',[.12,0,0]);for(const q of[a+.05,b-.05])put('me',cy(.006,.1,8),null,[q,vy+vh/2,-1.2],'#8c8f92',[-PI/2,0,0])}};
  // 操縱台：plan＝面板下緣折線（x,z），面板高 h、後仰 th，桌面往司機側延伸 dd
  const desk=(pl,o)=>{const yb=o.yb??-.43,h=o.h??.3,th=o.th??.38,c=o.c,ct=o.ct||c,m=o.m||'pl';const n=pl.length,nr=[];for(let i=0;i<n-1;i++){const a=pl[i],b=pl[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);nr.push([(b[1]-a[1])/l,-(b[0]-a[0])/l])}
@@ -80,6 +81,7 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
  const tri=(...L)=>L;
  const CAB={},rnd9=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
 //@@CABS
+ //@@WINDSHIELD
  // ---- 建造 ----
  // 返回選單後不再 render 駕駛室。螢幕、貼圖冊、儀表和燈具都屬於這一組，
  // 同批按鈕及錶面有共用幾何與材質。環境貼圖 envT 仍由所有車種共用。
@@ -96,7 +98,7 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
   for(const x of materials)x.dispose();
   for(const x of textures)x.dispose();
   GC.clear();
-  root=mats=at=aM=aC=hole=pw=null;
+  root=mats=at=aM=aC=hole=pw=null;sideWindows.length=0;band=null;glass.reset();
   cur=vk='';upd=[];scr=[];
  }
  function reset(){
@@ -110,15 +112,48 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
   const S=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,envMap:envT},o));
   mats={pl:S({roughness:.58,envMapIntensity:.55}),gl:S({roughness:.24,envMapIntensity:.75}),me:S({roughness:.34,metalness:.88,envMapIntensity:1.05}),wa:S({roughness:.82,envMapIntensity:.5}),at0:S({roughness:.7,envMapIntensity:.3}),at:S({map:T,transparent:true,depthWrite:false,roughness:.7,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1}),gf:S({map:T,vertexColors:false,roughness:.75,envMapIntensity:.3,emissive:0xffffff,emissiveMap:T,emissiveIntensity:0}),gs:S({transparent:true,opacity:.1,depthWrite:false,roughness:.06,envMapIntensity:1.6,color:0xffffff})};
   if(st=='emu800'||st=='emu900'||st=='e3000'){mats.at.emissive.set(0xffffff);mats.at.emissiveMap=T;mats.at.userData.e=1}/* EMU800：暗的時候面板上的字也看得到 */root=new THREE.Group;root.matrixAutoUpdate=true;upd=[];scr=[];bk={};hits=[];hole=null;view={dy:0};(CAB[st]||CAB.emu800)(st);flush(bk,root);bk=null;root.traverse(o=>{if(o.isMesh&&!o.material.transparent&&!o.material.isMeshBasicMaterial)o.castShadow=o.receiveShadow=true});sc.add(root);cur=st;dirty=2;vk=''}
- let rr=0,vk='',pw=null,ff=1;
+ let rr=0,vk='',pw=null,ff=1,band=null;
+ function screenKey(style,w,h,hz){
+  return [w,h,hz|0,style,ren.getPixelRatio(),W3.rayTracing()==='cinema'].join();
+ }
+ // 光追只略過駕駛室牆板遮住的上下區域。橫向仍留整幅，含多片前窗與側窗。
+ // 只使用本車型和相同視口的投影，換車、改尺寸及首幀保守地繪製全幅。
+ function windowBand(o){
+   if(o.portrait||W3.rayTracing()!=='cinema')return null;
+   let lo=o.vh,hi=0;
+   for(const pair of pw)for(const edge of pair)for(const point of edge){
+     lo=Math.min(lo,point[1]);hi=Math.max(hi,point[1]);
+   }
+   let left=0,right=1;
+   for(const {x,points} of sideWindows){
+     // 側窗可能比前窗低，只在確實可能看到側窗的螢幕邊緣保留全高。
+     let depth=0;
+     for(const point of points)depth=Math.max(depth,point[0]+.05);
+     if(depth<=0)continue;
+     const edge=Math.max(0,.5-(Math.abs(x)-.07)*ff/(depth*o.vw));
+     if(x<0)left=Math.max(left,edge);
+     else right=Math.min(right,1-edge);
+   }
+   return hi>lo?[Math.max(0,1-hi/o.vh),Math.min(1,1-lo/o.vh),left,right]:null;
+ }
+ const visibleBand=(style,w,h,hz)=>vk===screenKey(style,w,h,hz)?band:null;
+ const focus=(style,w,h,portrait)=>portrait?h*1.02:Math.min(h*(style==='e3000'?.916:1.1),w*.51);
  const proj=(L,o)=>L.map(h=>h.map(p=>{const v=p.clone().project(cc);return[(v.x*.5+.5)*o.vw,(-v.y*.5+.5)*o.vh]}));
  // o: {style,vw,vh,hz,portrait,s:狀態,scr:{名稱:(ctx,w,h)=>},light,night,tun}
- function frame(o){if(!CAB[o.style])return null;const ck=o.style+'|'+(o.style=='t2000'?o.ttk:o.style=='r100'?W3.cabNo:o.style=='emu800'?W3.cabNo+o.ttk:'');if(cur!=ck){TT=o.tt||[];build(o.style);cur=ck};const k=[o.vw,o.vh,o.hz|0,o.style,ren.getPixelRatio()].join();
-  if(k!=vk){vk=k;ff=o.portrait?o.vh*1.02:Math.min(o.vh*(o.style==='e3000'?.916:1.1),o.vw*.51);cc.aspect=o.vw/o.vh;cc.fov=2*Math.atan(o.vh/2/ff)*180/PI;cc.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh);cc.rotation.set(0,0,0);cc.position.set(0,cc._y=o.portrait?.3:0,0);cc.updateProjectionMatrix();cc.updateMatrixWorld();cc.matrixWorldInverse.copy(cc.matrixWorld).invert();pw=null;
-   const dpr=ren.getPixelRatio();for(const s of scr){const d=-s.pos.z,W=Math.round(s.w*ff/d),H=Math.round(s.h*ff/d),q=Math.max(1,Math.min(3,dpr*1.25));s.W=W;s.H=H;s.c.width=Math.max(8,Math.round(W*q));s.c.height=Math.max(8,Math.round(H*q));s.q=q;s.t.dispose();s.first=1}
-   const A=proj(hole[0],o),B=proj(hole[1],o);pw=A.map((h,i)=>[h,B[i]]);dirty=2}
+ function frame(o){if(!CAB[o.style])return null;const ck=o.style+'|'+(o.style=='t2000'?o.ttk:o.style=='r100'?W3.cabNo:o.style=='emu800'?W3.cabNo+o.ttk:'');if(cur!=ck){TT=o.tt||[];build(o.style);cur=ck};const k=screenKey(o.style,o.vw,o.vh,o.hz);
+  if(k!=vk){vk=k;ff=focus(o.style,o.vw,o.vh,o.portrait);cc.aspect=o.vw/o.vh;cc.fov=2*Math.atan(o.vh/2/ff)*180/PI;cc.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh);cc.rotation.set(0,0,0);cc.position.set(0,cc._y=o.portrait?.3:0,0);cc.updateProjectionMatrix();cc.updateMatrixWorld();cc.matrixWorldInverse.copy(cc.matrixWorld).invert();pw=null;
+   const dpr=ren.getPixelRatio(),fine=W3.rayTracing()==='cinema'&&o.vw*dpr>=1920;
+   for(const s of scr){const d=-s.pos.z,W=Math.round(s.w*ff/d),H=Math.round(s.h*ff/d),q=Math.max(fine?2:1,Math.min(3,dpr*1.25));s.W=W;s.H=H;s.c.width=Math.max(8,Math.round(W*q));s.c.height=Math.max(8,Math.round(H*q));s.q=q;s.t.dispose();s.first=1}
+   const A=proj(hole[0],o),B=proj(hole[1],o);pw=A.map((h,i)=>[h,B[i]]);band=windowBand(o);glass.layout(o);dirty=2}
   const L=o.light,dk=Math.pow(Math.max(.02,L),1.5),t=o.tun||0,n=o.night?1:0,day=(n?.045:dk)*(1-t*.94);
   hem.intensity=.95*day+(o.style==='e3000'?.19:.035);key.intensity=3.1*day*(1-(o.cloud||0)*.75);fil.intensity=.95*day;scl.intensity=n||t>.5?.16:.02;dome.intensity=0;const e=Math.max(.03,day);mats.pl.envMapIntensity=.6*e;mats.gl.envMapIntensity=.8*e;mats.me.envMapIntensity=1.1*e;mats.wa.envMapIntensity=.5*e;mats.at.envMapIntensity=.35*e;mats.gs.envMapIntensity=1.5*e;mats.gf.emissiveIntensity=(1-Math.min(1,day*1.6))*.34;if(mats.at.userData.e)mats.at.emissiveIntensity=.12+(1-Math.min(1,day*1.6))*.3;
+  if(W3.rayTracing()==='cinema'){
+    // 駕駛台的散射天光、螢幕補光和金屬反光。ATP、TCMS 的繪圖內容不經後製。
+    const diffuse=day*(.28+.42*(o.cloud||0));
+    hem.intensity+=diffuse;fil.intensity+=.26*day;
+    scl.intensity+=(1-Math.min(1,day))*.045;
+    mats.gl.envMapIntensity+=.36*e;mats.me.envMapIntensity+=.43*e;
+  }
   for(const f of upd)f(o.s);
   // 本幀的起點固定。若在遍歷中讀回已更新的 rr，換車時可能漏掉整面新螢幕。
   const now=performance.now(),start=rr;
@@ -134,5 +169,8 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
    s.t.needsUpdate=true;
   }
   const br=n||t>.5?.82:1;for(const s of scr)s.M.material.color.setScalar(br);
-  {const h=o.sh;/* 頭跟車體不是黏在一起：車體晃得比頭多，儀表台會相對視線微微移動 */if(h){cc.position.set(-.32*h.x,cc._y-.34*h.y,0);cc.rotation.set(-.3*h.p-.45*h.b,-.3*h.w,-.28*h.r)}}ren.autoClear=false;ren.clearDepth();if(Q>0&&dirty){ren.shadowMap.needsUpdate=true;dirty--}else ren.shadowMap.needsUpdate=false;ren.render(sc,cc);ren.autoClear=true;return pw}
- return{frame,reset,hit,quad,_scr:()=>scr,has:s=>!!CAB[s],win:()=>pw}})();
+  {const h=o.sh;/* 頭跟車體不是黏在一起：車體晃得比頭多，儀表台會相對視線微微移動 */if(h){cc.position.set(-.32*h.x,cc._y-.34*h.y,0);cc.rotation.set(-.3*h.p-.45*h.b,-.3*h.w,-.28*h.r)}}
+  cc.updateMatrixWorld();
+  glass.draw(o);
+  ren.autoClear=false;ren.clearDepth();if(Q>0&&dirty){ren.shadowMap.needsUpdate=true;dirty--}else ren.shadowMap.needsUpdate=false;ren.render(sc,cc);ren.autoClear=true;return pw}
+ return{frame,reset,hit,quad,visibleBand,wipers:glass.sweep,_scr:()=>scr,has:s=>!!CAB[s],win:()=>pw}})();

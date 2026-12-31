@@ -3,7 +3,8 @@
 python3 src/test/raytrace.py
 python3 src/test/raytrace.py --sweep          # 每個圖磚一個觀測點
 python3 src/test/raytrace.py --sweep --reverse
-python3 src/test/raytrace.py --benchmark
+python3 src/test/raytrace.py --sweep --cinema
+python3 src/test/raytrace.py --benchmark --cinema
 """
 import argparse
 import json
@@ -76,7 +77,7 @@ BENCHMARK = """([mode,wet,ext])=>{
 }"""
 
 
-def benchmark(page):
+def benchmark(page,cinema=False):
     print(page.evaluate("""()=>{
       const g=W3._().ren.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');
       return g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER);
@@ -84,11 +85,14 @@ def benchmark(page):
     for line,s,wet,ext in [('taitung',561020,False,0), ('southlink',319440,False,0),
                             ('taitung',560963,True,0), ('south',168916,True,1)]:
         page.evaluate(LOAD,[line,s])
-        for mode in ('off','balanced','high','ultra'):
+        modes=['off','balanced','high','ultra']
+        if cinema:
+            modes.append('cinema')
+        for mode in modes:
             print(line,s,page.evaluate(BENCHMARK,[mode,wet,ext]),flush=True)
 
 
-def sweep(page, reverse):
+def sweep(page, reverse, quality="ultra"):
     n, length, size = page.evaluate("()=>{const {LI}=W3._();return [LI.NT,LI.L[0],LI.TL]}")
     targets = []
     for i in range(n):
@@ -107,9 +111,11 @@ def sweep(page, reverse):
             previous = line
         else:
             page.evaluate("s=>visit(s)", s)
-        row = page.evaluate(DRAW, ['ultra', True, idx % 2 != 0])
+        row = page.evaluate(DRAW, [quality, True, idx % 2 != 0])
         assert row['k'] == ('N' if reverse else 'S') and abs(row['s']-s)<2, row
         assert row['tiles']<=4 and row['faces'] and row['materials'], row
+        if quality=='cinema':
+            assert row['film']['atlas'] and row['film']['bloom'][0],row
         if row['tf'] == 1:
             assert not row['mirrors'], row
         summary.append(row)
@@ -157,7 +163,7 @@ SHADOW = """()=>{
 
 
 # 南澳露天月台。相機在車頭前，檢查畫面下方積水的燈色，避開車體與頭燈本身。
-REFLECTION = """async ()=>{
+REFLECTION = """async (grade='ultra')=>{
   const D=W3._(),g=D.ren.getContext(),t=W3.tOf(560972),a=D.at('S',t+10),b=D.at('S',t-9);
   const pos=new D.THREE.Vector3(a.x-4.3*a.nx,a.h+1.81,a.z-4.3*a.nz);
   const photo={position:pos,yaw:Math.atan2(pos.x-b.x,pos.z-b.z),pitch:-.115,
@@ -181,24 +187,85 @@ REFLECTION = """async ()=>{
     for(let i=0;i<rgb.length;i+=4)if(rgb[i]>120&&rgb[i]>rgb[i+2]+22)lit++;
     return lit;
   };
-  const off=amber('off',1),lit=amber('ultra',1),dark=amber('ultra',0);
+  const off=amber('off',1),lit=amber(grade,1),dark=amber(grade,0);
   return {off,lit,dark,mirror:D.rayStats().mirrors,error:g.getError()};
 }"""
 
 
-def test(page):
+# 使用實際雨絲的頂點和片段著色器，測試遮雨、移動時重投影與換鏡後捨棄歷史。
+CINEMA = """()=>{
+  const D=W3._(),{ren,cam,scene,THREE:T,st}=D,g=ren.getContext();
+  const rain=scene.children.find(m=>m.geometry?.attributes.sd&&m.material?.uniforms?.vel);
+  const original=rain.material,hook=rain.onBeforeRender,start=st.s;
+  const sky=scene.children.find(m=>m.material?.uniforms?.bl&&m.material?.uniforms?.dim);
+  const skyMat=sky.material,proj=cam.projectionMatrix.clone();
+  let actual;
+  rain.onBeforeRender=(r,s,c,geometry,m)=>{if(m.name==='RayRain')actual=m};
+  const view={vw:400,vh:225,foc:275,hz:100,camX:0,camY:2.5,roll:0,ext:0,
+    light:.74,top:'#6279a1',bot:'#959dad',night:false,cloud:.9,fogD:2000,hl:1,
+    dt:.016,run:false,len:162,v:20,rainB:1,rain:1};
+  const render=delta=>{
+    st.s=start+delta;W3.draw(view);
+    if(!proj.equals(cam.projectionMatrix)||rain.material!==original||sky.material!==skyMat)
+      throw Error('鏡頭或共用材質未還原');
+    return D.rayStats().film.history;
+  };
+  W3.rayTracing('cinema');
+  try{
+    const history=[render(0),render(.4),render(18)];
+    if(!actual)throw Error('雨絲未使用電影級材質');
+    const geo=rain.geometry.clone(),sd=geo.attributes.sd;
+    // 將樣本置於同一高度，測試遮棚只出現在求交樹中，不加入可見場景。
+    geo.instanceCount=1600;
+    for(let i=0;i<geo.instanceCount;i++){sd.setY(i,.5);sd.setW(i,.4)}
+    const sc=new T.Scene,mesh=new T.Mesh(geo,actual);
+    mesh.frustumCulled=false;sc.add(mesh);
+    const u=actual.uniforms;
+    const old=[u.off.value.clone(),u.ctr.value.clone(),u.al.value];
+    const sample=height=>{
+      const a=u.rtTree.value.image.data;
+      a.set([-24,height-.01,-24,5,24,height+.01,24,1,-24,height,-24,32768,
+             48,0,0,0,0,0,48,0]);
+      u.rtTree.value.needsUpdate=true;u.rtEnd.value=5;
+      u.off.value.set(0,0,0);
+      cam.getWorldDirection(u.ctr.value);u.ctr.value.y=0;
+      u.al.value=1;
+      ren.render(sc,cam);
+      const pixels=new Uint8Array(400*225*4);
+      g.readPixels(0,0,400,225,g.RGBA,g.UNSIGNED_BYTE,pixels);
+      let n=0;
+      for(let i=0;i<pixels.length;i+=4)if(pixels[i]+pixels[i+1]+pixels[i+2]>9)n++;
+      return n;
+    };
+    try{return {history,open:sample(30),roof:sample(3),gl:g.getError()}}
+    finally{
+      u.off.value.copy(old[0]);u.ctr.value.copy(old[1]);u.al.value=old[2];geo.dispose();
+    }
+  }finally{
+    st.s=start;rain.onBeforeRender=hook;W3.rayTracing('off');
+  }
+}"""
+
+
+def test(page,cinema=False):
+    grade="cinema" if cinema else "ultra"
     assert page.evaluate("W3.rayTracing()") == 'off'
     page.evaluate(LOAD, ['taitung', 560963])
     page.evaluate(DRAW, ['off', False, False])
     shadow = page.evaluate(SHADOW)
     assert shadow['off'] == 0 and shadow['on'] > 300, shadow
     print('遮擋測試，變暗的像素',shadow,flush=True)
+    if cinema:
+        result=page.evaluate(CINEMA)
+        print('雨絲和重投影',result,flush=True)
+        assert result['history']==[False, True, False],result
+        assert result['open']>120 and not result['roof'] and not result['gl'],result
     # led8.js 每三秒切換車外字樣，第一次繪製會額外上傳 360 × 130 的圖。
     # 只在固定位置重畫期間凍結時鐘，比對同一組圖，繼續載入前恢復計時。
     page.evaluate('performance.now=()=>12000')
     counts=[]
     for cycle in range(3):
-        for mode in ['balanced','high','ultra','off']:
+        for mode in ['balanced','high','ultra']+(['cinema'] if cinema else [])+['off']:
             row = page.evaluate(DRAW,[mode, True, True, 1])
             assert row['mirrors'] == (0 if mode=='off' else 2), row
             if mode=='off':
@@ -208,7 +275,7 @@ def test(page):
     page.evaluate('delete performance.now')
     print('三輪全部關閉後貼圖、幾何',counts,flush=True)
     assert counts[1]==counts[2],counts
-    reflection=page.evaluate(REFLECTION)
+    reflection=page.evaluate(REFLECTION,grade)
     print('頭燈倒影暖色像素', reflection,flush=True)
     assert reflection['mirror']==2 and not reflection['error'],reflection
     assert reflection['lit']>max(reflection['off'],reflection['dark'])+30,reflection
@@ -221,7 +288,7 @@ def test(page):
                     ('southlink',319440),('southlink~r',307000),
                     ('suao',576850),('suao~r',579900)]:
         page.evaluate(LOAD,[line,s])
-        row=page.evaluate(DRAW,['ultra',True,True])
+        row=page.evaluate(DRAW,[grade,True,True])
         assert row['k']==('N' if '~r' in line else 'S') and row['faces'],row
         assert not row['tf'] or not row['mirrors'],row
         print(line,s,'面數',row['faces'],'雨天反射面',row['mirrors'],flush=True)
@@ -230,11 +297,11 @@ def test(page):
     assert page.evaluate("refs.every(ref=>!ref.deref())&&!W3._().rayStats().active&&!W3._().TILES.size")
     page.evaluate("window.AudioContext=window.webkitAudioContext=undefined;W3.rayTracing('off')")
     page.tap('[data-g=set]')
-    page.select_option('#menu .vRT','ultra')
+    page.select_option('#menu .vRT',grade)
     page.tap('#nBack')
     page.evaluate(START,['taitung','f','semi','南澳','蘇澳新','night','heavy'])
     page.tap('#bPause')
-    assert page.input_value('#pause .vRT')=='ultra'
+    assert page.input_value('#pause .vRT')==grade
     for w,h in [(568,268),(640,360),(844,390)]:
         page.set_viewport_size(dict(width=w,height=h))
         page.wait_for_timeout(100)
@@ -244,9 +311,32 @@ def test(page):
         })"""),(w,h)
     page.select_option('#pause .vRT','balanced')
     assert page.input_value('#menu .vRT')=='balanced'
-    page.select_option('#pause .vRT','ultra')
+    page.select_option('#pause .vRT',grade)
     page.tap('#bPhoto')
-    assert page.evaluate("()=>{__step(18,16);return W3._().rayStats().photoSamples}") == 16
+    # 車外視角會增載圖磚。取樣須等本次鏡位該載的圖磚建完才開始計數。
+    page.evaluate('''async()=>{
+        const t=W3._().st.s;
+        for(let i=0;i<1200;i++){
+          W3.tick(t,54,1,.2);
+          if(i>5&&W3.prog(t)>=.999) return;
+          if(i%4===0)await new Promise(r=>setTimeout(r,4));
+        }
+        throw Error('照片圖磚逾時');
+    }''')
+    limit=32 if cinema else 16
+    result=page.evaluate("n=>{__step(n+2,16);return W3._().rayStats()}",limit)
+    assert result['photoSamples']==limit,result
+    if cinema:
+        assert result['film']['photoFrames']==32 and result['film']['side'],result
+        assert page.locator('#photoSave.exposed').count()==1
+        assert page.evaluate('''()=>{
+          const {ren,cam}=W3._();
+          __step(1,16);
+          const a=ren.domElement.toDataURL(),proj=cam.projectionMatrix.clone();
+          __step(4,16);
+          return a===ren.domElement.toDataURL()&&proj.equals(cam.projectionMatrix);
+        }'''),'拍照完成後畫面改變或投影未還原'
+
     page.keyboard.down('w')
     assert page.evaluate("()=>{__step(1,55);return W3._().rayStats().photoSamples}") == 1
     page.keyboard.up('w')
@@ -255,7 +345,7 @@ def test(page):
     assert page.evaluate("!W3._().TILES.size&&!W3._().rayStats().active")
     page.reload()
     page.wait_for_function('window.W3?.ok', polling=150)
-    assert page.input_value('#menu .vRT')=='ultra'
+    assert page.input_value('#menu .vRT')==grade
     print('雙向、觸控、拍照取樣、換線回收與偏好保存通過', flush=True)
 
 
@@ -265,6 +355,7 @@ if __name__=='__main__':
     mode.add_argument('--sweep',action='store_true')
     mode.add_argument('--benchmark',action='store_true')
     cli.add_argument('--reverse',action='store_true')
+    cli.add_argument('--cinema',action='store_true')
     opt=cli.parse_args()
     with sync_playwright() as pw:
         if opt.benchmark:
@@ -274,11 +365,11 @@ if __name__=='__main__':
         try:
             page.set_default_timeout(180000)
             if opt.benchmark:
-                benchmark(page)
+                benchmark(page,opt.cinema)
             elif opt.sweep:
-                sweep(page,opt.reverse)
+                sweep(page,opt.reverse,'cinema' if opt.cinema else 'ultra')
             else:
-                test(page)
+                test(page,opt.cinema)
             assert not errors,errors[:5]
         finally:
             browser.close()

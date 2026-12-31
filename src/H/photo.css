@@ -44,3 +44,12 @@ body.photoMode > :not(#gl):not(#photoMode):not(#w3l){visibility:hidden!important
 }
 @media(max-width:355px){#photoMode .photoTop button{font-size:12px;padding:0 4px}}
 @media (pointer:fine){#bPhoto::after{content:"F8";margin-left:10px;color:#abc0d7;font-size:12px}}
+/* 電影級拍照只在快門外圈表示收斂狀態。取樣期間仍可直接拍攝。 */
+#photoMode #photoSave{position:relative}
+#photoSave.sampling::after,#photoSave.exposed::after{
+  content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(#ffbe31 var(--rt),#fff3 0);
+  -webkit-mask:radial-gradient(closest-side,transparent 90%,#000 93%);
+  mask:radial-gradient(closest-side,transparent 90%,#000 93%);
+}
+#photoSave.exposed::after{background:#63e4aa}
