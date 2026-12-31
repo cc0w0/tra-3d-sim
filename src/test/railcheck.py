@@ -4,5 +4,10 @@ import subprocess,sys
 from pathlib import Path
 M=Path(R3D)/'M'
 P=[subprocess.Popen([sys.executable,'-W','ignore',str(M/f),'只看'],stdout=subprocess.PIPE,text=True) for f in('railfix.py','ballastfix.py','groundfix.py','fencefix.py')]
+failed=[]
 for f,p in zip(('側線接頭、折返、折角','道碴','地形','圍牆'),P):
     o=p.communicate()[0].strip().split('\n');print('==',f);print('\n'.join(o[:30]))
+    if p.returncode:
+        failed.append(f)
+if failed:
+    sys.exit('未能完成檢查：'+'、'.join(failed))

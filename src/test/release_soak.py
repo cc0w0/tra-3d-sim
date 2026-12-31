@@ -1,6 +1,7 @@
 """正式版長途資源實繪。預設至少 420 秒，--smoke 只驗一次換線。
 
 --rt 以極致光追實繪，--rt cinema 使用電影級，另檢查光追檔位和 WebGL 錯誤。
+--xike 改用七堵至汐科的固定觀測點，保留東西部換線與相同的回收檢查。
 --arrays 另跑固定十趟，四次在同一里程記錄 V8 的 array 與 code 類別。
 快照解析較耗記憶體，只取類別大小，不存整份快照。此模式不替代 420 秒長測。
 
@@ -140,7 +141,7 @@ def heap_categories(cdp):
     return {key+'Bytes':totals[types.index(key)] for key in ('array','code')}
 
 
-def run(browser, url, seconds, smoke, arrays=False, rt=False):
+def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False):
     page=browser.new_page(viewport={'width':568,'height':320},is_mobile=True,has_touch=True)
     page.set_default_timeout(100000)
     errors=[]
@@ -158,6 +159,9 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False):
     east=[500540,503752,522002,528721,532119,540041,542121,557352,560674,568925,574906,
           576418,579974,589581,602430,660812,668743,706440]
     west=[3240,105426,144600,190440,225300]
+    if xike:
+        east=[500540,672432,673585,674752,675163,676689,676852,677336,
+              678135,679263,679514,680359,680852,706440]
     if arrays:
         east=[500540,540041,706440]
         west=[105426,190440]
@@ -234,6 +238,7 @@ if __name__=='__main__':
     mode=cli.add_mutually_exclusive_group()
     mode.add_argument('--smoke',action='store_true')
     mode.add_argument('--arrays',action='store_true')
+    mode.add_argument('--xike',action='store_true')
     opt=cli.parse_args()
     handler=functools.partial(Quiet,directory=str(ROOT))
     with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
@@ -242,6 +247,6 @@ if __name__=='__main__':
             browser=pw.chromium.launch(executable_path=os.environ['CHROME'],
                 args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
             try:
-                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays,opt.rt)
+                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays,opt.rt,opt.xike)
             finally:
                 browser.close()

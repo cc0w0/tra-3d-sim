@@ -1,5 +1,6 @@
 """DBG 模擬 4003 及 272 次。只用手把控制速度，不改車速或里程。
 
+加 --xike 改跑 1122 次汐科至七堵、1127 次七堵至汐科，並在沿線實繪。
 本測試的預讀、限速裕度與進站控制是測試駕駛的操作，未放入車上的速控器。
 加 --shots 目錄可在沿途指定位置載入圖磚並實繪駕駛室。
 加 --rt 在大雨天以極致光追實繪，--rt cinema 使用電影級，可搭配 --shots 留存畫面。
@@ -16,6 +17,13 @@ CASES = [
      [579040,580480,580563,580688,584874,585265,590185]),
     (['272','taitung','r','蘇澳新','花蓮','w'], 'pp500', ['新城','花蓮'],
      [579548,568262,559893,525440,502510,502192,502074,500392]),
+]
+
+XIKE = [
+    (['1122','taitung','r','汐科','七堵','w'], 'semi', ['汐止','五堵','百福','七堵'],
+     [680370,679534,679270,678940,678170,677777,677100,676620,675250,674760,673800,672650]),
+    (['1127','taitung','f','七堵','汐科','w'], 'semi', ['百福','五堵','汐止','汐科'],
+     [672780,673430,674700,675180,676600,677100,678000,678970,679550,680580]),
 ]
 
 DRIVE = """async views=>{
@@ -86,13 +94,13 @@ DRIVE = """async views=>{
 }"""
 
 
-def run(shots=None,rt=False):
+def run(shots=None,rt=False,xike=False):
     with sync_playwright() as pw:
         browser, page, errors=launch(pw,844,390,is_mobile=True,has_touch=True)
         try:
             page.evaluate('window.AudioContext=window.webkitAudioContext=undefined')
             page.set_default_timeout(240000)
-            render=bool(shots or rt)
+            render=bool(shots or rt or xike)
             if shots:
                 shots.mkdir(parents=True,exist_ok=True)
 
@@ -107,7 +115,7 @@ def run(shots=None,rt=False):
                 rt='ultra' if rt is True else rt
                 page.select_option('#menu .vRT',rt,force=True)
                 start=start.replace("$('btnStart').click();","choose('selWx','heavy');$('btnStart').click();")
-            for job,kind,stops,views in CASES:
+            for job,kind,stops,views in (XIKE if xike else CASES):
                 page.evaluate(start,[*job,not render])
                 result=page.evaluate(DRIVE,views if render else [])
                 if rt:
@@ -127,6 +135,7 @@ def run(shots=None,rt=False):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--shots',type=Path)
+    cli.add_argument('--xike',action='store_true')
     cli.add_argument('--rt',nargs='?',const='ultra',choices=['ultra','cinema'])
     args=cli.parse_args()
-    run(args.shots,args.rt)
+    run(args.shots,args.rt,args.xike)

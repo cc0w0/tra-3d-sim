@@ -15,23 +15,33 @@ const sideClear=(()=>{
       for(let i=0;i<values.length;i++){
         const T=first+i*4,q=swp(gat(k,T),k,T),v=values[i]/100;
         const x=q.gx-t.o[0]+q.nx*v,z=q.gz-t.o[1]+q.nz*v;
-        if(line.length){
-          const [a,b,h]=line[line.length-1],u=x-a,w=z-b;
-          const len=Math.hypot(u,w);
-          if(len>.001){
-            const seg=[a,b,h,u,w,q.h-h,len];
-            const bx=Math.floor((a+x)/24),bz=Math.floor((b+z)/24);
-            for(let j=-1;j<=1;j++)for(let l=-1;l<=1;l++){
-              const id=(bx+j)*8192+bz+l;
-              let list=segments.get(id);
-              if(!list)segments.set(id,list=[]);
-              list.push(seg);
-            }
-          }
-        }
         line.push([x,z,q.h]);
       }
-      paths.push(line);
+      index(line);
+    }
+    // 汐科往七堵時，左邊的第三股在圖磚 R 中，未必有列車取用的 R3SIDE。
+    // 只索引同層的可見鋼軌，不寫入班表、行車進路或列車座標。
+    if(t.s[0]>=672000&&t.s[0]<681600){
+      for(const r of t.R){
+        if(r.g||r.h||r.p.length<2)continue;
+        index(r.p.map(([x,z])=>[x,z,0]),true);
+      }
+    }
+    function index(line,scenery=false){
+      if(!scenery)paths.push(line);
+      for(let i=1;i<line.length;i++){
+        const [a,b,h]=line[i-1],[x,z,y]=line[i];
+        const u=x-a,w=z-b,len=Math.hypot(u,w);
+        if(len<.001)continue;
+        const seg=[a,b,h,u,w,y-h,len];
+        const bx=Math.floor((a+x)/24),bz=Math.floor((b+z)/24);
+        for(let j=-1;j<=1;j++)for(let l=-1;l<=1;l++){
+          const id=(bx+j)*8192+bz+l;
+          let list=segments.get(id);
+          if(!list)segments.set(id,list=[]);
+          list.push(seg);
+        }
+      }
     }
   }
   function query(t,x,z,level=null){
@@ -93,6 +103,18 @@ const sideClear=(()=>{
     }
     return [lo,hi];
   }
+  // 橋側設備和欄杆共用橋面外緣。五堵站及汐止站的渡線不能用中正線加固定偏移。
+  function width(t,a,b,o){
+    if(!t.westWidth)return o;
+    for(const [s,r] of t.westWidth)if(s>=a-1&&s<=b+1)o=Math.max(o,r);
+    return o;
+  }
+  function bridgeSide(t,s,o){
+    if(t.s[0]<676800||t.s[0]>=681600)return o;
+    const row=LI.bw?.find(r=>s>=r[0]&&s<r[1]);
+    if(!row)return o;
+    return Math.max(o,width(t,row[0],row[1],row[3])-.35);
+  }
   function outer(t,s,o,margin=2){
     if(!t.running?.paths.length)return o;
     const q=gat('S',s),[l,r]=extent(t,q.gx-t.o[0],q.gz-t.o[1],q.nx,q.nz,q.h);
@@ -145,5 +167,5 @@ const sideClear=(()=>{
       r.p=out;
     }
   }
-  return {prepare,query,post,place,plant,rim,outer,trim};
+  return {prepare,query,post,place,plant,rim,outer,trim,bridgeSide,width};
 })();

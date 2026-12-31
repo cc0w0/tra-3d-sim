@@ -46,7 +46,9 @@ function*photoExtra16(t){if(t.s[1]<=391200&&!(t.s[0]<382300&&t.s[1]>382000)||!t.
  // 白色框形柵欄（月台端）
  const wfr=(s,o,txt)=>{if(!I(s))return;const p=LF(t,s,o),c=[.88,.89,.87],P=(e,y)=>[p[0]+p[3].nx*e,PY+y,p[2]+p[3].nz*e];for(const e of[-.95,.95])bar('col',P(e,0),P(e,1.2),.07,c);bar('col',P(-.95,1.2),P(.95,1.2),.07,c);bar('col',P(-.95,.45),P(.95,.45),.05,c);if(txt)for(const f of[1,-1])plane(pane('noen',220,64,(c,w,h)=>{c.fillStyle='#f1f0ec';c.fillRect(0,0,w,h);tx_(c,'禁止通行',w/2,h*.52,30,'#a33a34');for(const x of[24,w-24]){c.fillStyle='#c22d2a';c.beginPath();c.arc(x,h/2,15,0,7);c.fill();c.fillStyle='#fff';c.fillRect(x-10,h/2-3,20,6)}}),1.7,.5,p[0]+p[3].dx*.05*f,PY+.82,p[2]+p[3].dz*.05*f,Math.atan2(p[3].dx*f,p[3].dz*f))};
  // 路燈：柱＋雙圓燈罩
- const lamp2=(s,o,c=[.84,.85,.83],n=2)=>{if(!I(s))return;const p=LF(t,s,o),U=p[3];cylz('col',p[0],p[2],PY,PY+3.7,.07,.055,c,8);bar('col',[p[0]-U.nx*.42*(n>1),PY+3.6,p[2]-U.nz*.42*(n>1)],[p[0]+U.nx*.42,PY+3.6,p[2]+U.nz*.42],.045,c);for(const e of n>1?[-.42,.42]:[.42]){cylz('col',p[0]+U.nx*e,p[2]+U.nz*e,PY+3.55,PY+3.8,.24,.05,[.3,.32,.32],10);cylz('lamp',p[0]+U.nx*e,p[2]+U.nz*e,PY+3.4,PY+3.55,.13,.13,[.8,.81,.76],8)}};
+ const lamp2=(s,o,c=[.84,.85,.83],n=2)=>{
+   if(I(s))stationRoof.twin(t,LF(t,s,o),c,n);
+ };
 
  const near=(a,b)=>A0<b&&B0>a,D=s=>nOff(s);
  const post=(s,o,h,c=[.62,.64,.63],y=G(s,o))=>{const p=LF(t,s,o);cylz('col',p[0],p[2],y,y+h,.045,.04,c,7);return[p,y+h]};
