@@ -1,5 +1,5 @@
 // ===== 隔音、走行音、隧道回音、雨打玻璃；會車與被追越列車的馬達聲（VVVF／柴油引擎）=====
-// 全部合成。隧道不做風切（使用者 2026-12-27 指定），只有走行音轟隆聲和回音
+// 隧道不做風切（使用者 2026-12-27 指定），只有走行音轟隆聲和回音
 // 行車一律以車頭所在的遊戲里程查詢。不要把 10 m 地形格、後弓或外部鏡頭當成駕駛位置。
 // 各洞沿該股里程依序排列，洞口採 [進, 出)。地下化區間另由結構表取得。
 const TNS={f:0,p:null};
@@ -18,11 +18,37 @@ function tunF(p){
   const f=.52+.48*clamp(Math.min(d/10,left/7),0,1);
   return [f,b[3]==='shed'?.45:Math.min(1,.55+(b[1]-b[0])*2),0];
 }
+// 只在第一次下雨時解碼內嵌音效。MP3 的頭尾補樣依解碼器而異，
+// 在循環接點重疊 100 ms。保留約 24 kHz 的原音取樣率，避免隨音效卡膨脹。
+async function rainLoop(ctx,src,data,offset,...outputs){
+  const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  const audio=await new Promise((ok,fail)=>ctx.decodeAudioData(bytes.buffer,ok,fail));
+  if(ctx.state==='closed')return;
+  const step=Math.max(1,Math.round(audio.sampleRate/24000));
+  const sr=audio.sampleRate/step,fade=Math.round(.1*sr),n=Math.floor(audio.length/step)-fade;
+  const loop=ctx.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){
+    const a=audio.getChannelData(c),out=loop.getChannelData(c);
+    for(let i=0;i<n;i++){
+      if(i<fade){
+        const theta=i/fade*Math.PI/2;
+        out[i]=Math.cos(theta)*a[(i+n)*step]+Math.sin(theta)*a[i*step];
+      }else out[i]=a[i*step];
+    }
+  }
+  // 解碼可能比雨量的淡入慢，音源接上時再從零起音以免爆點。
+  const gain=ctx.createGain(),t=ctx.currentTime;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(1,t+.045);
+  src.connect(gain);
+  for(const output of outputs)gain.connect(output);
+  src.buffer=loop;src.loop=true;src.start(t,offset);
+}
 function sndInit(){const A=AU.ctx,S={};AU.x3=S;
   const noise=()=>{const s=A.createBufferSource();s.buffer=AU.buf;s.loop=true;s.start(0,Math.random()*1.5);return s},G_=(v=0)=>{const g=A.createGain();g.gain.value=v;return g},F_=(t,f,q=.7)=>{const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b};
   // 車外聲音全部先過「隔音」再進駕駛室：走行音、隧道、會車、平交道、轉轍器都走這條（xb）；車外視角才全開
   AU.xb=G_(1);S.il=F_('lowpass',1600,.5);S.ih=F_('highshelf',900);S.ih.gain.value=-8;S.ig=G_(.8);AU.xb.connect(S.il);S.il.connect(S.ih);S.ih.connect(S.ig);S.ig.connect(AU.master);
-  AU.ng.disconnect();AU.ng.connect(AU.xb);S.rx=G_(.45);if(AU.rg){AU.rg.disconnect();AU.rg.connect(S.rx);S.rx.connect(S.il)}
+  AU.ng.disconnect();AU.ng.connect(AU.xb);
   // 走行音「轟隆隆」：低頻滾動聲，照轉向架通過的節奏起伏
   const n1=noise(),n2=noise();S.r1=F_('lowpass',150,.8);S.r2=F_('bandpass',250,.75);S.rm=G_(1);S.rg=G_();const q1=G_(1.5),q2=G_(1.15);n1.connect(S.r1);S.r1.connect(q1);n2.connect(S.r2);S.r2.connect(q2);q1.connect(S.rm);q2.connect(S.rm);S.rm.connect(S.rg);S.rg.connect(AU.xb);
   const lf=(d)=>{const o=A.createOscillator(),g=G_(d);o.type='sine';o.connect(g);g.connect(S.rm.gain);o.start();return o};S.l1=lf(.2);S.l2=lf(.13);
@@ -30,16 +56,21 @@ function sndInit(){const A=AU.ctx,S={};AU.x3=S;
   const sr=A.sampleRate,L=Math.floor(sr*1.9),ir=A.createBuffer(2,L,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){const t=i/sr,k=Math.exp(-t*3)*(t<.02?0:1),a=.05+.3*Math.exp(-t*3);y+=(Math.random()*2-1-y)*a;d[i]=y*k}for(const[t,g]of[[.024,1],[.058,-.8],[.097,.7],[.151,-.55],[.228,.4]])d[Math.floor((t+c*.0031)*sr)]+=g*1.6}
   S.cv=A.createConvolver();S.cv.buffer=ir;S.snd=G_();S.mo=G_();AU.mg.connect(S.mo);AU.xb.connect(S.snd);S.mo.connect(S.snd);const lp=F_('lowpass',950,.5),hp=F_('highpass',55,.5),rv=G_(1);
   S.snd.connect(hp);hp.connect(S.cv);S.cv.connect(lp);lp.connect(rv);rv.connect(S.il);
-  // 前窗上的連續雨聲。左右聲道分別從既有白噪音的不同位置讀取，
-  // 不另外分配長音檔，也不逐滴啟動音源。車外雨聲仍走隔音路徑。
-  const stereo=A.createChannelMerger(2),rainHP=F_('highpass',180,.55);
-  S.rainLP=F_('lowpass',4800,.6);S.rain=G_();
-  for(let i=0;i<2;i++){
-    const src=A.createBufferSource();
-    src.buffer=AU.buf;src.loop=true;src.connect(stereo,0,i);
-    src.start(0,AU.buf.duration*(i?.61:.17));
-  }
-  stereo.connect(rainHP);rainHP.connect(S.rainLP);S.rainLP.connect(S.rain);S.rain.connect(AU.master);
+  // 近處的水滴落在前窗，遠處的密雨走車體隔音。雨勢改變只動混音，
+  // 雨滴數、幀率、換線及切視角不會增加音源。
+  const rainHP=F_('highpass',215,.6);
+  S.rainLP=F_('lowpass',3850,.6);S.rain=G_();S.rx=G_();
+  S.scatter=G_();S.scatter.connect(rainHP);
+  rainHP.connect(S.rainLP);S.rainLP.connect(S.rain);S.rain.connect(AU.master);
+  S.rx.connect(S.il);
+  S.startRain=()=>{
+    S.taps=A.createBufferSource();S.wash=A.createBufferSource();
+    // 兩種長度、起點和速率，輕雨以近處的落點為主，大雨才疊入密雨。
+    S.rainReady=Promise.all([
+      rainLoop(A,S.taps,'@@rain-drops@@',.21,rainHP),
+      rainLoop(A,S.wash,'@@rain-surface@@',4.15,S.scatter,S.rx)
+    ]).then(()=>true,()=>false);
+  };
   // 雨刷膠條刮過濕玻璃
   const n3=noise();S.wb=F_('bandpass',1150,1.3);S.wp=G_();n3.connect(S.wb);S.wb.connect(S.wp);S.wp.connect(AU.master);
   // 對向車／追越車各一組馬達
@@ -69,11 +100,17 @@ function sndPost(){const A=AU.ctx;if(!A||!AU.buf||!AU.master)return;if(!AU.x3){t
   // 與水珠共用駕駛位置及左中右遮雨區。只在車外開放的部分保留雨聲。
   const mask=covAt(),open=1-(mask[0]+mask[1]+mask[2])/3;
   const wet=G.rainBase>0&&f<.02&&!(FL[segOfZ(G.pos)]&F_TUN)?open:0;
-  const intensity=EXT?0:clamp(G.rain*wet,0,1),speed=Math.min(1,k/90);
+  const rain=clamp(G.rain*wet,0,1),intensity=EXT?0:rain,speed=Math.min(1,k/90);
   S.gl=intensity;
-  st(S.rx.gain,wet*.45,wet?.05:.012);
-  st(S.rain.gain,intensity*(.087+.035*speed),intensity?.045:.012);
-  st(S.rainLP.frequency,3400+intensity*1900+speed*750,.12);
+  if(rain>0&&!S.rainReady)S.startRain();
+  if(S.taps){
+    st(S.taps.playbackRate,.96+.055*speed+.025*rain,.35);
+    st(S.wash.playbackRate,.91+.04*speed+.025*rain,.35);
+  }
+  st(S.rx.gain,rain*(EXT?.248:.018),rain?.075:.012);
+  st(S.scatter.gain,.06+intensity**2*1.38+speed*.075,.14);
+  st(S.rain.gain,intensity*(.325-.117*intensity+.042*speed),intensity?.065:.012);
+  st(S.rainLP.frequency,3350+intensity*735+speed*180,.12);
   // 刷片摩擦音按實際角速度控制，避免低幀率下音量隨每幀的擺幅變大。
   st(S.wp.gain,EXT?0:Math.min(1,Math.abs(G.wipRate||0)*.5)*(intensity>.02?.035:.015),.018);
   st(S.wb.frequency,950+500*(G.wipP||0),.025);
@@ -88,16 +125,4 @@ function sndPost(){const A=AU.ctx;if(!A||!AU.buf||!AU.master)return;if(!AU.x3){t
 const GF={W:192,H:108,a:null,b:null,n:null,on:0};GF.a=new Float32Array(GF.W*GF.H);GF.b=new Uint8Array(GF.W*GF.H);GF.n=new Float32Array(GF.W*GF.H).map(()=>.55+Math.random()*.9);
 // 頭頂有沒有東西擋雨（路橋、跨線站房、月台雨棚…）：離線從 3D 模型量好的區段表，左／中／右三格
 let CVC=null;function covAt(){if(!G||!R3.on||!window.W3||!W3.sOf)return[0,0,0];if(CVC&&CVC.p===G.pos&&CVC.g===R3.map)return CVC.v;const M=R3.map,L=COV[M.k],S=W3.sOf(M.p2t(G.pos));let a=0,b=L.length/3;while(a<b){const m=(a+b)>>1;L[m*3+1]<S*2?a=m+1:b=m}const h=a<L.length/3&&L[a*3]<=S*2?L[a*3+2]:0,v=[h&1,h>>1&1,h>>2&1];CVC={p:G.pos,g:M,v};return v}
-function gfStep(dt,rk,kmh,cv=[0,0,0]){GF.t=(GF.t||0)+dt;if((GF.c=((GF.c||0)+1)%3)&&GF.t<.12)return;dt=GF.t;GF.t=0;const a=GF.a,mx=rk>0?Math.min(1,.5+.55*rk):0,up=rk*(.2+kmh*.0052)*dt,dn=(.03+kmh*.0009)*dt;let m=0;const op=Array.from({length:GF.W},(_,x)=>{const u=x/GF.W*3-.5,i=Math.max(0,Math.min(1,Math.floor(u))),f=clamp(u-i,0,1);return 1-(cv[i]*(1-f)+cv[i+1]*f)});for(let i=0;i<a.length;i++){let v=a[i];const o_=op[i%GF.W];if(o_<.02){v=Math.max(0,v-dn*.5*GF.n[i])}else if(v<mx)v=Math.min(mx,v+up*o_*GF.n[i]);else v=Math.max(mx,v-dn*GF.n[i]);a[i]=v;if(v>m)m=v;GF.b[i]=v*255}GF.on=m;}
-function gfWipe(w,lo,hi,vw,vh,turn){if(!GF.on)return;const{W,H,a}=GF,x0=Math.max(0,Math.floor((w.px-w.len)/vw*W)),x1=Math.min(W-1,Math.ceil((w.px+w.len)/vw*W)),y0=Math.max(0,Math.floor((w.py-w.len)/vh*H)),y1=Math.min(H-1,Math.ceil(w.py/vh*H));
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-    const dx=(x+.5)/W*vw-w.px,dy=(y+.5)/H*vh-w.py,r=Math.hypot(dx,dy);
-    if(r>w.len||r<w.len*.1)continue;
-    const q=Math.atan2(dy,dx);
-    if(q<lo||q>hi)continue;
-    // 積雨可以隔幀更新。刮水要在這一幀同步到交給 WebGL 的貼圖。
-    const i=y*W+x;
-    a[i]=turn&&q-lo<.025?.8:0;
-    GF.b[i]=a[i]*255;
-  }
-}
+function gfStep(dt,rk,kmh,cv=[0,0,0]){GF.t=(GF.t||0)+dt;if((GF.c=((GF.c||0)+1)%3)&&GF.t<.12)return;dt=GF.t;GF.t=0;const a=GF.a,mx=rk>0?Math.min(1,.5+.55*rk):0,up=rk*(.2+kmh*.0052)*dt,dn=(.03+kmh*.0009)*dt;let m=0;const op=Array.from({length:GF.W},(_,x)=>{const u=x/GF.W*3-.5,i=Math.max(0,Math.min(1,Math.floor(u))),f=clamp(u-i,0,1);return 1-(cv[i]*(1-f)+cv[i+1]*f)});for(let i=0;i<a.length;i++){let v=a[i];const o_=op[i%GF.W];if(o_<.02){v=Math.max(0,v-dn*.5*GF.n[i])}else if(v<mx)v=Math.min(mx,v+up*o_*GF.n[i]);else v=Math.max(mx,v-dn*GF.n[i]);a[i]=v;if(v>m)m=v;GF.b[i]=a[i]*255}GF.on=m;}

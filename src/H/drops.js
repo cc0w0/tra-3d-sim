@@ -1,11 +1,11 @@
 // 一次往返所需的秒數，間歇模式另有停放時間。
 const wipeSeconds=[0,1.5,1.7,1.05];
+// wipP 是同步刷片的行程，wipT 另保留去程／回程給交錯動作的雙組雨刷。
+function wiperPhase(){return Math.min(1,G.wipT/(wipeSeconds[G.wipMode]||1))}
 function nextWiperMode(){
-  const returning=G.wipMode?G.wipT>=wipeSeconds[G.wipMode]*.5:G.wipP>0;
+  const phase=wiperPhase()%1;
   G.wipMode=(G.wipMode+1)%4;
-  // 用當前角度和方向換算新週期，換檔時不跳到另一側。
-  const phase=Math.acos(clamp(1-2*G.wipP,-1,1))/(2*Math.PI);
-  G.wipT=wipeSeconds[G.wipMode]*(returning&&phase>0?1-phase:phase);
+  G.wipT=phase*(wipeSeconds[G.wipMode]||1);
 }
 function wxStep(dt,vw,vh){
   if(!G)return;
@@ -30,35 +30,94 @@ function wxStep(dt,vw,vh){
     }else{d.run=0;if(!rk2)d.r-=dt*.05;else d.r+=dt*rk2*.05;if(d.r<.6)d.dead=true;}}
   for(const q of add)DROPS.push(q);}
   // 原有間歇、低、高三種週期。掉幀時一幀可能越過頂點或停放點，
-  // 即使首尾角度相同，中間經過的扇形也必須在當幀刷乾淨。
-  const m=G.wipMode,prev=G.wipP;
+  // 即使首尾角度相同，中間經過的區域也必須在當幀刷乾淨。
+  const m=G.wipMode,prev=G.wipP,from=wiperPhase();
+  const sw=wipeSeconds[m],period=m===1?5:sw,start=G.wipT,end=start+dt;
+  const crosses=peak=>end>=(start<peak?0:period)+peak;
   let p=0,top=false,park=false;
   if(m>0){
-    const sw=wipeSeconds[m],period=m===1?5:sw;
-    const start=G.wipT,end=start+dt;
-    top=start<sw*.5&&end>=sw*.5;
-    park=start<sw&&end>=sw;
+    top=crosses(sw*.5);
+    park=crosses(sw);
     G.wipT=end%period;
     p=G.wipT<sw?(1-Math.cos(G.wipT/sw*2*Math.PI))*.5:0;
     if(park&&!EXT)wipThunk();
-  }else p=Math.max(0,prev-dt*1.2);
+  }else if(prev>0){
+    p=Math.max(0,prev-dt*1.2);
+    const angle=Math.acos(clamp(1-2*p,-1,1))/(2*Math.PI);
+    G.wipT=from>.5?1-angle:angle;
+  }
   G.wipRate=dt>0?(p-prev)/dt:0;
   G.wipP=p;
   if(p!==prev||top||park){
     const low=park?0:Math.min(prev,p),high=top?1:Math.max(prev,p);
-    for(const w of wiperGeo(vw,vh)){
-      const lo=w.a0-high*WIP_SWEEP-.03,hi=w.a0-low*WIP_SWEEP+.03;
-      gfWipe(w,lo,hi,vw,vh,top);
-      for(const d of DROPS){
-        if(d.dead)continue;
-        const dx=d.u*vw-w.px,dy=d.v*vh-w.py,a=Math.atan2(dy,dx);
-        const r2=dx*dx+dy*dy;
-        if(a>=lo&&a<=hi&&r2<w.len*w.len&&r2>=.01*w.len*w.len)d.dead=true;
+    if(!covered&&(GF.on||DROPS.length)){
+      const key=R3.on&&cabKey();
+      const list=key&&W3.cab?.has(key)?W3.cab.wipers(key,vw,vh,H>W*1.05):wiperGeo(vw,vh);
+      for(const w of list){
+        if(!w.timing){wipeGlass(w,low,high,vw,vh);continue}
+        const {position,peak}=w.timing,to=wiperPhase(),a=position(from),b=position(to);
+        const turn=m?crosses(peak*sw):Math.min(from,to)<=peak&&peak<=Math.max(from,to);
+        if(turn||a!==b||park)wipeGlass(w,park?0:Math.min(a,b),turn?1:Math.max(a,b),vw,vh);
       }
     }
   }
   for(let i=DROPS.length-1;i>=0;i--){
     const d=DROPS[i];
     if(d.dead||d.v<.02||d.v>1||d.u<0||d.u>1)DROPS.splice(i,1);
+  }
+}
+
+// 刮片可能近乎平移，也可能轉動。逐段掃過膠條兩端圍成的區域，
+// 大水珠和水膜共用同一條邊界。沒有刮到的窗角繼續積水。
+const wipeA=new Float64Array(4),wipeB=new Float64Array(4);
+function wipeGlass(w,low,high,width,height){
+  let prev=wipeA,next=wipeB;
+  const count=Math.max(1,Math.ceil((high-low)*24));
+  function sample(p,out){
+    if(w.at)return w.at(p,out);
+    // 未使用 3D 駕駛室時，沿用原本的平面雨刷。
+    const a=w.a0-p*WIP_SWEEP,x=w.len*Math.cos(a),y=w.len*Math.sin(a);
+    out[0]=w.px+x*.12;out[1]=w.py+y*.12;
+    out[2]=w.px+x;out[3]=w.py+y;
+  }
+  sample(low,prev);
+  for(let i=1;i<=count;i++){
+    sample(low+(high-low)*i/count,next);
+    wipeStrip(prev,next,width,height,w.radius||width*.002);
+    const old=prev;prev=next;next=old;
+  }
+}
+function wipeStrip(a,b,width,height,r){
+  const {W,H}=GF,sx=width/W,sy=height/H;
+  const minX=Math.min(a[0],a[2],b[0],b[2])-r,maxX=Math.max(a[0],a[2],b[0],b[2])+r;
+  const minY=Math.min(a[1],a[3],b[1],b[3])-r,maxY=Math.max(a[1],a[3],b[1],b[3])+r;
+  const side=(ax,ay,bx,by,x,y)=>(bx-ax)*(y-ay)-(by-ay)*(x-ax);
+  function touches(x,y){
+    // 兩個三角形及刮片厚度，包含行程端點。
+    const m=side(a[0],a[1],b[2],b[3],x,y);
+    const u=side(a[0],a[1],a[2],a[3],x,y);
+    const v=side(a[2],a[3],b[2],b[3],x,y);
+    if(m<=0&&u>=0&&v>=0||m>=0&&u<=0&&v<=0)return true;
+    const w=side(a[0],a[1],b[0],b[1],x,y);
+    const z=side(b[0],b[1],b[2],b[3],x,y);
+    if(m<=0&&w>=0&&z>=0||m>=0&&w<=0&&z<=0)return true;
+    for(let j=0;j<2;j++){
+      const seg=j?b:a,dx=seg[2]-seg[0],dy=seg[3]-seg[1];
+      const t=clamp(((x-seg[0])*dx+(y-seg[1])*dy)/(dx*dx+dy*dy),0,1);
+      if((x-seg[0]-t*dx)**2+(y-seg[1]-t*dy)**2<=r*r)return true;
+    }
+    return false;
+  }
+  if(GF.on){
+    const x0=Math.max(0,Math.ceil(minX/sx-.5)),x1=Math.min(W-1,Math.floor(maxX/sx-.5));
+    const y0=Math.max(0,Math.ceil(minY/sy-.5)),y1=Math.min(H-1,Math.floor(maxY/sy-.5));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      if(touches((x+.5)*sx,(y+.5)*sy))GF.a[y*W+x]=GF.b[y*W+x]=0;
+    }
+  }
+  for(const d of DROPS){
+    if(d.dead)continue;
+    const x=d.u*width,y=d.v*height;
+    if(x>=minX&&x<=maxX&&y>=minY&&y<=maxY&&touches(x,y))d.dead=true;
   }
 }

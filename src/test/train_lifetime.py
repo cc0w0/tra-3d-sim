@@ -19,16 +19,21 @@ CHECK="""()=>{
      if(want.size)throw Error(key+' 上一班未釋放 '+want.size);
      if(!r.lights.length)throw Error('未掛頭尾燈');
      const extra=new Set(r.lights),seen=new Set;
+     const track=x=>{want.add(x);x.addEventListener('dispose',()=>{
+       if(!want.delete(x))throw Error('重複釋放');reclaimed++;
+     })};
+     for(const m of r.m9||[]){track(m);track(m.map)}
+     for(const m of r.m30||[])track(m.map);
      for(const p of r.lights){
-       const track=x=>{want.add(x);x.addEventListener('dispose',()=>{
-         if(!want.delete(x))throw Error('重複釋放');reclaimed++;
-       })};
        if(p.material.keep)watch(p.material);else if(!seen.has(p.material)){seen.add(p.material);track(p.material)}
        if(p.isSprite||p.geometry.keep)watch(p.geometry);
        else track(p.geometry);
      }
      for(const c of r.cars)c.traverse(p=>{
-       if(!extra.has(p)&&p.isMesh){watch(p.geometry);watch(p.material)}
+       if(!extra.has(p)&&p.isMesh){
+         watch(p.geometry);
+         if(!r.m9?.includes(p.material))watch(p.material);
+       }
      });
      if(r.l8){
        const id=String(3000+frames);
@@ -51,13 +56,14 @@ CHECK="""()=>{
    W3.resetTrip();ren.render(scene,cam);
    if(want.size||TR_.size||L8T.size||dropped.size)throw Error(
      ['回收錯誤',want.size,TR_.size,L8T.size,dropped.size].join(' '));
-   return {...ren.info.memory};
+   return {...ren.info.memory,refs:ren.info.programs.reduce((n,p)=>n+p.usedTimes,0)};
  }
  ren.shadowMap.enabled=false;
  const base=cycle();
  let end;
  for(let i=0;i<7;i++)end=cycle();
- if(end.geometries>base.geometries||end.textures>base.textures)throw Error('重複換車後仍持續累積');
+ if(end.geometries>base.geometries||end.textures>base.textures||end.refs>base.refs)
+   throw Error('重複換車後仍持續累積 '+JSON.stringify({base,end}));
  return {frames,reclaimed,cacheMax,base,end};
 }"""
 

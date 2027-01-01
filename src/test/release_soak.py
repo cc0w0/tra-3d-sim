@@ -2,6 +2,7 @@
 
 --rt 以極致光追實繪，--rt cinema 使用電影級，另檢查光追檔位和 WebGL 錯誤。
 --xike 改用七堵至汐科的固定觀測點，保留東西部換線與相同的回收檢查。
+--nanao 兩線都選大雨，重複載入南澳門架、電車線接縫與地下段。
 --arrays 另跑固定十趟，四次在同一里程記錄 V8 的 array 與 code 類別。
 快照解析較耗記憶體，只取類別大小，不存整份快照。此模式不替代 420 秒長測。
 
@@ -141,7 +142,7 @@ def heap_categories(cdp):
     return {key+'Bytes':totals[types.index(key)] for key in ('array','code')}
 
 
-def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False):
+def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False, nanao=False):
     page=browser.new_page(viewport={'width':568,'height':320},is_mobile=True,has_touch=True)
     page.set_default_timeout(100000)
     errors=[]
@@ -159,6 +160,13 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False):
     east=[500540,503752,522002,528721,532119,540041,542121,557352,560674,568925,574906,
           576418,579974,589581,602430,660812,668743,706440]
     west=[3240,105426,144600,190440,225300]
+    checkpoints=(500540,706440,190440)
+    start_game=START
+    if nanao:
+        east=[500540,531380,560654,560935,560953,561036,575517,580789,590374,599059,705566,706440]
+        west=[3240,183863,190440,196230,218666]
+        checkpoints=(500540,560953,706440,190440)
+        start_game=START.replace("east?'clear':'heavy'", "'heavy'")
     if xike:
         east=[500540,672432,673585,674752,675163,676689,676852,677336,
               678135,679263,679514,680359,680852,706440]
@@ -176,7 +184,7 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False):
     print('正式版單頁繪圖',flush=True)
     while True:
         route=trip%2==0
-        no=page.evaluate(START,route)
+        no=page.evaluate(start_game,route)
         assert no==('217' if route else ''), no
         if start is None:
             start=time.monotonic()
@@ -185,7 +193,7 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False):
             r=page.evaluate(DRAW,s)
             if rt:
                 assert page.evaluate("q=>W3.rayTracing()===q&&soak.renderer.deref().getContext().getError()===0",rt),s
-            r['gc']=s in (500540,706440,190440)
+            r['gc']=s in checkpoints
             if r['gc']:
                 cdp.send('HeapProfiler.collectGarbage')
             r.update(page.evaluate(MEM))
@@ -216,7 +224,7 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False):
     assert trips is not None or elapsed>=seconds
     if seconds>=420 or trips is not None:
         assert trip>=3 and len(results)>=5
-    for s in (500540,706440,190440):
+    for s in checkpoints:
         rows=[r for r in results if r['s']==s]
         if len(rows)<2:
             continue
@@ -239,6 +247,7 @@ if __name__=='__main__':
     mode.add_argument('--smoke',action='store_true')
     mode.add_argument('--arrays',action='store_true')
     mode.add_argument('--xike',action='store_true')
+    mode.add_argument('--nanao',action='store_true')
     opt=cli.parse_args()
     handler=functools.partial(Quiet,directory=str(ROOT))
     with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
@@ -247,6 +256,6 @@ if __name__=='__main__':
             browser=pw.chromium.launch(executable_path=os.environ['CHROME'],
                 args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
             try:
-                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays,opt.rt,opt.xike)
+                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays,opt.rt,opt.xike,opt.nanao)
             finally:
                 browser.close()

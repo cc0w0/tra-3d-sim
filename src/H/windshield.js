@@ -3,63 +3,62 @@
 const glass=(()=>{
   const base=new THREE.Matrix4(),clip=new THREE.Matrix4(),motion=new THREE.Matrix3();
   const point=new THREE.Vector3();
-  const blades=[],axes=[];
-  let width=0,height=0,vertical=false;
-  function reset(){blades.length=axes.length=0;width=height=0}
-  function mount(){
-    // 沿用遊戲中主前窗的雙臂比例。這些是模型比例，非各車型實測尺寸。
-    const edge=hole[1][0],z=edge[0].z;
-    let bottom=Infinity,top=-Infinity;
-    for(const p of edge){bottom=Math.min(bottom,p.y);top=Math.max(top,p.y)}
-    const height=top-bottom;
-    let left=Infinity,right=-Infinity;
-    for(const p of edge)if(p.y<bottom+height*.075){
-      left=Math.min(left,p.x);right=Math.max(right,p.x);
-    }
-    for(const [offset,reach] of [[.12,.32],[.52,.34]]){
-      const len=Math.min(height*.93,(right-left)*reach);
-      const arm=new THREE.Group(),parts={};
-      arm.name='windshield-wiper';
-      arm.position.set(left+(right-left)*offset,bottom-height*.012,z);
-      // 膠條貼著玻璃，支臂在外側。前窗邊框及儀表台由同一個深度緩衝遮擋。
-      const part=(x,y,depth,w,h,d,color)=>
-        put('pl',bxG,null,[x*len,y,depth],color,null,[w*len,h,d],parts);
-      part(.56,0,-.003,.88,.009,.006,'#111418');
-      part(.56,0,-.008,.84,.005,.005,'#33383c');
-      part(.16,0,-.017,.32,.014,.012,'#1b1d20');
-      part(.42,0,-.015,.30,.009,.009,'#2a2c30');
-      part(.56,0,-.011,.060,.017,.017,'#202327');
-      put('pl',cy(.016,.022),null,[0,0,-.022],'#24272b',null,null,parts);
-      flush(parts,arm);
-      for(const m of arm.children)m.castShadow=m.receiveShadow=false;
-      root.add(arm);
-      blades.push({arm,len,rest:Math.atan2(height*.045,len)});
-    }
+  let blades=[],axes=[],links,style,width=0,height=0,vertical=false;
+  function reset(){blades=[];axes=[];links=null;style=null;width=height=0}
+  function mount(key){
+    style=key;
+    // 分窗逐片取下緣的實際寬度。EMU3000 的外張窗在刮片中段量寬。
+    const windows=hole[1].map(edge=>{
+      const bottom=Math.min(...edge.map(p=>p.y)),top=Math.max(...edge.map(p=>p.y));
+      const y=bottom+(top-bottom)*(key==='e3000'?.30:.13);
+      let left=Infinity,right=-Infinity;
+      for(let i=0;i<edge.length;i++){
+        const a=edge[i],b=edge[(i+1)%edge.length];
+        if((a.y>y)===(b.y>y))continue;
+        const x=a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y);
+        left=Math.min(left,x);right=Math.max(right,x);
+      }
+      return [left,bottom,right-left,top-bottom];
+    });
+    blades=wiperRig.layout(key,windows);
+    const z=hole[1][0][0].z;
+    links=wiperRig.hardware(blades,(x,y,d)=>[x,y,z-d],false);
+    const mesh=new THREE.Mesh(links.geo,mats.pl);
+    mesh.name='windshield-wipers';
+    mesh.frustumCulled=false;
+    root.add(mesh);
+  }
+  // 天氣步進和本幀 WebGL 共用膠條端點。只在換尺寸時重算投影。
+  function projected(w,h,portrait,f,hz){
+    const k=f/-hole[1][0][0].z,x=w*.5,y=hz+eyeY(portrait)*k;
+    return blades.map(b=>({
+      pane:b.i,kind:b.kind,timing:b.timing,px:x+k*b.x,py:y-k*b.y,radius:.008*k*b.h,
+      at(p,out){
+        b.at(p,out);
+        out[0]=x+k*out[0];out[1]=y-k*out[1];
+        out[2]=x+k*out[2];out[3]=y-k*out[3];
+        return out;
+      }
+    }));
   }
   function layout(o){
-    if(!blades.length)mount();
-    const z=blades[0].arm.position.z,scale=-z/ff;
+    if(!links)mount(o.style);
+    const z=hole[1][0][0].z,scale=-z/ff;
     base.set(o.vw*.5*scale,0,0,0,
       0,o.vh*.5*scale,0,cc._y+(o.hz-o.vh*.5)*scale,
       0,0,1,z, 0,0,0,1);
-    axes.length=0;
     width=o.vw;height=o.vh;vertical=o.portrait;
-    for(const {arm,len,rest} of blades){
-      const p=point.copy(arm.position).project(cc);
-      axes.push({px:(1+p.x)*.5*width,py:(1-p.y)*.5*height,a0:-rest,len:len/scale});
-    }
+    axes=projected(width,height,vertical,ff,o.hz);
   }
-  // 天氣更新早於繪圖。轉向的第一幀要使用新尺寸，不能等下一次 frame。
-  function sweep(style,w,h,portrait){
-    if(!style||!blades.length||w===width&&h===height&&portrait===vertical)return axes;
-    const f=focus(style,w,h,portrait);
-    return blades.map(({arm,len,rest})=>{
-      const p=arm.position,k=f/-p.z;
-      return {px:w*.5+p.x*k,py:h*.42+((portrait?.3:0)-p.y)*k,a0:-rest,len:len*k};
-    });
+  // 旋轉螢幕時天氣步進比 frame 早，第一幀直接用新尺寸。切車不能拿前車的軸。
+  function sweep(key,w,h,portrait){
+    if(!key)return axes;
+    if(!links||key!==style)return [];
+    if(w===width&&h===height&&portrait===vertical)return axes;
+    return projected(w,h,portrait,focus(key,w,h,portrait),h*.42);
   }
   function draw(o){
-    for(const {arm,rest} of blades)arm.rotation.z=rest+(o.wipe||0);
+    links.update(o.wipe||0,o.wipeTime);
     // 重用投影點供點選及檢查。不可用上一幀已晃動的螢幕位置反算刮水範圍。
     for(let side=0;side<2;side++)for(let i=0;i<hole[side].length;i++){
       const edge=hole[side][i],out=pw[i][side];

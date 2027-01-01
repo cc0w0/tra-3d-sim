@@ -44,13 +44,12 @@ const tkRoof=(P,N,C,I,L,H,panto,Z,rod,{B,V,cy})=>{const br=li8(0x745c4b),b2=li8(
 {const e_=endGeo;endGeo=function(key,tail){if(key!='taroko')return e_(key,tail);const P=[],N=[],C=[],I=[],B=(...a)=>vbox(P,N,C,I,...a),w=li8(0xe4e6e5),k=li8(0x5a5d5f),k2=li8(0x434648),s=li8(0xc9cccb);B(-.6,.6,1.0,3.1,-.02,.02,k2);
   for(const e of[-1,1]){for(let i=0;i<4;i++){B(e*.6-.07,e*.6+.07,1.02,3.1,.03+i*.065,.062+i*.065,k);B(e*.57-.05,e*.57+.05,1.02,3.08,.062+i*.065,.095+i*.065,k2)}for(const y of[1.2,1.55,1.9,2.3,2.7])B(e*1.2-.1,e*1.2+.1,y,y+.02,.06,.08,s);for(const f of[-.1,.1])for(const y of[1.2,1.9,2.7])B(e*1.2+f-.01,e*1.2+f+.01,y,y+.02,0,.08,s);B(e*.78-.03,e*.78+.03,1.0,3.2,0,.05,w)}
   B(-.67,.67,3.05,3.16,.02,.27,k);B(-.6,.6,.95,1.03,0,.28,k2);return cg8(P,N,C,I)}}
-// 車頭立體零件：頭燈座、雨刷、排障板
+// 車頭立體零件：頭燈座、排障板。雨刷由 wiperRig 處理。
 {const f_=frontGeo;frontGeo=function(key){if(key!='taroko')return f_(key);const d=NOSE.taroko,P=[],N=[],C=[],I=[],B=(...a)=>vbox(P,N,C,I,...a),k=[.012,.012,.014],k2=[.03,.031,.034],Z=(x,y)=>noseZ(d,x,y),rod=(a,b,w,c)=>prism(P,N,C,I,a,b,w,c),q=(v,n,c)=>{const b=P.length/3;for(const p of v){P.push(...p);N.push(...n);C.push(...c)}I.push(b,b+1,b+2,b,b+2,b+3)};
   // 頭燈座：往前凸的黑色圓角盒
   {const y0=3.2,y1=3.64,w=.31,zf=1.52,zb=.45,t=.05,ln=.62;const F=[[-w+t,y0],[w-t,y0],[w,y0+t],[w,y1-.12],[w-.1,y1],[-w+.1,y1],[-w,y1-.12],[-w,y0+t]],b=P.length/3;P.push(0,(y0+y1)/2,zf-(y1-y0)/2*ln);N.push(0,0,1);C.push(...k);for(const p of F){P.push(p[0],p[1],zf-(p[1]-y0)*ln);N.push(0,0,1);C.push(...k)}for(let i=0;i<8;i++)I.push(b,b+1+i,b+1+(i+1)%8);for(let i=0;i<8;i++){const a=F[i],c=F[(i+1)%8],n=[c[1]-a[1],-(c[0]-a[0])],l=Math.hypot(...n)||1,za=zf-(a[1]-y0)*ln,zc=zf-(c[1]-y0)*ln;q([[a[0],a[1],za],[a[0],a[1]+(a[1]>3.5?.03:0),zb],[c[0],c[1]+(c[1]>3.5?.03:0),zb],[c[0],c[1],zc]],[n[0]/l,n[1]/l,0],k2)}
    for(const e of[-1,1]){const n=14;for(const[r,c,o]of[[.105,[.16,.15,.13],.004],[.086,[1,.86,.55],.01]]){const m=P.length/3,x=e*.125,y=3.44,z=zf-.24*ln+o;P.push(x,y,z);N.push(0,0,1);C.push(...c);for(let i=0;i<n;i++){const a=i/n*6.2832;P.push(x+Math.cos(a)*r,y+Math.sin(a)*r,z-Math.sin(a)*r*ln);N.push(0,0,1);C.push(...c)}for(let i=0;i<n;i++)I.push(m,m+1+i,m+1+(i+1)%n)}}}
-  const wp=(x0,y0,x1,y1,w)=>{const n=6,g=t=>{const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;return[x,y,Z(x,y)+.05]};for(let i=0;i<n;i++)rod(g(i/n),g((i+1)/n),w,k)};
-  wp(-.36,2.32,-.98,2.68,.017);wp(-.45,2.42,-.98,2.72,.01);wp(.62,2.34,1.0,2.86,.017);wp(.66,2.45,1.0,2.9,.01);B(-.03,.03,2.3,2.37,Z(0,2.33),Z(0,2.33)+.06,k);
+  B(-.03,.03,2.3,2.37,Z(0,2.33),Z(0,2.33)+.06,k);
   // 下緣白色排障板
   {const n=16,c=[.78,.79,.78];for(let i=0;i<n;i++){const g=j=>{const u=(j/n*2-1),x=u*.88,z=noseZ(d,Math.abs(x)*1.06,.5)-.34;return[x,z]},[a,za]=g(i),[b,zb]=g(i+1);q([[a*.97,.15,za-.05],[b*.97,.15,zb-.05],[b,.4,zb],[a,.4,za]],[(a+b)*.3,0,1],c)}}
   return cg8(P,N,C,I)}}

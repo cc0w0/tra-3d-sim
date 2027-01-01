@@ -175,8 +175,7 @@ const L8S=t=>t=='ED'?[-3.1,3.75]:[-3.57,3.57],E8S=(t,R)=>t=='ED'?(R?-1.57:2.2):(
   rod([0,4.06,Z(3.0)],[0,4.5,Z(1.85)],.05,mg);rod([.13,4.06,Z(2.8)],[.05,4.42,Z(1.9)],.014,sst);rod([0,4.5,Z(1.85)],[0,T_-.12,Z(2.75)],.03,mg);B(-.09,.09,4.44,4.56,Z(1.78),Z(1.92),mg);for(const e of[-1,1])rod([0,T_-.12,Z(2.75)],[e*.42,T_-.04,Z(2.75)],.016,mg);
   for(const f of[-.17,.17]){const z=Z(2.75)+f;B(-.52,.52,T_-.03,T_,z-.025,z+.025,k);for(const e of[-1,1]){rod([e*.5,T_-.015,z],[e*.74,T_-.05,z],.016,mg);rod([e*.74,T_-.05,z],[e*.88,T_-.22,z],.014,mg)}}
   rod([.35,4.08,Z(.75)],[-.25,4.1,Z(1.45)],.012,k);rod([-.25,4.08,Z(1.75)],[-.4,4.05,Z(2.05)],.012,k)};
- const front=G=>{const d=NOSE.emu800,Z0=(x,y)=>noseZ(d,x,y),{B,rod}=G,k=li8(0x101113),oz=T8.ED.Lb/2-1.21,Q=(x,y,h)=>[x,y,oz+Z0(x,y)+h];// 車頭：雨刷兩支（軸在玻璃下緣、往左上收）、排障板
-  for(const p of[-.15,.6]){const tip=[p-.77,2.44],arm=[p-.36,2.345],seg=(a,b,w,h,n=4)=>{for(let i=0;i<n;i++){const f=t=>Q(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,h);rod(f(i/n),f((i+1)/n),w,k)}};seg([p,2.215],arm,.016,.075);seg([p+.03,2.2],[p-.34,2.32],.008,.07);seg(tip,[p-.02,2.29],.011,.04,6);const z=Q(p,2.2,0)[2];B(p-.04,p+.04,2.165,2.235,z-.02,z+.09,k)}
+ const front=G=>{const d=NOSE.emu800,Z0=(x,y)=>noseZ(d,x,y),{B}=G,k=li8(0x101113),oz=T8.ED.Lb/2-1.21,Q=(x,y,h)=>[x,y,oz+Z0(x,y)+h];// 排障板
   B(-.02,.02,2.17,2.2,Q(0,2.185,0)[2],Q(0,2.185,.04)[2],k);B(-.62,.62,.07,.22,oz+1.35,oz+1.47,li8(0x2a2825));for(const e of[-1,1]){B(e*.5,e*.9,.1,.4,oz+.3,oz+.9,li8(0x232220));B(e*.5,e*.66,.05,.3,oz+1.1,oz+1.46,li8(0x3a342e))}
   // 車頂天線座
   const z=oz-.12;B(-.16,.36,3.66,3.7,z-.2,z+.2,li8(0x6a4a36));G.cy(.22,z,.085,3.7,3.8,li8(0x5d574f),10)};
@@ -219,7 +218,7 @@ const L8S=t=>t=='ED'?[-3.1,3.75]:[-3.57,3.57],E8S=(t,R)=>t=='ED'?(R?-1.57:2.2):(
   const tb=new THREE.Mesh(tubeGeo(Lb,'emu800'),[M(0),car8.rf??=LAMB({color:ROOFC.emu800}),M(1)]);tb.position.z=bz;if(window.GL8)tb.renderOrder=-5;sh(tb);
   for(const e of[1,-1])for(const sx of[1,-1]){const m=new THREE.Mesh(leaf8(t,e,sx,cz),LM8[+yb]??=(()=>{const q=SLAM(LF8[+yb]);q.polygonOffset=true;q.polygonOffsetFactor=2;q.polygonOffsetUnits=2;/* 門板往後讓一點，門上黃條才不會閃，也不會透出車側 */if(window.GL8){q.transparent=true;q.alphaTest=.05}return q})());m.name='dr';m.userData={e,s:-sx};if(window.GL8)m.renderOrder=-6;m.add(doorTop8(t,cz,e,sx));g.add(m)}
   {const m=new THREE.Mesh(shell8(t,yb),SHM8);m.name='sh';m.visible=!!window.GL8;m.position.z=cz;g.add(m)}
-  if(ED){const[ng,nt]=noseGeo(NOSE[key]),n=new THREE.Mesh(ng,LAMB({map:nt}));n.position.z=bz+Lb/2;sh(n)}
+  if(ED){wiperRig.mount(g,'emu800',bz+Lb/2);const[ng,nt]=noseGeo(NOSE[key]),n=new THREE.Mesh(ng,LAMB({map:nt}));n.position.z=bz+Lb/2;sh(n)}
   const uk=t;let ug=car8.u?.[uk];if(!ug){const G=mk(),D=mk(),W=[];under(G,t,L,cz,D,W);roof(G,t,L,cz,D);doors(G,t,cz,D);if(ED)front(G);end8(G,bz-Lb/2,-1,D);if(!ED)end8(G,Lb/2,1,D);ug=[G.geo(),D.geo(),uv8(W,512,128)];(car8.u??={})[uk]=ug}
   sh(new THREE.Mesh(ug[0],UMAT));{const m=new THREE.Mesh(ug[1],UMAT);m.name='near';m.add(new THREE.Mesh(ug[2],un8Tex()));g.add(m)}g.userData={L,key,t8:t};return(cache[id]=g).clone()};
  {const c0=carOf;carOf=function(k,h,p,opt,...r){return k=='emu800'||k=='emu800b'?car8(k,h?'ED':p?'EP':opt||'EMA'):c0(k,h,p,opt,...r)}}

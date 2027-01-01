@@ -137,11 +137,13 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
    return hi>lo?[Math.max(0,1-hi/o.vh),Math.min(1,1-lo/o.vh),left,right]:null;
  }
  const visibleBand=(style,w,h,hz)=>vk===screenKey(style,w,h,hz)?band:null;
+ // 直式下，分窗車的地平線須留在司機窗可刮到的高度。玻璃與相機一起換位。
+ const eyeY=portrait=>portrait?(hole[1].length>1?.188:.3):0;
  const focus=(style,w,h,portrait)=>portrait?h*1.02:Math.min(h*(style==='e3000'?.916:1.1),w*.51);
  const proj=(L,o)=>L.map(h=>h.map(p=>{const v=p.clone().project(cc);return[(v.x*.5+.5)*o.vw,(-v.y*.5+.5)*o.vh]}));
  // o: {style,vw,vh,hz,portrait,s:狀態,scr:{名稱:(ctx,w,h)=>},light,night,tun}
  function frame(o){if(!CAB[o.style])return null;const ck=o.style+'|'+(o.style=='t2000'?o.ttk:o.style=='r100'?W3.cabNo:o.style=='emu800'?W3.cabNo+o.ttk:'');if(cur!=ck){TT=o.tt||[];build(o.style);cur=ck};const k=screenKey(o.style,o.vw,o.vh,o.hz);
-  if(k!=vk){vk=k;ff=focus(o.style,o.vw,o.vh,o.portrait);cc.aspect=o.vw/o.vh;cc.fov=2*Math.atan(o.vh/2/ff)*180/PI;cc.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh);cc.rotation.set(0,0,0);cc.position.set(0,cc._y=o.portrait?.3:0,0);cc.updateProjectionMatrix();cc.updateMatrixWorld();cc.matrixWorldInverse.copy(cc.matrixWorld).invert();pw=null;
+  if(k!=vk){vk=k;ff=focus(o.style,o.vw,o.vh,o.portrait);cc.aspect=o.vw/o.vh;cc.fov=2*Math.atan(o.vh/2/ff)*180/PI;cc.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh);cc.rotation.set(0,0,0);cc.position.set(0,cc._y=eyeY(o.portrait),0);cc.updateProjectionMatrix();cc.updateMatrixWorld();cc.matrixWorldInverse.copy(cc.matrixWorld).invert();pw=null;
    const dpr=ren.getPixelRatio(),fine=W3.rayTracing()==='cinema'&&o.vw*dpr>=1920;
    for(const s of scr){const d=-s.pos.z,W=Math.round(s.w*ff/d),H=Math.round(s.h*ff/d),q=Math.max(fine?2:1,Math.min(3,dpr*1.25));s.W=W;s.H=H;s.c.width=Math.max(8,Math.round(W*q));s.c.height=Math.max(8,Math.round(H*q));s.q=q;s.t.dispose();s.first=1}
    const A=proj(hole[0],o),B=proj(hole[1],o);pw=A.map((h,i)=>[h,B[i]]);band=windowBand(o);glass.layout(o);dirty=2}
@@ -158,7 +160,8 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
   // 本幀的起點固定。若在遍歷中讀回已更新的 rr，換車時可能漏掉整面新螢幕。
   const now=performance.now(),start=rr;
   let b=0;
-  if(!o.portrait)for(let i=0;i<scr.length;i++){
+  // 分窗直式調整視線後會露出螢幕，仍需更新可見的面板。
+  if(!o.portrait||hole[1].length>1)for(let i=0;i<scr.length;i++){
    const s=scr[(start+i)%scr.length];
    if(!s.first&&(now<s.next||b>=2))continue;
    if(++b===2)rr=(start+i+1)%scr.length;

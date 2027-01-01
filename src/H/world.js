@@ -185,7 +185,7 @@ function draw(o){const k=st.k,T=st.s,q=at(k,T),S=S_of(k,T);fc++;
  if(o.onc2){const ot=k=='S'?'N':'S',HT=T_of(ot,S_of(k,o.onc2.T)),r=train('on2',o.onc2.ty+'|'+o.onc2.n,{n:o.onc2.n});placeTrain(r,ot,HT,o.onc2.k?sdOff(o.onc2.k):null,2600);dyn=dyn||Math.abs(o.onc2.T-T)<170}else hideTrain('on2');
  if(o.ovt&&(oq||o.khs||o.ovt.k)){const r=train('ov',o.ovt.ty,o.ovt.ty=='freight'?{loco:'r200',kind:'cont',n:16}:{n:o.ovt.n});placeTrain(r,k,o.ovt.T,o.ovt.k?sdOff(o.ovt.k):null,2600);dyn=true}else hideTrain('ov');
  if(o.wt){const r=train('wt',o.wt.ty,{n:o.wt.n});placeTrain(r,k,o.wt.T,sdOff(o.wt.k));dyn=dyn||Math.abs(o.wt.T-T)<260}else hideTrain('wt');
- altM=0;if(o.ext&&o.self){const r=train('me',o.self.key,o.self);placeTrain(r,k,T,off);r.hl.forEach(m=>m.visible=!!o.hl);in8(r,o);dyn=true}else{X3.leave();hideTrain('me')}
+ altM=0;if(o.ext&&o.self){const r=train('me',o.self.key,o.self);placeTrain(r,k,T,off);r.hl.forEach(m=>m.visible=!!o.hl);wiperRig.drive(r,o.wipe||0,o.wipeTime);in8(r,o);dyn=true}else{X3.leave();hideTrain('me')}
  env(o,S,o.ext>=5?cameraTrack(k,viewT):viewT);
  // 平交道障礙車
  (o.obs||[]).forEach((e,i)=>{let m=obs[i];if(!m){m=obs[i]=new THREE.Mesh(CARG,new THREE.MeshLambertMaterial({vertexColors:true}));m.castShadow=true;scene.add(m)}const {p,a,s}=roadPose(e.T);m.visible=true;m.material.color.set(e.c||'#c3c8cd');m.position.set(p.x+Math.sin(a)*s*(e.x-.6),p.h+.04,p.z+Math.cos(a)*s*(e.x-.6));m.rotation.y=a});for(let i=(o.obs||[]).length;i<obs.length;i++)obs[i].visible=false;
