@@ -36,7 +36,7 @@ def compare_diagram():
 
 ROUTES = """()=>{
  const out={},F=__fn;
- for(const id of ['south','south~r','southlink','southlink~r','taitung','taitung~r','suao','suao~r']){
+ for(const id of ['south','south~r','southlink','southlink~r','taitung','taitung~r','suao','suao~r','north','north~r','sea','sea~r','cheng','cheng~r']){
   __ll(id);
   out[id]=__ev(`(()=>{
    const M=R3.map,rev=M.k==='N',D=R3.D,T=TRAINS;
@@ -227,7 +227,9 @@ def run():
             page.evaluate("window.AudioContext=window.webkitAudioContext=undefined")
             summary = page.evaluate(ROUTES)
             print(summary)
-            assert sum(v['count'] for v in summary.values()) == 239
+            assert sum(v['count'] for k,v in summary.items() if k.split('~')[0] in ('south','southlink','taitung','suao')) == 239
+            for line,count in [('north',14),('sea',8),('cheng',0)]:
+                for d in ['', '~r']:assert summary[line+d]['count']==count
             page.evaluate(START, ['272', 'taitung', 'r', '蘇澳新', '花蓮', 'w', True])
             print('碰撞', page.evaluate(HAZARDS))
             page.evaluate(START,['415','south','f','屏東','枋寮','w',True])

@@ -12,7 +12,7 @@ def ALT_NL():
 LCD_=sorted(glob.glob(R3D+'/H/lcd/*.mp4'))# EMU800 車內液晶輪播的短片
 def mp4s(f):# 影片長度（秒），讀 mvhd
     b=open(f,'rb').read();i=b.index(b'mvhd')+4;v=b[i];n=lambda o,l:int.from_bytes(b[i+o:i+o+l],'big');return round(n(24,8)/n(20,4) if v else n(16,4)/n(12,4),3)
-def GAME():return 'window.R3LCD='+json.dumps([mp4s(f) for f in LCD_])+';window.R3HSR='+open((R3D+'/H/ref/hsr25.json')).read()+';\nwindow.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3D8='+open((R3D+'/H/ref/dot8.json')).read()+';window.R3D9='+open((R3D+'/H/ref/dot9.json')).read()+';window.R3D30='+open((R3D+'/H/ref/dot30.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('wipers.js','trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','un8.js','e800n.js','e900n.js','un9.js','e3000n.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','stationroof.js','sideclear.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','linkmat.js','linkcross.js','linkroads.js','linkterrain.js','linktunnel.js','linkportal.js','linkqing.js','linkhalls.js','linkstock.js','linkindustry.js','linkbridges.js','linkriver.js','linkline.js','linkxincheng.js','linkplatform.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','ray_mesh.js','ray_rain.js','ray_cinema.js','raytrace.js','in8m.js','sgn8.js','wc8.js','disp8.js','int8.js','in9.js','in30.js','led8.js','north.js','n217.js','sta217n.js','stop217n.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read()).replace('//@@WINDSHIELD',open(R3D+'/H/windshield.js').read())
+def GAME():return 'window.R3LCD='+json.dumps([mp4s(f) for f in LCD_])+';window.R3HSR='+open((R3D+'/H/ref/hsr25.json')).read()+';\nwindow.R3BR='+open((R3D+'/H/ref/r3br.json')).read()+';\nwindow.R3MRT='+open((R3D+'/H/ref/mrt.json')).read()+';\nwindow.R3PTS='+open((R3D+'/H/ref/pts.json')).read()+';\nwindow.R3ALT='+open((R3D+'/H/ref/alt.json')).read()+';window.R3ALT_NL='+repr(ALT_NL())+';window.R3SIDE='+open((R3D+'/H/ref/side.json')).read()+';window.R3D8='+open((R3D+'/H/ref/dot8.json')).read()+';window.R3D9='+open((R3D+'/H/ref/dot9.json')).read()+';window.R3D30='+open((R3D+'/H/ref/dot30.json')).read()+';window.R3LIM0='+open((R3D+'/H/ref/lim0.json')).read()+';window.R3UG='+open((R3D+'/H/ref/ug25.json')).read()+';window.R3BTL='+open((R3D+'/H/ref/betel.json')).read()+';\n'+'\n'.join(open((R3D+'/H/')+f).read() for f in('wipers.js','trains.js','trains2.js','trains3.js','e1k.js','e900.js','e800.js','un8.js','e800n.js','e900n.js','un9.js','e3000n.js','tk.js','r100.js','tail.js','signs.js','world.js','real.js','stationroof.js','sideclear.js','sig.js','b3.js','b4.js','b5.js','b6.js','red4.js','b7.js','light.js','b8.js','b9.js','b10.js','mtn.js','b11.js','b12.js','b14.js','b15.js','b16.js','c17.js','c18.js','observed.js','scene217.js','linkmat.js','linkcross.js','linkroads.js','linkterrain.js','linktunnel.js','linkportal.js','linkqing.js','linkhalls.js','linkstock.js','linkindustry.js','linkbridges.js','linkriver.js','linkline.js','linkxincheng.js','linkplatform.js','fixtures217.js','yard217.js','c19.js','c20.js','c21.js','br.js','westTrack.js','westTile.js','c22.js','b17.js','b18.js','b19.js','sw18.js','ts.js','work.js','n7.js','kh.js','ug4.js','pid.js','red.js','pond.js','nz.js','betel.js','rain.js','ray_mesh.js','ray_rain.js','ray_cinema.js','raytrace.js','in8m.js','sgn8.js','wc8.js','disp8.js','int8.js','in9.js','in30.js','led8.js','north.js','n217.js','sta217n.js','stop217n.js'))+(open(R3D+'/H/dbg.js').read() if os.environ.get('DBG') and os.path.exists(R3D+'/H/dbg.js') else '')+'\n'+open((R3D+'/H/cab3.js')).read().replace('//@@CABS',open((R3D+'/H/cabs3.js')).read()).replace('//@@WINDSHIELD',open(R3D+'/H/windshield.js').read())
 def r(t,x,y,c=1):
     assert t.count(x)>=1,('找不到',x[:90]);return t.replace(x,y) if c==0 else t.replace(x,y,c)
 def cut(t,a,b):
@@ -63,10 +63,10 @@ def PATCHCORE(c):
     c=r(c,"[.4,6],[.98,.98,.95]","[.4,6],[.66,.65,.62]");c=r(c,"[.2,6],[.9,.9,.88]","[.2,6],[.6,.59,.57]");c=r(c,"[.4,6],[.8,.8,.78]","[.4,6],[.52,.51,.49]");c=r(c,"[.6,6],[.9,.9,.88]","[.6,6],[.6,.59,.57]")
     c=r(c,"[1,6],[.95,.95,.92],n=>","[1,6],[.6,.59,.56],n=>");c=r(c,"[ph/6,6],W1,n=>[n[0]*s","[ph/6,6],[.68,.67,.64],n=>[n[0]*s");c=r(c,"[ph/6,6],W1,n=>[-n[0]*s","[ph/6,6],[.6,.59,.57],n=>[-n[0]*s");c=r(c,"s*(w-.22),s*w,[.05,6])","s*(w-.22),s*w,[.05,6],[.74,.73,.7])");c=r(c,"[w/3,6],[.55,.55,.54]","[w/3,6],[.42,.41,.4]")
     # 蘇澳支線：240、241 兩塊換成 s240、s241
-    c=r(c,"jget('t/'+(typeof k=='number'?String(k).padStart(2,'0'):k)+'.json')","jget('t/'+(typeof k=='number'?brF(k):k)+'.json',t)");c=r(c,"const o=L.filter(j=>j>=0&&j<LI.NT)","const o=L.filter(j=>j>=(brOn?240:0)&&j<LI.NT)");c=r(c,"every(j=>j<0||","every(j=>j<(brOn?240:0)||")
+    c=r(c,"jget('t/'+(typeof k=='number'?String(k).padStart(2,'0'):k)+'.json')","jget('t/'+(typeof k=='number'?brF(k):k)+'.json',t)");c=r(c,"const o=L.filter(j=>j>=0&&j<LI.NT)","const o=L.filter(j=>j>=(LI.first??(brOn?240:0))&&j<LI.NT)");c=r(c,"every(j=>j<0||","every(j=>j<(LI.first??(brOn?240:0))||")
     c=r(c,"yield*station(t);yield*corridor","yield*stationRoof.build(t);yield*corridor")
     c=r(c,".then(d=>{t.d=d;if(k=='ref')",".then(d=>{if(TILES.get(k)!==t)return;if(!Array.isArray(d?.o))throw Error('格式錯誤');t.d=d;if(k=='ref')");c=r(c,".catch(e=>{TILES.delete(k);",".catch(e=>{if(TILES.get(k)!==t)return;TILES.delete(k);")
-    return c
+    return r(c,'const S1=slice(', 'if(t.west){yield*buildWestTile(t);return}const S1=slice(')
 g={'__name__':'x','__file__':R3D+'/L/app/make.py','GAME':GAME,'PATCHCORE':PATCHCORE};exec(src,g);out=g['out']
 out=r(out,"new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial(),ps.length)",
           "new THREE.InstancedMesh(g,passengerMaterial,ps.length)")
@@ -78,6 +78,9 @@ out=r(out,'//@@RAY_GLSL',open(R3D+'/H/raytrace.glsl').read())
 out=r(out,'//@@CINEMA_MATERIALS',open(R3D+'/H/cinema_materials.glsl').read())
 out=r(out,'const s=new THREE.Mesh(g,M[m]);s.receiveShadow=true;',
       'rayMesh.capture(CTX,m,er,P,I,C,Y);const s=new THREE.Mesh(g,M[m]);s.userData.raySurface=rayLight.types[m];s.receiveShadow=true;')
+if _o.environ.get('DBG'):out=r(out,'const failed=job.t;','console.warn(error.stack||error);const failed=job.t;')
+out=r(out,'function people(t){const ps=[];', 'function people(t){const ps=t.waiting||[];')
+out=r(out,'const y0=GY,y1=GY+h,v=.82','const y0=G?.west?e[12]:GY,y1=y0+h,v=.82')
 out=r(out,'//@@CAB_HANDLES',Path(R3D,'H/cab_handles.js').read_text())
 # 北迴線洞內材質使用原本空白的頂點透明度欄位保存洞口採光，其餘圖磚維持 255。
 out=r(out,'C[j+3]=255','C[j+3]=b.sky?b.sky[i]:255')
@@ -148,6 +151,8 @@ D=dict(nf=l['nf'],nb=l['nb'],yard=json.load(open(R3D+'/M/yard217.json')),stop25=
 tiles = Path(R3D)/'H/site/t'
 D['tileVersions'] = {p.stem: hashlib.sha256(p.read_bytes()).hexdigest()[:16]
                      for p in sorted(tiles.glob('*.json'))}
+D['westCover']=json.loads(Path(R3D,'H/ref/west_cover.json').read_text())
+D['west']=json.loads(Path(R3D,'H/ref/west.json').read_text())
 D['trackSize'] = [len(l['S']), len(l['N'])]
 # ---- 3. 原版模擬器 ----
 h=open((R3D+'/tra_sim.html'),encoding='utf8').read()
@@ -181,6 +186,8 @@ h=h.replace(_a,"  r3Blk15(add);\n"+_a)
 h=r(h,'<canvas id="cv"></canvas>','<canvas id="gl"></canvas><canvas id="cv"></canvas>\n<div id="w3l" style="display:none;position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:8;background:rgba(10,16,24,.9);border-radius:10px;padding:12px 16px;color:#eef2f6;font-size:14px;width:230px"><b id="w3status" role="status">鋪軌中</b><button id="w3back" class="btn" hidden>返回選單</button><div style="height:5px;background:#2a3644;border-radius:3px;margin-top:8px;overflow:hidden"><div id="w3b" style="height:100%;width:0;background:#f5b400"></div></div></div>')
 h=r(h,'<button class="btn" id="bTT">時刻</button>','<button class="btn" id="bTT">時刻</button>')
 h=r(h,'<div class="row" id="helpRow"','<div class="row" id="viewRow"><button class="btn" id="bView" style="display:none;font-size:12px">視角</button></div>\n  <div class="row" id="helpRow"')
+# 舊原型的隨機前車只用於自由駕駛。班表模式已由 RT 和聯鎖安排其他車。
+h=r(h,'G.cfg&&G.cfg.blk>0','G.cfg&&!G.cfg.svc&&G.cfg.blk>0')
 h=r(h,'<div id="blkRow">','<div id="dayRow"><label>行車日（決定當天有哪些車）</label><select id="selDay"><option value="">今天</option><option value="w">平日（週三）</option><option value="s">週六</option><option value="u">週日</option></select></div>\n    <div id="e8Row"><label>EMU800 編組（車外、車內）</label><select id="selE8"><option value="">隨機（801～892 真的有的車號）</option><option value="a">只抽藍頭 801～874（長短途座椅）</option><option value="b">只抽黃頭 881～892（長條椅）</option></select></div>\n    \n    <div id="blkRow">')
 h=r(h,'<small>環島 7 線＋支線 5 線・雙向</small>','<small>縱貫線南段 3D 版</small>')
 
@@ -199,7 +206,7 @@ def stx_():
                 if r[3]=='express':q['e']=1
     return json.dumps(o,ensure_ascii=False,separators=(',',':'))
 
-m=open((R3D+'/H/glue.js')).read();assert 'SGN' in m
+m=open((R3D+'/H/glue.js')).read().replace('//@@WEST_MAP',Path(R3D,'H/westMap.js').read_text());assert 'SGN' in m
 # 大富到志學的第 19 批實測坡度點。其餘區段維持原來的坡度表，不重複新增銜接點。
 rp=re.search(r'const RP15=(\[.*?\]);',m)
 grade=json.loads(rp.group(1))
@@ -322,7 +329,7 @@ h=r(h,"const th=drawTimetable(tx,ty,ttw,tfs);","const th=drawTimetable(tx,ty,ttw
 h=r(h,"  ctx.textBaseline='middle';\n  lines.forEach((l,k)=>","  G.hudI=portrait?null:[infoX,infoY,infoW,boxH];ctx.textBaseline='middle';\n  lines.forEach((l,k)=>")
 i=h.index("  // info\n  const lines=[['時刻'");j=h.index("  // stop gauge",i);h=h[:i]+"  if(INFOon||portrait){\n"+h[i:j]+"  }else{G.hudBot=infoY;G.hudI=null;}\n"+h[j:]
 h=r(h,'<kbd>M</kbd> TCMS','<kbd>I</kbd> 切換視角（3D 路段）、<kbd>M</kbd> TCMS')
-h=re.sub(r'(全線以雙線呈現，並非實際路線資料。)',r'\1<br>3D 路段（彰化經臺東、花蓮、宜蘭、臺北到樹林）：軌道、月台、道路、建物、平交道 © OpenStreetMap contributors（ODbL），地形 Terrain Tiles，材質 Poly Haven、ambientCG（CC0）。部分房屋、農田、樹木、號誌位置與煉油廠設備為推估。<br>時刻：臺鐵開放資料（2026/12/25 下載，2026/12/29 改點後；平日 2027/1/6、週六 1/9、週日 1/10，不含國定假日與加班車），依政府資料開放授權條款第 1 版使用。標「推算」的是沒有停靠的車站或貨車，不是臺鐵公布的時刻。',h)
+h=re.sub(r'各線站序與站間距離依台鐵官方里程表.*?並非實際路線資料。',r'站序與列車時刻取自臺鐵資料。遊戲以兩股各自的弧長行車，西部海線、南迴及花東單線區間以聯鎖安排交會。<br>軌道、月台、道路、建物、海岸及平交道 © OpenStreetMap contributors（ODbL）。地形採 Terrain Tiles 及內政部 20 公尺數值地形模型，材質採 Poly Haven、ambientCG（CC0）。坡度、曲線限速、部分股道用途、號誌位置、電分相與站房外觀含推定，僅供遊戲模擬。<br>時刻：臺鐵開放資料（2026/12/25 下載，2026/12/29 改點後；平日 2027/1/6、週六 1/9、週日 1/10，不含國定假日與加班車），依政府資料開放授權條款第 1 版使用。標「推算」的是沒有停靠的車站或貨車，不是臺鐵公布的時刻。',h)
 # 獨立 3D 版：只有彰化～臺東，沒有 2D 畫面
 i=h.index("  else if(Math.abs(ROLL)>1e-4){const sc=1+Math.abs(ROLL)*1.8;ctx.save()");j=h.index("  else drawWorld(vw,vh,tod);\n",i)+len("  else drawWorld(vw,vh,tod);\n");h=h[:i]+"  else no3D(vw,vh);\n"+h[j:]
 h=r(h,"selLine.innerHTML=LINE_ORDER.map(","selLine.innerHTML=LINE_ORDER.filter(k=>LN3.has(k)).map(")
@@ -338,9 +345,9 @@ h=r(h,"pantos:[0.03,0.97],minLv:2,noRegen:true,fk:0.8,","pantos:[0.052,0.948],mi
 h=r(h,'lay:(LAYS[base]&&LAYS[base][s[0]])?layParse(LAYS[base][s[0]],!!L.rev):null','lay:r3Lay(L,base,s[0])')
 h=r(h,"function ttGet(no){","ttClip();\nfunction ttGet(no){")
 h=r(h,"dl.innerHTML=TT.map(","dl.innerHTML=TT.filter(seg3).map(")
-h=re.sub(r"搜尋車次（全臺鐵時刻表 \d+ 班・含支線）","搜尋車次（有經過彰化～臺東～花蓮～宜蘭～臺北～樹林的都能開）",h,1)
+h=re.sub(r"搜尋車次（全臺鐵時刻表 \d+ 班・含支線）","搜尋車次（環島幹線、山線、海線、成追線與蘇澳支線）",h,1)
 h=r(h,"例：111、408、1006、2551","例：111、304、3006、3178")
-h=r(h,"TRA ・ 環島路網","TRA ・ 彰化 ↔ 臺東 ↔ 樹林")
+h=r(h,"TRA ・ 環島路網","TRA ・ 環島路網 3D")
 h=r(h,"<small>縱貫線南段 3D 版</small>","<small>3D 版</small>")
 h=r(h,"$('btnStart').addEventListener('click',()=>{","$('btnStart').addEventListener('click',()=>{if(!(window.W3&&W3.ok))return;")
 # 提示整合成一條、車外視角只留小儀表（H/hud.js）
@@ -355,7 +362,7 @@ h=r(h,"includes(EXT&&R3.on?'':G.T.cab.style);","includes(EXT&&R3.on?'':G.T.cab.s
 h=r(h,"  if(E9){let nx=null;","  if(E9||XV){let nx=null;")
 h=r(h,"infoW=clamp(W*0.27,190,260)","infoW=clamp(W*0.245,172,240)")
 h=r(h,"r=Math.max(18,Math.min(R*0.55,(avail-24)/6));drawMeters(gx0,cy+R*0.3,r,10);","r=Math.max(18,Math.min(R*0.55,(avail-24)/6));if(!XV)drawMeters(gx0,cy+R*0.3,r,10);")
-h=re.sub(r'<title>.*?</title>','<title>龍來X六月份鐵道模擬器</title><meta name="claude:search" content="瀏覽器裡的台鐵 3D 駕駛模擬：彰化經臺東、花蓮、宜蘭、臺北到樹林，順行、逆行都能開。照時刻表選車次，用控制桿加速、制動、對準停車位置，會遇到交會與待避。Taiwan railway train driving simulator, 3D cab view, browser game.">',h,1)
+h=re.sub(r'<title>.*?</title>','<title>龍來X六月份鐵道模擬器</title><meta name="claude:search" content="瀏覽器裡的台鐵 3D 駕駛模擬：基隆經山線或海線至彰化，接西部、南迴、花東和宜蘭線，順行、逆行都能開。照時刻表選車次，用控制桿加速、制動、對準停車位置，會遇到交會與待避。Taiwan railway train driving simulator, 3D cab view, browser game.">',h,1)
 t={os.path.basename(f).split('.')[0]:'data:image/%s;base64,'%('webp' if f.endswith('webp') else 'jpeg')+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob((R3D+'/tex/*'))) if os.path.basename(f) not in('e8red.webp','e8blue.webp','e8floor.webp','e8org.webp')}  # 這四張 EMU800 內裝第二輪起不用
 i=h.index("<script>\n(()=>{\n'use strict';")
 NT={os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob((R3D+'/nose/*.webp')))}
@@ -459,7 +466,20 @@ h=r(h,"b.textContent=(G.gearReq?'換檔待收光…':'換檔')+'（'+(G.gear==='
 h=r(h,"主控制器收回 N（引擎回怠速）才能換檔","油門收回中立（引擎回怠速）才能換檔")
 # 3000 與其他車共用控制器，保留緊急開關的斷電與三秒汽笛。
 h=r(h,'function horn(){','function horn(seconds=1){')
-h=r(h,'const t=A.currentTime,L=1.0;', 'const t=A.currentTime,L=seconds;')
+h=r(h,'//@@HORNS',Path(R3D,'H/horn.js').read_text())
+# 既有電子笛與鍵盤汽笛均有固定音長，包一層手動退音。緊急開關的三秒汽笛獨立。
+a=h.index('function horn(seconds=1){')
+b=h.index('function pickObs()',a)
+horns=h[a:b].replace('connect(AU.master)', 'connect(voice?.output||AU.master)')
+horns=r(horns,'const t=A.currentTime,L=1.0;', 'const L=seconds,voice=seconds===1?hornVoice(A,L):null,t=voice?.t??A.currentTime;')
+horns=r(horns,'const t=A.currentTime,L=0.75;', 'const L=.75,voice=hornVoice(A,L),t=voice.t;')
+horns,count=re.subn(r'\b(o|lfo|n)\.start\(t',r'keepHorn(voice,\1);\1.start(t',horns)
+assert count==4,'鳴笛音源數量已變更'
+h=h[:a]+horns+h[b:]
+h=r(h,"case 'KeyH':horn();xevHorn();break;","case 'KeyH':if(!e.repeat){horn();xevHorn();}break;")
+h=r(h,"case 'KeyJ':if(ehOK())hornE();else horn();xevHorn();break;","case 'KeyJ':if(!e.repeat){if(ehOK())hornE();else horn();xevHorn();}break;")
+h=r(h,"$('bHornE').addEventListener('click',()=>{if(ehOK())", "$('bHornE').addEventListener('click',()=>{if(!G||G.paused||G.resultShown)return;if(ehOK())")
+h=r(h,"soundOn=e.target.checked;", "soundOn=e.target.checked;if(!soundOn)resetHorns();")
 h=r(h,'if(G.boot)bootStep(h);','if(G.boot)bootStep(h);if(G.stop30)G.pwr=false;')
 # ---- 號誌站（號）、廢站（廢）＋主選單重排（使用者 2026-12-26） ----
 h=r(h,"R.sort((a,b)=>a.pos-b.pos);return R;}\nfunction drawTimetable","R.sort((a,b)=>a.pos-b.pos);return meetRows(spRows(R));}\nfunction drawTimetable")
@@ -511,7 +531,7 @@ for a_,z_ in(('function clack(v){','}'),('function xBell(vol,dop){','}}')):
     i_=h.index(a_);j_=h.index('\nfunction ' if 'xBell' in a_ else '\n}',i_);q_=h[i_:j_];assert 'g.connect(AU.master)' in q_;h=h[:i_]+q_.replace('g.connect(AU.master)','g.connect(AU.xb||AU.master)')+h[j_:]
 if os.environ.get('DBG'):h=r(h,'function sndPost(){','window.__AU=()=>AU;window.__sg=()=>({S:sgSec(),L:RT.L,rtAt,use:sgUse,sch:sgSched,init:sgInit});window.__rl=()=>[RLG,rlLoad(),rlSave,rlTick,rlPack,rlUnpack];window.__aud=()=>{audioUpdate();sndPost()};window.__audInit=()=>audioInit();window.__TNS=TNS;window.__wx=d=>wxStep(d,844,390);window.__cov=()=>covAt();window.__COV=()=>COV;window.__drops=()=>DROPS.filter(d=>d.r>.8).length;window.__gf=()=>GF.a.reduce((a,b)=>a+b,0)/GF.a.length;window.__tunF=p=>tunF(p);window.__TUN=()=>tunMerge();function sndPost(){')
 # 單線聯鎖（H/sg.js）
-h=r(h,'const sideK=n=>',open((R3D+'/H/sg.js')).read()+'const sideK=n=>')
+h=r(h,'const sideK=n=>',Path(R3D,'H/coastMeet.js').read_text()+open((R3D+'/H/sg.js')).read()+'const sideK=n=>')
 h=r(h,"function sigUpdate(h,kmh){if(!blkOn()){G.sigLim=null;return 999;}","function sigUpdate(h,kmh){if(!blkOn()){G.sigLim=null;return G.sg?G.sg.lim??999:999;}")
 h=r(h,"function aspAt(p){","function aspAt(p){if(G&&G.sg&&G.sg.wait&&Math.abs(p-G.sg.wait.s.hp)<90)return 'R';")
 h=r(h,"  if(s.kind==='dep'){if(depOn()","  if(G.sg&&G.sg.wait&&(s.kind==='dep'&&G.sg.wait.s.lo&&s.gs===G.sg.wait.s.lo.i))return 'R';\n  if(s.kind==='dep'){if(depOn()")
@@ -556,10 +576,15 @@ h=r(h,'<button class="btn" id="bRestart">','<button class="btn" id="bPhoto" titl
 h=r(h,"const lever=$('lever');",Path(R3D,'H/photo.js').read_text()+"const lever=$('lever');")
 h=r(h,"function render(){\n  const portrait=H>W*1.05;", "function render(){\n  const portrait=!PHOTO.current&&H>W*1.05;")
 h=r(h,'const HOLD=hold3D(dt);','PHOTO.tick(dt);const HOLD=hold3D(dt);')
-h=r(h,'function clearDrivePanels(){','function clearDrivePanels(){PHOTO.close(false);')
+h=r(h,'function clearDrivePanels(){','function clearDrivePanels(){resetHorns();PHOTO.close(false);')
 os.makedirs((R3D+'/H/site'),exist_ok=True);open((R3D+'/H/site/index.html'),'w',encoding='utf8').write(h)
 if '-t' in sys.argv or not os.path.exists((R3D+'/H/site/t')):subprocess.run(('rm -rf '+R3D+'/H/site/t;cp -r '+R3D+'/L/t '+R3D+'/H/site/t'),shell=True)
-shutil.copy((R3D+'/H/ref/ui.js'),(R3D+'/H/site/t/ui.js'))
+# 新路線縮圖只使用本遊戲的 WebGL 截圖。影片與查核用的照片不進成品。
+with open(tiles/'ui.js','wb') as ui:
+    ui.write(Path(R3D,'H/ref/ui.js').read_bytes())
+    for line in ('north','sea','cheng'):
+        data=Path(R3D,'H/ref/west_'+line+'.webp').read_bytes()
+        ui.write(b'\nUIP.l_'+line.encode()+b'="data:image/webp;base64,'+base64.b64encode(data)+b'";')
 for f in tiles.glob('*.json'):
     g=f.with_suffix('.js')
     body=b'W3T("'+f.stem.encode()+b'",'+f.read_bytes().strip()+b');'

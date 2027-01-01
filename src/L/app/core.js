@@ -8,7 +8,10 @@ const HhS=s=>{const h=LI.H,i=Math.max(0,Math.min(h.length-2,s/10)),a=Math.floor(
 const n2s=n=>{const b=LI.nb;let i=Math.max(0,Math.min(b.length-2,bs(b,n)));return Math.min((i+(n-b[i])/((b[i+1]-b[i])||1))*LI.TL,LI.L[0])};
 const s2n=s=>{const b=LI.nb,i=Math.max(0,Math.min(b.length-2,Math.floor(s/LI.TL))),e=Math.min(LI.TL,LI.L[0]-i*LI.TL);return b[i]+(b[i+1]-b[i])*(s-i*LI.TL)/e};
 const S_of=(k,t)=>k=='S'?t:n2s(PA.N.L-t);const T_of=(k,s)=>k=='S'?s:PA.N.L-s2n(s);
-function ptF(p,c){const n=p.n,i=Math.max(0,Math.min(n-2,bs(p.c,c))),f=(c-p.c[i])/(p.c[i+1]-p.c[i]||1),g=j=>{const a=Math.max(0,j-1),b=Math.min(n-1,j+1);return[p.x[b]-p.x[a],p.z[b]-p.z[a]]},a=g(i),b=g(i+1);let dx=a[0]*(1-f)+b[0]*f,dz=a[1]*(1-f)+b[1]*f;const l=Math.hypot(dx,dz);dx/=l;dz/=l;return[p.x[i]+(p.x[i+1]-p.x[i])*f,p.z[i]+(p.z[i+1]-p.z[i])*f,dx,dz]}
+function ptF(p,c){const n=p.n,i=Math.max(0,Math.min(n-2,bs(p.c,c))),f=(c-p.c[i])/(p.c[i+1]-p.c[i]||1),g=j=>{const a=Math.max(0,j-1),b=Math.min(n-1,j+1);return[p.x[b]-p.x[a],p.z[b]-p.z[a]]},a=g(i),b=g(i+1);
+ // 軌端只外插位置。兩個切向量長度不同，連方向一起外插會讓基隆車擋前反轉。
+ const u=Math.min(1,Math.max(0,f));
+ let dx=a[0]*(1-u)+b[0]*u,dz=a[1]*(1-u)+b[1]*u;const l=Math.hypot(dx,dz);dx/=l;dz/=l;return[p.x[i]+(p.x[i+1]-p.x[i])*f,p.z[i]+(p.z[i+1]-p.z[i])*f,dx,dz]}
 function gat(k,t){const p=PA[k];let q;if(k=='S')q=ptF(p,t);else{q=ptF(p,p.L-t);q[2]*=-1;q[3]*=-1}return{gx:q[0],gz:q[1],dx:q[2],dz:q[3],nx:-q[3],nz:q[2],h:HhS(S_of(k,t))}}
 function at(k,t){const q=gat(k,t);q.x=q.gx-OO[0];q.z=q.gz-OO[1];return q}
 const add=o=>{CTX.g.add(o);return o};

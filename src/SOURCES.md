@@ -760,3 +760,15 @@ python3 -B src/test/measure217.py
 
 - [各車照片、檢驗報告及遊戲取樣](verification/0101/cab-handles.md)。EMU500 依左側操作台照，EMU600 依 EM605 照，單片窗比例沿用既有車頭玻璃。EMU500 機電改與未改的差異待查。
 - EMU900 以玩家照片判讀速度刻度、模式旋鈕、台緣與司軔閥。臺鐵 C11200651 出廠測試的 0 至 130 km/h 與照片末端 140 km/h 分列，常用七段。尺寸和運動角度推定。
+
+## 縱貫線北段、山線、海線與成追線（2027-01-01）
+
+逐站畫面時間、隧道雙向判讀、月台圖資編號、道口交點、推定岔區與限制見[站場查核](verification/west/README.md)。壓縮軌心、環境圖磚、站場表與遮雨掃描的步驟見[資料重建](M/west/README.md)。
+
+- [Geofabrik 臺灣 PBF](https://download.geofabrik.de/asia/taiwan.html)，2026-12-31 21:24:20 UTC，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。TDX 2026-12-30 車站座標作站名與初始區間對照。地形採[內政部 2026 年 20 m 網格](https://data.gov.tw/dataset/178729)。軌頂縱坡為地形、圖資橋隧和站場條件的平滑推定值。沿線地形與站場設備仍有省略。
+- [鐵道局基隆工程紀錄](https://www.rb.gov.tw/public/upimgs/A00/10707020402.pdf#page=130)及 1137 次開場，採半地下二島四股。三坑至八堵[國家文化記憶庫](https://tcmb.culture.tw/zh-tw/detail?id=502322&indexCode=Culture_Place)記第三代 555.6 m、往基隆下坡 1‰、無道碴。另見[臺鐵文獻](https://www.railway.gov.tw/tra-tip-web/tip/file/f941ae3d-d26b-4085-92dc-9c78e8be37ee#page=196)。歷代竹仔嶺的坡度與啟用年份不可混用。
+- 新舊桃園段按[鳳鳴](https://www.rb.gov.tw/zh-TW/main_28/main_28/20250505_152338/20251104_135345/20250505_155247/)、[中壢臨時站](https://www.rb.gov.tw/zh-TW/main/main_188/news/main_347/artsinfo_4541/)、[內壢換線](https://www.motc.gov.tw/ch/app/news_list/view?id=14&module=news&serno=1c435548-c3fc-47cf-99d7-dd708da695b7)和[平鎮啟用](https://www.rb.gov.tw/zh-TW/main/main_188/news/main_347/20261003_125446/)資料校對。內壢採 2026-04-26 後共用一座島式月台。511 次 6 月後景中的平鎮仍在施工，另以 10 月 3 日開站實景補核。
+- [新舊山線](https://tcmb.culture.tw/zh-tw/detail?id=332813&indexCode=Culture_Place)、[臺中高架工程](https://www.rb.gov.tw/zh-TW/CREO/CREO_55/CREO_58/20250507_111403/)、[隧道表](https://www.travel-taiwan-rail.idv.tw/subject/datapage/TRA_railtunnel.htm)並對照 127、110、5802 次。三義至豐原四座洞口分開。高架工程界線不當作實測坡折點。
+- [海線雙軌化工程範圍](https://www.rb.gov.tw/zh-TW/%5Bsite%5D/main_28/20250505_152320/20251104_133924/20251119_125916/)配合 159、2543 次影像看站端。單線佔用依目前兩股是否實際合流，保留沙鹿、龍井、大肚等交會站。
+- 110 次順行 1:37:05、1:37:11 和 1:37:12 可辨豐原附近的預、切、復。以 OSM 513933390 臺鐵豐原變電站與沿線併桿相對位置推定，絕緣器長度沿用[臺鐵電車線設備](https://www.railway.gov.tw/tra-tip-web/tip/file/4dc252c7-9e50-4b9c-b694-6064ac6dfe01#page=53) 5.162 m。大肚附近 159 次 1:19:12.7 的紅框菱形標可辨 ATS，沒有當作分相標。
+- [高雄鐵路地下化設計資料](https://www.ceci.org.tw/Upload/Download/DC864F9A-6F51-4521-BC16-C7E9EDA92322.pdf#page=3)確認美術館二島四股設快慢車待避。[現場記錄](https://jp-shitman.blogspot.com/2018/11/blog-post_22.html)與既有 2:11:56 至 2:12:02 逆行影像互核。兩正線 1B／2A、兩外股 1A／2B。鳴笛修改僅涉及操作事件和斷音，保留原合成方式。

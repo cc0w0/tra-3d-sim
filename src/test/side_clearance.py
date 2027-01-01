@@ -11,6 +11,7 @@ BUILD="""()=>{
  const D=W3._(),paths=window.__paths={},out=[];
  W3.alt([],[]);
  for(const [id,[first,offsets]] of Object.entries(R3SIDE)){
+   if(/^[MCJ]/.test(id))continue; // 西部第 28 批由 west_clearance 以相符的 PA 另掃。
    const k=id[1]==='f'?'S':'N',off=__yard.sdOff(id),X=[],Z=[],s=[],h=[];
    for(let i=0;i<=2*(offsets.length-1);i++){
      const T=first+i*2,p=D.at(k,T),o=off(T);

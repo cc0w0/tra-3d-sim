@@ -45,22 +45,32 @@ function lineMatchesBuild(data){
   const expected=window.R3DATA;
   // 順行以路線總長減去行車位置。頭城舊版短了約 96.65 km，仍是合法的 JSON，
   // 必須在解碼、啟動繪圖器之前核對雙股全長、取樣數及月台對照。
-  return ['S','N'].every((k,i)=>Array.isArray(data?.[k])&&data[k].length===expected.trackSize[i]&&
+  return ['K','M','C','L'].every(code=>['S','N'].every(k=>{
+    const a=data?.west?.[code]?.[k];
+    return a?.[1]===expected.west[code][k+'L']&&typeof a[4]==='string'&&a[4].length>50;
+  }))&&['S','N'].every((k,i)=>Array.isArray(data?.[k])&&data[k].length===expected.trackSize[i]&&
     Number.isFinite(data.L?.[i])&&Math.abs(data.L[i]-(i?expected.NL:expected.SL))<.02)&&
     Array.isArray(data.st)&&data.st.length===expected.st.length&&data.st.every((st,i)=>{
       const station=expected.st[i];
       return st?.n===station.n&&['S','N'].every(k=>JSON.stringify(st[k])===JSON.stringify(station[k]));
     });
 }
+function matchesTile(d,n,key){
+  if(![d?.o,d?.s,d?.n].every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))||
+    d.s[0]!==n*LI.TL||!Number.isFinite(d.an))return false;
+  if(!/^[kwmcj]/.test(key))return !d.west&&tileArrays.every(k=>Array.isArray(d[k]));
+  const code={k:'K',w:'W',m:'M',c:'C',j:'L'}[key[0]];
+  return d.west===code&&['land','roads','H','XG','extra','metro'].every(k=>Array.isArray(d[k]))&&
+    d.land.length===4&&d.land[0]>0&&Array.isArray(d.land[1])&&typeof d.trees==='string'&&typeof d.farLand==='string';
+}
 async function jget(url,tile,retry=false){
   const path=url.replace(/\.json$/,'.js'),key=path.split('/').pop().slice(0,-3);
-  const index=/^s?(\d+)$/.exec(key),n=index&&Number(index[1]);
+  const index=/^[skwmcj]?(\d+)$/.exec(key),n=index&&Number(index[1]);
   const version=window.R3DATA.tileVersions[key],reload=retry||tileFailures.has(n);
   const net=version?path+'?v='+version+(reload?'&retry=1':''):path;
   const d=location.protocol==='file:'?await localTile(path,key):await fetchTile(net,key,tile,reload);
   if(key==='line'&&!lineMatchesBuild(d))throw Error('路線檔與遊戲版本不符，請重新載入最新版本');
-  if(index&&(![d?.o,d?.s,d?.n].every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))||
-     d.s[0]!==n*LI.TL||!Number.isFinite(d.an)||!tileArrays.every(k=>Array.isArray(d[k]))))throw Error('格式錯誤');
+  if(index&&!matchesTile(d,n,key))throw Error('格式錯誤');
   return d;
 }
 // 啟動時沒有行車畫面的 want() 可重試。短暫斷線時只補抓失敗的檔案一次。

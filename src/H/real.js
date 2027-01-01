@@ -184,13 +184,25 @@ function*stationExtra(t){const I=s=>s>=t.s[0]&&s<t.s[1],W_=[.6,.61,.6],G_=[.42,.
  // 新左營南：高架橋藍色隔音板、引道前隔音牆
  if(t.s[1]>182300&&t.s[0]<182840)for(let s=182440;s<182836;s+=4){if(!I(s))continue;const o=-4.7;lbox(t,'conc',s,s+4,o-.25,o,GY,GY+1.5,[.42,.41,.39]);lbox(t,'col',s,s+4,o-.2,o-.08,GY+1.5,GY+2.3,[.5,.51,.52]);lbox(t,'col',s,s+4,o-.2,o-.08,GY+2.3,GY+3.5,(s/4|0)%3?[.13,.3,.46]:[.5,.51,.52]);lbox(t,'col',s,s+4,o-.2,o-.08,GY+3.5,GY+4.5,[.5,.51,.52]);lbox(t,'col',s,s+.2,o-.12,o+.02,GY+1.5,GY+4.6,[.58,.59,.6])}}
 // ============= 地下站 =============
-const UGS={左營:{w:[.72,.73,.71],c:[.5,.51,.52],lt:'dot',sky:1,g:'#18a04a'},內惟:{w:[.66,.665,.655],c:[.1,.105,.11],lt:'rect',g:'#18a04a'},美術館:{w:[.25,.235,.215],c:[.5,.5,.49],lt:'tube',col:1,f:[.62,.6,.55],g:'#18a04a'},鼓山:{w:[.74,.75,.76],c:[.5,.51,.52],lt:'tube',arc:1,f:[.62,.6,.55],g:'#18a04a'},三塊厝:{w:[.74,.75,.75],c:[.5,.51,.52],lt:'rect',ss:1,ws:1,g:'#18a04a'},高雄:{w:[.36,.37,.375],c:[.12,.122,.125],lt:'line',big:1,nw:1,ch:.8,f:[.36,.365,.36],g:'#1d62c4'}};
+const UGS={左營:{w:[.72,.73,.71],c:[.5,.51,.52],lt:'dot',sky:1,g:'#18a04a'},內惟:{w:[.66,.665,.655],c:[.1,.105,.11],lt:'rect',g:'#18a04a'},美術館:{w:[.25,.235,.215],c:[.5,.5,.49],lt:'tube',col:1,nw:1,island:1,f:[.62,.6,.55],g:'#18a04a'},鼓山:{w:[.74,.75,.76],c:[.5,.51,.52],lt:'tube',arc:1,f:[.62,.6,.55],g:'#18a04a'},三塊厝:{w:[.74,.75,.75],c:[.5,.51,.52],lt:'rect',ss:1,ws:1,g:'#18a04a'},高雄:{w:[.36,.37,.375],c:[.12,.122,.125],lt:'line',big:1,nw:1,ch:.8,f:[.36,.365,.36],g:'#1d62c4'}};
 function*ugStation(t,c,s,sq,{P:P0_,Y:Y0_,mid,yaw,Q4,lft}){const U=UGS[s.n]||{w:[.68,.69,.68],c:[.42,.43,.43],lt:'rect',g:'#1d62c4'},CH=U.ch||0,P=(r,o,y)=>P0_(r,o,y>3.5&&y<4.6?y+CH:y),Y=y=>Y0_(y>3.5&&y<4.6?y+CH:y),a=c.c,m=a.length,L='lamp',one=!t.can.some(o=>o!==c&&LI.st[o.st].n==s.n&&Math.abs(Math.abs(mid(o.c[Math.min(o.c.length-1,m>>1)]))-Math.abs(mid(a[m>>1])))>9);
  for(let i=0;i<m-1;i++){const p=a[i],q=a[i+1];if(p[5]-p[4]<1.6)continue;const S=(sq[i]+sq[i+1])/2,f=lft?1:-1,e=r=>lft?r[5]-.1:r[4]+.1,b=r=>lft?r[4]:r[5],x=o=>p[0]+p[2]*o,z=o=>p[1]+p[3]*o,op=mid(p),Yw=yaw(p),qd=gat('S',S),fc=Math.atan2(-qd.dx,-qd.dz),toT=Math.atan2(p[2]*f,p[3]*f),en=i<4||i>m-6;
   const wall=en?[.3,.295,.28]:U.w;
   // 天花板、邊梁、背牆
   Q4(L,P(p,b(p),4.1),P(p,e(p),4.1),P(q,e(q),4.1),P(q,b(q),4.1),[0,-1,0],U.c);Q4(L,P(p,e(p),4.05),P(q,e(q),4.05),P(q,e(q)+f*.05,6.3),P(p,e(p)+f*.05,6.3),[p[2]*f,0,p[3]*f],(UGR[s.n]||{bm:[.3,.29,.27]}).bm);Q4(L,P(p,e(p)+f*.02,4.02),P(q,e(q)+f*.02,4.02),P(q,e(q)+f*.02,4.42),P(p,e(p)+f*.02,4.42),[p[2]*f,0,p[3]*f],U.big?[.13,.13,.13]:U.lip||[.42,.43,.43]);
   if(!U.nw&&!(U.open&&i>m*U.open[0]&&i<m*U.open[1]))Q4(L,P(p,b(p),PY),P(q,b(q),PY),P(q,b(q),4.1),P(p,b(p),4.1),[p[2]*f,0,p[3]*f],wall);if(!U.nw&&!U.col&&!en)Q4(L,P(p,b(p)+f*.02,PY),P(q,b(q)+f*.02,PY),P(q,b(q)+f*.02,PY+.18),P(p,b(p)+f*.02,PY+.18),[p[2]*f,0,p[3]*f],[.2,.2,.2]);
+  // 美術館 1A 和 2B 也是乘降面。下掛邊梁只到月台頂，背牆在外軌後方。
+  if(U.island){
+    const normal=[-p[2]*f,0,-p[3]*f],edge=(r,x,h)=>P(r,b(r)+f*x,h);
+    Q4(L,edge(p,0,4.05),edge(q,0,4.05),edge(q,0,6.3),edge(p,0,6.3),normal,UGR[s.n].bm);
+    Q4(L,edge(p,0,6.2),edge(q,0,6.2),edge(q,-3.7,6.2),edge(p,-3.7,6.2),[0,-1,0],UGR[s.n].ct);
+    const A=edge(p,.97,4.065),B=edge(q,.97,4.065);
+    bar(L,A,A.map((v,j)=>v+(B[j]-v)*.55),.096,[.97,.97,.92]);
+    if(!en&&i%3===1)for(const [y,col] of [[1.01,[.05,.22,.62]],[1.56,[.75,.55,.08]]]){
+      const k=b(p)+f*y;
+      box(L,x(k),Y(PY)+.018,z(k),.5,.009,1.5,Yw,col);
+    }
+  }
   // 燈
   const R=(o0,o1,y,k,u=0,v=1)=>{const G=(r,r2,w)=>[r[0]+(r2[0]-r[0])*w,0,r[1]+(r2[1]-r[1])*w],A=G(p,q,u),B=G(p,q,v),V=(g,o)=>[g[0]+p[2]*o,Y(y),g[2]+p[3]*o];Q4(L,V(A,o0),V(A,o1),V(B,o1),V(B,o0),[0,-1,0],k)};
   if(U.lt=='line'){R(e(p)-f*.35,e(p)-f*.6,4.08,[1,1,1]);Q4(L,P(p,e(p)-f*.32,3.98),P(q,e(q)-f*.32,3.98),P(q,e(q)-f*.32,4.1),P(p,e(p)-f*.32,4.1),[p[2]*f,0,p[3]*f],[1,1,1]);if(i%2)R(op-.12,op+.12,4.08,[.9,.92,.92],.1,.55)}
@@ -207,10 +219,10 @@ function*ugStation(t,c,s,sq,{P:P0_,Y:Y0_,mid,yaw,Q4,lft}){const U=UGS[s.n]||{w:[
   if(U.col&&i%3==0){const o=op-f*.2;cylz(L,x(o),z(o),Y(PY),Y(PY+.16),.9,.9,[.25,.25,.25],16);cylz(L,x(o),z(o),Y(PY+.16),Y(4.1),.86,.86,[.72,.69,.61],16);if(i%6==0){const mt=pane('ab'+(lft?1:2),180,60,(c,w,h)=>{c.fillStyle='#17191b';c.fillRect(0,0,w,h);tx_(c,lft?'1A｜1B':'2A｜2B',w/2,h/2,36,'#fff')},1);plane(mt,1,.34,x(o)-qd.dx*.9,Y(PY+1.95),z(o)-qd.dz*.9,fc)}}
   if(U.big&&i%4==0&&!khNo(S,lft)){const o=op-(p[5]-p[4]>7?0:f*.3);box(L,x(o),Y(PY),z(o),1.7,.2,2.7,Yw,[.13,.13,.135]);box(L,x(o),Y(PY+.2),z(o),1.66,2.82+CH,2.66,Yw,[.4,.41,.42]);for(const g of[1,-1])plane(vsign('高雄',1),.34,1,x(o)-qd.dx*1.36*g+p[2]*.3,Y(PY+1.75),z(o)-qd.dz*1.36*g+p[3]*.3,fc+(g<0?Math.PI:0));plane(vsign('高雄',1),.34,1,x(o+f*.85),Y(PY+1.75),z(o+f*.85),toT)}
   if((U.ss||s.n=='左營'||s.n=='內惟'||U.arc)&&i>m*.4&&i<m*.6){if(i==Math.ceil(m*.42)){const W=p[5]-p[4],h=c.h,o=b(p)+f*1.15,s0=S,s1=S+6.6*(sq[m-1]>sq[0]?1:-1)*(U.ss?1:-1);stair(t,s0,s1,o,1.9,h+PY,h+4.3,{lamp:1,sg:1,pn:[.5,.515,.52]});if(W>4.4)stair(t,s0,s1,o+f*1.65,1,h+PY,h+4.3,{lamp:1,esc:1,sign:false})}}
-  else if(i%5==2&&!U.big&&!U.u4){const o=b(p)+f*.55;bench(x(o),Y(PY),z(o),Yw+(lft?0:Math.PI),0)}
+  else if(i%5==2&&!U.big&&!U.u4&&(!U.island||i%3!==0)){const o=U.island?op:b(p)+f*.55;bench(x(o),Y(PY),z(o),Yw+(lft?0:Math.PI),0)}
   if(i%6==4&&!U.col&&!U.big&&!(U.u4>2))plane(U.ws?wsign(s.n,s.en,'#f6f7f5',1):pane('nb'+s.n,640,380,nameBoard(s.n,'#17803a'),1),U.ws?1.9:1.7,U.ws?.9:.8,x(b(p)+f*.04),Y(PY+1.65),z(b(p)+f*.04),toT);
   if(!U.big&&!U.u4&&i%9==3)plane(bsign(lft?'1':'2','月台'),1.2,.44,x(op),Y(3.6),z(op),fc);if(!U.big&&!U.u4&&i%12==10)plane(ysign(),1.2,.44,x(op-f*.6),Y(3.6),z(op-f*.6),fc);
-  if(i%11==8&&!U.big&&!U.u4){const o=b(p)+f*.5;box(L,x(o),Y(PY),z(o),.8,1.9,1.1,Yw,[.2,.46,.26]);box(L,x(o+f*.41),Y(PY+.7),z(o+f*.41),.02,1,.9,Yw,[.8,.86,.88])}
+  if(i%11==8&&!U.big&&!U.u4&&(!U.island||i%3!==0&&i%5!==2)){const o=U.island?op:b(p)+f*.5;box(L,x(o),Y(PY),z(o),.8,1.9,1.1,Yw,[.2,.46,.26]);box(L,x(o+f*.41),Y(PY+.7),z(o+f*.41),.02,1,.9,Yw,[.8,.86,.88])}
   if(i%8==0)yield}
  // 左營天井
  if(U.sky&&lft)for(const f of[.12,.86]){const S=sq[0]+(sq[m-1]-sq[0])*f,h=c.h;if(S<t.s[0]||S>t.s[1])continue;lbox(t,L,S-6,S+6,-1.4,nOff(S)+1.4,h+6.2,h+6.28,[1,1,1])}
@@ -232,7 +244,7 @@ function*sections(t){const S=t.sec;for(let i=0;i<S.length-1;i++){const a=S[i],b=
      if(m<-2.6){if(s==0){const[p,q]=In(.12);bar('col',P(a,p,ha+2.1),P(b,q,hb+2.1),.13,[.45,.05,.03])}for(let k=0;k<3;k++){const[p,q]=In(.07);if(m<-3.2)bar('steel',P(a,p,ha+1.1+k*.22),P(b,q,hb+1.1+k*.2),.05,[.05,.05,.055])}}}
     else{const v=(s?.36:.5)*(1+.1*Math.sin(i*2.3+s*2));strip('conc',oa,ob,ha-.4,hb-.4,ha+6.3,hb+6.3,oa,ob,n,[v,v*.88,v*.66],5);
      // 左壁紅色消防管＋電纜架；兩側步道燈與綠色指示牌
-     if(t.k2&&t.s[0]+i*8>195984&&t.s[0]+i*8<196280)continue;const[p,q]=In(.13);if(s==0)bar('col',P(a,p,ha+2.35),P(b,q,hb+2.35),.13,[.4,.035,.02]);for(const[y,k]of s?[[1.2,.05],[1.38,.05],[3.1,.07]]:[[1.15,.06],[1.32,.06],[1.7,.05],[1.82,.05],[3.35,.08],[3.55,.06]])bar('col',P(a,p,ha+y),P(b,q,hb+y),k,[.045,.045,.05]);if(i%2==0)for(const y of[1,3.2])box('col',P(a,p,0)[0],ha+y,P(a,p,0)[2],.26,.06,.06,yw,[.3,.31,.31]);
+     if(t.k2&&t.s[0]+i*8>195984&&t.s[0]+i*8<196280)continue;const[p,q]=In(.13);if(s==0||t.museum&&t.s[0]+8*i>=t.museum[0]&&t.s[0]+8*i<t.museum[1])bar('col',P(a,p,ha+2.35),P(b,q,hb+2.35),.13,[.4,.035,.02]);for(const[y,k]of s?[[1.2,.05],[1.38,.05],[3.1,.07]]:[[1.15,.06],[1.32,.06],[1.7,.05],[1.82,.05],[3.35,.08],[3.55,.06]])bar('col',P(a,p,ha+y),P(b,q,hb+y),k,[.045,.045,.05]);if(i%2==0)for(const y of[1,3.2])box('col',P(a,p,0)[0],ha+y,P(a,p,0)[2],.26,.06,.06,yw,[.3,.31,.31]);
      strip('conc',oa,ob,ha+.32,hb+.32,ha+.32,hb+.32,oa-d*.85,ob-d*.85,[0,1,0],[.27,.265,.25],5);strip('conc',oa-d*.85,ob-d*.85,ha-.3,hb-.3,ha+.32,hb+.32,oa-d*.85,ob-d*.85,n,[.23,.225,.21],5);
      if((i+s*2)%4==0){const L=P(a,oa-d*.1,0);box('lamp',L[0],ha+.75,L[2],.1,.15,.8,yw,[1,1,.96]);if((i+s*2)%12==0){const g=P(a,oa-d*.1,0);box('lamp',g[0],ha+1.0,g[2],.06,.24,.62,yw,[.03,.6,.24])}}}}
    if(!open){strip('conc',a[4],b[4],ha+6.3,hb+6.3,ha+6.3,hb+6.3,a[5],b[5],[0,-1,0],[.42,.37,.28]);{const o=a[4]+(a[5]-a[4])*.36,O2=b[4]+(b[5]-b[4])*.36;strip('col',o-.24,O2-.24,ha+6.26,hb+6.26,ha+6.26,hb+6.26,o+.24,O2+.24,[0,-1,0],[.03,.03,.03]);bar('col',P(a,a[5]-1.2,ha+6.1),P(b,b[5]-1.2,hb+6.1),.09,[.05,.05,.05])}const p=S[i-1],q=S[i+2];for(const[e,f]of[[p,a],[q,b]])if(!e||Math.max(e[6],f[6])>-6.7){for(const g of[0,1]){const x0=f[4]-.3,x1=f[5]+.3;quad(bl('conc',f[0],f[1]),P(f,g?x1:x0,f[6]+6.2),P(f,g?x0:x1,f[6]+6.2),P(f,g?x0:x1,GY+1.8),P(f,g?x1:x0,GY+1.8),[0,0,3,0,3,.6,0,.6],null,[.6,.59,.56])}}}}

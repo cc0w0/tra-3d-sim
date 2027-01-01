@@ -7,7 +7,7 @@ const R3={D:window.R3DATA,map:null,k:'',on:false,wait:0};let EXT=0;
 function atpOverspeed(speed,limit){return speed-limit>3+1e-8}
 // 蘇澳支線：蘇澳新以南換一套車站、平交道資料（以北跟臺東線共用）
 R3.DA=R3.D;R3.DB=(()=>{const D=R3.D,B=window.R3BR;return B?Object.assign({},D,{st:B.st.concat(D.st.slice(D.st.findIndex(s=>s.n==='新馬'))),xr:B.xr.concat(D.xr.filter(x=>x[0]>579560)),mt:B.mt.concat(D.mt.filter(x=>x[0]>579560)),br:D.br.filter(x=>x[0]>579560)}):D;})();
-const isSu=id=>/^suao/.test(id||''),isTt=id=>/^(taitung|suao)/.test(id||''),r3Br=id=>{const v=isSu(id);R3.D=v?R3.DB:R3.DA;if(window.W3&&W3.br&&!W3.fail)W3.br(v);R3.brW=v;};
+const isSu=id=>/^suao/.test(id||''),isTt=id=>/^(taitung|suao)/.test(id||''),r3Br=id=>{const v=westCode(id)||isSu(id);R3.D=westData[v]||(v?R3.DB:R3.DA);if(window.W3&&W3.br&&!W3.fail)W3.br(v);R3.brW=v;};
 // 同一段鐵路上的車：臺東線、蘇澳支線互相看得到
 const r3Sm=(p,id)=>p===id||isTt(p)&&isTt(id)&&/~r$/.test(p)===/~r$/.test(id);
 // 遊戲里程 pos ↔ 3D 線路座標 T；以各站停車標為基準，站內 1:1
@@ -75,6 +75,8 @@ function r3Nz(id){
   const lo=OFF+L.sta[0][2]*1000,hi=OFF+L.sta[L.sta.length-1][2]*1000,q=[];for(const[S,n]of NZC){if(isSu(id)&&S<579560)continue;const p=M.t2p(T(S));if(p>lo&&p<hi)q.push([+((p-OFF)/1000).toFixed(4),n]);}
   L.neutral=q.sort((a,b)=>a[0]-b[0]);};
 for(const id of['south','southlink','taitung'])r3Nz(id);R3.D=R3.DB;r3Nz('suao');R3.D=R3.DA;
+//@@WEST_MAP
+westSetup();
 //@@2
 r3Km('south~r');
 {for(const s of LINES['southlink~r'].sta)if(/加祿|內獅|枋山|金崙|太麻里|知本/.test(s[0]))s[4]='L';else if(/大武|瀧溪|康樂|臺東|台東/.test(s[0]))s[4]='I';}
@@ -134,6 +136,7 @@ for(const id of['south~r','southlink~r','taitung~r'])r3Nz(id);
   }
   R3.D=R3.DA;
 }
+for(const id of ['north','sea','cheng'])westProject(id);
 const r3Ln=()=>!!(R3.map&&window.W3&&!W3.fail);
 // 停車位置與車序：西部幹線 1 車固定在南端（南下在車頭、北上在車尾）；對號車 1 車對齊車序牌「1」
 const CARP=20.3,LOCO=17;const SGN={pp:['彰化','員林','田中','斗六','嘉義','新營','臺南','鳳山','九曲堂','潮州'],car:['彰化','員林','田中','斗六','斗南','嘉義','新營','隆田','善化','永康','臺南','大湖','路竹','岡山','新左營','高雄','鳳山','九曲堂','西勢','潮州','南州','林邊','枋寮','大武','瀧溪','金崙','康樂']};
@@ -177,6 +180,12 @@ function reference217(T,s){
   return /^taitung(~r)?$/.test(CUR?.id)&&R3.DA.yard[s.n]&&!T.freight?s.pos-soOf(T,s):s.pos;
 }
 function r3Head(k,a,id,len){
+  if(R3.D.code&&R3.D.st.find(v=>v.n===a.n)?.type){
+    // 未見清楚停車標，以月台和該編組外形估計。推拉式長車的機車可在客車區以外。
+    const length=Math.max(len,({express:253,semi:206,pp500:284.55,puyuma:168.35,taroko:166.95,emu500:162.09})[id]||0);
+    const center=(a.p+a.q+length)/2;
+    return /^pp/.test(id)?center:Math.min(a.q-1,Math.max(center,a.p+length+1));
+  }
   // 貢寮順行 272 次。圖磚的月台面比名目終點再多約 5 m，最後一扇客門原在面外。
   // 依 12 輛客車門緣試放，向前移 2.5 m（推定）。不另立停車標。
   if(k==='N'&&a.n==='貢寮'&&id==='pp500')return a.q+1.5;
@@ -193,6 +202,7 @@ const LY15={S:{山里:'PcSPN',鹿野:'PxSPcx',瑞源:'xxSPc',瑞和:'PS',關山:
 // 林邊：第一月台平常不停車，停靠車走第二月台（島式）；逆行靠東邊那股、順行靠西邊那股（哪個方向靠哪股是照靠左行車推的）
 const LYB={S:{蘇澳:'xxxxxSPx',蘇澳新:'xxPxSPNxxx'},N:{蘇澳:'xPSxxxxx',蘇澳新:'xxxSPNxPxx'}};
 function r3Lay(L,base,n){
+  if(R3.D.code)return westLay(n,!!L.rev);
   if(base==='south'&&n==='林邊')return layParse(L.rev?'APSNP':'PSAPc',false);
   const k=L.rev?'N':'S';
   const model=base==='suao'?LYB[k][n]||LY15[k][n]:
@@ -207,6 +217,7 @@ function r3Lay(L,base,n){
   return lay;
 }
 function mainPlatform(n,k){
+  if(R3.D.code){const data=R3.D.st.find(v=>v.n===n);if(data?.side)return data.side[+(k==='N')];}
   if(n==='枋寮'||n==='大武')return 'I';
   if(['臺北','鎮安','玉里','南靖','田中','美術館'].includes(n))return 'L';
 }
@@ -279,7 +290,7 @@ function legacyNorthS(M){
     return a[1]+(n-a[0])*(b[1]-a[1])/(b[0]-a[0]);
   };
 }
-function r3Sg15(s,ty){if(CUR.id==='south'&&ty==='home'&&s.n==='高雄')return r3Map('S',STOPS).t2p(SGKH.home);if(!isTt(CUR.id))return null;const k=/~r$/.test(CUR.id)?'N':'S';if(isSu(CUR.id)&&/^蘇澳/.test(s.n)){const v=SGB[k][ty][s.n];return v==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-R3.nS(v):v);}const S=(SG15[k][ty]||{})[s.n];return S==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-S-18.6:S);}
+function r3Sg15(s,ty){if(CUR.id==='south'&&ty==='home'&&s.n==='高雄')return r3Map('S',STOPS).t2p(SGKH.home);if(!isTt(CUR.id)&&(!R3.D.code||R3.D.st.find(x=>x.n===s.n)?.type))return null;const k=/~r$/.test(CUR.id)?'N':'S';if(isSu(CUR.id)&&/^蘇澳/.test(s.n)){const v=SGB[k][ty][s.n];return v==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-R3.nS(v):v);}const S=(SG15[k][ty]||{})[s.n];return S==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-S-18.6:S);}
 // 西部幹線號誌：實際位置（在 3D 線形上的哪一點）維持原本的，不因站間里程改正而移動。先用原里程排，再換成同一個實際地點的新里程
 // 限速變化點：修站距之前在畫面上的實際位置（ref/lim0.json），站距改了也不能動到限速與 ATP
 function r3Lim0(A){const id=CUR.id;if(!/^south(~r)?$/.test(id)||!window.R3LIM0)return;const k=CUR.rev?'N':'S',NL=R3.D.NL,Q=window.R3LIM0[k],M=r3Map(k,STOPS);[['L',A[0]],['T',A[1]],['O',A[2]],['F',A[3]]].forEach(([q,L])=>{const R=Q[q].map(e=>[k==='S'?e[0]:NL-e[0],e[1]]);let j=0;for(let i=0;i<L.length;i++){const T=M.p2t(i*SEG);while(j<R.length-1&&R[j+1][0]<=T+.05)j++;if(T>=R[0][0]&&R[j][1])L[i]=R[j][1];}});}
@@ -289,7 +300,7 @@ function r3Line(id){if(R3.brW!=null&&window.W3&&W3.br&&!W3.fail)W3.br(R3.brW);R3
   const mS=n=>{const d=R3.D;R3.D=R3.DA;const m=r3Map('S',(LINES[n].sta0||LINES[n].sta).map(s=>({n:s[0],pos:OFF+s[2]*1000})));R3.D=d;return m;},MS=mS('south'),ML=mS('southlink'),FL_=R3.DA.st.find(s=>s.n==='枋寮').S[1]+30,k0=LINES.south.k0||0,items=[];
   const keep={lim:1,limw:1,xsig:1,sig:1};
   for(let i=0;i<NS;i++)if(SPR[i])for(const o of SPR[i])if(keep[o.t])items.push(Object.assign({},o,{pos:i*SEG+o.z0}));
-  for(const s of STOPS){const a=M.pl[s.n];if(!a)continue;const m=(a.p+a.q)/2,at=(T,o)=>items.push(Object.assign(o,{pos:M.t2p(T)})),x=s.side==='I'?1:-1;
+  for(const s of STOPS){const a=M.pl[s.n];if(!a||R3.D.code)continue;const m=(a.p+a.q)/2,at=(T,o)=>items.push(Object.assign(o,{pos:M.t2p(T)})),x=s.side==='I'?1:-1;
     // 牌子只放「影片看得到」或「平常固定有停」的：岡山、新左營、高雄照路程影片；楠梓、橋頭、保安、仁德、中洲與高雄地下通勤站影片沒有車序牌；其餘大站待影片核對
     const mk=/^(太麻里|知本|康樂|高雄|山里|鹿野|瑞源|瑞和|關山|海端|池上|富里|東竹|東里|玉里|三民|瑞穗|富源|大富|光復|萬榮|鳳林|南平|林榮新光|豐田|壽豐|平和|志學|吉安|花蓮|北埔|景美|新城|崇德|和仁|和平|漢本|武塔|南澳|東澳|永樂|蘇澳|蘇澳新|新馬|冬山|羅東|中里|二結|宜蘭|四城|礁溪|頂埔|頭城|外澳|龜山|大溪|大里|石城|福隆|貢寮|瑞芳|猴硐|牡丹|雙溪|三貂嶺|汐科|暖暖|四腳亭|汐止|五堵|百福|七堵|八堵|南港|樹林|浮洲|松山|臺北|南樹林|萬華|板橋)$/.test(s.n)?[]:s.n==='臺東'?[[Math.min(a.q-2,m+42),'4']]:[[Math.min(a.q-2,m+42),'4'],[a.x,'8/10']];if(SGN.pp.includes(s.n))mk.push([r3Head(k,a,'pp',278),'PP']);
     for(const [T,lab] of mk)at(T,{t:'stopmk',lab,x,n:s.n});
@@ -297,6 +308,7 @@ function r3Line(id){if(R3.brW!=null&&window.W3&&W3.br&&!W3.fail)W3.br(R3.brW);R3
     if(s.n==='新左營')at(k==='S'?Math.min(a.q-2,c1+LOCO):Math.max(a.p+2,c1-LOCO),{t:'kehang',x,n:s.n});
     if(SGN.car.includes(s.n)&&s.n!=='高雄'){for(let c=1;c<=(s.n==='金崙'?13:12);c++){const T=k==='S'?c1-(c-.5)*CARP:c1+(c-.5)*CARP;if(T>a.p+1&&T<a.q-1)at(T,{t:'carno',c,x,n:s.n});}}}
   const cv_=[];for(const c of CUR.curves||[]){if(c[1]<0.05)continue;cv_.push({pos:OFF+c[0]*1000+70,tag:'S.C',R:c[2]},{pos:OFF+(c[0]+c[1])*1000+70,tag:'C.S',R:c[2]});}
+  if(R3.D.code){for(let i=items.length-1;i>=0;i--)if(items[i].t!=='sig')items.splice(i,1);cv_.length=0;}
   if(isTt(id)){const S_=q=>k==='S'?M.p2t(q):R3.D.NL-M.p2t(q)-18.6;for(let i=items.length-1;i>=0;i--)if(/^(lim|whis|xsig)/.test(items[i].t)&&S_(items[i].pos)>350400)items.splice(i,1);cv_.length=0;}
   if(window.W3&&!W3.fail)W3.line({k,p2t:M.p2t,items,curves:cv_,
     bores:TUNS.map(([a,b,,,light])=>[M.p2t(OFF+a*1000),M.p2t(OFF+b*1000),light??1]),
@@ -334,6 +346,7 @@ function ttClip(){
   for(const r of TT){
     const legs=r[5].split(';').map(s=>s.split(':')),has=x=>legs.some(([id])=>id.split('~')[0]===x);
     const X=r[6].split(',').map(x=>x.split(' '));
+    if(westService(r,legs,X))continue;
     // 沙崙、平溪及深澳的車，照當班實際停站取出一整段主線，避免在臺南或瑞芳切斷。
     if(has('shalun')||has('pingxi')){
       const branch=has('shalun'),index=branch?west:east;
@@ -663,7 +676,7 @@ function rtBuild(){const base=CUR.base||CUR.id,rid=CUR.id.endsWith('~r')?base:ba
   if(RT.key===k&&RT.stops===STOPS)return;
   RT.key=k;RT.stops=STOPS;RT.L=[];RT.F=[];
   const d=r3Day(),me=self&&TT.find(x=>x[0]===self);if(me)for(let i=0;i<7&&!runsOn(me,d);i++)d.setDate(d.getDate()+1);
-  for(const fw of [0,1])for(const r of TT){const sg=r[5].split(';').map(p=>p.split(':')).find(p=>r3Sm(p[0],fw?CUR.id:rid));if(!sg||r[0]===self||!runsOn(r,d))continue;let day=0,pt=0,on=false;const cars=rtCars(r);
+  for(const fw of [0,1])for(const r of TT){const sg=trafficLeg(r,fw?CUR.id:rid);if(!sg||r[0]===self||!runsOn(r,d))continue;let day=0,pt=0,on=false;const cars=rtCars(r);
     // R200 及貨櫃平車的車長、連結間隔取自 trains.js，避免虛假的車尾壓在枋山道岔上。
     const len=r[3]==='freight'?18.5+cars*13.55:cars*20,A=[];
     for(const x of r[6].split(',')){const p=x.split(' ');let a=hm(p[1])+day,e=hm(p[2])+day;if(a<pt-3600){day+=86400;a+=86400;e+=86400;}if(e<a)e+=86400;pt=e;if(p[0]===sg[1])on=true;if(on){const S=STOPS.find(q=>q.n===p[0]);
@@ -698,16 +711,17 @@ function r3Day(){const d=new Date(),w=G?.serviceDay??({w:3,s:6,u:0}[window.R3DAY
 function svcDay(no){const d=r3Day(),r=no&&TT.find(x=>x[0]===String(no));if(r)for(let i=0;i<7&&!runsOn(r,d);i++)d.setDate(d.getDate()+1);return d;}
 const OVC=new Map();
 // 這一站的時間窗裡，時刻表上真的追過本列車的同向車：通過的，或晚到先開的
-function ttOvertake(self,st,t0,t1,free){const id=CUR.id,d=svcDay(self),K=id+'|'+d.getMonth()+'-'+d.getDate()+'|'+st.i;let L=OVC.get(K);
-  if(!L){L=[];for(const r of TT){if(r[3]==='freight'||!r[5].split(';').some(p=>r3Sm(p.split(':')[0],id))||!runsOn(r,d))continue;let pv=null,day=0,pt=0;const X=r[6].split(',');
-      for(let i=0;i<X.length;i++){const p=X[i].split(' ');const S=STOPS.find(q=>q.n===p[0]);let a=hm(p[1])+day,e=hm(p[2])+day;if(a<pt-3600){day+=86400;a+=86400;e+=86400;}if(e<a)e+=86400;pt=e;if(!S)continue;
-        if(S===st){if(pv&&i<X.length-1&&pv.S.i<st.i)L.push({r,a,d:e,s:e>a});break;}
-        if(pv&&pv.S.i<st.i&&S.i>st.i){const t=pv.e+(a-pv.e)*(st.pos-pv.S.pos)/(S.pos-pv.S.pos);L.push({r,a:t,d:t,s:0});break;}pv={S,e};}}
+function ttOvertake(self,st,t0,t1,free,id=CUR.id){const d=svcDay(self),K=id+'|'+d.getMonth()+'-'+d.getDate()+'|'+st.i;let L=OVC.get(K);
+  if(!L){L=[];for(const r of TT){const leg=trafficLeg(r,id);if(r[3]==='freight'||!leg||!runsOn(r,d))continue;let pv=null,day=0,pt=0;const X=r[6].split(',');
+      const first=X.findIndex(v=>v.startsWith(leg[1]+' ')),last=X.findIndex((v,i)=>i>first&&v.startsWith(leg[2]+' '));
+      for(let i=0;i<X.length;i++){const p=X[i].split(' ');const S=STOPS.find(q=>q.n===p[0]);let a=hm(p[1])+day,e=hm(p[2])+day;if(a<pt-3600){day+=86400;a+=86400;e+=86400;}if(e<a)e+=86400;pt=e;if(i<first||i>last||!S)continue;
+        if(S===st){if(pv&&i<last&&(id===CUR.id?pv.S.i<st.i:pv.S.i>st.i))L.push({r,a,d:e,s:e>a});break;}
+        if(pv&&(id===CUR.id?pv.S.i<st.i&&S.i>st.i:pv.S.i>st.i&&S.i<st.i)){const t=pv.e+(a-pv.e)*(st.pos-pv.S.pos)/(S.pos-pv.S.pos);L.push({r,a:t,d:t,s:0});break;}pv={S,e};}}
     OVC.set(K,L);}
   let b=null;const A=[];for(const q of L){if(q.r[0]===self)continue;const ok=q.s&&!free?q.a>t0+20&&q.d<t1+20:q.a>t0+15&&q.a<t1-(q.s?60:20);if(ok)A.push(q);}
   A.sort((x,y)=>x.d-y.d);const mk=b=>({no:(b.r[2].split(/[ （(]/)[0]||'列車')+' '+b.r[0]+' 次',t:Math.round(b.d),a:Math.round(b.a),k:b.r[0],stop:!!b.s});if(!A.length)return null;b=mk(A[0]);if(!free&&A.length>1)b.more=A.slice(1).map(mk);return b;}
 // 站外下一段單線（遊戲座標）。3D 路段照 OSM 的單線範圍，其他線用原本的單線設定
-function sgNext(z){if(r3Ln()&&W3.ok&&R3.map){const M=R3.map,s=W3.sOf(M.p2t(z)),P=x=>M.t2p(W3.tOf(x));let b=null;for(const[a,c]of SG3){const e=R3.k==='S'?a-s:s-c;if(e>-90&&e<1500&&(!b||e<b.e))b={e,z0:P(R3.k==='S'?a:c),z1:P(R3.k==='S'?c:a)};}if(b){const q=sgSec().find(q=>Math.abs(q.z0-b.z0)<5);if(q)b.z0=Math.min(b.z0,q.ze);}return b;}
+function sgNext(z){if(r3Ln()&&W3.ok&&R3.map){const M=R3.map,s=W3.sOf(M.p2t(z)),P=x=>M.t2p(W3.tOf(x));let b=null;for(const[a,c]of R3.D.single||SG3){const e=R3.k==='S'?a-s:s-c;if(e>-90&&e<1500&&(!b||e<b.e))b={e,z0:P(R3.k==='S'?a:c),z1:P(R3.k==='S'?c:a)};}if(b){const q=sgSec().find(q=>Math.abs(q.z0-b.z0)<5);if(q)b.z0=Math.min(b.z0,q.ze);}return b;}
   if(!CUR.single||!singleAt(z+1200))return null;let a=z,b=z+1200;while(a<b&&!singleAt(a))a+=20;while(b<ROUTE_LEN&&singleAt(b))b+=20;
   const nx=STOPS.find(s=>s.pos>z+600&&(s.lay||s.side==='I'));return {e:a-z,z0:a,z1:nx?Math.min(b,nx.pos-300):b};}
 function rtWhen(R,z){const o_=(R.dl||0)-(R.adv||0);let a=R.t0+o_,b=R.t1+o_;const f=t=>(rtAt(R,t)||[R.A[R.A.length-1].z])[0];if(f(a)<=z)return a;if(f(b)>z)return null;for(let i=0;i<34;i++){const m=(a+b)/2;if(f(m)>z)a=m;else b=m;}return b;}
@@ -732,12 +746,18 @@ function itlInit(){
   if(R3.k==='N'){const p=G.passes.find(p=>p.st.n==='林邊');if(p)G.sidings.push({p:p.st.pos,a:-4.4,nm:'Wp|林邊'});}
   if(r3Ln())sdLim();
   if(!r3Ln())return;for(const e of G.sched){if(G.kh&&e.st.i===G.kh.i){e.st=Object.assign({},e.st,{side:G.kh.n==='main'?'L':'I'});continue}if(!e.taihi&&!(e.st.lay&&e.st.lay.stop!==0))continue;const s=(window.R3SIDE||{})[sideK(e.st.n)];if(s&&e.taihi)e.st=Object.assign({},e.st,{side:s[2]});}}
-const sideK=n=>(isSu(CUR.id)&&n==='蘇澳新'?'X':'')+(CUR.id.replace('taitung','T').replace('suao','T').replace('southlink','L').replace(/^south/,'W').replace('~r','')+(CUR.id.endsWith('~r')?'r':'f')+'|'+n);
+const sideK=n=>R3.D.code?(R3.D.code==='L'?'J':R3.D.code)+(CUR.rev?'r':'f')+'|'+n:(isSu(CUR.id)&&n==='蘇澳新'?'X':'')+(CUR.id.replace('taitung','T').replace('suao','T').replace('southlink','L').replace(/^south/,'W').replace('~r','')+(CUR.id.endsWith('~r')?'r':'f')+'|'+n);
 // 流程：等的車走了 → 轉轍器轉換 → 鎖錠（定位）→ 號誌開通 → 關門 → 開車
 const PM=[3,7,9.5];   // 秒：進路解鎖、轉換完成、鎖錠完成
 function switchStep217(){
   if(!r3Ln()||!W3.swTick)return;
   const M=R3.map,to=M.p2t,t=to(G.pos),I=G.itl,wait=!!(I&&I.ph<1.5);
+  if(R3.D.code){
+    for(const g of G.sidings)if(Math.abs(g.p-G.pos)<1900){
+      const st=STOPS.find(s=>s.pos===g.p);
+      if(st)W3.prepareSide(g.p,to(g.p-42),g.a,g.nm||sideK(st.n));
+    }
+  }
   if(!/^taitung(~r)?$/.test(CUR.id))return W3.swTick(M.k,t,G.T.len,wait);
   // 先建好待避軌跡，不依繪圖幀率決定是否走拐股。
   for(const g of G.sidings){

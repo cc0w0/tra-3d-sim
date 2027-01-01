@@ -1,7 +1,7 @@
 // ===== 地下站：天花板本色＋月台邊紅色警示地燈的反光 =====
 // 依據：103 次路程影片（2026-10-16，南下）與 110 次（2025-09-04，北上）同站亮／暗兩種畫面、維基共享資源月台照片
 // k＝反光強弱；bm＝邊樑本色；ct＝軌道上方天花板本色；cof＝中段方形凹洞；both＝亮時兩側一起亮
-const UGR={左營:{k:.6,bm:[.33,.32,.3],ct:[.2,.195,.18]},內惟:{k:.45,bm:[.29,.275,.25],ct:[.15,.14,.125],vt:2},美術館:{k:.95,bm:[.38,.37,.345],ct:[.3,.288,.26],cof:[.3,.72],both:1,vt:2,fp:1},鼓山:{k:.9,bm:[.35,.338,.31],ct:[.255,.243,.215],vt:2},三塊厝:{k:.95,bm:[.36,.342,.305],ct:[.265,.25,.22],vt:2},高雄:{k:.32,ch:.8,bm:[.13,.125,.12],ct:[.13,.127,.12],rib:1},民族:{k:.65,bm:[.27,.265,.255],ct:[.21,.205,.195]},科工館:{k:.95,bm:[.27,.265,.255],ct:[.21,.205,.195],both:1},正義:{k:.3,bm:[.255,.272,.185],ct:[.2,.195,.185]},林榮新光:{k:.85,both:0},鳳山:{k:.5,rib:1,bm:[.25,.235,.19],ct:[.19,.185,.17]}};
+const UGR={左營:{k:.6,bm:[.33,.32,.3],ct:[.2,.195,.18]},內惟:{k:.45,bm:[.29,.275,.25],ct:[.15,.14,.125],vt:2},美術館:{k:.95,bm:[.38,.37,.345],ct:[.3,.288,.26],cof:[.3,.72],both:1,vt:2},鼓山:{k:.9,bm:[.35,.338,.31],ct:[.255,.243,.215],vt:2},三塊厝:{k:.95,bm:[.36,.342,.305],ct:[.265,.25,.22],vt:2},高雄:{k:.32,ch:.8,bm:[.13,.125,.12],ct:[.13,.127,.12],rib:1},民族:{k:.65,bm:[.27,.265,.255],ct:[.21,.205,.195]},科工館:{k:.95,bm:[.27,.265,.255],ct:[.21,.205,.195],both:1},正義:{k:.3,bm:[.255,.272,.185],ct:[.2,.195,.185]},林榮新光:{k:.85,both:0},鳳山:{k:.5,rib:1,bm:[.25,.235,.19],ct:[.19,.185,.17]}};
 const REDL=new Map;
 const redGrad=(()=>{let T;return()=>{if(T)return T;const d=new Uint8Array(4*64*4);for(let y=0;y<64;y++)for(let x=0;x<4;x++){const j=(y*4+x)*4,v=y/63;d[j]=d[j+1]=d[j+2]=255;d[j+3]=255*Math.pow(1-v,1.7)}T=new THREE.DataTexture(d,4,64);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;T.wrapS=THREE.RepeatWrapping;return T}})();
 function redOf(n,tr,alt){const K=n+tr+(alt||'');let r=REDL.get(K);if(r)return r;const U=UGR[n]||{k:.4},s=LI.st.find(x=>x.n==n);
@@ -25,7 +25,24 @@ function*ugRed(t,c,s,sq,{P,Q4,lft,yaw}){const U=UGR[s.n];if(!U)return;const a=c.
    if(U.rib){const x=(o0+z0)/2;const X=P(p,x,5.86);box('lamp',X[0],X[1],X[2],z0-o0,.36,.7,Yw,[.175,.17,.16])}}
   // 邊樑上緣的黑色通風口（鼓山、三塊厝、美術館、內惟影片與照片都有）
   if(U.vt&&i%U.vt==0){const Z=(u,y)=>{const w=(y-4.42)/(8.2-4.42),A=P(p,e(p)+f*(.02+.05*w)+f*.03,y),B=P(q,e(q)+f*(.02+.05*w)+f*.03,y);return[A[0]+(B[0]-A[0])*u,A[1],A[2]+(B[2]-A[2])*u]},l=Math.hypot(q[0]-p[0],q[1]-p[1]),w=Math.min(.45,.55/l);Q4('lamp',Z(.5-w,5.72),Z(.5+w,5.72),Z(.5+w,5.98),Z(.5-w,5.98),[p[2]*f,0,p[3]*f],[.05,.05,.05])}
-  if(U.fp){const b=r=>(lft?r[4]:r[5])+f*.14;bar('lamp',P(p,b(p),3.62),P(q,b(q),3.62),.12,[.42,.05,.04])}
+  if(UGS[s.n]?.island){
+    const edge=(r,x,y)=>P(r,r[lft?4:5]+f*x,y);
+    if(i%2===0){
+      const A=edge(p,-.02,5.72),B=edge(q,-.02,5.72);
+      const point=(v,h)=>[A[0]+(B[0]-A[0])*v,A[1]+h,A[2]+(B[2]-A[2])*v];
+      Q4('lamp',point(.38,0),point(.62,0),point(.62,.26),point(.38,.26),
+         [-p[2]*f,0,-p[3]*f],[.05,.05,.047]);
+    }
+    if(!en){
+      const A=edge(p,.37,PY),B=edge(q,.37,PY);
+      for(const u of [.25,.75]){
+        const X=A.map((v,j)=>v+(B[j]-v)*u);
+        disc9('lamp',X,.12,.012,[.2,.2,.2]);disc9(R.L,X,.085,.024,W1);
+      }
+      quad(bl(R.G,p[0],p[1]),edge(p,.015,PY+.025),edge(q,.015,PY+.025),edge(q,1.23,PY+.025),
+           edge(p,1.23,PY+.025),[0,.45,0,.45,0,1,0,1],null,[.9,.45,.42]);
+    }
+  }
   if(en)continue;
   // 地燈：平常是白色玻璃圓燈，警示時變紅
   const d=Math.hypot(q[0]-p[0],q[1]-p[1]),w=Math.max(1,Math.round(d/2.4));for(let j=0;j<w;j++){const u=(j+.5)/w,A=P(p,e(p)-f*.36,PY),B=P(q,e(q)-f*.36,PY),X=A.map((v,h)=>v+(B[h]-v)*u);disc9('lamp',X,.12,.012,[.2,.2,.2]);disc9(R.L,X,.085,.024,W1)}

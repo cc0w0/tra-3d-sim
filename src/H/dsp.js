@@ -21,8 +21,32 @@ function dspGo(L){if(!L.rd||L.said)return;crTick();if(G.clock<L.t0+1.2||depRed(L
   L.said=true;L.at=G.clock+2.6;msg(st.n+'站　請開車，謝謝','車長無線電'+(dspNo()?'　'+dspNo():''),'#9be7a1',4);rdoSay([[(dspNo(1)?dspNo(1)+'，':'')+st.n+'站，請開車，謝謝',1.02]]);}
 // 月台顯示器：照時刻表找這一站、這個方向接下來兩班會停的車
 const PIDT={};
-function pidList(n,k){const D_=svcDay(G&&G.cfg&&G.cfg.svc),K=n+k+D_.getDay();if(PIDT[K])return PIDT[K];const L=[],hm=x=>{x=String(x).padEnd(6,'0');return +x.slice(0,2)*3600+ +x.slice(2,4)*60+ +x.slice(4,6);},re=k==='S'?/(^|;)south(link)?:/:/(^|;)south(link)?~r:/;for(const r of TT){if(!re.test(r[5])||!runsOn(r,D_))continue;const S=r[6].split(',').map(q=>q.split(' ')),i=S.findIndex(q=>q[0]===n);if(i<0||i===S.length-1)continue;const a=hm(S[i][1]),d=hm(S[i][2]);if(i&&d-a<15)continue;const lc=r[1]==='區間';L.push({no:r[0],to:S[S.length-1][0],d,lc,fast:/區間快/.test(r[2]),nm:lc?(/區間快/.test(r[2])?'區間快車':'區間車'):(r[2].split(/[ （(]/)[0]||'對號列車')});}L.sort((a,b)=>a.d-b.d);return PIDT[K]=L;}
+function pidList(n,k){const D_=svcDay(G&&G.cfg&&G.cfg.svc),west=!!R3.D.code,K=(west?'w':'')+n+k+D_.getDay();if(PIDT[K])return PIDT[K];const L=[],hm=x=>{x=String(x).padEnd(6,'0');return +x.slice(0,2)*3600+ +x.slice(2,4)*60+ +x.slice(4,6);},re=k==='S'?/(^|;)south(link)?:/:/(^|;)south(link)?~r:/;for(const r of TT){
+    if(!r[6].includes(n+' ')||!runsOn(r,D_))continue;
+    if(west){
+      // 按這一行的出發方向選車。成追線接山、海線時方向會改變，不能只看整列的首段。
+      if(!r[5].split(';').some(leg=>{
+        const [id,from,to]=leg.split(':');
+        if(!LN3.has(id)||id.endsWith('~r')!==(k==='N'))return false;
+        const list=LINES[id].sta,idx=x=>list.findIndex(v=>v[0]===x),i=idx(n);
+        return i>=0&&i>=idx(from)&&i<idx(to);
+      }))continue;
+    }else if(!re.test(r[5]))continue;
+    const S=r[6].split(',').map(q=>q.split(' ')),i=S.findIndex(q=>q[0]===n);if(i<0||i===S.length-1)continue;const a=hm(S[i][1]),d=hm(S[i][2]);if(i&&d-a<15)continue;const lc=r[1]==='區間';L.push({no:r[0],to:S[S.length-1][0],a,d,lc,fast:/區間快/.test(r[2]),nm:lc?(/區間快/.test(r[2])?'區間快車':'區間車'):(r[2].split(/[ （(]/)[0]||'對號列車')});}L.sort((a,b)=>a.d-b.d);return PIDT[K]=L;}
 window.R3PID=(n,k,tk)=>{const c=(G?G.clock:43200)%86400,f=v=>String(Math.floor(v/3600)%24).padStart(2,'0')+':'+String(Math.floor(v/60)%60).padStart(2,'0'),L=khPid(n,k,tk,pidList(n,k));let R=L.filter(q=>q.d>=c-20).slice(0,2);if(R.length<2)R=R.concat(L.slice(0,2-R.length));return {clk:f(c),rows:R.map(q=>({no:q.no,to:q.to,t:f(q.d),lc:q.lc&&!q.fast,re:'準點'})),msg:R[0]?(R[0].lc&&!R[0].fast?'各站暫停　終點站：'+R[0].to:R[0].nm+'　終點站：'+R[0].to):''};};
 
 // 高雄四面看板：列車排在哪一股只有影片看得到的才確定；玩家自己走拐股時移到拐股那面
-function khPid(n,k,tk,L){if(!tk)return L;const mine=G&&G.cfg?String(G.cfg.svc||''):'',al=tk==='1B'||tk==='2B',on=q=>khTw(q.no,k)||G&&G.kh&&String(q.no)===mine;return L.filter(q=>al===!!on(q));}
+function khPid(n,k,tk,L){
+  if(!tk)return L;
+  if(n==='美術館'){
+    // 僅用遊戲的待避判定分面，不能將推算股道當成臺鐵公布資料。
+    const outer=tk==='1A'||tk==='2B',s=STOPS.find(x=>x.n===n);
+    if(!s)return [];
+    return L.filter(q=>{
+      const mine=String(G?.cfg.svc||'')===q.no&&G.sched.some(e=>e.st.i===s.i);
+      const siding=mine?G.sidings.some(r=>r.p===s.pos):
+        q.d-q.a>=180&&!!ttOvertake(q.no,s,q.a,q.d,false,k==='N'?'south~r':'south');
+      return outer===siding;
+    });
+  }
+  const mine=G&&G.cfg?String(G.cfg.svc||''):'',al=tk==='1B'||tk==='2B',on=q=>khTw(q.no,k)||G&&G.kh&&String(q.no)===mine;return L.filter(q=>al===!!on(q));}

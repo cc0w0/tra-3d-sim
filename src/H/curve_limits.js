@@ -13,6 +13,7 @@ const commonLimit=v=>[v,v,v,v];
 function routeLimits(seg,curveLims){
   const M=r3Map(CUR.rev?'N':'S',STOPS);
   const east=isTt(CUR.id),branch=isSu(CUR.id);
+  const shared=R3.D.code==='M'||R3.D.code==='C';
   const atS=s=>M.t2p(CUR.rev?r3TN(s):s);
   const band=(a,b,v)=>{
     const start=atS(a),end=atS(b);
@@ -20,6 +21,10 @@ function routeLimits(seg,curveLims){
   };
   // 沒有可辨認的牌，保留既有半徑查表的兩欄，傾斜式從白牌起算。
   for(const [a,b,e,o] of curveLims){
+    if(shared){
+      const mid=(a+b)/2;
+      if(mid>=Math.min(atS(672000),atS(710400))&&mid<Math.max(atS(672000),atS(710400)))continue;
+    }
     if(east){
       const s=CUR.rev?null:M.p2t((a+b)/2);
       if(CUR.rev?(a+b)/2<atS(branch?580300:500900):s>(branch?580300:500900))continue;
@@ -31,8 +36,8 @@ function routeLimits(seg,curveLims){
     const cls=branch&&v===65?curveClasses(65,85):commonLimit(v);
     applyBand(OFF+a*1000,OFF+Math.min(b,CUR.len-.6)*1000,cls,seg);
   }
-  if(!east)return;
-  const Q=R3.DA.n217.lims;
+  if(!east&&!shared)return;
+  const Q=R3.DA.n217.lims.filter(([s])=>!shared||inWestCore(s));
   const boards=[...R3.DA.observed.boards,...R3.DA.n217.boards]
     .filter(([s,label,side])=>side<0&&/^(?:(?:黑|空|\d+)\/)?\d{2,3}$/.test(label));
   // 宜蘭至頭城的 EMU 維持原本每一格的值。原北段資料以兩股站中心作內插。
@@ -46,7 +51,7 @@ function routeLimits(seg,curveLims){
   };
   const paired=new Set;
   for(const [a,b,r] of CV15){
-    if(a<(branch?580300:500900))continue;
+    if(a<(branch?580300:500900)||shared&&!inWestCore(a))continue;
     const mid=(a+b)/2,old=Q.find(([l,u])=>l<=mid&&mid<=u);
     if(old)paired.add(old);
     // 新馬的連續曲線有兩組牌。217 次 46:44 與 46:53，不沿用第一組穿越整站。
