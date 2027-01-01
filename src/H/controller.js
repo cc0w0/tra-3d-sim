@@ -87,7 +87,9 @@ function scUpd(){
   const b=$('bSC');
   if(!b)return;
   document.body.classList.toggle('nosc',!scOK());
-  b.parentElement.classList.toggle('sc30',cabKey()==='e3000');
+  const cab=cabKey();
+  b.parentElement.classList.toggle('sc30',cab==='e3000');
+  $('ctrl').classList.toggle('scLeft',['emu500','emu600','emu700','emu800','emu900','t1000','t2000'].includes(cab));
   if(!G)return;
   b.classList.toggle('on',G.scMode);
   b.textContent=G.scMode?'速控':'牽引力';

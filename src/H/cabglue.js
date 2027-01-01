@@ -27,6 +27,10 @@ const C3S={
 const C3W={};for(const k in C3S)C3W[k]=(g,w,h)=>{const o=ctx;ctx=g;try{C3S[k](w,h);}finally{ctx=o;}};
 function cab3(vw,vh,portrait,tod,cloudK,glass){prsTick();tcxFrame();C3.on=false;C3.win=null;if(!G||!R3.on||EXT||!window.W3||!W3.cab)return;const k=cabKey();if(!k||!W3.cab.has(k))return;const kmh=Math.abs(G.v)*3.6;
   const s={notch:G.notch,power:handlePower(),e5deg:G.T.vv==='e500'?e5Angle():null,e5Dyn:G.e5Dyn,brake:handleBrake(),dir:G.dir,dirg:G.dir>0,doors:!!G.doors,prs:!!(G.prs&&G.prs.on),eb:!!(G.ebOn||G.notch===-9),atp:!!G.atp,neut:!!G.neut,over:atpOverspeed(kmh,G.lim),fault:false,bc:G.bcAvg||0,mr:G.mr||0,bp:G.air?G.air.bp[0]:5,kv:G.kv||0,amp:G.amp||0,kmh,lights:G.lights,rpm:G.rpm||600};
+  // 速控取設定速度，牽引力模式取手把行程。實際出力和列車速度都不能帶動手把。
+  s.speedMode=G.scMode&&canSpeed(G.T);
+  s.command=s.speedMode?(G.scOn&&G.notch>=0?clamp(G.scTgt/NP(G.T),0,1):-1):s.power;
+  s.wiper=G.wipMode;
   if(k==='e3000'){
    s.power30=G.scMode?(mc30(G.notch>0?G.notch:G.scOn&&G.notch===0?0:-1)+40)/200:G.notch>0?.06+.94*G.notch/NP(G.T):0;
    s.brake30=s.eb?1:Math.max(0,-G.notch/(NB(G.T)+1));

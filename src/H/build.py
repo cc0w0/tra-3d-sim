@@ -78,6 +78,7 @@ out=r(out,'//@@RAY_GLSL',open(R3D+'/H/raytrace.glsl').read())
 out=r(out,'//@@CINEMA_MATERIALS',open(R3D+'/H/cinema_materials.glsl').read())
 out=r(out,'const s=new THREE.Mesh(g,M[m]);s.receiveShadow=true;',
       'rayMesh.capture(CTX,m,er,P,I,C,Y);const s=new THREE.Mesh(g,M[m]);s.userData.raySurface=rayLight.types[m];s.receiveShadow=true;')
+out=r(out,'//@@CAB_HANDLES',Path(R3D,'H/cab_handles.js').read_text())
 # 北迴線洞內材質使用原本空白的頂點透明度欄位保存洞口採光，其餘圖磚維持 255。
 out=r(out,'C[j+3]=255','C[j+3]=b.sky?b.sky[i]:255')
 out=r(out,"ballast:anti(L({map:T.ballast}),0)","ballast:bvar(L({map:T.ballast}))")
