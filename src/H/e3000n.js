@@ -259,14 +259,8 @@ const LN30=3.4,LE30=21.1,L30=19.8,X3={};
    // 半永久連結桿、跨接電纜（每節畫自己那一半）
    for(const[z,d]of ED?[[-F,-1]]:[[-F,-1],[F,1]]){G.rod([0,.76,z-d*1.1],[0,.76,z+d*.25],.09,bat);G.B(-.24,.24,.62,.92,z-d*1.1,z-d*.85,fr);for(const e of[-1,1])for(const[x,dy]of[[.95,.5],[1.05,.44],[1.14,.38]]){let p=[e*x,.93,z-d*.12];for(let i=1;i<=5;i++){const t=i/5,q=[e*x,.93-dy*Math.sin(t*1.571),z-d*.12+d*.37*t];(i%2?G:D).rod(p,q,.017,ud);p=q}}}};
  X3.under=under30;
- // ---- 車頭立體件：雨刷、下面的裙板和橫板、車底踏階 ----
- X3.front=(G,D,zF)=>{const Z=z=>zF+z,F=(x,y,o)=>{const p=X3.fp(x,y,o);return[p[0],p[1],Z(p[2])]},F_=(x,y,o)=>{const k=X3.kx(x,y),a=X3.at(k,y),e=.02,b=X3.at(k,y+e),c=X3.at(Math.min(24,k+.4),y),u=[b[0]-a[0],e,b[1]-a[1]],w=[c[0]-a[0],0,c[1]-a[1]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)*(n[2]<0?-1:1)||1;n=n.map(v=>v/l);const s=x<0?-1:1;return[s*(a[0]+n[0]*o),y+n[1]*o,Z(a[1]+n[2]*o)]},K=li8(0x101214),K2=li8(0x24272b),sk=li8(0x474b51),s2=li8(0x3a3d42),
-   ln=(g,P,o,r,c)=>{for(let i=0;i<P.length-1;i++)g.rod(F(P[i][0],P[i][1],o[i]),F(P[i+1][0],P[i+1][1],o[i+1]),r,c)};
-  // 雨刷：兩支平行臂從中間下方往左上（面向車看是右上），刮片幾乎直立
-  for(const[a,m,b]of[[[-.06,2.19],[.6,2.4],[.665,2.68]],[[.06,2.18],[.655,2.46],[.762,2.67]]]){const L=[];for(let i=0;i<=4;i++)L.push([a[0]+(m[0]-a[0])*i/4,a[1]+(m[1]-a[1])*i/4+.02*Math.sin(i*.785)]);ln(G,[...L,b],[.03,.07,.085,.085,.08,.055],.0095,K)}
-  ln(D,[[.665,2.68],[.762,2.67]],[.055,.055],.01,K);ln(D,[[.6,2.4],[.655,2.46]],[.08,.08],.009,K);ln(D,[[.665,2.68],[.672,2.76]],[.055,.045],.009,K);
-  ln(G,[[.705,2.925],[.66,2.72],[.62,2.5],[.578,2.315]],[.025,.05,.05,.022],.0095,K);ln(D,[[.735,2.9],[.69,2.71],[.64,2.5],[.6,2.33]],[.015,.018,.018,.015],.006,K2);
-  for(const[x,y]of[[-.06,2.19],[.06,2.18]]){const p=F(x,y,0),q=F(x,y,.06);G.rod(p,q,.03,K);D.rod(F(x-.05,y-.01,.012),F(x+.05,y-.01,.012),.022,K)}
+ // ---- 車頭立體件：裙板與踏階。活動雨刷另裝在駕駛端。----
+ X3.front=(G,D,zF)=>{const Z=z=>zF+z,sk=li8(0x474b51),s2=li8(0x3a3d42);
   // 裙板：貼著車頭下緣往後包，下面一條橫板（1230_01、1230_06）
   {const n=mob?10:18,T=[],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];for(let i=-n;i<=n;i++){const u=i/n*.985,p=X3.pos(u,.3),s=Math.sign(u)||1,z=p[2],w=Math.min(1,Math.max(0,(z-1.25)/.3));if(z<1.2)continue;T.push([[p[0]*.985,p[1]+.03,Z(z-.012)],[p[0]*(.9-.08*(1-w)),.2,Z(Math.min(z-.05,2.9))]])}for(let i=0;i<T.length-1;i++){const a=T[i],b=T[i+1];for(const v of[[a[0],a[1],b[1],b[0]]]){G.q(v,sk);G.q(v.slice().reverse(),sk)}}
    G.B(-.96,.96,.14,.27,Z(1.62),Z(2.05),s2);G.B(-.62,.62,.27,.31,Z(1.55),Z(2.45),s2);for(const e of[-1,1]){D.B(e*.955,e*.97,.12,.3,Z(1.6),Z(2.07),sk);/* 三角凹孔 */const y=.33;const A=[e*.62,.25,Z(2.42)],B=[e*.94,.25,Z(1.95)],C=[e*.93,.42,Z(2.02)];}
@@ -288,7 +282,7 @@ const LN30=3.4,LE30=21.1,L30=19.8,X3={};
  const cache={},TXS={},SHM=new THREE.MeshBasicMaterial({vertexColors:true}),tkey=(n,e)=>JSON.stringify(V30(n,e))+cab(n);
  var car30=(n,col='b')=>{if(paintingTile)paintingTile.has3=1;else X3.keep=1;if(cache[n]){const c=cache[n].clone();c.children.find(m=>m.name=='st').material=smat(col);return c}UMAT??=LAMB({vertexColors:true});const ED=cab(n),L=ED?LE30:L30,Lb=Lb_(n),bz=ED?-LN30/2:0,zF=bz+Lb/2,La=-L/2,g=new THREE.Group,sh=m=>{m.castShadow=true;g.add(m);return m},M=e=>TXS[tkey(n,e)]??=(()=>{const m=SLAM(side30(n,e));m.alphaTest=.05;m.transparent=true;return m})();
   const tb=new THREE.Mesh((car30.t??={})[Lb]??=(()=>{const g=tubeGeo(Lb,'emu3000'),I=[...g.index.array],N=g.attributes.normal,G=g.groups.map(v=>({...v})),O=[];g.clearGroups();for(const v of G){const a=O.length;for(let i=v.start;i<v.start+v.count;i+=3)if(Math.abs(N.getZ(I[i]))<.9)O.push(I[i],I[i+1],I[i+2]);g.addGroup(a,O.length-a,v.materialIndex)}g.setIndex(O);return g})(),[M(1),car30.rf??=LAMB({color:0x8b8884}),M(-1)]);tb.position.z=bz;tb.renderOrder=-5;sh(tb);
-  const G=X8.mk(),D=X8.mk();if(ED){const[ng,nt]=noseGeo(NOSE.emu3000),m=new THREE.Mesh(ng,car30.nm??=new THREE.MeshPhongMaterial({map:nt,specular:0x2c2e30,shininess:42}));m.position.z=zF;sh(m);const d=new THREE.Mesh(car30.dg??=dome30(),car30.dm??=new THREE.MeshPhongMaterial({color:0x4a4c52,specular:0x2c2e30,shininess:42}));d.position.z=zF;sh(d);X3.front?.(G,D,zF)}
+  const G=X8.mk(),D=X8.mk();if(ED){wiperRig.mount(g,'e3000',zF);const[ng,nt]=noseGeo(NOSE.emu3000),m=new THREE.Mesh(ng,car30.nm??=new THREE.MeshPhongMaterial({map:nt,specular:0x2c2e30,shininess:42}));m.position.z=zF;sh(m);const d=new THREE.Mesh(car30.dg??=dome30(),car30.dm??=new THREE.MeshPhongMaterial({color:0x4a4c52,specular:0x2c2e30,shininess:42}));d.position.z=zF;sh(d);X3.front?.(G,D,zF)}
   for(const e of[1,-1]){const k=e+'|'+ED+JSON.stringify(V30(n,e).dr),q=(car30.lg??={})[k]??=leaf30(n,e),m=new THREE.Mesh(q.g,car30.lm??=(()=>{const m=SLAM(leafT());m.transparent=true;m.alphaTest=.05;m.polygonOffset=true;m.polygonOffsetFactor=2;m.polygonOffsetUnits=2;return m})());m.name='dr';m.renderOrder=-6;m.userData={e,s:q.s};g.add(m)}
   {const m=new THREE.Mesh(shell30(n),SHM);m.name='sh';g.add(m)}{const m=new THREE.Mesh(stripe(n),smat(col));m.name='st';g.add(m)}
   X3.under?.(G,D,n);roof30(G,D,n,zF,La);door30(G,D,n);end30(G,D,La,-1,n==11);if(!ED)end30(G,D,L/2,1,n==7||n==10);

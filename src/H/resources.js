@@ -165,6 +165,7 @@ function free3000(gone){
   X3.free?.();
 }
 function releaseTrain(r){
+  r.wipers?.geo.dispose();
   for(const car of r.cars){
     if(IN8&&IN8.parent===car){car.remove(IN8);IN8=null}
     if(X3.active?.parent===car)X3.leave();
@@ -175,9 +176,10 @@ function releaseTrain(r){
   if(r.pool)r.pool.geometry.dispose();
   // EMU800 每列車自己的車號圖
   if(r.lt8)r.lt8.dispose();
-  // EMU900 每列車自己的顯示器和車號圖（l9init）
-  for(const m of r.m9||[])m.map.dispose();
-  // EMU3000 每列車自己的顯示器和車號圖（l30init）
+  // l9init 在頭尾燈清單建立後才掛上顯示器。EMU900 每列新建兩個材質，
+  // 不能只回收貼圖。車號、門貼與 LED 的網格仍由同型車共用。
+  for(const m of r.m9||[]){m.map.dispose();m.map=null;m.dispose()}
+  // EMU3000 的材質按列車位置重用，只回收當班的貼圖（l30init）。
   for(const m of r.m30||[]){m.map.dispose();m.map=null}
   for(const h of r.hl2||[])h.material.dispose();
   const used=new Set;// 同一列車各節共用的材質只釋放一次

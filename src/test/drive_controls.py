@@ -4,7 +4,7 @@
 加 --nanao 以 217、207、472、224 次檢查南澳兩方向通過和停車。
 本測試的預讀、限速裕度與進站控制是測試駕駛的操作，未放入車上的速控器。
 加 --shots 目錄可在沿途指定位置載入圖磚並實繪駕駛室。
-加 --rt 在大雨天以極致光追實繪，--rt cinema 使用電影級，可搭配 --shots 留存畫面。
+加 --rt 在大雨天以極致光追實繪，--rt cinema 使用電影級。取景時推進雨刷和積雨，可搭配 --shots 留存畫面。
 """
 import argparse
 import base64
@@ -50,7 +50,20 @@ DRIVE = """async (views,controls={})=>{
      if(i===3000)throw Error('圖磚逾時 '+chainage());
      if(i%4===0)await new Promise(r=>setTimeout(r,3));
    }
-   __step(2,16);
+   __step(1,16);
+   if(G.wx==='heavy'){
+     // 測試駕駛在取景點暫停物理。先建立前窗，再讓天氣跑過一次低速往返。
+     if(!G.wipMode){__ev('wipCycle()');__ev('wipCycle()')}
+     const step=__ev('wxStep');
+     for(let i=0;i<57;i++)step(1/30,844,390);
+   }
+   __step(1,16);
+   if(G.wx==='heavy'){
+     if(!__ev('C3.on')||!W3.cab.wipers().length)throw Error('取景缺少雨刷');
+     const tunnel=__ev('driverTunnel(G.pos)'),cover=__cov();
+     if(!tunnel&&!cover.some(Boolean)&&!__drops())throw Error('露天沒有雨滴');
+     if((tunnel||cover.every(Boolean))&&__drops())throw Error('遮蔽下仍有雨滴');
+   }
    await capture(G.cfg.svc,chainage(),document.getElementById('gl').toDataURL('image/jpeg',.9).split(',')[1]);
    G.paused=false;
  }
