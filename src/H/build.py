@@ -206,7 +206,7 @@ def stx_():
                 if r[3]=='express':q['e']=1
     return json.dumps(o,ensure_ascii=False,separators=(',',':'))
 
-m=open((R3D+'/H/glue.js')).read().replace('//@@WEST_MAP',Path(R3D,'H/westMap.js').read_text());assert 'SGN' in m
+m=open((R3D+'/H/glue.js')).read().replace('//@@BANQIAO',Path(R3D,'H/banqiao.js').read_text()).replace('//@@WEST_MAP',Path(R3D,'H/westMap.js').read_text());assert 'SGN' in m
 # 大富到志學的第 19 批實測坡度點。其餘區段維持原來的坡度表，不重複新增銜接點。
 rp=re.search(r'const RP15=(\[.*?\]);',m)
 grade=json.loads(rp.group(1))
@@ -299,7 +299,7 @@ h=r(h,"  G.grade=avgGrade(G.pos,T.len);","  G.grade=G.dep&&(G.shunt||depOn())?0:
 _n=h.index('G.neut=');_e=h.index(';',_n);h=h[:_n]+'G.neut=(G.dep&&(G.shunt||depOn()))?false:('+h[_n+7:_e]+')'+h[_e:]
 h=r(h,"  G.rainBase={clear:0,cloudy:0,rain:0.45,heavy:1}[G.wx];","  depInit(cfg,sched,tod,C);\n  G.rainBase={clear:0,cloudy:0,rain:0.45,heavy:1}[G.wx];")
 h=r(h,"let lim=G.shunt?(","let lim=G.dep&&(G.shunt?G.dep.o:depOn())?depLim():G.shunt?(")
-h=r(h,"if(!G.shunt){const sl=sigUpdate(h,kmh);","if(!G.shunt&&!depOn()){const sl=sigUpdate(h,kmh);")
+h=r(h,"if(!G.shunt){const sl=sigUpdate(h,kmh);","if(!G.shunt&&!depOn()){const sl=Math.min(sigUpdate(h,kmh),banqiaoApproach());")
 h=r(h,"const B=G&&G.boot;if(!B||!G.shunt){el","const B=G&&G.boot;if(!B||!G.shunt||B.hide){el")
 h=r(h,"    if(G.v===0&&!G.doors){\n      if(Math.abs(dist)<=12)arrive(-dist);","    if(s.st.dep)depStep(s,dist);\n    if(G.v===0&&!G.doors&&!s.st.dep){\n      if(Math.abs(dist)<=12)arrive(-dist);")
 h=r(h,"&&!atStop&&!G.shunt){G.tmpT","&&!atStop&&!G.shunt&&!depOn()){G.tmpT")

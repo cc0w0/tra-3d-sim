@@ -87,6 +87,7 @@ def test():
             G.pos=__fn.M().t2p(551200);__step(6,30)
         }""")
         g.wait_for_function("()=>{__step(2,40);return !W3._().TILES.has(225)}",polling=50)
+        injected_at=len(err)
         g.route(path,broken)
         g.evaluate("__g().pos=__fn.M().t2p(540080)")
         g.wait_for_function("""()=>{__step(2,35);
@@ -98,8 +99,19 @@ def test():
         assert len(count)==3,count
         g.unroute(path,broken)
         print('圖磚田地及軌道內層故障，兩次失敗後重新建模成功')
-        bad=[v for v in err if '404' not in v and '224.js' not in v]
+        # pump 捕獲建模錯誤時會 console.warn。只接受上面兩筆故障在預期位置的
+        # 堆疊。舊測試比對任意 '404'，連函式行號或伺服器連接埠都會改變結果。
+        before=err[:injected_at]
+        bad=[v for v in before if not (
+            v.startswith('404 ') and '/t/224.js' in v or
+            v.startswith('RF ') and '/t/224.js' in v or
+            v.startswith('Failed to load resource:') and '404' in v)]
         assert not bad,bad[:4]
+        injected=err[injected_at:]
+        assert len(injected)==2,injected
+        for warning,origin in zip(injected,('buildTile','swPrep')):
+            assert warning.startswith('TypeError:') and 'at buildStep (' in warning,warning
+            assert warning.splitlines()[1].strip().startswith('at '+origin+' ('),warning
         b.close()
 
 if __name__=='__main__':test()

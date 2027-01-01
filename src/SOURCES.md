@@ -772,3 +772,9 @@ python3 -B src/test/measure217.py
 - [海線雙軌化工程範圍](https://www.rb.gov.tw/zh-TW/%5Bsite%5D/main_28/20250505_152320/20251104_133924/20251119_125916/)配合 159、2543 次影像看站端。單線佔用依目前兩股是否實際合流，保留沙鹿、龍井、大肚等交會站。
 - 110 次順行 1:37:05、1:37:11 和 1:37:12 可辨豐原附近的預、切、復。以 OSM 513933390 臺鐵豐原變電站與沿線併桿相對位置推定，絕緣器長度沿用[臺鐵電車線設備](https://www.railway.gov.tw/tra-tip-web/tip/file/4dc252c7-9e50-4b9c-b694-6064ac6dfe01#page=53) 5.162 m。大肚附近 159 次 1:19:12.7 的紅框菱形標可辨 ATS，沒有當作分相標。
 - [高雄鐵路地下化設計資料](https://www.ceci.org.tw/Upload/Download/DC864F9A-6F51-4521-BC16-C7E9EDA92322.pdf#page=3)確認美術館二島四股設快慢車待避。[現場記錄](https://jp-shitman.blogspot.com/2018/11/blog-post_22.html)與既有 2:11:56 至 2:12:02 逆行影像互核。兩正線 1B／2A、兩外股 1A／2B。鳴笛修改僅涉及操作事件和斷音，保留原合成方式。
+
+## 2027-01-01 逐股限速、進路與電分相
+
+- [雙向複核表和重跑方式](verification/limits/README.md)。217 次逆行牌面可見，作用範圍依模型曲線及鄰牌推定。松山往臺北 2:16:38 左 105、右 120／95，遊戲按使用者指定取右牌。2:17:15.15 兩面 115／90。新竹至三姓橋逆行 1137 次 2:24:19 和 127 次 1:16:59.15 均為 120／95。圖資補足汐止無牌和順行的行車股差異，使用 [OpenStreetMap](https://www.openstreetmap.org/copyright) 及 [Geofabrik Taiwan](https://download.geofabrik.de/asia/taiwan.html)。主動傾斜確切範圍待查。
+- [鐵道局 16620 章 4.3.2](https://www.rb.gov.tw/public/files/artsinfo/1627289376-m0.pdf#page=15)支持雙黃中速 60 的號誌意義。板橋各進路一律採中速是遊戲指定。217 次 2:27:44.77、2:31:15.85 兩處均為單綠。
+- [臺鐵表 2.2-2](https://tip.railway.gov.tw/tra-tip-web/tip/file/2c2fa469-21bc-4a6b-9c75-0dcdd96f5e10#page=103)列開關概略里程，位置依切、復、橋梁、平交道、既有衛星量測及影像內插。各自來源、原表異名及缺口列於[逐處核對表](verification/limits/sources.csv)。可複查 [1137 次](https://www.youtube.com/watch?v=ObH82JfrTgk)、[110 次](https://www.youtube.com/watch?v=yiW79_002Ks)、[127 次](https://www.youtube.com/watch?v=KP7GDsDFmI0)、[159 次](https://www.youtube.com/watch?v=EiM0UePLNvA)、[511 次](https://www.youtube.com/watch?v=xVszjj5BOyU)、[2418 次](https://www.youtube.com/watch?v=ncE77-5mfjM)和[員林往三義後景](https://www.youtube.com/watch?v=_AT8b-eSw4s)。2418 次拍於 2010 年 9 月，不能直接當作目前軌道配置。

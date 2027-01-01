@@ -12,6 +12,7 @@ function applyBand(a,b,[o,e,p,t],seg){
 const commonLimit=v=>[v,v,v,v];
 function routeLimits(seg,curveLims){
   const M=r3Map(CUR.rev?'N':'S',STOPS);
+  banqiaoSection(M,seg);
   const east=isTt(CUR.id),branch=isSu(CUR.id);
   const shared=R3.D.code==='M'||R3.D.code==='C';
   const atS=s=>M.t2p(CUR.rev?r3TN(s):s);
@@ -23,6 +24,12 @@ function routeLimits(seg,curveLims){
   for(const [a,b,e,o] of curveLims){
     if(shared){
       const mid=(a+b)/2;
+      // 1137、127 次逆行過客雅溪後、農會前平交道前的左牌 120／95。
+      // 作用範圍沿現有 R741 推定。右股與順行未取證，不跨股複製。
+      if(!CUR.rev&&mid>=atS(774765)&&mid<atS(775215)){
+        applyBand(a,b,curveClasses(95,120),seg);
+        continue;
+      }
       if(mid>=Math.min(atS(672000),atS(710400))&&mid<Math.max(atS(672000),atS(710400)))continue;
     }
     if(east){
@@ -37,9 +44,11 @@ function routeLimits(seg,curveLims){
     applyBand(OFF+a*1000,OFF+Math.min(b,CUR.len-.6)*1000,cls,seg);
   }
   if(!east&&!shared)return;
-  const Q=R3.DA.n217.lims.filter(([s])=>!shared||inWestCore(s));
+  const Q=R3.DA.n217.lims.filter(([s,e])=>!shared||e>672000&&s<710400);
   const boards=[...R3.DA.observed.boards,...R3.DA.n217.boards]
-    .filter(([s,label,side])=>side<0&&/^(?:(?:黑|空|\d+)\/)?\d{2,3}$/.test(label));
+    // 217 次 2:16:38，僅逆行改讀使用者指定的右牌，不連帶改另一股。
+    .filter(([s,label,side])=>(s===691937?side>0:side<0)&&
+      !(CUR.rev&&(s===691937||s===692737))&&/^(?:(?:黑|空|\d+)\/)?\d{2,3}$/.test(label));
   // 宜蘭至頭城的 EMU 維持原本每一格的值。原北段資料以兩股站中心作內插。
   const northS=legacyNorthS(M);
   const oldRanges=(a,b,v,use)=>{
@@ -49,11 +58,36 @@ function routeLimits(seg,curveLims){
       if(s>=a&&s<=b)use(i,v);
     }
   };
+  // 汐止、汐科兩方向不是同一股。217 的左牌只用在逆行。缺口取 OSM
+  // 對應股道的 maxspeed 及 maxspeed:nontilttrain，邊界與級別均註記為推定。
+  // 逆行 100／75 的兩小彎和 110／85 的換牌沿用 Q 的曲線緩衝，不跨越下一彎。
+  if(!CUR.rev){
+    band(678060,678670,curveClasses(85,110));
+    band(678670,679215,curveClasses(75,100));
+    band(679215,680640,curveClasses(85,110));
+    band(680640,681020,curveClasses(75,100));
+    band(681020,681325,curveClasses(85,110));
+    band(681610,682120,curveClasses(95,120));
+    // 南港 115 單牌仍是共同限制。120／95 只從實拍牌開始，終點按東正線圖資推定。
+    band(685160,686066,commonLimit(115));
+    band(686066,688220,curveClasses(95,120));
+  }else{
+    // 五堵前原本即為 R503，先以原半徑表接上中正線。中間 25 m 無對應牌。
+    band(678060,678275,curveClasses(curveV(503,2),null,curveV(503,1)));
+    band(678275,679175,curveClasses(85,110));
+    band(679175,680665,curveClasses(95,120));
+    band(680665,680690,curveClasses(curveV(635,2),null,curveV(635,1)));
+    band(680690,681715,curveClasses(80,105));
+    band(681715,682120,curveClasses(curveV(579,2),null,curveV(579,1)));
+    // 順行西正線只在有分級資料的範圍套用；往松山一側不套反向的牌。
+    band(684275,686165,curveClasses(95,120));
+  }
   const paired=new Set;
   for(const [a,b,r] of CV15){
     if(a<(branch?580300:500900)||shared&&!inWestCore(a))continue;
     const mid=(a+b)/2,old=Q.find(([l,u])=>l<=mid&&mid<=u);
     if(old)paired.add(old);
+    if(a>=678130&&a<=681680)continue; // 已按汐止、汐科各股套用
     // 新馬的連續曲線有兩組牌。217 次 46:44 與 46:53，不沿用第一組穿越整站。
     if(a===580435){
       band(580371,580572,curveClasses(75,100));
@@ -85,14 +119,20 @@ function routeLimits(seg,curveLims){
       oldRanges(old[0],old[1],cls,(i,v)=>applyBand(i*SEG,i*SEG,v,seg));
       continue;
     }
-    const first=old?.[0]??a-35,last=old?.[1]??Math.max(b+35,a+125);
+    // 松山往臺北依 2:16:38、2:17:15.15 的牌位起算，順行保留原曲線表。
+    const first=!CUR.rev&&(a===692180||a===692780)?actual?.[0]??old[0]:old?.[0]??a-35;
+    const last=!CUR.rev&&a===692180?692737:old?.[1]??Math.max(b+35,a+125);
     band(first,last,cls);
   }
   for(const q of Q){
-    const [a,b,v]=q;
-    if(paired.has(q))continue;
+    const [a,b,v,upper]=q;
+    if(paired.has(q)||a===685160||a===686066)continue;
+    // 3D 軌心沒有單獨圓弧時仍可有雙層牌。僅採本段內實際看見、兩層均吻合的牌，
+    // 不把 north217.py 補出的上牌估值當成實測，也不能用 95 白牌壓掉傾斜式的上牌。
+    const pairedFace=!CUR.rev&&upper>v&&boards.some(([s,label])=>s>=a&&s<b&&label===upper+'/'+v);
     if(a>599000&&a<613800)oldRanges(a,b,commonLimit(v),(i,x)=>applyBand(i*SEG,i*SEG,x,seg));
-    else band(a,b,commonLimit(v));
+    else band(shared?Math.max(a,672000):a,shared?Math.min(b,710400):b,
+      pairedFace?curveClasses(v,upper):commonLimit(v));
   }
 }
 

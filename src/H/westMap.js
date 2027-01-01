@@ -1,6 +1,13 @@
 // 西部幹線。兩股各自從圖資取弧長，在相同斷面上對里程，車站、道口、隧道共用此索引。
 const westCode=id=>({north:'M',sea:'C',cheng:'L'})[(id||'').split('~')[0]];
 const inWestCore=s=>s>=672000&&s<710400;
+// 切／復牌中點所在的軌道斷面（推定），校正依據及誤差見 verification/limits。
+// 只用來定位絕緣段，不能把路旁變電站、併桿、司機台位置當作斷電點。
+const WEST_PHASE={
+  桃園站東南:721960,內壢站北:728850,富岡站東:749430,新竹站北:770310,
+  豐富站南:804770,三義站北:823250,豐原站北:844387,臺中站南:862220,
+  後龍站南:808050,通霄站南:828470,臺中港站南:851650,大肚站北:868820
+};
 const westData=window.R3WEST={};
 function joinWest(code){
   const A=R3.DA,{K,M,C,L}=A.west,tail=A.west[code],solo=code==='L';
@@ -89,10 +96,8 @@ function westProject(base){
         return x+(y-x)*(u-F.k2[i][1])/(F.k2[i+1][1]-F.k2[i][1]);
       }
       for(const [u,n] of F.neutral||[]){
-        // 七堵到南樹林沿用原 3D 電分相。其餘僅有原遊戲里程，另列為推定。
-        // 110 次 1:37:05／1:37:11／1:37:12，地面段成排支柱在 OSM 臺鐵豐原
-        // 變電站 (513933390) 旁。中心以沿軌投影推定，非變電站門牌位置。
-        const s=n==='豐原站北'?844387:neutralS(u);
+        // 共線段沿用同一組實體 S。無法定位的其餘區間才從原遊戲營業公里換算。
+        const s=WEST_PHASE[n]??neutralS(u);
         if(!inWestCore(s))marks.push([s,n]);
       }
       if(base!=='cheng')marks.push(...NZC.filter(([s])=>inWestCore(s)));

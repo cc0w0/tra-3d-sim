@@ -54,11 +54,11 @@ const CVB=[[577135,577330,607,1],[578135,578730,298,1],[578780,579310,294,-1],[5
   L.xr=D.xr.filter(x=>x[0]<D.SL-1000).map(x=>K(x[0]));L.bridges=(T.bridges||[]).filter(b=>b[0]>k0).map(b=>[+(b[0]-k0+d).toFixed(4),b[1],b[2]]);L.structs=[];L.semi=[];L.zones=[[0,Z,3]].concat((T.zones||[]).filter(z=>z[1]>k0).map(z=>[Math.max(d+.5,z[0]-k0+d),z[1]-k0+d,z[2]]));L.tight=[];L.sights=[];
   L.curves=[];L.fcurves=[];L.mid=[];L.lims=[[-1,K(577986),75],[K(577986),K(579400),65],[K(579400),K(579850),60]].concat((T.lims||[]).filter(q=>q[0]>k0).map(q=>[q[0]-k0+d,q[1]-k0+d,q[2]]));/* 牌子：蘇澳站北端「75」、85／65、60；區段終點是推估 */L.tropic=null;L.par=[];L.terrain=[[-99,0]];R3.D=R3.DA;}}
 // 中性區中心（S 里程）：衛星圖量「3 支以上併桿」與軌道內兩排亮點的中心；[S,名稱,來源] 來源 0＝衛星、1＝影片切復牌中間、2＝推估
-const NZC=[[3121,'彰化站南',0],[26912,'田中站北',0],[47939,'石榴站南',0],[66430,'大林站北',0],[84786,'嘉義站南',0],[104358,'新營站北',0],[124412,'善化站北',2],[149534,'臺南–保安',0],[170267,'岡山站南',0],[188971,'鼓山–三塊厝',2],[203455,'九曲堂站西南',0],[223557,'竹田站南',0],[229958,'潮州站西南',0],[248718,'枋寮站北',2],[260158,'內獅站北',0],[284220,'菩安號誌站內',2],[301667,'大武站北',2],[321270,'香蘭號誌站內',1],[342807,'康樂站南',0],[363580,'鹿野站南',2],[382250,'關山站北',1],[402050,'東竹站南',1],[418838,'玉里站北',1],[438726,'瑞穗站北',1],[459180,'光復站北',0],[481806,'壽豐站南',2],[502170,'花蓮站北',0],[520000,'崇德站南',2],[538523,'和平站南',2],[556072,'武塔站南',2],[578730,'蘇澳新站南',2],[591231,'羅東站北',1],[606714,'礁溪站南',1]];
-// 前三處取 217 的切／復中點。後三處保留既有公里表內插得到的 S 座標，
+const NZC=[[3121,'彰化站南',0],[26912,'田中站北',0],[47939,'石榴站南',0],[66430,'大林站北',0],[84786,'嘉義站南',0],[104358,'新營站北',0],[124412,'善化站北',2],[149534,'臺南–保安',0],[170267,'岡山站南',0],[188971,'鼓山–三塊厝',2],[203455,'九曲堂站西南',0],[223557,'竹田站南',0],[229958,'潮州站西南',0],[248718,'枋寮站北',2],[260158,'內獅站北',0],[284220,'菩安號誌站內',2],[301667,'大武站北',2],[321270,'香蘭號誌站內',1],[342807,'康樂站南',0],[363580,'鹿野站南',2],[382250,'關山站北',1],[402050,'東竹站南',1],[418838,'玉里站北',1],[438726,'瑞穗站北',1],[459180,'光復站北',0],[481806,'壽豐站南',2],[502170,'花蓮站北',0],[519855.5,'崇德站南',1],[538511,'和平站南',1],[556083.5,'武塔站南',1],[578722.5,'蘇澳新站南',1],[591269.5,'羅東站北',1],[606249.5,'礁溪站南',1]];
+// 大溪至樹林以切／復中點對位。汐科、松山按影片及已知地標內插，
 // 不能因月台補長、中心位置移動，就把固定的電分相一起挪動。
 NZC.push([627448.5,'大溪–大里',1],[645771.5,'雙溪站南',1],[667333,'四腳亭站西',1],
-  [682578,'汐科站南',2],[691269,'松山–臺北',2],[706418,'樹林站北',2]);
+  [682250,'汐科站南',1],[690770,'松山–臺北',1],[706021,'樹林站北',1]);
 // 與 3D 的 s2n 同一份斷面表。停車標在月台內的位置依行車方向不同，
 // 因此只反轉弧長，不能以兩端停車標的相對距離直接鏡射區間。
 function trackN(s,D=R3.D){
@@ -245,6 +245,9 @@ function r3XS(){
 }
 function r3Zone(q){if(q.x18){const M=R3.map;return q.x18.map(([a,b])=>[a,b].map(S=>M.t2p(CUR.rev?(isSu(CUR.id)?R3.D.NL-R3.nS(S):r3TN(S)):S)));}const D=[[q.p-470,q.p-300],[q.p+30,q.p+200]];if(!r3Ln())return D;const M=R3.map,z=[];if(q.kh){const A=G.kh&&G.kh.n!=='main'?W3.altOf(G.kh.n):null;if(A)z.push([A.T0-8,A.T0+90],[A.T1-90,A.T1+8]);else z.push([190228,190318],[190786,190868]);}
   else{const s=STOPS.find(s=>s.pos===q.p),V=s&&(window.R3SIDE||{})[q.nm||sideK(s.n)];if(!V)return D;
+    // 板橋順行以 Tr 路徑對齊第二月台。此路徑已按指定中速管制，
+    // 不另用其他站通用的 12 號岔 45 覆蓋；其餘進路仍取各自下限。
+    if(CUR.banqiao&&s.n==='板橋'&&M.k==='N'&&/^[TMC]r\|板橋$/.test(q.nm||sideK(s.n)))return [];
     if(R3.DA.yard[s.n]&&!isSu(CUR.id)){
       // 實際待避路徑進出正線的兩端。停在平行股道中段或直行不另壓速。
       const [start,offsets]=V;
@@ -290,7 +293,7 @@ function legacyNorthS(M){
     return a[1]+(n-a[0])*(b[1]-a[1])/(b[0]-a[0]);
   };
 }
-function r3Sg15(s,ty){if(CUR.id==='south'&&ty==='home'&&s.n==='高雄')return r3Map('S',STOPS).t2p(SGKH.home);if(!isTt(CUR.id)&&(!R3.D.code||R3.D.st.find(x=>x.n===s.n)?.type))return null;const k=/~r$/.test(CUR.id)?'N':'S';if(isSu(CUR.id)&&/^蘇澳/.test(s.n)){const v=SGB[k][ty][s.n];return v==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-R3.nS(v):v);}const S=(SG15[k][ty]||{})[s.n];return S==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-S-18.6:S);}
+function r3Sg15(s,ty){if(s.n==='板橋'&&CUR.banqiao)return CUR.banqiao[ty];if(CUR.id==='south'&&ty==='home'&&s.n==='高雄')return r3Map('S',STOPS).t2p(SGKH.home);if(!isTt(CUR.id)&&(!R3.D.code||R3.D.st.find(x=>x.n===s.n)?.type))return null;const k=/~r$/.test(CUR.id)?'N':'S';if(isSu(CUR.id)&&/^蘇澳/.test(s.n)){const v=SGB[k][ty][s.n];return v==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-R3.nS(v):v);}const S=(SG15[k][ty]||{})[s.n];return S==null?null:r3Map(k,STOPS).t2p(k=='N'?R3.D.NL-S-18.6:S);}
 // 西部幹線號誌：實際位置（在 3D 線形上的哪一點）維持原本的，不因站間里程改正而移動。先用原里程排，再換成同一個實際地點的新里程
 // 限速變化點：修站距之前在畫面上的實際位置（ref/lim0.json），站距改了也不能動到限速與 ATP
 function r3Lim0(A){const id=CUR.id;if(!/^south(~r)?$/.test(id)||!window.R3LIM0)return;const k=CUR.rev?'N':'S',NL=R3.D.NL,Q=window.R3LIM0[k],M=r3Map(k,STOPS);[['L',A[0]],['T',A[1]],['O',A[2]],['F',A[3]]].forEach(([q,L])=>{const R=Q[q].map(e=>[k==='S'?e[0]:NL-e[0],e[1]]);let j=0;for(let i=0;i<L.length;i++){const T=M.p2t(i*SEG);while(j<R.length-1&&R[j+1][0]<=T+.05)j++;if(T>=R[0][0]&&R[j][1])L[i]=R[j][1];}});}
@@ -410,12 +413,13 @@ function r3Self(){const T=G.T,id=T.comp||T.id;if(id==='semi'){const v=G.cfg&&G.c
 // 號誌：該綠就綠。進側線（過轉轍器）→雙黃；終點站前方沒路→黃＋出發紅；待避中等後車通過→出發紅
 // 217 次 1:04:28，逆行在校舍路前的宜蘭進站號誌顯示注意。通過車沿用進路。
 function yilanStop(nx){return R3.k==='S'&&nx?.st.n==='宜蘭'&&!G.T.freight}
-function r3Asp(s,nx){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,end=G.sched[G.sched.length-1],sv=G.cfg&&G.cfg.svc&&SVC.find(x=>x.no===String(G.cfg.svc)),term=sv&&sv.od&&end.st.n===sv.od.split('→')[1];
+//@@BANQIAO
+function routeAspect(s,nx){const at=G.atIdx>=0?G.sched.find(e=>e.st.i===G.atIdx):null,end=G.sched[G.sched.length-1],sv=G.cfg&&G.cfg.svc&&SVC.find(x=>x.no===String(G.cfg.svc)),term=sv&&sv.od&&end.st.n===sv.od.split('→')[1];
   if(s.kind==='home'&&yilanStop(nx)&&nx.st.i===s.gs){
     if(aspAt(R3.map.t2p(s.s))==='R')return 'R';
     if(!nx.taihi&&(!nx.st.lay||nx.st.lay.stop===0))return 'Y';
   }
-  if(s.kind==='home'&&nx&&nx.st.i===s.gs){if(G.dep&&G.dep.i&&G.dep.i.key==='czin'&&nx.st.n==='潮州')return 'YY';if(nx.taihi||(nx.st.lay&&nx.st.lay.stop!==0)||G.kh&&nx.st.n==='高雄'||CUR.id==='taitung'&&nx.st.n==='玉里'&&r3XS().length||CUR.id==='suao~r'&&nx.st.n==='蘇澳新')return 'YY';return term&&nx===end?'Y':'G';}
+  if(s.kind==='home'&&nx&&nx.st.i===s.gs){if(G.dep&&G.dep.i&&G.dep.i.key==='czin'&&nx.st.n==='潮州')return 'YF';if(nx.taihi||(nx.st.lay&&nx.st.lay.stop!==0)||G.kh&&nx.st.n==='高雄'||CUR.id==='taitung'&&nx.st.n==='玉里'&&r3XS().length||CUR.id==='suao~r'&&nx.st.n==='蘇澳新')return 'YF';return term&&nx===end?'Y':'G';}
   if(s.kind==='dep'&&G.routeBlocked217&&at&&at.st.i===s.gs)return 'R';
   if(s.kind==='dep'){if(depOn()||at&&G.dep&&G.dep.i&&G.sched[G.k]===at&&at.st.n===G.dep.i.st)return s.gs===(G.dep.i.gi)&&(depOn()||G.clock>G.dwellEnd-20)?'Y':'R';if(at&&at.st.i===s.gs){if(term&&at===end)return 'R';if(G.itl&&G.itl.i===s.gs){if(G.itl.ph<3)return 'R';const O=G.ovt;return O&&O.z-G.pos<2600?'Y':'G';}}if(term&&end.st.i===s.gs)return 'R';}
   return 'G';}

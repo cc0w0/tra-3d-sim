@@ -20,7 +20,7 @@ CHECK="""()=>{
  check(F.ttGet('2600').seg['cheng~r'].join()==='成功,追分'&&!F.ttGet('2600').st.includes('彰化'),'2600 成追');
  check(F.ttGet('2601').seg.cheng.join()==='追分,成功','2601 成追');
  check(F.ttGet('1').seg.taitung.at(-1)==='臺北'&&F.ttGet('2').seg['north~r'].at(-1)==='臺北','環島終點');
- const wanted=[627448.5,645771.5,667333,682578,691269,706418];
+ const wanted=[627448.5,645771.5,667333,682250,690770,706021];
  for(const id of ['south','south~r','southlink','southlink~r','taitung','taitung~r','suao','suao~r','north','north~r','sea','sea~r','cheng','cheng~r']){
    __ll(id);
    const M=F.M(),rev=id.endsWith('~r'),line=L[id],ns=__nt();
