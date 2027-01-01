@@ -15,9 +15,13 @@ CHECK="""()=>{
    check(row&&row.train===s.train&&row.st===s.st&&row.label===s.label,s.no,'精選與搜尋不同');
  }
  for(const no of branch)check(Object.values(F.ttGet(no).seg).some(v=>v.includes('隆田')),no,'漏隆田');
- check(F.ttGet('1117').seg.taitung.includes('南樹林'),'1117');
- const wanted=[627448.5,645771.5,667333,682578,691269,706418];
- for(const id of ['south','south~r','southlink','southlink~r','taitung','taitung~r','suao','suao~r']){
+ check(F.ttGet('1117').seg.north.join()==='基隆,苗栗','1117 全程');
+ check(F.ttGet('1122').seg['north~r'].join()==='新竹,基隆','1122 順行');
+ check(F.ttGet('2600').seg['cheng~r'].join()==='成功,追分'&&!F.ttGet('2600').st.includes('彰化'),'2600 成追');
+ check(F.ttGet('2601').seg.cheng.join()==='追分,成功','2601 成追');
+ check(F.ttGet('1').seg.taitung.at(-1)==='臺北'&&F.ttGet('2').seg['north~r'].at(-1)==='臺北','環島終點');
+ const wanted=[627448.5,645771.5,667333,682250,690770,706021];
+ for(const id of ['south','south~r','southlink','southlink~r','taitung','taitung~r','suao','suao~r','north','north~r','sea','sea~r','cheng','cheng~r']){
    __ll(id);
    const M=F.M(),rev=id.endsWith('~r'),line=L[id],ns=__nt();
    const P=s=>M.t2p(W3.tOf(s)),S=p=>W3.sOf(M.p2t(p)),km=x=>S(x*1000+__off());
@@ -79,9 +83,9 @@ CHECK="""()=>{
    }
    summary[id]=[count,line.tunnels.length,Math.round(len),ns.length];
  }
- check(verified.size===732&&legs===883,verified.size,legs,'可駕駛路段數');
+ check(verified.size===821&&legs===1159,verified.size,legs,'可駕駛路段數');
  check(taipei.size===319,'遊戲平日臺北',taipei.size);
- check(pass.has('217')&&pass.size>=73,'八堵',pass.size);
+ check(pass.has('217')&&pass.size===74,'八堵',pass.size);
  check(tests>500&&electric>=27,'平交道覆蓋不足');
  return {summary,services:verified.size,legs,taipei:taipei.size,pass:pass.size,tests,electric};
 }"""

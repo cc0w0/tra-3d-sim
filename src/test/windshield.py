@@ -11,7 +11,7 @@ ALIGN = """()=>{
  const sh=__ev('SH.o'),film=__ev('GF'),glass=__ev('C3');
  const keys=['puyuma','taroko','emu500','emu600','emu700','dr1000','dr3100','pp500',
              'r200','chukuangge','pp','local','semi','express','lanpi','r180'];
- const sizes=[[2560,1440,false],[844,390,false],[390,439,true],[1440,900,false]];
+ const sizes=[[2560,1440,false],[844,390,false],[390,439,true],[1440,900,false],[568,320,false],[480,270,false]];
  const drops=__ev('DROPS'),step=__ev('wxStep'),original=__ev('[W,H,HZ]');
  const required={pp:2,express:1,chukuangge:4,lanpi:3};
  let centers=0,covered=0;

@@ -1,8 +1,8 @@
 
 // ===== 3D 駕駛室：板金、錶、燈、把手都是立體的，螢幕內容即時畫（依實車照片排版） =====
 W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12),V3=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI;
- const hem=new THREE.HemisphereLight(0xe6edf5,0x39342e,1),key=new THREE.DirectionalLight(0xfff3e0,2.4),fil=new THREE.DirectionalLight(0xdfe8f2,.8),scl=new THREE.PointLight(0xa9c4ff,0,1.7,1.4),dome=new THREE.PointLight(0xffe2b4,0,4,1.2);
- key.position.set(.75,1.35,-2.1);key.target.position.set(0,-.4,-.8);fil.position.set(-1.6,.9,1.2);fil.target.position.set(.1,-.3,-1);scl.position.set(.05,-.1,-.62);dome.position.set(.2,.75,-.2);sc.add(hem,key,key.target,fil,fil.target,scl,dome);
+ const hem=new THREE.HemisphereLight(0xe6edf5,0x39342e,1),key=new THREE.DirectionalLight(0xfff3e0,2.4),fil=new THREE.DirectionalLight(0xdfe8f2,.8),scl=new THREE.PointLight(0xa9c4ff,0,1.7,1.4),dome=new THREE.PointLight(0xe3e8f1,0,1.16,1.4);
+ key.position.set(.75,1.35,-2.1);key.target.position.set(0,-.4,-.8);fil.position.set(-1.6,.9,1.2);fil.target.position.set(.1,-.3,-1);scl.position.set(.05,-.1,-.62);dome.position.set(.238,.024,-.589);sc.add(hem,key,key.target,fil,fil.target,scl,dome);
  key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-1.5,right:1.5,top:1.1,bottom:-1.1,near:.2,far:5});key.shadow.bias=-.0012;key.shadow.normalBias=.004;
  let envT=null;const mkEnv=()=>{const s=new THREE.Scene,b=(c,x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c[0],c[1],c[2]),side:THREE.DoubleSide}));m.position.set(x,y,z);s.add(m)};b([.16,.16,.165],0,0,0,8,5,8);b([5,5.4,6],0,.9,-3.6,4.4,1.5,.1);b([2.6,2.8,3],-3.7,.6,.6,.1,1.3,1.8);b([1.4,1.5,1.6],3.7,.6,.6,.1,1.2,1.5);b([.05,.05,.05],0,-2.3,0,8,.1,8);b([.7,.68,.62],0,2.35,.5,2.6,.05,.7);const p=new THREE.PMREMGenerator(ren);envT=p.fromScene(s,.03).texture;p.dispose()};
  let TT=[],root=null,cur='',upd=[],scr=[],bk=null,at=null,dirty=2,hole=null,view={},mats=null,lastN='',hits=[],lvw=1,lvh=1;
@@ -15,7 +15,36 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
  const lin=c=>new THREE.Color(c);
  const put=(m,g,F,p,c,r,s,B=bk)=>{const q=g.clone();q.applyMatrix4(Mx(p,r,s));if(F)q.applyMatrix4(F);const n=q.attributes.position.count,a=new Float32Array(n*3),k=lin(c||'#fff');for(let i=0;i<n;i++){a[i*3]=k.r;a[i*3+1]=k.g;a[i*3+2]=k.b}q.setAttribute('color',new THREE.BufferAttribute(a,3));(B[m]=B[m]||[]).push(q)};
  const merge=L=>{let n=0,k=0;for(const g of L){n+=g.attributes.position.count;k+=g.index?g.index.count:g.attributes.position.count}const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),U=new Float32Array(n*2),I=new Uint32Array(k);let a=0,b=0;for(const g of L){const v=g.attributes.position.count;P.set(g.attributes.position.array.subarray(0,v*3),a*3);N.set(g.attributes.normal.array.subarray(0,v*3),a*3);C.set(g.attributes.color.array,a*3);if(g.attributes.uv)U.set(g.attributes.uv.array.subarray(0,v*2),a*2);if(g.index)for(let i=0;i<g.index.count;i++)I[b++]=g.index.array[i]+a;else for(let i=0;i<v;i++)I[b++]=a+i;a+=v;g.dispose()}const o=new THREE.BufferGeometry;o.setAttribute('position',new THREE.BufferAttribute(P,3));o.setAttribute('normal',new THREE.BufferAttribute(N,3));o.setAttribute('color',new THREE.BufferAttribute(C,3));o.setAttribute('uv',new THREE.BufferAttribute(U,2));o.setIndex(new THREE.BufferAttribute(I,1));return o};
- const flush=(B,par)=>{for(const k in B){const m=new THREE.Mesh(merge(B[k]),mats[k]);m.castShadow=!/at|gs/.test(k);m.receiveShadow=true;m.renderOrder=k=='at'?1:k=='gs'?4:0;par.add(m)}};
+ // 霧面烤漆和拉絲金屬的紋理固定在零件上。全台共用一張 128²，
+ // 以合批後的座標投影，旋轉把手不用重建紋理或材質。
+ function finishMap(){
+  const size=128,p=new Uint8Array(size*size*4);
+  let seed=901;
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  for(let y=0;y<size;y++){
+   const line=random()*9;
+   for(let x=0;x<size;x++){
+    const v=216+line+29*random(),i=(y*size+x)*4;
+    p[i]=p[i+1]=p[i+2]=v;p[i+3]=255;
+   }
+  }
+  const map=new THREE.DataTexture(p,size,size);
+  map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;
+  map.magFilter=THREE.LinearFilter;map.needsUpdate=true;
+  return map;
+ }
+ function surfaceUV(geo,metal){
+  const {position:p,normal:n,uv}=geo.attributes;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));
+   uv.setXY(i,(nx>ny&&nx>nz?z:x)*(metal?.83:3.3),(ny>nx&&ny>nz?z:y)*(metal?6.4:3.3));
+  }
+ }
+ const flush=(B,par)=>{for(const k in B){const m=new THREE.Mesh(merge(B[k]),mats[k]);
+  if(k==='me'||k==='pl'||k==='wa'||k==='deck')surfaceUV(m.geometry,k==='me');
+  m.castShadow=!/at|gs/.test(k);m.receiveShadow=true;m.renderOrder=k=='at'?1:k=='gs'?4:0;par.add(m)}};
  const rs=(w,h,r,S=new THREE.Shape)=>{const x=w/2,y=h/2;r=Math.min(r,x-1e-4,y-1e-4);S.moveTo(-x+r,-y);S.lineTo(x-r,-y);S.absarc(x-r,-y+r,r,-PI/2,0);S.lineTo(x,y-r);S.absarc(x-r,y-r,r,0,PI/2);S.lineTo(-x+r,y);S.absarc(-x+r,y-r,r,PI/2,PI);S.lineTo(-x,-y+r);S.absarc(-x+r,-y+r,r,PI,PI*1.5);return S};
  const GC=new Map,gc=(k,f)=>{let g=GC.get(k);if(!g)GC.set(k,g=f());return g};
  const plG=(w,h,d,r=.006,b=.0015)=>gc('p'+[w,h,d,r,b],()=>new THREE.ExtrudeGeometry(rs(w-2*b,h-2*b,r),{depth:Math.max(1e-4,d-b),bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:5}));
@@ -38,7 +67,7 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
  const ndl=(r,c,w=1)=>{const S=new THREE.Shape;S.moveTo(-r*.24,-r*.05*w);S.lineTo(-r*.24,r*.05*w);S.lineTo(r*.42,r*.042*w);S.lineTo(r*.8,0);S.lineTo(r*.42,-r*.042*w);const m=new THREE.Mesh(new THREE.ShapeGeometry(S),new THREE.MeshStandardMaterial({color:c,roughness:.5,side:THREE.DoubleSide}));return m};
  const gauge=(F,x,y,r,kind,fs,o={})=>{const mx={mr:12,bc:12,bc6:6,dk:12,kv:30,a:6,v:150,sp:120,rpm:25,da:12,ld:15,m9:12,b9:10,ca:4}[kind],z=.002;put('gl',cy(r*1.16,.009,40,r*1.12),F,[x,y,0],o.ring||'#0d0e0f');put('gl',to(r*1.06,r*.075,40),F,[x,y,.0095],o.ring||'#141516');const f=new THREE.Mesh(new THREE.CircleGeometry(r*1.02,40),mats.gf);{const uv=gFace(kind,r),a=f.geometry.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,uv[0]+a.getX(i)*(uv[1]-uv[0]),uv[2]+a.getY(i)*(uv[3]-uv[2]))}f.applyMatrix4(Mx([x,y,.0098]));f.applyMatrix4(F);f.receiveShadow=true;root.add(f);
   fs.forEach(([g,c],i)=>{const p=new THREE.Group,n=ndl(r,c,1.2);p.applyMatrix4(Mx([x,y,.0112+i*.0008]));p.applyMatrix4(F);p.add(n);root.add(p);let v=0;upd.push(s=>{v+=((g(s)||0)-v)*.2;n.rotation.z=-(PI*.75+Math.max(0,Math.min(1,v/mx))*PI*1.5)})});put('gl',cy(r*.09,.004,14),F,[x,y,.0118],'#202122');put('gs',new THREE.CircleGeometry(r*1.02,32),F,[x,y,.016],'#ffffff')};
- const scrn=(F,x,y,w,h,name,ms,o={})=>{const m=o.m??.014,z=o.z||0,d=o.d||.014;put(o.mt||'pl',frG(w+m*2+(o.mx||0),h+m*2,w,h,d,o.r??.008,.003,Math.min(.0025,m/5)),F,[x,y,z],o.c||'#101112');if(o.s!==0)for(const a of[-1,1])for(const b of[-1,1])scw(F,x+a*(w/2+m*.55),y+b*(h/2+m*.55),z+d,.0026);const c=document.createElement('canvas'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const M=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));M.applyMatrix4(Mx([x,y,z+.004]));M.applyMatrix4(F);root.add(M);put('gs',new THREE.PlaneGeometry(w,h),F,[x,y,z+.0062],'#ffffff');scr.push({c,t,M,w,h,name,ms,next:0,first:1,pos:V3(0,0,0).applyMatrix4(M.matrix)})};
+ const scrn=(F,x,y,w,h,name,ms,o={})=>{const m=o.m??.014,z=o.z||0,d=o.d||.014;put(o.mt||'pl',frG(w+m*2+(o.mx||0),h+m*2,w,h,d,o.r??.008,.003,Math.min(.0025,m/5)),F,[x,y,z],o.c||'#101112');if(o.s!==0)for(const a of[-1,1])for(const b of[-1,1])scw(F,x+a*(w/2+m*.55),y+b*(h/2+m*.55),z+d,.0026);const c=document.createElement('canvas'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,an);const M=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));M.applyMatrix4(Mx([x,y,z+.004]));M.applyMatrix4(F);root.add(M);put('gs',new THREE.PlaneGeometry(w,h),F,[x,y,z+.0062],'#ffffff');scr.push({c,t,M,w,h,name,ms,next:0,first:1,pos:V3(0,0,0).applyMatrix4(M.matrix)})};
  const pabox=(F,x,y,w=.13)=>{const h=w*.62;put('pl',plG(w,h,.02,.004),F,[x,y,0],'#c9ae63');const uv=alloc(w*.96,h*.94,(c,W,H)=>{c.fillStyle='#cdb268';c.fillRect(0,0,W,H);c.fillStyle='#20231f';c.fillRect(W*.07,H*.08,W*.33,H*.2);c.fillStyle='#8a937a';c.fillRect(W*.1,H*.11,W*.27,H*.14);c.fillStyle='#b3261d';c.fillRect(W*.27,H*.38,W*.29,H*.54);c.fillStyle='#e6cf9a';c.beginPath();c.arc(W*.415,H*.65,H*.2,0,7);c.fill();c.fillStyle='#b3261d';c.beginPath();c.arc(W*.415,H*.65,H*.08,0,7);c.fill();for(let i=0;i<5;i++)for(let j=0;j<5;j++){c.fillStyle='#3a321c';c.beginPath();c.arc(W*(.63+i*.035),H*(.4+j*.075),H*.018,0,7);c.fill()}tx(c,'列車廣播',W*.6,H*.14,H*.1,'#2a2413',700);tx(c,'音量',W*.68,H*.86,H*.075,'#2a2413');tx(c,'電源',W*.88,H*.86,H*.075,'#2a2413')},'pa'+w);dq(F,x,y,w*.96,h*.94,uv,.0207);for(const a of[.18,.38])put('gl',cy(w*.035,.011,16),F,[x+w*a,y-h*.22,.02],'#131414');put('gl',cy(w*.018,.003,10),F,[x+w*.2,y+h*.3,.02],'#46c95a')};
  const keypad=(F,x,y,w=.2,h=.1)=>{put('pl',plG(w,h,.03,.004),F,[x,y,0],'#3b8fc0');const uv=alloc(w*.97,h*.95,(c,W,H)=>{c.fillStyle='#3e95c7';c.fillRect(0,0,W,H);c.fillStyle='#d9e4e6';c.fillRect(W*.03,H*.03,W*.94,H*.1);tx(c,'列車無線電話　行調　通話',W*.5,H*.085,H*.075,'#b3261d',700);c.fillStyle='#26332d';c.fillRect(W*.16,H*.24,W*.3,H*.34);c.fillStyle='#5f7f63';c.fillRect(W*.18,H*.27,W*.26,H*.28);for(let i=0;i<4;i++){c.fillStyle='#e6762a';c.beginPath();c.arc(W*.08,H*(.3+i*.17),H*.045,0,7);c.fill();c.fillStyle='#e8ecec';c.beginPath();c.arc(W*(.17+i*.1),H*.8,H*.05,0,7);c.fill()}for(let r=0;r<4;r++)for(let q=0;q<4;q++){const X=W*(.6+q*.1),Y=H*(.26+r*.19);c.fillStyle=q==3?(r==2?'#c9352b':'#e6762a'):'#f0f2f0';c.beginPath();c.arc(X,Y,H*.062,0,7);c.fill();tx(c,'123A456B789C*0#D'[r*4+q],X,Y+1,H*.085,q==3?'#fff':'#23435a',800)}},'kp'+w);dq(F,x,y,w*.97,h*.95,uv,.0307)};
  const speed=(F,x,y,w=.13,h=.13)=>{plate(F,x,y,w,h,'#101215',{d:.004});scrn(F,x,y+h*.04,w*.82,h*.66,'rec',240,{m:.004,s:0,d:.007,r:.004,z:.004});put('gl',cy(.0055,.004,14),F,[x-w*.34,y-h*.38,.004],'#35c562')};
@@ -71,16 +100,36 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
   const off=(d,y)=>pl.map((p,i)=>{const a=nr[Math.max(0,i-1)],b=nr[Math.min(n-2,i)],mx=a[0]+b[0],my=a[1]+b[1],k=2/(mx*mx+my*my)*d;return V3(p[0]+mx*k,y,p[1]+my*k)});
   const B=off(0,yb),Tp=off(h*Math.sin(th),yb+h*Math.cos(th)),N=o.nz?pl.map(p=>V3(p[0],yb-(o.dy??.02),o.nz)):off(-(o.dd||.36),yb-(o.dy??.02)),R=[];
   const quad=(mt,a,b,cc_,d,col)=>{const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute([...a.toArray(),...b.toArray(),...cc_.toArray(),...d.toArray()],3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));put(mt,g,null,[0,0,0],col)};
-  for(let i=0;i<n-1;i++){quad(m,B[i],B[i+1],Tp[i+1],Tp[i],c);quad(o.tm||m,N[i],N[i+1],B[i+1],B[i],ct);const x=B[i+1].clone().sub(B[i]).normalize(),mt=Tp[i].clone().add(Tp[i+1]).multiplyScalar(.5),mb=B[i].clone().add(B[i+1]).multiplyScalar(.5);let y=mt.clone().sub(mb);y.addScaledVector(x,-y.dot(x)).normalize();const z=x.clone().cross(y).normalize(),F=new THREE.Matrix4().makeBasis(x,y,z);F.setPosition(mb);F.w=B[i].distanceTo(B[i+1]);R.push(F);
+  for(let i=0;i<n-1;i++){quad(m,B[i],B[i+1],Tp[i+1],Tp[i],c);const x=B[i+1].clone().sub(B[i]).normalize(),mt=Tp[i].clone().add(Tp[i+1]).multiplyScalar(.5),mb=B[i].clone().add(B[i+1]).multiplyScalar(.5);let y=mt.clone().sub(mb);y.addScaledVector(x,-y.dot(x)).normalize();const z=x.clone().cross(y).normalize(),F=new THREE.Matrix4().makeBasis(x,y,z);F.setPosition(mb);F.w=B[i].distanceTo(B[i+1]);R.push(F);
    if(i<n-2)put('gl',new THREE.TubeGeometry(new THREE.LineCurve3(B[i+1],Tp[i+1]),1,.0035,6),null,[0,0,0],c)}
   // 上緣遮光簷、頂蓋、桌邊圓角
-  const lip=(P,r,col,mm='gl')=>{const cv=new THREE.CurvePath;for(let i=0;i<n-1;i++)cv.add(new THREE.LineCurve3(P[i],P[i+1]));put(mm,new THREE.TubeGeometry(cv,Math.max(24,n*10),r,8),null,[0,0,0],col)};
-  const up=Tp.map((p,i)=>p.clone().add(V3(0,.012,o.hood?.05:0))),bk_=Tp.map(p=>V3(p.x*1.02,p.y+(o.sl??.0),Math.min(p.z-.05,-1.3)));for(let i=0;i<n-1;i++){quad(m,Tp[i],Tp[i+1],up[i+1],up[i],o.hc||c);quad(m,up[i],up[i+1],bk_[i+1],bk_[i],o.tc||c);const lw=N.map(p=>p.clone().add(V3(0,-.05,0))),lb=N.map(p=>p.clone().add(V3(0,-.5,-.02)));quad(o.tm||m,lw[i],lw[i+1],N[i+1],N[i],o.ec||ct);quad(m,lb[i],lb[i+1],lw[i+1],lw[i],'#0b0c0d')}lip(up,.009,o.hc||c);lip(N.map(p=>p.clone().add(V3(0,-.006,0))),.008,o.ec||ct,o.em||'gl');lip(B,.0035,'#08090a','pl');
-  const dz=B[0].clone();const DF=(x)=>{let i=0;while(i<n-2&&x>pl[i+1][0])i++;const x_=R[i];const X=B[i+1].clone().sub(B[i]).normalize(),nn=N[i].clone().add(N[i+1]).multiplyScalar(.5).sub(B[i].clone().add(B[i+1]).multiplyScalar(.5));nn.addScaledVector(X,-nn.dot(X)).normalize();const Y=nn.negate(),Z=X.clone().cross(Y).normalize(),F=new THREE.Matrix4().makeBasis(X,Y,Z);const a=B[i],b=B[i+1],t=(x-a.x)/(b.x-a.x);F.setPosition(a.clone().lerp(b,t));return F};
+  const lip=(P,r,col,mm='gl')=>{const cv=new THREE.CurvePath;for(let i=0;i<P.length-1;i++)cv.add(new THREE.LineCurve3(P[i],P[i+1]));put(mm,new THREE.TubeGeometry(cv,Math.max(24,n*10,P.length),r,8),null,[0,0,0],col)};
+  const up=Tp.map((p,i)=>p.clone().add(V3(0,.012,o.hood?.05:0))),bk_=Tp.map(p=>V3(p.x*1.02,p.y+(o.sl??.0),Math.min(p.z-.05,-1.3)));
+  for(let i=0;i<n-1;i++){
+    quad(m,Tp[i],Tp[i+1],up[i+1],up[i],o.hc||c);
+    quad(m,up[i],up[i+1],bk_[i+1],bk_[i],o.tc||c);
+  }
+  // 桌面、包邊和下方面板共用同一條前緣。900 的弧面在軔閥前方加寬。
+  const edge=o.edge?o.edge(N,yb):N,tm=o.tm||m;
+  if(o.edge){
+    const loop=B.concat(edge.slice().reverse()).map(p=>new THREE.Vector2(p.x,-p.z));
+    put(tm,new THREE.ShapeGeometry(new THREE.Shape(loop)),null,[0,yb,0],ct,[-PI/2,0,0]);
+  }else for(let i=0;i<n-1;i++)quad(tm,N[i],N[i+1],B[i+1],B[i],ct);
+  const lower=edge.map(p=>p.clone().add(V3(0,-.05,0)));
+  const apron=edge.map(p=>p.clone().add(V3(0,-.5,-.02)));
+  for(let i=0;i<edge.length-1;i++){
+    quad(tm,lower[i],lower[i+1],edge[i+1],edge[i],o.ec||ct);
+    quad(m,apron[i],apron[i+1],lower[i+1],lower[i],'#0b0c0d');
+  }
+  lip(up,.009,o.hc||c);
+  lip(edge.map(p=>p.clone().add(V3(0,-.006,0))),.008,o.ec||ct,o.em||'gl');
+  lip(B,.0035,'#08090a','pl');
+  const DF=(x)=>{let i=0;while(i<n-2&&x>pl[i+1][0])i++;const X=B[i+1].clone().sub(B[i]).normalize(),nn=N[i].clone().add(N[i+1]).multiplyScalar(.5).sub(B[i].clone().add(B[i+1]).multiplyScalar(.5));nn.addScaledVector(X,-nn.dot(X)).normalize();const Y=nn.negate(),Z=X.clone().cross(Y).normalize(),F=new THREE.Matrix4().makeBasis(X,Y,Z);const a=B[i],b=B[i+1],t=(x-a.x)/(b.x-a.x);F.setPosition(a.clone().lerp(b,t));return F};
   return{P:R,D:DF}};
  const tri=(...L)=>L;
  const CAB={},rnd9=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
-//@@CABS
+//@@CAB_HANDLES
+ //@@CABS
  //@@WINDSHIELD
  // ---- 建造 ----
  // 返回選單後不再 render 駕駛室。螢幕、貼圖冊、儀表和燈具都屬於這一組，
@@ -110,11 +159,13 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
  }
  function build(st){free();if(!envT)mkEnv();const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;aC=cv.getContext('2d');aX=aY=2;aR=0;aM=new Map;const T=at=new THREE.CanvasTexture(cv);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=an;
   const S=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,envMap:envT},o));
-  mats={pl:S({roughness:.58,envMapIntensity:.55}),gl:S({roughness:.24,envMapIntensity:.75}),me:S({roughness:.34,metalness:.88,envMapIntensity:1.05}),wa:S({roughness:.82,envMapIntensity:.5}),at0:S({roughness:.7,envMapIntensity:.3}),at:S({map:T,transparent:true,depthWrite:false,roughness:.7,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1}),gf:S({map:T,vertexColors:false,roughness:.75,envMapIntensity:.3,emissive:0xffffff,emissiveMap:T,emissiveIntensity:0}),gs:S({transparent:true,opacity:.1,depthWrite:false,roughness:.06,envMapIntensity:1.6,color:0xffffff})};
-  if(st=='emu800'||st=='emu900'||st=='e3000'){mats.at.emissive.set(0xffffff);mats.at.emissiveMap=T;mats.at.userData.e=1}/* EMU800：暗的時候面板上的字也看得到 */root=new THREE.Group;root.matrixAutoUpdate=true;upd=[];scr=[];bk={};hits=[];hole=null;view={dy:0};(CAB[st]||CAB.emu800)(st);flush(bk,root);bk=null;root.traverse(o=>{if(o.isMesh&&!o.material.transparent&&!o.material.isMeshBasicMaterial)o.castShadow=o.receiveShadow=true});sc.add(root);cur=st;dirty=2;vk=''}
+  const finish=finishMap();
+  mats={pl:S({roughness:.78,map:finish,roughnessMap:finish,envMapIntensity:.55}),deck:S({roughness:.82,map:finish,metalness:.24,envMapIntensity:.45}),gl:S({roughness:.24,envMapIntensity:.75}),me:S({roughness:.46,metalness:.82,map:finish,roughnessMap:finish,envMapIntensity:1.05}),wa:S({roughness:.82,map:finish,envMapIntensity:.5}),at0:S({roughness:.7,envMapIntensity:.3}),at:S({map:T,transparent:true,depthWrite:false,roughness:.7,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1}),gf:S({map:T,vertexColors:false,roughness:.75,envMapIntensity:.3,emissive:0xffffff,emissiveMap:T,emissiveIntensity:0}),gs:S({transparent:true,opacity:.1,depthWrite:false,roughness:.06,envMapIntensity:1.6,color:0xffffff})};
+  if(st==='emu800'||st==='emu900'||st==='e3000'||st==='emu500'||st==='emu600'){mats.at.emissive.set(0xffffff);mats.at.emissiveMap=T;mats.at.userData.e=1}
+  root=new THREE.Group;root.matrixAutoUpdate=true;upd=[];scr=[];bk={};hits=[];hole=null;view={dy:0};(CAB[st]||CAB.emu800)(st);flush(bk,root);bk=null;root.traverse(o=>{if(o.isMesh&&!o.material.transparent&&!o.material.isMeshBasicMaterial)o.castShadow=o.receiveShadow=true});sc.add(root);cur=st;dirty=2;vk=''}
  let rr=0,vk='',pw=null,ff=1,band=null;
  function screenKey(style,w,h,hz){
-  return [w,h,hz|0,style,ren.getPixelRatio(),W3.rayTracing()==='cinema'].join();
+  return [w,h,hz|0,style,ren.getPixelRatio(),Q>1,W3.rayTracing()==='cinema'].join();
  }
  // 光追只略過駕駛室牆板遮住的上下區域。橫向仍留整幅，含多片前窗與側窗。
  // 只使用本車型和相同視口的投影，換車、改尺寸及首幀保守地繪製全幅。
@@ -130,25 +181,44 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
      let depth=0;
      for(const point of points)depth=Math.max(depth,point[0]+.05);
      if(depth<=0)continue;
-     const edge=Math.max(0,.5-(Math.abs(x)-.07)*ff/(depth*o.vw));
+     const edge=Math.max(0,.5-(Math.abs(x-cc._x)-.07)*ff/(depth*o.vw));
      if(x<0)left=Math.max(left,edge);
      else right=Math.min(right,1-edge);
    }
    return hi>lo?[Math.max(0,1-hi/o.vh),Math.min(1,1-lo/o.vh),left,right]:null;
  }
  const visibleBand=(style,w,h,hz)=>vk===screenKey(style,w,h,hz)?band:null;
+ // 窄螢幕在軔閥右側預留觸控列。只平移座位，路線消失點仍在正中央。
+ const eyeX=(style,w,f,portrait)=>{
+   if(portrait)return 0;
+   const right=(w*.5-118)/f;
+   if(style==='emu900')return Math.max(0,Math.min(.25,.59-.69*right));
+   if(style==='emu500'||style==='emu600')return Math.max(0,Math.min(.085,.454-.68*right));
+   return 0;
+ };
  // 直式下，分窗車的地平線須留在司機窗可刮到的高度。玻璃與相機一起換位。
  const eyeY=portrait=>portrait?(hole[1].length>1?.188:.3):0;
- const focus=(style,w,h,portrait)=>portrait?h*1.02:Math.min(h*(style==='e3000'?.916:1.1),w*.51);
+ const focus=(style,w,h,portrait)=>{
+   if(portrait)return h*1.02;
+   // 寬螢幕仍要容得下前窗與司軔閥。
+   if(style==='emu900')return Math.min(h*.915,w*.484);
+   if(style==='emu500'||style==='emu600')return Math.min(h*.851,w*.493);
+   return Math.min(h*(style==='e3000'?.916:1.1),w*.51);
+ };
  const proj=(L,o)=>L.map(h=>h.map(p=>{const v=p.clone().project(cc);return[(v.x*.5+.5)*o.vw,(-v.y*.5+.5)*o.vh]}));
  // o: {style,vw,vh,hz,portrait,s:狀態,scr:{名稱:(ctx,w,h)=>},light,night,tun}
  function frame(o){if(!CAB[o.style])return null;const ck=o.style+'|'+(o.style=='t2000'?o.ttk:o.style=='r100'?W3.cabNo:o.style=='emu800'?W3.cabNo+o.ttk:'');if(cur!=ck){TT=o.tt||[];build(o.style);cur=ck};const k=screenKey(o.style,o.vw,o.vh,o.hz);
-  if(k!=vk){vk=k;ff=focus(o.style,o.vw,o.vh,o.portrait);cc.aspect=o.vw/o.vh;cc.fov=2*Math.atan(o.vh/2/ff)*180/PI;cc.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh);cc.rotation.set(0,0,0);cc.position.set(0,cc._y=eyeY(o.portrait),0);cc.updateProjectionMatrix();cc.updateMatrixWorld();cc.matrixWorldInverse.copy(cc.matrixWorld).invert();pw=null;
+  if(k!=vk){vk=k;ff=focus(o.style,o.vw,o.vh,o.portrait);cc.aspect=o.vw/o.vh;cc.fov=2*Math.atan(o.vh/2/ff)*180/PI;cc.setViewOffset(o.vw,o.vh,0,o.vh/2-o.hz,o.vw,o.vh);cc.rotation.set(0,0,0);cc.position.set(cc._x=eyeX(o.style,o.vw,ff,o.portrait),cc._y=eyeY(o.portrait),0);cc.updateProjectionMatrix();cc.updateMatrixWorld();cc.matrixWorldInverse.copy(cc.matrixWorld).invert();pw=null;
    const dpr=ren.getPixelRatio(),fine=W3.rayTracing()==='cinema'&&o.vw*dpr>=1920;
-   for(const s of scr){const d=-s.pos.z,W=Math.round(s.w*ff/d),H=Math.round(s.h*ff/d),q=Math.max(fine?2:1,Math.min(3,dpr*1.25));s.W=W;s.H=H;s.c.width=Math.max(8,Math.round(W*q));s.c.height=Math.max(8,Math.round(H*q));s.q=q;s.t.dispose();s.first=1}
+   const sample=fine?2.25:Q>1?1.75:1;
+   for(const s of scr){const d=-s.pos.z,W=Math.round(s.w*ff/d),H=Math.round(s.h*ff/d),q=Math.max(sample,Math.min(3,dpr*1.25));s.W=W;s.H=H;s.c.width=Math.max(8,Math.round(W*q));s.c.height=Math.max(8,Math.round(H*q));s.q=q;s.t.dispose();s.first=1}
    const A=proj(hole[0],o),B=proj(hole[1],o);pw=A.map((h,i)=>[h,B[i]]);band=windowBand(o);glass.layout(o);dirty=2}
   const L=o.light,dk=Math.pow(Math.max(.02,L),1.5),t=o.tun||0,n=o.night?1:0,day=(n?.045:dk)*(1-t*.94);
-  hem.intensity=.95*day+(o.style==='e3000'?.19:.035);key.intensity=3.1*day*(1-(o.cloud||0)*.75);fil.intensity=.95*day;scl.intensity=n||t>.5?.16:.02;dome.intensity=0;const e=Math.max(.03,day);mats.pl.envMapIntensity=.6*e;mats.gl.envMapIntensity=.8*e;mats.me.envMapIntensity=1.1*e;mats.wa.envMapIntensity=.5*e;mats.at.envMapIntensity=.35*e;mats.gs.envMapIntensity=1.5*e;mats.gf.emissiveIntensity=(1-Math.min(1,day*1.6))*.34;if(mats.at.userData.e)mats.at.emissiveIntensity=.12+(1-Math.min(1,day*1.6))*.3;
+  hem.intensity=.95*day+(o.style==='e3000'?.19:.035);key.intensity=3.1*day*(1-(o.cloud||0)*.75);fil.intensity=.95*day;scl.intensity=n||t>.5?.16:.02;
+  // 車內儀表的弱反光，只照駕駛台，隧道和夜間也可辨認控制桿。
+  dome.intensity=.018+.13*(1-Math.min(1,day*1.5));
+  hem.intensity+=.066*(1-day);
+  const e=Math.max(.11,day);mats.deck.envMapIntensity=.44*e;mats.pl.envMapIntensity=.6*e;mats.gl.envMapIntensity=.8*e;mats.me.envMapIntensity=.96*e;mats.wa.envMapIntensity=.5*e;mats.at.envMapIntensity=.35*e;mats.gs.envMapIntensity=1.5*e;mats.gf.emissiveIntensity=(1-Math.min(1,day*1.6))*.34;if(mats.at.userData.e)mats.at.emissiveIntensity=.12+(1-Math.min(1,day*1.6))*.3;
   if(W3.rayTracing()==='cinema'){
     // 駕駛台的散射天光、螢幕補光和金屬反光。ATP、TCMS 的繪圖內容不經後製。
     const diffuse=day*(.28+.42*(o.cloud||0));
@@ -160,19 +230,19 @@ W3.cab=(()=>{const sc=new THREE.Scene,cc=new THREE.PerspectiveCamera(50,1,.03,12
   // 本幀的起點固定。若在遍歷中讀回已更新的 rr，換車時可能漏掉整面新螢幕。
   const now=performance.now(),start=rr;
   let b=0;
-  // 分窗直式調整視線後會露出螢幕，仍需更新可見的面板。
-  if(!o.portrait||hole[1].length>1)for(let i=0;i<scr.length;i++){
+  // 直式也會露出部分儀表，不能留下未繪製的黑色螢幕。
+  for(let i=0;i<scr.length;i++){
    const s=scr[(start+i)%scr.length];
    if(!s.first&&(now<s.next||b>=2))continue;
    if(++b===2)rr=(start+i+1)%scr.length;
-   s.first=0;s.next=now+s.ms;
+   s.first=0;s.next=now+(o.portrait?Math.max(180,s.ms):s.ms);
    const g=s.c.getContext('2d');
    g.setTransform(s.q,0,0,s.q,0,0);g.clearRect(0,0,s.W,s.H);
    const f=o.scr[s.name];if(f)f(g,s.W,s.H);
    s.t.needsUpdate=true;
   }
   const br=n||t>.5?.82:1;for(const s of scr)s.M.material.color.setScalar(br);
-  {const h=o.sh;/* 頭跟車體不是黏在一起：車體晃得比頭多，儀表台會相對視線微微移動 */if(h){cc.position.set(-.32*h.x,cc._y-.34*h.y,0);cc.rotation.set(-.3*h.p-.45*h.b,-.3*h.w,-.28*h.r)}}
+  {const h=o.sh;/* 頭跟車體不是黏在一起：車體晃得比頭多，儀表台會相對視線微微移動 */if(h){cc.position.set(cc._x-.32*h.x,cc._y-.34*h.y,0);cc.rotation.set(-.3*h.p-.45*h.b,-.3*h.w,-.28*h.r)}}
   cc.updateMatrixWorld();
   glass.draw(o);
   ren.autoClear=false;ren.clearDepth();if(Q>0&&dirty){ren.shadowMap.needsUpdate=true;dirty--}else ren.shadowMap.needsUpdate=false;ren.render(sc,cc);ren.autoClear=true;return pw}

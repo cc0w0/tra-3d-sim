@@ -7,6 +7,8 @@ const sideClear=(()=>{
     const segments=new Map(),paths=[];
     t.running={segments,paths};
     for(const [name,[first,values]] of Object.entries(R3SIDE)){
+      const active=westKey==='L'?'J':westKey;
+      if(active?name[0]!==active:/^[MCJ]/.test(name))continue;
       const k=name[1]==='f'?'S':'N';
       if(brOn&&name.includes('蘇澳新'))continue;
       const last=first+4*(values.length-1);

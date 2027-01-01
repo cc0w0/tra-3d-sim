@@ -31,7 +31,10 @@ for r in P:
     s,h,w=round(float(r[1])),float(r[3]),r[5];o=at(r)
     if s<630000 and w=='預':w='紅預'
     if re.fullmatch(r'(黑|空|\d+)/(黑|空|\d+)|\d{2,3}',w) or w in MAP or w=='紅預' or re.fullmatch(r'公里\d+',w):
-        out['boards'].append([s,MAP.get(w,w),o])
+        if s in (691937,692737) and r[2]=='右':
+            # 217 次 2:16:38、2:17:15.15，右牌在本股與鄰股之間，非另一幅隧道壁。
+            out['boards'].append([s,w,round(gap(s)/2,2),'低'])
+        else:out['boards'].append([s,MAP.get(w,w),o])
     elif w.startswith('直牌 '):out['plates'].append([s,o,w[3:],round(min(2.6,max(1.6,h)),1)])
     elif w in('菱背','圓背','圓背雙','方背','圓背大','客','黑方板','告示直白 禁止通行'):out['fixtures'].append([s,o,{'告示直白 禁止通行':'告示直','圓背大':'圓背','方背':'板背'}.get(w,w),''])
     elif w.startswith('藍直牌 '):out['plates'].append([s,o,w[4:],1.7,'藍'])
@@ -128,7 +131,8 @@ TAB=[(370,85,65),(410,90,70),(445,100,75),(520,105,80),(560,110,85),(720,120,95)
 def faces():
     for b in out['boards']:
         m=re.fullmatch(r'(黑|空|\d+)/(\d+)|(\d{2,3})',b[1])
-        if m and b[2]<0:
+        # 松山往臺北同時有左 105 及右 120／95。按本次指定，逆行取右牌。
+        if m and (b[2]>0 if b[0]==691937 else b[2]<0):
             v=int(m[2] or m[3]);u=m[1];yield b[0],v,int(u) if u and u.isdigit() else TILT.get(v,130) if u=='空' else 130
 BD=sorted(faces());used={};lim=[];guess=[]
 for c in CV:

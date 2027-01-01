@@ -45,22 +45,4 @@ function hmDraw(){const c=TCX.hm,A=117,B=67,H=(id,x,y,w,h,f)=>tcHitB(id,A+x,B+y,
     else{cl();const T=HM.pg==='4'?[['Return Air Temp',d.t.toFixed(1)],['Fresh Air Temp',S.out.toFixed(1)],['Supply Air Temp','--'],['Set point',d.s.toFixed(1)]]:HM.pg==='5'?(d.pw?[['No alarm','']]:[['3P-AC 440V','OFF']]):[['Operation mode',S.hm[c]||!S.ac[c]?d.m:'Auto'],['Target temp',d.s.toFixed(1)],['Smoke mode',S.smk?Math.ceil(S.smk)+' s':'OFF']];T.forEach(([a,b],i)=>{t(a,30,56+i*32,12,HMQ);if(b)hmBx(190,46+i*32,90,20,b);});}
     ctx.fillStyle='#000';ctx.fillRect(0,203,405,36);HMT.forEach(([p,s,x,w,m])=>{const on=HM.pg===p,g=ctx.createLinearGradient(0,on?226:203,0,on?239:219);if(on){g.addColorStop(0,'#000');g.addColorStop(1,'#d4d4d4');}else{g.addColorStop(0,'#f2f2dc');g.addColorStop(.35,'#a8a890');g.addColorStop(1,'#000');}ctx.fillStyle=g;ctx.fillRect(x,on?226:203,w,on?13:16);t(s,m,221,12,on?Y:HMW,'center');H('t'+p,x,196,w,43,()=>{if((p==='2'||p==='3')&&HM.lv<3){HM.go=p;HM.pw=0;}else HM.pg=p;});});}
   ctx.restore();}
-// ----- 空笛：按住就響，往上滑高音、往下滑低音、中間兩支一起，放開就停 -----
-const hornP=()=>cabKey()==='emu900'?[370,660]:[440,554];// EMU900 兩支汽笛 370、660 Hz（C11200934 第 40 頁）；其他車沿用原本的音
-const HN={v:null,z:0,el:null};
-function hornOn(){audioInit();const A=AU.ctx;if(!A||!soundOn)return;hornOff();const t=A.currentTime,g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.025);g.connect(AU.master);
-  const ws=A.createWaveShaper(),c=new Float32Array(1024);for(let k=0;k<1024;k++)c[k]=Math.tanh((k/1023*2-1)*3.2)/Math.tanh(3.2);ws.curve=c;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.8;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=1500;pk.Q.value=1;pk.gain.value=6;const pre=A.createGain();pre.gain.value=.55;pre.connect(ws);ws.connect(pk);pk.connect(lp);lp.connect(g);
-  const os=[],vg=hornP().map(fr=>{const v=A.createGain();v.gain.value=1;v.connect(pre);for(const[ty,k]of[['sawtooth',.5],['square',.12]]){const o=A.createOscillator(),og=A.createGain();o.type=ty;o.frequency.setValueAtTime(fr*.95,t);o.frequency.exponentialRampToValueAtTime(fr,t+.04);og.gain.value=k;o.connect(og);og.connect(v);o.start(t);os.push(o);}return v;});
-  if(AU.buf){const n=A.createBufferSource(),bp=A.createBiquadFilter(),ng=A.createGain();n.buffer=AU.buf;n.loop=true;bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.8;ng.gain.setValueAtTime(.06,t);ng.gain.linearRampToValueAtTime(.012,t+.08);n.connect(bp);bp.connect(ng);ng.connect(g);n.start(t,Math.random());os.push(n);}
-  HN.v={g,os,vg,t};HN.z=0;}
-function hornZ(z){if(HN.z===z)return;HN.z=z;const V=HN.v;if(V){const t=AU.ctx.currentTime;V.vg[0].gain.setTargetAtTime(z>0?0:1,t,.02);V.vg[1].gain.setTargetAtTime(z<0?0:1,t,.02);}hornBar();}
-function hornOff(){const V=HN.v;if(!V)return;HN.v=null;const t=Math.max(AU.ctx.currentTime,V.t+.22);V.g.gain.setValueAtTime(.3,t);V.g.gain.linearRampToValueAtTime(0,t+.09);for(const o of V.os)o.stop(t+.12);V.os[0].onended=()=>V.g.disconnect();}
-function hornBar(){if(HN.el)[...HN.el.children].forEach((e,i)=>{const on=HN.z===1-i;e.style.background=on?'#ffb300':'transparent';e.style.color=on?'#111':'#e8edf3';});}
-function hornInit(){const b=$('bHorn');b.style.touchAction='none';let y0=null,id=null;const end=()=>{if(y0==null)return;y0=null;hornOff();HN.el.style.display='none';b.classList.remove('on');};
-  b.addEventListener('pointerdown',e=>{if(y0!=null||e.button>0)return;e.preventDefault();y0=e.clientY;id=e.pointerId;try{b.setPointerCapture(id);}catch(_){}
-    if(!HN.el){const d=document.createElement('div');d.id='hnS';d.style.cssText='position:fixed;z-index:9;width:62px;height:150px;display:none;flex-direction:column;background:#10151ce8;border:1px solid #54616f;border-radius:12px;overflow:hidden;pointer-events:none;font:700 14px system-ui,sans-serif';d.innerHTML=['高音','兩音','低音'].map(s=>'<div style="flex:1;display:flex;align-items:center;justify-content:center">'+s+'</div>').join('');document.body.appendChild(d);HN.el=d;}
-    const r=b.getBoundingClientRect(),s=HN.el.style;s.display='flex';s.left=Math.max(6,r.left-72)+'px';s.top=clamp(e.clientY-75,6,innerHeight-156)+'px';hornOn();HN.z=0;hornBar();b.classList.add('on');xevHorn();});
-  b.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==id)return;const d=y0-e.clientY;hornZ(d>25?1:d<-25?-1:0);});
-  for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(e.pointerId===id)end();});addEventListener('blur',end);document.addEventListener('visibilitychange',()=>{if(document.hidden)end();});
-  // 鍵盤操作按鈕（沒有手指位置）照舊響一聲
-  b.addEventListener('click',e=>{if(e.detail===0){horn();xevHorn();}});}
+//@@HORNS

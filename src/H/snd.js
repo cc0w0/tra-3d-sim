@@ -124,5 +124,7 @@ function sndPost(){const A=AU.ctx;if(!A||!AU.buf||!AU.master)return;if(!AU.x3){t
 // ===== 擋風玻璃水膜：一格一格記錄哪裡有水，雨刷刷過歸零，再慢慢積回來 =====
 const GF={W:192,H:108,a:null,b:null,n:null,on:0};GF.a=new Float32Array(GF.W*GF.H);GF.b=new Uint8Array(GF.W*GF.H);GF.n=new Float32Array(GF.W*GF.H).map(()=>.55+Math.random()*.9);
 // 頭頂有沒有東西擋雨（路橋、跨線站房、月台雨棚…）：離線從 3D 模型量好的區段表，左／中／右三格
-let CVC=null;function covAt(){if(!G||!R3.on||!window.W3||!W3.sOf)return[0,0,0];if(CVC&&CVC.p===G.pos&&CVC.g===R3.map)return CVC.v;const M=R3.map,L=COV[M.k],S=W3.sOf(M.p2t(G.pos));let a=0,b=L.length/3;while(a<b){const m=(a+b)>>1;L[m*3+1]<S*2?a=m+1:b=m}const h=a<L.length/3&&L[a*3]<=S*2?L[a*3+2]:0,v=[h&1,h>>1&1,h>>2&1];CVC={p:G.pos,g:M,v};return v}
+let CVC=null;function covAt(){if(!G||!R3.on||!window.W3||!W3.sOf)return[0,0,0];if(CVC&&CVC.p===G.pos&&CVC.g===R3.map)return CVC.v;const M=R3.map,S=W3.sOf(M.p2t(G.pos)),code=R3.D.code;
+ const ref=!code||inWestCore(S)?COV:R3.DA.westCover[code==='L'?'L':S<672000?'K':S<789600?'M':code];
+ const L=ref[M.k];let a=0,b=L.length/3;while(a<b){const m=(a+b)>>1;L[m*3+1]<S*2?a=m+1:b=m}const h=a<L.length/3&&L[a*3]<=S*2?L[a*3+2]:0,v=[h&1,h>>1&1,h>>2&1];CVC={p:G.pos,g:M,v};return v}
 function gfStep(dt,rk,kmh,cv=[0,0,0]){GF.t=(GF.t||0)+dt;if((GF.c=((GF.c||0)+1)%3)&&GF.t<.12)return;dt=GF.t;GF.t=0;const a=GF.a,mx=rk>0?Math.min(1,.5+.55*rk):0,up=rk*(.2+kmh*.0052)*dt,dn=(.03+kmh*.0009)*dt;let m=0;const op=Array.from({length:GF.W},(_,x)=>{const u=x/GF.W*3-.5,i=Math.max(0,Math.min(1,Math.floor(u))),f=clamp(u-i,0,1);return 1-(cv[i]*(1-f)+cv[i+1]*f)});for(let i=0;i<a.length;i++){let v=a[i];const o_=op[i%GF.W];if(o_<.02){v=Math.max(0,v-dn*.5*GF.n[i])}else if(v<mx)v=Math.min(mx,v+up*o_*GF.n[i]);else v=Math.max(mx,v-dn*GF.n[i]);a[i]=v;if(v>m)m=v;GF.b[i]=a[i]*255}GF.on=m;}

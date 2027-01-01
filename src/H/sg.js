@@ -3,7 +3,7 @@
 // 現在：我進單線前要先拿到進路，拿不到＝前方號誌紅燈、ATP 壓速度停車等；我拿到或人在單線裡，對向車就停在另一頭等（它的時刻往後順延）
 const SGK={m:null,L:[]};
 function sgSec(){if(!r3Ln()||!W3.ok||!R3.map)return [];if(SGK.m===R3.map&&SGK.s===STOPS)return SGK.L;const M=R3.map,P=x=>M.t2p(W3.tOf(x)),L=[];
-  for(const[a,c]of SG3){
+  for(const[a,c]of R3.D.single||SG3){
     if(a===226950&&G?.dep?.o?.key==='czout')continue;
     const z0=P(R3.k==='S'?a:c),z1=P(R3.k==='S'?c:a);if(!(z1>z0+50)||z1<0||z0>ROUTE_LEN)continue;let lo=null,hi=null;for(const s of STOPS){if(s.pos<=z0+60)lo=s;if(!hi&&s.pos>=z1-60)hi=s;}
     const near=lo&&z0-lo.pos<700,hn=hi&&hi.pos-z1<1200;// 單線兩端是交會站時，停車等的位置和「出清」都算到兩股拉開的地方
@@ -74,7 +74,7 @@ function sgSec(){if(!r3Ln()||!W3.ok||!R3.map)return [];if(SGK.m===R3.map&&SGK.s=
 // 以前對向車一律畫在正線上，在這些站會車就跟玩家同一股迎面對穿（使用者回報：關山 4516、富里 408、4521 次）
 const LOOPN=['瀧溪','鹿野','瑞源','關山','海端','池上','富里','東竹','富源','志學','吉安'],LPK={m:null,L:[]};
 const loopKey=(n,f,x)=>(x?'X':sideK(n)[0])+f+'|'+n;
-function loops3(){if(!r3Ln()||!W3.ok||!R3.map)return [];if(LPK.m===R3.map&&LPK.s===STOPS)return LPK.L;const M=R3.map,P=x=>M.t2p(W3.tOf(x)),L=[];
+function loops3(){if(R3.D.code||!r3Ln()||!W3.ok||!R3.map)return [];if(LPK.m===R3.map&&LPK.s===STOPS)return LPK.L;const M=R3.map,P=x=>M.t2p(W3.tOf(x)),L=[];
   for(let i=0;i<SG3.length-1;i++){const b=SG3[i][1],c=SG3[i+1][0];if(c-b>1200||c-b<300)continue;const s=R3.DA.st.find(q=>{const m=(q.S[0]+q.S[1])/2;return m>b&&m<c;});if(!s||!LOOPN.includes(s.n))continue;const V=(window.R3SIDE||{})[loopKey(s.n,'f')],st=STOPS.find(q=>q.n===s.n);if(!V||!st)continue;
     // 待避股離正線 3.5 公尺以上的範圍：整列要停在這裡面，兩股才不會互相壓到
     const w=[];V[1].forEach((v,j)=>{if(Math.abs(v)>=350)w.push(V[0]+j*4);});if(!w.length)continue;const z=[P(b),P(c)],q=[P(w[0]),P(w[w.length-1])];
@@ -152,7 +152,7 @@ function passLimit(O,head,v,h){
   return Math.min(1,speed/Math.max(.3,v),(O.rate??1)+h*.4/Math.max(4,v));
 }
 // 月台只貼著側線、正線是通過線的站：停車一律走側線那股（月台與股道橫距取自圖資，test/berthcheck.py 可以重查）
-const BERTH={'Tr|板橋':1,'Tf|海端':1,'Tr|海端':1,'Tr|永樂':1,'Wr|新市':1,'Wf|二水':1},berthKey=(R,z)=>{if(!r3Ln())return null;for(const k in BERTH){const[d,n]=k.split('|'),me=sideK(n);if(me[0]!==d[0]||me[1]===d[1]||!(window.R3SIDE||{})[k])continue;const s=STOPS.find(q=>q.n===n);if(s&&Math.abs(z-s.pos)<800&&R.A.some(a=>a.s&&a.st&&a.st.n===n)&&!loops3().some(l=>l.n===n))return k;}return null;};
+const BERTH={'Mr|板橋':1,'Cr|板橋':1,'Tr|板橋':1,'Tf|海端':1,'Tr|海端':1,'Tr|永樂':1,'Wr|新市':1,'Wf|二水':1},berthKey=(R,z)=>{if(!r3Ln())return null;for(const k in BERTH){const[d,n]=k.split('|'),me=sideK(n);if(me[0]!==d[0]||me[1]===d[1]||!(window.R3SIDE||{})[k])continue;const s=STOPS.find(q=>q.n===n);if(s&&Math.abs(z-s.pos)<800&&R.A.some(a=>a.s&&a.st&&a.st.n===n)&&!loops3().some(l=>l.n===n))return k;}return null;};
 function westBypass(){
   const n=R3.k==='N'?'新營':'嘉義';
   return G.wt?.n===n||sgSec().some(s=>s.throat===n);
@@ -298,6 +298,7 @@ function planMeet(sections){
     }
   }
   planThroughMeet(sections);
+  coastMeets(sections);
 }
 
 // 從靜止到岔前的距離 d、時間 dt 及末速 w，反解巡航速度。另一端可倒過來算。
@@ -417,6 +418,7 @@ function meetRows(rows){
 
 // 單一巡航轉慢速後停車，或穿過交會站後再次提速。後半段用距終點的剩餘時間反算。
 function meetAt(plan,z,T,D,x,ac){
+  if(plan.samples)return coastAt(plan.samples,z,T,D,x,ac);
   const reverse=plan.exit&&T-x<plan.exit.dt;
   const {x:a,y:b,v,w}=reverse?plan.exit:plan;
   const t=reverse?T-x:x,t0=v/ac,t1=(v-w)/ac;

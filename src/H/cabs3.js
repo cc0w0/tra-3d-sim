@@ -10,7 +10,7 @@
   const D=desk([[-1.5,-.58],[-.42,-.98],[.47,-1.0],[1.35,-.82]],{c:'#1a1b1d',h:.3,yb:-.435,tc:'#1c1d1f'}),[L,C,R]=D.P,on=(f)=>{NLB=0;f();NLB=1};
   // 左斜台：黃綠字顯示器、五顆方鈕、行調無線電螢幕、三顆藍燈
   plate(L,.17,.15,.2,.24,'#151618',{d:.004});scrn(L,.17,.2,.16,.066,'led8',250,{m:.006,s:0,d:.007,r:.004,z:.004});[['#d9a51c',0,0],['#b3261c',.05,.004],['#2f6fc0',.1,.0],['#239a4c',.02,-.05],['#d9dad6',.07,-.046]].forEach(([c,a,b])=>put('gl',plG(.018,.018,.007,.002),L,[.115+a,.115+b,.004],c));tog(L,.235,.155);
-  scrn(L,.405,.165,.205,.17,'radio',500,{m:.022,r:.01});for(let i=0;i<3;i++)put('gl',cy(.0052,.003,14),L,[.37+i*.034,.048,.0],'#3f86ff');
+  scrn(L,.384,.167,.19,.17,'radio',500,{m:.016,r:.008,d:.009});for(let i=0;i<3;i++)put('gl',cy(.0052,.003,14),L,[.37+i*.034,.048,.0],'#3f86ff');
   // 正面：TCMS（右側小插槽）、一排燈、ATP、兩個圓錶、時刻表夾
   plate(C,-.3,.15,.292,.29,'#131416',{d:.003});scrn(C,-.3215,.187,.242,.187,'tcms8',220,{m:.008,r:.004});hitQ(C,-.3215,.187,.242,.187,.004,'tcms8');/* 螢幕右邊直的 USB 小蓋，上面一顆旋鈕、下面扣片（出國報告的螢幕照） */put('pl',plG(.0165,.072,.0075,.004,.001),C,[-.1825,.176,.003],'#45474a');put('pl',plG(.0105,.047,.0025,.002,.0006),C,[-.1825,.168,.0105],'#2a2c2e');put('me',cy(.0042,.005,14),C,[-.1825,.2045,.0105],'#9b9ea0');put('pl',plG(.0105,.006,.003,.001,.0004),C,[-.1825,.146,.0125],'#6a6d70');
   // 八顆燈：名稱、顏色照出國報告的螢幕照（p137）；什麼時候亮是照名稱推的（推定）。車輪滑走、動輪空轉、車門連鎖隔離遊戲沒有模擬，不亮
@@ -36,7 +36,7 @@
   // 塔側面的手持對講機和捲線
   phone(F_off(Q,[.29,.03,.0]),0,0,0);
   // 桌面：小旋鈕三顆、紅色蘑菇鈕、主控制器和逆轉手把
-  const T=D.D(0);for(let i=0;i<3;i++)rot(D.D(-.3),-.3+i*.07+.3,-.055,.013,.7,{pl:'#4a4c4f'});const t=D.D(0);mush(t,-.13,-.05,.0165,'#b8331f');tog(t,-.045,-.028);drum(D.D(.2),.0,-.085,{w:.17,h:.125,f:s=>-s.power*.375});
+  const T=D.D(0);for(let i=0;i<3;i++)rot(D.D(-.3),-.3+i*.07+.3,-.055,.013,.7,{pl:'#4a4c4f'});const t=D.D(0);mush(t,-.13,-.05,.0165,'#b8331f');tog(t,-.045,-.028);speedHandle(F_off(D.D(.242),[0,-.132,.001]),'mc8',.81);
   // 軔機閥：黑色圓角座板、銀色刻度板、鋼色六角座
   {const v=D.D(.62);put('pl',plG(.17,.15,.004,.03),v,[-.01,-.11,0],'#1f2022');put('me',plG(.115,.1,.0025,.006),v,[-.01,-.11,.004],'#9fa09a');brass(F_off(v,[0,0,.0065]),-.01,-.11,{L:.17,a:-.15,steel:1,f:s=>-.15-brk7(s)*.0944});put('gl',cy(.016,.006,20),v,[.13,-.12,0],'#101112');put('me',to(.012,.0018),v,[.13,-.12,.006],'#8b8e90')}
   const l=D.D(-.62);goose(l,.135,.01,[[.0,.02,.09],[.012,.045,.17],[.035,.07,.235]]);btn(l,.08,-.06,.013,'#2f8fe8');btn(l,-.07,-.05,.011,'#c9862a');btn(l,-.11,-.055,.011,'#b8402a');put('me',to(.022,.005),l,[-.2,-.1,.004],'#b9bdc0');wbox(new THREE.Matrix4().compose(V3(-1.24,.17,-1.22),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,.5,0)),V3(1,1,1)),0,0,3);
@@ -47,8 +47,9 @@
   }finally{NLB=0}};
  // EMU900：使用者的三張駕駛室照和 EMU900/駕駛室對照表.csv，小字用臺鐵檢驗報告的圖補。面板由左到右 1～8 塊；看不清楚的不標
  // 正常畫面看得到第 2～6 塊，第 1、7、8 塊在左右兩邊（畫面外一點）
- CAB.emu900=()=>{const W='#e3e5e6',K='#141517',WT='#e4e4de';front([[[-.86,-.16],[.98,-.16],[1.3,.44],[-1.16,.44]]],{c:W,r:.12,t:.14});side(-1,{c:W});side(1,{c:W});ceil(.63,'#e6e8e9',{visor:[-.45,.5,.47,.08,'#2a2c2f']});
-  const D=desk([[-1.2,-.44],[-.93,-.77],[-.585,-.965],[-.22,-1.055],[.13,-1.06],[.395,-1.02],[.92,-.87],[1.2,-.55],[1.27,-.2]],{c:K,h:.3,yb:-.435,ct:'#17181a',m:'pl',dd:.33,tc:'#26282b'}),[A,B,C,E,G,R,S,Z]=D.P;
+ CAB.emu900=()=>{const W='#e3e5e6',K='#141517',WT='#e4e4de';front([[[-.86,-.16],[.96,-.16],[1.16,.44],[-1.16,.44]]],{c:W,r:.12,t:.14});side(-1,{c:W});side(1,{c:W});ceil(.63,'#e6e8e9',{visor:[-.45,.5,.47,.08,'#2a2c2f']});
+  const D=desk([[-1.2,-.44],[-.93,-.77],[-.585,-.965],[-.22,-1.055],[.13,-1.06],[.395,-1.02],[.92,-.87],[1.2,-.55],[1.27,-.2]],{c:K,h:.3,yb:-.435,ct:'#202227',m:'pl',tm:'deck',dd:.33,dy:0,edge:edge900,tc:'#26282b'}),[A,B,C,E,G,R,S,Z]=D.P;
+  box('deck',null,0,-.964,-.375,2.58,.024,1.93,'#303339');
   // 中文一行、英文一行
   const L=(F,x,y,t,e,w=.05,z=.0036)=>{if(t)lab(F,x,y,w,.0112,t,{fg:'#e2e2dc',z});if(e)lab(F,x,y-.0098,w,.0072,e,{fg:'#c9c9c3',z})},
    bt=(F,x,y,r,c,z=.003)=>{put('wa',cy(r*1.36,.005,26,r*1.28),F,[x,y,z],'#d9dbd8');put('gl',cy(r,.007,22,r*.97),F,[x,y,z],c);put('gl',dm(r*.97,.16),F,[x,y,z+.007],c)},
@@ -80,14 +81,18 @@
   {const x=.102,y=.077;put('wa',plG(.062,.062,.003,.002),R,[x,y,.003],'#e9e9e5');put('wa',plG(.062,.0125,.003,.002),R,[x,y+.041,.003],'#e9e9e5');lab(R,x,y+.041,.056,.0105,'駕駛室照明 CABL SW',{fg:'#1b1b1b',z:.0063});for(const[a,b,t]of[[-.021,.014,'暗光|DIM'],[0,.0235,'關 OFF'],[.021,.014,'全亮|FULL']])lab(R,x+a,y+b,a?.018:.022,a?.015:.0085,t,{fg:'#1b1b1b',z:.0063});put('gl',cy(.0165,.01,24),R,[x,y-.006,.006],'#131415');put('gl',plG(.0105,.044,.012,.003),R,[x,y-.011,.012],'#0c0d0e')}
   {const x=.2;put('gl',cy(.018,.006,28),R,[x,.247,.003],'#7f1713');put('gl',cy(.0165,.014,28,.0185),R,[x,.247,.006],'#c9211c');const uv=alloc(.034,.034,(c,w)=>{c.translate(w/2,w/2);c.fillStyle='#d4241e';c.beginPath();c.arc(0,0,w/2,0,7);c.fill();c.strokeStyle=c.fillStyle='#f6ece6';c.lineWidth=w*.07;for(let i=0;i<3;i++){c.beginPath();c.arc(0,0,w*.33,.2,1.55);c.stroke();c.beginPath();c.moveTo(w*.42,w*.0);c.lineTo(w*.24,w*.0);c.lineTo(w*.33,-w*.12);c.fill();c.rotate(PI*2/3)}},'eb9');dq(R,x,.247,.034,.034,uv,.0205);L(R,x,.217,'緊急緊軔','EBSW',.045)}
   for(let i=-2;i<=2;i++)for(let j=-3;j<=3;j++)if(Math.abs(i)+Math.abs(j)<5)put('at0',cy(.0021,.0004,8),R,[.2+j*.0068,.188+i*.0068,.003],'#050506');L(R,.2,.1655,'ATP喇叭','ATP SPEAKER',.045);
-  {const x=.222,y=.1025;put('wa',cy(.0155,.004,28),R,[x,y,.003],'#dedfdb');put('gl',cy(.0112,.012,24,.0104),R,[x,y,.003],'#121314');box('at0',R,x,y+.005,.0153,.002,.009,.0005,'#f0f0ec');L(R,x-.004,y+.0315,'速度控制','SPEED CONTROL',.046);lab(R,x+.0275,y+.004,.0225,.0085,'牽引力',{fg:'#e2e2dc'});lab(R,x+.0275,y-.0055,.0225,.007,'TRACTION',{fg:'#c9c9c3'});L(R,x-.002,y-.0215,'緊急開關','ES',.04)}
+  {const x=.222,y=.1025;put('wa',cy(.0155,.004,28),R,[x,y,.003],'#dedfdb');const sel={};
+   put('gl',cy(.0112,.012,32,.0104),null,[0,0,0],'#121314',0,0,sel);
+   put('at0',bxG,null,[0,.005,.0124],'#f0f0ec',0,[.002,.009,.0006],sel);
+   moving('mode9',F_off(R,[x,y,.003]),sel,'z',s=>s.speedMode?0:-PI/2,true);
+   L(R,x-.004,y+.0315,'速度控制','SPEED CONTROL',.046);lab(R,x+.0275,y+.004,.0225,.0085,'牽引力',{fg:'#e2e2dc'});lab(R,x+.0275,y-.0055,.0225,.007,'TRACTION',{fg:'#c9c9c3'});L(R,x-.002,y-.0215,'緊急開關','ES',.04)}
   put('me',plG(.014,.008,.003,.001),R,[.215,.047,.003],'#a9acae');box('gl',R,.215,.047,.0063,.0105,.0045,.0006,'#1a1b1c');L(R,.215,.0335,'ATP隨身碟','USB',.045);
   // 7 右轉角：電話聽筒、廣播／旅客資訊螢幕，左右各一排鍵；8 小螢幕
   plate(S,.03,.155,.35,.27,'#17181a');{const c='#121314';put('gl',plG(.04,.17,.022,.016),S,[-.16,.13,.012],c);for(const y of[.215,.05])put('gl',plG(.05,.05,.034,.016),S,[-.16,y,.006],c);put('gl',plG(.012,.02,.004,.002),S,[-.156,.15,.034],'#e0402a')}
   scrn(S,.03,.165,.22,.165,'pa9',1500,{m:.02,r:.008});for(const a of[-1,1])for(let i=0;i<6;i++)put('gl',plG(.014,.012,.002,.002,.0005),S,[.03+a*.13+(a>0?.004:-.004),.235-i*.028,.0145],'#26292b');['乘務','緊急對講機','乘務對講機','離站語音','到站語音','執行中斷'].forEach((n,i)=>lab(S,.186,.235-i*.028,.034,.0085,n,{fg:'#cfd0cb'}));
   plate(Z,.0,.165,.25,.17,'#1a1b1d',{d:.006});scrn(Z,-.03,.17,.14,.1,'pb9',3000,{m:.006,s:0,z:.004,d:.006});['背光調整','電源指示燈','自動調整'].forEach((n,i)=>{put('gl',cy(.005,.004,14),Z,[.095,.205-i*.035,.006],'#6a62e8');lab(Z,.068,.205-i*.035,.034,.0085,n,{fg:'#cfd0cb',z:.0066})});
   // 左台面：時刻表燈、停留軔機緊軔（紅）／鬆軔（綠）、空調風扇、行調通話按鈕
-  const d1=D.D(-1.05),d2=D.D(-.76),d3=D.D(-.4),d4=D.D(-.05),d5=D.D(.26),d6=D.D(.66);
+  const d1=D.D(-1.05),d2=D.D(-.76),d3=D.D(-.4),d4=D.D(-.05),d5=D.D(.242),d6=D.D(.545);
   knob(d1,-.08,-.08,.012,-.6);L(d1,-.08,-.105,'時刻表燈','Timetable Light',.05);bt(d1,.02,-.12,.0155,'#c9241e',.001);L(d1,.02,-.15,'停留軔機緊軔','PBAPB',.05);
   bt(d2,-.115,-.075,.0155,'#138a55',.001);L(d2,-.115,-.105,'停留軔機鬆軔','PBRPB',.05);{const x=-.03,y=-.085;put('me',to(.0165,.0022),d2,[x,y,.002],'#c6c9cb');put('gl',cy(.015,.006,24),d2,[x,y,0],'#111214');box('at0',d2,x,y+.008,.0063,.002,.009,.0005,'#f0f0ec');for(const[a,b,t]of[[-.027,.016,'關 OFF'],[0,.0285,'一半'],[.029,.016,'全開 FULL']])lab(d2,x+a,y+b,.026,.0085,t,{fg:'#dcdcd6',z:.0016});L(d2,x,y-.027,'駕駛室空調風扇','CAB VAC',.056,.0016)}
   bt(d2,.055,-.055,.0125,'#2b45f2',.001);L(d2,.055,-.08,'行調無線電通話按鈕','PTT',.066,.0016);
@@ -96,43 +101,68 @@
   put('gl',cy(.017,.004,24),d3,[-.172,-.085,0],'#1a1b1d');for(let i=0;i<4;i++)put('gl',cy(.0135-i*.0022,.0055,20,.0115-i*.0022),d3,[-.172,-.085,.004+i*.0052],'#101112');put('me',cy(.0033,.045,10,.0045),d3,[-.172,-.085,.02],'#d3d6d8');L(d3,-.172,-.113,'汽笛','Pneumatic Horn Switch',.062,.0016);
   // 台面中左：兩顆方座旋鈕（名稱看不清楚，不標）、除霧、電氣喇叭、雨刷、ATP 確認
   sqr(d3,-.092,-.062,.5);sqr(d3,-.022,-.062,.5);put('me',cy(.0125,.004,24),d3,[.052,-.028,0],'#c9ccce');put('gl',cy(.0085,.007,20),d3,[.052,-.028,0],'#e08a1e');L(d3,.052,-.0455,'除霧開關','Windshield heater',.05,.0016);
-  mush(d3,.045,-.088,.0165,'#e8b21a',.0);L(d3,.045,-.117,'電氣喇叭','EHS',.04,.0016);sqr(d3,.128,-.032,-.9);lamp(d3,.117,-.0125,.0022,'#35e060',null,.003,1);lamp(d3,.139,-.0125,.0022,'#ff3b30',null,.003,1);L(d3,.128,-.0655,'雨刷','WIPS',.03,.0016);mush(d3,.125,-.1,.0165,'#d8241e',.0);L(d3,.125,-.129,'ATP確認按鈕','ATP ACK',.05,.0016);
+  mush(d3,.045,-.088,.0165,'#e8b21a',.0);L(d3,.045,-.117,'電氣喇叭','EHS',.04,.0016);// 雨刷旋鈕按四個模式轉動，實際角度待查。
+  {
+    const dial=F_off(d3,[.128,-.036,0]),rotor={};
+    put('me',plG(.05,.053,.003,.002),dial,[0,0,0],'#7d8082');
+    put('pl',plG(.045,.034,.0036,.001),dial,[0,-.007,.003],'#1b1c1e');
+    put('gl',cy(.0155,.01,28,.0145),dial,[0,-.007,.0066],'#121314');
+    put('gl',plG(.012,.034,.01,.004),null,[0,0,0],'#101318',0,0,rotor);
+    put('at0',bxG,null,[0,.011,.0102],'#fffcef',0,[.002,.009,.0004],rotor);
+    moving('wiper9',F_off(dial,[0,-.007,.0166]),rotor,'z',s=>.9-.6*(s.wiper||0),true);
+  }
+  lamp(d3,.117,-.0125,.0022,'#35e060',null,.003,1);lamp(d3,.139,-.0125,.0022,'#ff3b30',null,.003,1);L(d3,.128,-.0695,'雨刷','WIPS',.03,.0016);mush(d3,.125,-.1,.0165,'#d8241e',.0);L(d3,.125,-.129,'ATP確認按鈕','ATP ACK',.05,.0016);
   // 台面中間後來加貼的牌
   put('wa',plG(.072,.092,.0015,.002),d4,[.03,-.065,0],'#e8e8e2');lab(d4,.052,-.065,.021,.088,'壓|15|是|停|靠|站|不|是|路|塞',{bg:'#e8c62a',fg:'#b5231c',z:.0021});put('gl',plG(.024,.084,.0022,.001,.0006),d4,[.014,-.065,0],'#17181a');box('at0',d4,.014,-.04,.0024,.004,.03,.0004,'#e8e8e2');box('at0',d4,.014,-.056,.0026,.018,.004,.0004,'#e8c62a');
-  // 主控制器：銀色座、兩條白底速度刻度（最大 140）、銀桿＋橫的黑色握把（只跟隨電門位置）；右邊方向把手和鑰匙孔
-  {const F=d5,x=-.045,y=-.085,r=.034,w=.17,h=.115;put('me',plG(w,h,.006,.006),F,[0,y,0],'#a4a6a4');for(const a of[-1,1])for(const b of[-1,1])put('gl',cy(.0052,.0015,14),F,[a*(w/2-.011),y+b*(h/2-.011),.006],'#1a1b1c');put('me',new THREE.CylinderGeometry(r,r,.026,36).rotateZ(PI/2),F,[x,y,.002],'#8f918e');
-   for(const s of[-1,1]){const uv=alloc(.0225,r*PI,(c,W,H)=>{c.fillStyle='#ecebe4';c.fillRect(0,0,W,H);c.fillStyle='#1a1a1a';for(let v=0;v<=140;v+=2){const Y=H*(.12+v/140*.74),b=v%10==0;c.fillRect(s<0?W*.55:0,Y-1,W*(b?.45:.26),b?2.2:1.2);if(b)tx(c,String(v),s<0?W*.27:W*.73,Y,H*.036,'#1a1a1a',800)}},'ds9'+s),n=24,g=new THREE.BufferGeometry,P=[],N=[],U=[],I=[];for(let i=0;i<=n;i++){const a=PI/2-i/n*PI;for(const e of[0,1]){P.push((e-.5)*.0225,Math.sin(a)*(r+.0008),Math.cos(a)*(r+.0008));N.push(0,Math.sin(a),Math.cos(a));U.push(uv[0]+(uv[1]-uv[0])*e,uv[3]+(uv[2]-uv[3])*i/n)}if(i<n){const k=i*2;I.push(k,k+2,k+1,k+1,k+2,k+3)}}g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);put('at',g,F,[x+s*.0245,y,.002],'#ffffff');put('me',new THREE.CylinderGeometry(r,r,.0225,36).rotateZ(PI/2),F,[x+s*.0245,y,.002],'#c9cac6')}
-   const P=new THREE.Group;P.applyMatrix4(Mx([x,y,.002]));P.applyMatrix4(F);const Q={};put('me',cy(.0055,.052,12),null,[0,0,r],'#cdd0d2',0,0,Q);put('gl',new THREE.CapsuleGeometry(.0125,.1,5,18).rotateZ(PI/2),null,[.012,0,.093],'#0c0d0e',0,0,Q);put('gl',cy(.0128,.006,18).clone().rotateY(PI/2),null,[-.05,0,.093],'#1c1d1f',0,0,Q);const J=new THREE.Group;flush(Q,J);P.add(J);root.add(P);let v=0;upd.push(s=>{const t=-s.power*.465;v+=(t-v)*.3;if(Math.abs(t-v)>.002)dirty=1;J.rotation.x=v});
-   const kx=.05,ky=y-.006;for(const[a,b,t]of[[-.008,.036,'F'],[-.027,.012,'0'],[-.022,-.016,'R']])lab(F,kx+a,ky+b,.008,.009,t,{fg:'#1b1b1b',z:.0066});put('gl',cy(.013,.007,22),F,[kx,ky,.006],'#141516');const O=new THREE.Group;O.applyMatrix4(Mx([kx,ky,.013]));O.applyMatrix4(F);const q={};put('gl',plG(.05,.019,.02,.009),null,[.004,0,0],'#0d0e0f',0,0,q);const kj=new THREE.Group;flush(q,kj);O.add(kj);root.add(O);upd.push(s=>{const t=s.dir>0?-.75:s.dir<0?.6:0;if(kj.rotation.z!=t){kj.rotation.z=t;dirty=1}});put('me',cy(.007,.009,16),F,[.062,y+.041,.006],'#b9bcbe');put('me',plG(.004,.016,.026,.001),F,[.062,y+.041,.012],'#c3c6c8')}
-  // 司軔閥：往司機這邊凸出的圓角台面、黑色八角座板、銀灰橢圓座、黑色刻度盤、彎桿黑球。刻度盤 10 格：V 運轉位、1～7 常用（臺鐵 C11200651 第 23、25 頁：1～7 段位，7 是最大常用緊軔）、9 緊急；第 8 格是什麼未確認
-  put('pl',plG(.36,.4,.05,.13,.006),d6,[.0,-.2,-.0535],'#17181a');{const m=F_off(d6,[-.015,-.15,.001]);put('pl',plG(.2,.235,.003,.03),m,[.0,-.01,0],'#101113',[0,0,.18]);for(const[a,b]of[[-.085,-.085],[.06,-.11],[.09,.07]])scw(m,a,b,.003);put('me',plG(.128,.185,.017,.063,.005),m,[.0,-.012,.003],'#a3a7a9',[0,0,.18]);put('me',cy(.0045,.002,12),m,[.028,-.078,.02],'#5a5d60');const X=-.004,Y=.012;put('gl',cy(.05,.006,40),m,[X,Y,.019],'#0f1011');
-   const uv=alloc(.1,.1,(c,w)=>{c.fillStyle='#101112';c.beginPath();c.arc(w/2,w/2,w/2,0,7);c.fill();c.strokeStyle='#eeeeea';for(let i=0;i<10;i++){const a=PI*.98-i*.105;c.lineWidth=w*(i%9?.012:.022);const r0=w*(.33-i*.004),r1=w*.44;c.beginPath();c.moveTo(w/2+Math.cos(a)*r0,w/2+Math.sin(a)*r0);c.lineTo(w/2+Math.cos(a)*r1,w/2+Math.sin(a)*r1);c.stroke()}c.save();c.translate(w*.6,w*.87);c.rotate(-.25);tx(c,'V',0,0,w*.13,'#f0f0ec',800);c.restore();for(const a of[.2,1.05]){c.lineWidth=w*.02;c.beginPath();c.moveTo(w/2+Math.cos(a)*w*.36,w/2+Math.sin(a)*w*.36);c.lineTo(w/2+Math.cos(a)*w*.45,w/2+Math.sin(a)*w*.45);c.stroke()}},'mc9');dq(m,X,Y,.1,.1,uv,.0256);
-   const P=new THREE.Group;P.applyMatrix4(Mx([X,Y,.025]));P.applyMatrix4(m);const Q={};put('gl',cy(.0195,.034,26,.0175),null,[0,0,0],'#121314',0,0,Q);for(let i=0;i<14;i++)put('gl',plG(.0028,.0028,.028,.001,.0003),null,[Math.cos(i*.449)*.0188,Math.sin(i*.449)*.0188,.003],'#1b1c1e',0,0,Q);put('me',cy(.0105,.0012,20),null,[0,0,.034],'#74706a',0,0,Q);put('gl',plG(.02,.026,.02,.004),null,[-.016,.012,.006],'#121314',[0,0,.9],0,Q);const cv=new THREE.CatmullRomCurve3([V3(-.016,.012,.016),V3(-.045,.032,.022),V3(-.07,.055,.05),V3(-.092,.077,.09)]);put('me',new THREE.TubeGeometry(cv,24,.0068,10),null,[0,0,0],'#a5a099',0,0,Q);put('gl',spG(.0185,22),null,[-.097,.082,.1],'#08090a',0,0,Q);const J=new THREE.Group;flush(Q,J);P.add(J);root.add(P);let v=0;upd.push(s=>{const t=brk7(s)*.105;v+=(t-v)*.3;if(Math.abs(t-v)>.002)dirty=1;J.rotation.z=v})}
+  // 右側台面。兩支把手分別取電門和司軔閥的指令。
+  speedHandle(F_off(d5,[0,-.143,.001]),'mc9');
+  brake900(d6);
   // 左窗柱：黑色直板、螺絲、夾子；左邊牆上白框兩個錶（架線電壓、110V 充放電電流）；往窗邊伸出的灰色燈臂
   {const M=new THREE.Matrix4().compose(V3(-.86,.16,-1.16),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,.35,0)),V3(1,1,1));put('gl',plG(.15,.95,.02,.004),M,[0,-.02,0],'#1a1b1c');for(const y of[-.3,-.05,.2,.4])for(const a of[-.05,.05])scw(M,a,y,.02,.005);put('me',plG(.048,.125,.006,.004),M,[-.03,.13,.02],'#b7a98c');put('me',cy(.011,.05,16).clone().rotateY(PI/2),M,[-.055,.2,.03],'#c9c3b4');
    const w=F_off(M,[-.2,.12,-.0]);put('wa',plG(.15,.33,.03,.008),w,[0,0,0],'#eceeee');[['kv',[[g('kv'),'#161616']],'電車線電壓錶','Line Voltmeter',.09],['ca',[[()=>2,'#161616']],'110V 充放電電流錶','Charging Ammeter',-.05]].forEach(([k,f,n,e,y])=>{put('gl',plG(.092,.092,.008,.012),w,[0,y,.03],'#141516');gauge(F_off(w,[0,0,.034]),0,y,.037,k,f);lab(w,0,y-.0555,.085,.0105,n,{fg:'#33363a',z:.0306});lab(w,0,y-.066,.07,.0075,e,{fg:'#33363a',z:.0306})});for(const a of[-.062,.062])for(const b of[-.152,.152])scw(w,a,b,.03);
    const T=(p,r,c)=>put('gl',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q=>V3(...q))),18,r,10),null,[0,0,0],c);T([[-.8,.06,-1.17],[-.74,.03,-1.16],[-.69,-.0,-1.15]],.017,'#54585c');T([[-.69,-.0,-1.15],[-.675,-.05,-1.15],[-.69,-.11,-1.15]],.014,'#1a1b1d');put('me',cy(.019,.03,18),null,[-.69,.0,-1.165],'#6a6e72')}};
   // 活動件單獨合批，沿用駕駛台釋放流程。
-  const moving=(name,F,parts,axis,target)=>{
+  const moving=(name,F,parts,axis,target,direct=false)=>{
    const pivot=new THREE.Group,rotor=new THREE.Group;
    rotor.name=name;pivot.applyMatrix4(F);flush(parts,rotor);pivot.add(rotor);root.add(pivot);
    let a;
    upd.push(s=>{
     const t=target(s);
     if(a===t)return;
-    a=a==null||Math.abs(a-t)<.002?t:a+(t-a)*.3;
+    a=direct||a==null||Math.abs(a-t)<.002?t:a+(t-a)*.3;
     rotor.rotation[axis]=a;dirty=1;
    });
   };
  // 右座旋轉司軔閥。普悠瑪用 6432 次報告圖 1.1-7 的角度，其他車只依照片做彎桿，行程推定。
- const valve=(F,puyuma=false)=>{
+ const valve=(F,puyuma=false,commuter=false)=>{
   const c='#bcbec0',k='#151619';
   plate(F,0,0,.168,.225,'#232528',{d:.006});
   put('me',cy(.066,.013,36,.06),F,[0,0,.006],c);
-  put('me',cy(.046,.003,40),F,[0,0,.019],puyuma?c:'#858685');
+  if(!commuter)put('me',cy(.046,.003,48),F,[0,0,.019],puyuma?c:'#858685');
   // 6432 圖 1.1-7：V 作零點，T -20°（只標示）、B1 +25°、B7 +75°、EB +100°。
   const b={},rad=PI/180,rest=-40*rad;
-  if(puyuma){
+  if(commuter){
+   // EMU500/600 的刻度盤字樣未確認，依模擬器七段常用行程刻線。
+   put('gl',cy(.051,.003,60),F,[0,0,.019],k);
+   put('me',to(.051,.0017,60),F,[0,0,.022],c);
+   const uv=alloc(.1,.1,(a,w,h)=>{
+     a.translate(w/2,h/2);
+     a.fillStyle='#f1eedc';
+     for(let i=0;i<=8;i++){
+       const end=i===0||i===8;
+       a.save();a.rotate((i===8?100:i*75/7)*rad);
+       a.fillRect(-w*.011,h*(end?.4:.35),w*.022,h*(end?.085:.135));
+       if(end)tx(a,i?'EB':'V',0,h*.304,h*.106,'#f1eedc',800,'center',w*.164);
+       a.restore();
+     }
+   },'dbv56',3500);
+   dq(null,0,0,.1,.1,uv,.0227,b);
+   box('at0',F,0,-.056,.0196,.003,.009,.001,k);
+   for(let i=0;i<16;i++){
+    const a=i*PI/8;
+    put('gl',cy(.0015,.025,8,.001),null,[Math.cos(a)*.019,Math.sin(a)*.019,.028],'#25272a',0,0,b);
+   }
+  }else if(puyuma){
    const uv=alloc(.092,.092,(a,w,h)=>{
     a.translate(w/2,h/2);a.fillStyle='#171819';
     tx(a,'V',0,h*.32,h*.13,k,700);
@@ -158,7 +188,7 @@
    if(s.eb)return 100*rad;
    const n=Math.max(0,-s.notch);
    return puyuma?(n?25+(n-1)*50/6:0)*rad:s.brake*75*rad;
-  });
+  },commuter);
  };
  const stationPlate=(F,x,y)=>{
   plate(F,x,y,.154,.101,'#23292c');
@@ -187,7 +217,7 @@
   scrn(C,.378,.155,.265,.195,'tcms',260,{m:.026,r:.016,d:.018,c:'#0f1011'});nk(C,.378,.022,'列車資訊顯示器',.07);
   const a=D.D(-.42);plate(a,.0,-.055,.09,.07,pc);rot(a,.0,-.05,.014,.6);wk(a,.0,-.078,'駕駛室選擇',.06);for(let i=0;i<2;i++){put('pl',plG(.017,.02,.01,.001),a,[-.012+i*.02+.0,-.012,.0],'#2f9fd0')}
   const b=D.D(-.3);put('gl',cy(.012,.008,18),b,[.02,-.05,.0],'#0f1011');tog(b,.02,-.05,.3,.008);put('gl',spG(.009),b,[.02,-.044,.032],'#0d0e0f');mush(b,.095,-.055,.0175,'#cf2f26');btn(b,.165,-.055,.012,'#2f86f0');nk(b,.095,-.09,'緊急緊軔',.05);nk(b,.165,-.09,'警惕按鈕',.05);for(let i=0;i<3;i++)put('gl',plG(.03,.03,.012,.002),b,[.045+i*.042,-.01,0],'#101112');
-  drum(D.D(.265),.0,-.107,{w:.165,h:.14,L:.074,bw:.11,plain:true});
+  speedHandle(F_off(D.D(.265),[0,-.111,.002]),'mcTilt',.81);
   valve(F_off(D.D(.477),[0,-.174,0]),o.radioL);
   if(o.holder){const M=new THREE.Matrix4().compose(V3(.72,-.05,-1.0),new THREE.Quaternion().setFromEuler(new THREE.Euler(-.1,-.35,.06)),V3(1,1,1));put('gl',plG(.15,.33,.012,.004),M,[0,0,0],'#a8281f');paper(M,0,0,.138,.315,'#efeee8','運轉時刻表',.0135);put('gl',plG(.07,.03,.012,.004),M,[0,.13,.013],'#17181a')}
   if(o.cams)for(const x of[-.42,.62]){box('wa',null,x,.45,-1.12,.17,.05,.13,'#6b665d');box('gl',null,x,.405,-1.12,.16,.06,.125,'#141516');put('gl',new THREE.SphereGeometry(.05,24,12),null,[x+.015,.375,-1.12],'#0c0d10');put('me',to(.052,.005),null,[x+.015,.378,-1.12],'#8d9093',[PI/2,0,0])}};
@@ -218,7 +248,7 @@
   for(const [i,c] of ['#1c6645','#d8d6cc','#c93d38','#c88d19'].entries())btn(T,-.084+i*.05,-.161,.014,c,.005);
   stick(D.D(-.198),0,-.12,{L:.054,r:.011,f:()=>0});
   mush(D.D(-.11),0,-.089,.017,'#c43429');
-  drum(D.D(.147),0,-.096,{w:.16,h:.145,L:.074,bw:.108,plain:true});
+  speedHandle(F_off(D.D(.15),[0,-.104,.002]),'mc7',.79);
   valve(F_off(D.D(.452),[0,-.181,0]));
  };
  // 229 次調查報告圖 1.5-2、3，兩圖為同一角度。尺寸由該照片反推（鏡頭與三折面板一起解，誤差約 0.6 像素）；比例以防護無線電寬 16.2 公分為準，實寬未確認。
@@ -521,15 +551,77 @@
   const a=D.D(-.3);btn(a,-.17,-.045,.012,'#e2b01a');mush(a,-.1,-.05,.0165,'#d2361f');for(let i=0;i<2;i++)btn(a,-.04+i*.045,-.045,.009,['#c6261f','#1fa24a'][i]);drum(D.D(-.02),-.0,-.085,{w:.2,h:.12,dw:.075,L:.085,bw:.15,pc:'#8e9396',f:s=>s.e5deg==null?-.48*s.power:(41-s.e5deg)*PI/180});
   const b=D.D(.32);mush(b,-.13,-.055,.0175,'#e2b81a');for(let i=0;i<3;i++)btn(b,-.09+i*.05,-.022,.0115,'#c6261f');mush(b,.065,-.03,.0145,'#e6d02a');stick(b,-.095,-.095,{L:.045,r:.012,f:()=>0});btn(b,-.03,-.105,.013,'#2f6fe0');for(let i=0;i<3;i++)btn(b,.015+i*.04,-.078,.0115,'#e0921c');for(let i=0;i<4;i++)put('gl',plG(.028,.024,.012,.002),b,[.02+i*.042,-.125,0],'#111213')};
  // EMU500／600（實車照：粉米色內裝、綠邊、白底主控制器）
- const e56=(six)=>{const W=six?'#cbb8aa':'#cfc8bf';front([[[-1.08,-.17],[.5,-.17],[.5,.43],[-1.08,.43]],[[.86,-.12],[1.4,-.12],[1.4,.4],[.86,.4]]],{c:W,r:.1,t:.1,trim:'#2f6b46',gc:'#232527'});side(-1,{c:W,win:[[-.25,-.12],[.85,-.12],[.85,.36],[-.25,.36]],wc:'#b9bdc0'});side(1,{c:W});ceil(.6,'#d6d0c6',{c2:'#b9bcbe',visor:[-1.0,.42,.455,.07,'#26282b']});
-  const D=desk([[-1.35,-.82],[-.72,-.98],[.42,-1.0],[.62,-.96]],{c:'#16171a',h:.3,yb:-.43,ct:'#141517',tc:six?'#8b8378':'#1b2320',m:'pl',tm:'gl'}),[L,C,R]=D.P;
-  // EM605 可見左側直框。500 的參考圖可見綠色站名、彩色方鍵，改造期未確認。
-  if(six)scrn(L,.174,.15,.172,.211,'lcd',500,{m:.02,r:.004});
-  else{
-   plate(L,.174,.166,.196,.248,'#23282b');
-   scrn(L,.174,.245,.146,.046,'sta30',450,{m:.006,z:.004,s:0});
-   for(let i=0;i<3;i++)for(let j=0;j<3;j++)
-    box('pl',L,.126+.048*i,.161-.037*j,.008,.022,.018,.011,['#b89643','#3a8598','#266659','#a32f1c'][(i+j)%4]);
+ // 雙前窗，中央貫通門。寬高比沿用車頭玻璃，司機坐在左窗前。
+ const e56=(six)=>{
+  const W=six?'#c9beb0':'#d6d2ca',wall=six?'#b2a89b':'#bfc1be';
+  const pane=x=>[[x-.325,-.195],[x+.325,-.195],[x+.325,.615],[x-.325,.615]];
+  front([pane(-.045),pane(1.875)],{c:W,r:.081,t:.082,z:-1.46,x0:-.792,trim:'#33694d',gc:'#25292a',g:.012});
+  side(-1,{x:.765,c:W,win:[[-.31,-.124],[1.25,-.124],[1.25,.433],[-.31,.433]],wc:'#a4a7a2'});
+  side(1,{x:.565,c:wall});
+  // 左側窗的鋁框、綠色壓條與前牆接縫。前牆止於側窗，避免遮住窗外。
+  const left=Mx([-.732,0,0],[0,PI/2,0]);
+  const trim=(points,r,col)=>{
+   const path=points.map(([x,y])=>V3(-.728,y,-x));
+   put('gl',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path,true,'catmullrom',.1),96,r,8,true),null,[0,0,0],col);
+  };
+  trim(rpath([[-.313,-.15],[1.28,-.15],[1.28,.462],[-.313,.462]],.10),.006,'#36674f');
+  for(const y of [-.12,.022,.228,.45]){
+   scw(null,-.721,y,-1.377,.004);scw(null,.35,y,-1.377,.004);
+  }
+  box('pl',null,-.699,.178,-1.375,.004,.97,.003,'#8c8a80');
+  put('me',frG(.74,.9,.706,.866,.007,.109,.09),null,[-.045,.21,-1.378],'#a9afa8');
+  for(const x of [-.412,.322])for(const y of [-.10,.21,.51])scw(null,x,y,-1.37,.0036);
+  // 側壁告示只做已見的淺色底板，未辨認字樣留白。
+  plate(left,.998,-.21,.322,.107,'#eeebe2',{d:.003});
+  plate(left,.739,-.211,.163,.098,'#363737',{d:.005});
+  // 右側貫通門內壁和儀表箱的包邊。
+  const right=Mx([.562,.273,-.7],[0,-PI/2,0]);
+  put('pl',plG(.905,.746,.009,.018),right,[0,0,0],wall);
+  put('me',frG(.896,.73,.876,.71,.006,.016,.012),right,[0,0,.009],'#9e9c96');
+  for(const x of [-.397,.397])for(const y of [-.316,.316])scw(right,x,y,.011,.005);
+  ceil(.756,'#d6d0c6',{c2:'#b9bcbe',visor:[-.406,.317,.597,.057,'#26282b']});
+  // 兩側內壁為 x=-.735、.565。EM605 和 500 參考照的操作台下緣是直線。
+  // 直桌面共用安裝平面，只有獨立顯示器向內轉。取消兩端斜切的黑色翼板。
+  const D=desk([[-.735,-.975],[.565,-.975]],{
+    c:'#1c1f21',th:.255,h:.30,yb:-.43,ct:'#292c2e',ec:'#222426',
+    tc:six?'#413e39':'#222826',m:'pl',tm:'deck',nz:-.625,dy:0
+  });
+  const C=F_off(D.P[0],[.15,0,0]);
+  // 橡膠收邊沿側牆到桌面，桌面下有前緣、腳踏區和地板。
+  for(const x of [-.728,.558]){
+    box('pl',C,x-.065,.15,.001,.012,.299,.008,'#101315');
+    box('gl',null,x,-.428,-.8,.013,.006,.35,'#1a1d1f');
+  }
+  box('deck',null,-.085,-.936,-.386,1.30,.016,1.99,'#333436');
+  box('pl',null,-.085,-.475,-.621,1.30,.012,.008,'#181a1a');
+  const foot=Mx([-.05,-.893,-.455],[-1.32,0,0]);
+  put('pl',plG(.474,.243,.011,.009),foot,[0,0,0],'#292c2c');
+  for(let i=-7;i<=7;i++)box('pl',foot,i*.03,0,.013,.014,.211,.005,'#17191a');
+  // EM605 可見直框。500 可見綠色站名、彩色方鍵，參考照改造期未確認。
+  const L=F_off(C,[-.665,0,.065],[0,.265,0]);
+  // 三角背架由直面板連到顯示器後緣，顯示器兩端都不伸進車壁。
+  const seat=new THREE.Shape();
+  seat.moveTo(-.095,0);seat.lineTo(.095,0);
+  for(const x of [.095,-.095])
+    seat.lineTo(x*Math.cos(.265)-.031*Math.sin(.265),-.065+x*Math.sin(.265)+.031*Math.cos(.265));
+  seat.closePath();
+  put('pl',new THREE.ExtrudeGeometry(seat,{depth:.245,bevelEnabled:false}),C,
+      [-.665,.032,0], '#24272a',[-PI/2,0,0]);
+  put('pl',plG(.204,.268,.034,.009),L,[0,.155,-.034],'#141619');
+  if(six){
+    plate(L,0,.155,.199,.264,'#202326',{d:.007});
+    scrn(L,0,.155,.149,.21,'lcd',500,{m:.016,r:.004,z:.007,d:.009});
+  }else{
+    plate(L,0,.155,.2,.264,'#1b1e21',{d:.006});
+    scrn(L,0,.236,.147,.047,'sta30',450,{m:.009,z:.006,s:0,d:.009});
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+      const x=(i-1.5)*.039,y=.147-.036*j;
+      put('pl',plG(.029,.026,.005,.003),L,[x,y,.006],'#101215');
+      put('gl',plG(.021,.018,.006,.002),L,[x,y,.011],['#c2a143','#3a8598','#29745f','#b63827'][(i+j)%4]);
+    }
+    // 參考照上的告示無法辨明文字，保留固定座。
+    put('me',plG(.137,.021,.002,.002),L,[0,.184,.006],'#aaaba8');
+    for(const x of [-.061,.061])fastener(L,x,.184,.008,.0023);
   }
   plate(C,-.49,.155,.1,.28,'#1a1b1d');[['#c6261f',s=>s.eb,'緊軔'],['#1fa24a',s=>!s.doors,'關門'],['#e9e9e4',s=>s.lights>0,'前燈'],['#e8872b',s=>s.bc>.1,'軔機'],['#e8872b',s=>s.over,'超速'],['#2f7fd8',s=>s.neut,'中性']].forEach(([c,f,n],i)=>{const x=-.513+(i%2)*.046,y=.25-Math.floor(i/2)*.082;lamp(C,x,y,.0125,c,f);nk(C,x,y-.026,n,.036)});
   scrn(C,-.235,.155,.335,.235,'atp',110,{m:.022,r:.008,d:.02,c:'#121315'});box('pl',C,-.235,.297,.035,.4,.004,.07,'#0e0f10',[.2,0,0]);
@@ -537,25 +629,81 @@
    // EM605 原照右邊兩錶上下排，第一面螢幕有遮光板。
    gauge(C,.092,.222,.047,...G3[0]);gauge(C,.092,.102,.047,...G3[1]);
    plate(C,.245,.148,.131,.282,'#16181b');
-   speed(C,.245,.163,.12,.136);
-  }else{gauge(C,.03,.17,.05,...G3[0]);gauge(C,.155,.17,.05,...G3[1]);gauge(C,.29,.17,.06,...G3[2]);lab(C,.03,.1,.07,.012,'主風缸／軔管',{});lab(C,.155,.1,.07,.012,'軔　缸',{});lab(C,.29,.09,.07,.012,'速　度',{});for(let i=0;i<5;i++)lamp(C,.02+i*.06,.05,.011,['#c6261f','#e9e9e4','#1fa24a','#e8872b','#2f7fd8'][i],[s=>s.atp,s=>1,s=>!s.doors,s=>s.notch>0,s=>s.neut][i])}
-  const a=D.D(-.6);plate(a,.0,-.05,.17,.085,'#1a1b1d');stick(a,-.05,-.05,{L:.035,r:.0095,f:()=>0});stick(a,.03,-.05,{L:.035,r:.0095,f:()=>0});for(let i=0;i<4;i++)lamp(a,-.07+i*.045,-.018,.005,['#1fa24a','#c6261f','#1fa24a','#1fa24a'][i],[s=>s.lights>0,null,s=>1,null][i]);plate(a,.0,-.13,.17,.06,'#1a1b1d');['#d2261f','#2f7fd8','#e8872b'].forEach((c,i)=>btn(a,-.05+i*.05,-.13,.0125,c));
-  if(six){
-   const m=D.D(-.414);
-   plate(m,0,-.109,.125,.159,'#1b1e23');
-   for(const [i,c] of ['#c92c22','#e98821','#2096c2','#b62328'].entries())
-    btn(m,-.027+(i%2)*.054,-.069-Math.floor(i/2)*.07,.015,c,.005);
+   speed(F_off(C,[0,0,.006]),.245,.163,.12,.136);
+  }else{gauge(C,.03,.17,.05,...G3[0]);gauge(C,.155,.17,.05,...G3[1]);gauge(C,.29,.17,.06,...G3[2]);lab(C,.03,.1,.07,.012,'主風缸／軔管',{});lab(C,.155,.1,.07,.012,'軔　缸',{});lab(C,.29,.09,.07,.012,'速　度',{});for(let i=0;i<5;i++)lamp(C,.035+i*.067,.073,.011,['#c6261f','#e9e9e4','#1fa24a','#e8872b','#2f7fd8'][i],[s=>s.atp,s=>1,s=>!s.doors,s=>s.notch>0,s=>s.neut][i])}
+  // 控制面板的底板、開關軸和燈座分層。每組的局部 z=0 在該底板上表面。
+  const panel=(x,y,w,h)=>{
+    const f=F_off(D.D(x),[0,-y,0]);
+    plate(f,0,0,w,h,'#222528',{d:.005,r:.004});
+    return F_off(f,[0,0,.005]);
+  };
+  const toggles=panel(-.564,.129,.126,.148);
+  const sticks=panel(-.425,.129,.134,.148);
+  for(const [i,c] of ['#1fa24a','#c6261f','#1fa24a','#1fa24a'].entries()){
+    const x=(i%2-.5)*.06,y=.047-.035*(i>>1);
+    lamp(toggles,x,y,.008,c,[s=>s.lights>0,null,s=>1,null][i],.001);
   }
-  {const b=D.D(six?-.17:-.24);put('pl',plG(.05,.13,.002,.003),b,[-.105,-.085,0],'#dcdad2');lab(b,-.105,-.085,.045,.12,'段|位|對|照|表',{bg:'#e6e4dc',fg:'#333',z:.0024});put('pl',plG(.24,.17,.005,.006),b,[.055,-.1,0],'#cfd0cc');for(const p of[-1,1])for(const q of[-1,1])scw(b,.055+p*.108,-.1+q*.073,.005,.0042);
-   // 白色大刻度鼓＋黑色圓柱握把
-   const R=.05;put('pl',new THREE.CylinderGeometry(R,R,.1,44).rotateZ(PI/2),b,[.045,-.095,.0],'#e9e8e2');for(let k=-7;k<=9;k++){const A=k*.1;for(const e of[-.034,.0,.034])box('at0',b,.045+e,-.095+Math.sin(A)*R*1.002,Math.cos(A)*R*1.002,.022,.0009,.0006,k==0?'#c6261f':'#222',[-A,0,0])}const P=new THREE.Group;P.applyMatrix4(Mx([.112,-.095,0]));P.applyMatrix4(b);const Bk={};put('me',cy(.0062,.09,12),null,[0,0,.02],'#c9cdd0',0,0,Bk);put('gl',cy(.0165,.105,22),null,[-.03,0,.11],'#0d0e0f',[0,PI/2,0],0,Bk);put('gl',dm(.0165,.4),null,[.075,0,.11],'#0d0e0f',[0,PI/2,0],0,Bk);const J=new THREE.Group;flush(Bk,J);P.add(J);root.add(P);let v=0;upd.push(s=>{const t=-s.power*.46;v+=(t-v)*.3;if(Math.abs(t-v)>.002)dirty=1;J.rotation.x=v});
-   put('me',cy(.012,.012,18),b,[six?.13:.15,six?-.061:-.13,.005],'#c3c6c8');const K=new THREE.Group;K.applyMatrix4(Mx([six?.128:-.04,-.14,.005]));K.applyMatrix4(b);const C2={};put('gl',plG(.016,.058,.018,.007),null,[0,0,0],six?'#17191b':'#8f9396',0,0,C2);const kj=new THREE.Group;flush(C2,kj);K.add(kj);root.add(K);upd.push(s=>{const t=s.dir>0?.5:s.dir<0?-.5:0;if(kj.rotation.z!=t){kj.rotation.z=t;dirty=1}});['F','0','R'].forEach((q,i)=>lab(b,(six?.105:-.062)+i*.022,-.098+(i==1?.006:0),.012,.013,q,{fg:'#222',z:.0056}))}
+  for(const x of [-.03,.03]){
+    put('pl',plG(.038,.051,.004,.004),toggles,[x,-.038,0],'#101214');
+    tog(toggles,x,-.038,.55,.004);
+  }
+  for(const a of [1,-1]){
+    const y=a*.034;
+    put('me',cy(.022,.003,28,.021),sticks,[0,y,0],'#a6a9a8');
+    put('gl',cy(.017,.013,24,.011),sticks,[0,y,.003],'#101214');
+    put('me',cy(.005,.038,18,.004),sticks,[0,y,.016],'#c6c9c9');
+    put('gl',spG(.0135,24),sticks,[0,y,.054],'#101214');
+  }
+  if(six){
+    const m=panel(-.272,.126,.15,.148);
+    for(const [i,c] of ['#c92c22','#e98821','#2096c2','#b62328'].entries())
+      btn(m,-.032+(i%2)*.064,.032-Math.floor(i/2)*.064,.016,c,0);
+  }else{
+    const m=panel(-.239,.14,.199,.084);
+    ['#d2261f','#2f7fd8','#e8872b'].forEach((c,i)=>btn(m,-.058+i*.058,0,.016,c,0));
+  }
+  const b=D.D(.115);
+  speedHandle(F_off(b,[0,-.177,.001]),'mc56');
+  // EM605 白色卡片的字樣不清，僅製作底紙和壓條。
+  if(six){
+    plate(b,-.175,-.122,.112,.146,'#d2cdc3',{d:.002,s:0});
+    box('me',b,-.175,-.056,.0026,.106,.008,.0012,'#a9a9a6');
+    for(const x of [-.217,-.133])fastener(b,x,-.056,.0032,.0025);
+  }
   // 右下黑色球頭與桿可見，軸心角度未確認。
-  valve(F_off(D.D(.293),[0,-.18,0]));
-  put('gl',plG(.05,.03,.03,.004),D.D(.1),[.0,-.05,0],'#101112');put('me',plG(.05,.05,.03,.003),C,[-.49,.31,.0],'#b7babc');mush(C,-.49,.318,.019,'#b52a22',.03);
+  valve(F_off(D.D(.367),[0,-.185,0]),false,true);
+  // EM605 台面右側可見四個小扳鈕。分段用途不清楚，保留機構不補字。
+  if(six){
+    const sw=panel(.367,.036,.164,.055);
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.038;
+      put('gl',plG(.022,.042,.004,.004),sw,[x,0,0],'#0d0e0f');
+      tog(sw,x,0,.56,.004);
+    }
+  }
+  put('me',plG(.05,.05,.03,.003),C,[-.49,.31,.0],'#b7babc');mush(C,-.49,.318,.019,'#b52a22',.03);
   // 右側貫通道隔柱：無線電、速度顯示器、ATP 喇叭
-  {const M=new THREE.Matrix4().compose(V3(.69,.0,-1.12),new THREE.Quaternion().setFromEuler(new THREE.Euler(-.05,-.3,0)),V3(1,1,1));put('pl',plG(.3,1.4,.05,.004),M,[0,-.15,-.055],'#a89f92');if(!six)speed(M,-.045,.255,.16,.15);keypad(M,-.02,.11,.24,.115);scrn(M,-.03,-.06,.19,.14,'radio',500,{m:.024,c:'#141517',d:.035});pabox(M,-.04,.395,.14)}
-  phone(new THREE.Matrix4().compose(V3(-1.2,-.1,-1.05),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,.8,0)),V3(1,1,1)),0,0,.5)};
+  const M=Mx([.423,.069,-1.099],[0,-.70,0]);
+  // 柱、背板和螢幕均由同一安裝面向外堆疊。下緣止於儀表台上方。
+  put('wa',plG(.319,.781,.015,.012),M,[0,.195,-.029],wall);
+  const tower=new THREE.Shape();
+  tower.moveTo(.332,1.365);tower.lineTo(.558,1.365);
+  for(const x of [.151,-.151]){
+    const p=V3(x,0,-.029).applyMatrix4(M);
+    tower.lineTo(p.x,-p.z);
+  }
+  tower.closePath();
+  put('wa',new THREE.ExtrudeGeometry(tower,{depth:.774,bevelEnabled:false}),null,
+      [0,-.123,0],wall,[-PI/2,0,0]);
+  put('me',frG(.315,.756,.30,.739,.009,.013,.01),M,[0,.188,-.016],'#a5a5a0');
+  put('pl',plG(.299,.733,.009,.009),M,[0,.188,-.012],six?'#373938':'#99948d');
+  for(const x of [-.137,.137])for(const y of [-.163,.192,.46])fastener(M,x,y,-.002,.0038);
+  if(!six)speed(M,0,.248,.166,.145);
+  keypad(M,0,six?.155:.097,.236,.107);
+  scrn(M,0,six?-.026:-.07,.19,.14,'radio',500,{m:.021,c:'#141517',d:.016});
+  pabox(M,0,six?.316:.389,.146);
+  phone(left,.576,-.28,-.12);
+ };
  CAB.emu500=()=>e56(0);CAB.emu600=()=>e56(1);
  // 柴油客車（DR1000 粉米色／DR3100 奶油色；實車照）
  const dr=(o)=>{front([[[-1.08,-.17],[.44,-.17],[.44,.43],[-1.08,.43]],[[.8,-.1],[1.35,-.1],[1.35,.42],[.8,.42]]],{c:o.W,r:.05,t:.1,gc:'#26282a'});side(-1,{c:o.W,win:[[-.2,-.2],[.9,-.2],[.9,.36],[-.2,.36]],wc:'#b1b5b8'});side(1,{c:o.W});ceil(.6,o.cl||o.W,{visor:[-1.0,.2,.45,.08,'#2a2c2f']});

@@ -21,9 +21,9 @@ CASES = [
 ]
 
 XIKE = [
-    (['1122','taitung','r','汐科','七堵','w'], 'semi', ['汐止','五堵','百福','七堵'],
+    (['1122','north','r','汐科','七堵','w'], 'semi', ['汐止','五堵','百福','七堵'],
      [680370,679534,679270,678940,678170,677777,677100,676620,675250,674760,673800,672650]),
-    (['1127','taitung','f','七堵','汐科','w'], 'semi', ['百福','五堵','汐止','汐科'],
+    (['1127','north','f','七堵','汐科','w'], 'semi', ['百福','五堵','汐止','汐科'],
      [672780,673430,674700,675180,676600,677100,678000,678970,679550,680580]),
 ]
 
@@ -80,7 +80,8 @@ DRIVE = """async (views,controls={})=>{
    if(G.doors||(G.lamp&&!G.lamp.ok))F.setNotch(-b);
    else{
      // 預設測試巡航上限 100 km/h，在前方降速點和停車點預留距離。
-     const a=.36;
+     // E500 貨運的測試駕駛提早收速，車輛本身的制動值不變。
+     const a=T.freight ? .17 : .36;
      const ceiling=controls.cruise?controls.cruise(d):104;
      let v=Math.max(0,Math.min(ceiling,T.max,G.lim,F.limitAt(G.pos,T.len,A),G.sg?.lim??999)-4);
      for(let z=G.pos+10;z<G.pos+3200;z+=10){
@@ -91,9 +92,9 @@ DRIVE = """async (views,controls={})=>{
      let cmd=Math.floor(v/grid)*grid;
      if(!e.boundary&&d<.25)cmd=-b;
      else if(!e.boundary&&d<100){
-       const goal=Math.max(1.8,(Math.sqrt(Math.max(0,d-.8)*.68)-.41)*3.6);
+       const goal=Math.max(1.8,(Math.sqrt(Math.max(0,d-.8)*(T.freight ? .30 : .68))-(T.freight ? .65 : .41))*3.6);
        const need=(speed-goal)/3.6;
-       cmd=need>-.35?-Math.min(b,Math.max(1,Math.round((.34+need*.8)*b/T.brk)))
+       cmd=need>-.35?-Math.min(b,Math.max(1,Math.round(((T.freight ? .15 : .34)+need*.8)*b/T.brk)))
             :speed<1?Math.max(grid===1?3:10,Math.floor(goal)):0;
      }
      // 中性區須回 OFF。進花蓮前若只惰行，可能以超過 80 的速度進入限速區。

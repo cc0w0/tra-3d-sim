@@ -40,13 +40,20 @@ def drive(browser, url, no, station):
         # 161 搜尋先帶到南港所在的可玩路段。從路線頁切到彰化往枋寮，
         # 再選同一班，不能讓兩種入口或兩個路段互相替代。
         if no=='161' and station=='彰化':
-            assert page.input_value('#selLine')=='taitung'
+            assert page.input_value('#selLine')=='north'
             page.tap('#nBack')
             page.tap('#nBack')
             page.tap('#nLines [data-l="south"][data-d="f"]')
             page.tap('#nCars [data-no="161"]')
             assert page.input_value('#selLine')=='south'
             assert page.input_value('#selTrain')=='express'
+        if no in ('2600','2601'):
+            direction='r' if no=='2600' else 'f'
+            page.tap('#nBack')
+            page.tap('#nBack')
+            page.tap(f'#nLines [data-l="cheng"][data-d="{direction}"]')
+            page.tap(f'#nCars [data-no="{no}"]')
+            assert page.input_value('#selLine')=='cheng'
         assert page.input_value('#selSvc')==no
         value = page.eval_on_selector(
             '#selFrom', '(s,n)=>[...s.options].find(o=>o.textContent.split("　",1)[0]===n)?.value', station)
@@ -81,9 +88,12 @@ def drive(browser, url, no, station):
         page.wait_for_selector('#pause', state='hidden')
         assert not errors, errors
         assert {'line.js','far3.js'} <= tiles, tiles
-        assert any(t[:-3].isdigit() for t in tiles), tiles
+        prefix={'1117':'k','1122':'w','127':'m','171':'c','2558':'c','2600':'j','2601':'j'}.get(no,'')
+        assert any(t.startswith(prefix) and t[len(prefix):-3].isdigit() for t in tiles),tiles
         pos=page.evaluate('window.startS')
-        expected={'彰化':1486.2,'臺北':694783.6,'樹林':707329.6,'頭城':613643.8}
+        expected={'彰化':1486.2,'臺北':694783.6,'樹林':707329.6,'頭城':613643.8,
+                  '基隆':666407,'中壢':733763,'臺中':859555,'龍港':810470,'大甲':845806,
+                  '成功':914700,'追分':912445}
         if station in expected:
             assert abs(pos-expected[station])<250,(no,station,pos)
         print(no, station, round(pos,1), '駕駛室、暫停、繼續正常', sorted(tiles), flush=True)
@@ -101,7 +111,9 @@ if __name__ == '__main__':
                 args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
             try:
                 for no, station in [('217','花蓮'),('4521','關山'),('4516','關山'),
-                                    ('22','臺北'),('238','樹林'),('4003','頭城'),('161','彰化')]:
+                                    ('22','臺北'),('238','樹林'),('4003','頭城'),('161','彰化'),
+                                    ('1117','基隆'),('1122','中壢'),('127','臺中'),('171','大甲'),
+                                    ('2558','龍港'),('2600','成功'),('2601','追分')]:
                     drive(browser, url, no, station)
             finally:
                 browser.close()

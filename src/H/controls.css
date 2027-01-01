@@ -15,6 +15,11 @@
   @media (min-width:560px) and (min-height:330px){
     #scRow.sc30{right:calc(50% - 78px)}
   }
+  /* 下方保留主控制器與右側軔閥的完整行程，窄螢幕也避開右側操作列。 */
+  #ctrl.scLeft #scRow{
+    right:auto;
+    left:clamp(max(8px,env(safe-area-inset-left)),calc(30% - 78px),calc(100% - 394px - env(safe-area-inset-right)));
+  }
   #ctrl.compact{gap:3px}
   #ctrl.compact .btn{height:27px}
   #ctrl.compact .row{gap:3px}
@@ -25,6 +30,18 @@
     right:calc(max(8px,env(safe-area-inset-right)) + 112px)
   }
   #ctrl.compact #viewRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + 30px)}
+  /* 矮螢幕的視角鍵原本剛好蓋住司軔閥。左下兩組按鈕夠寬就併排。 */
+  #ctrl.compact.scLeft #viewRow{
+    left:max(8px,env(safe-area-inset-left));right:auto;width:76px;
+  }
+  @media (min-width:520px){
+    #ctrl.compact.scLeft #viewRow{
+      bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)));
+    }
+    #ctrl.compact.scLeft #scRow{
+      left:max(calc(max(8px,env(safe-area-inset-left)) + 82px),calc(30% - 78px));
+    }
+  }
   #ctrl.compact #helpRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + 60px)}
   body.nosc #ctrl.compact #viewRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)))}
   body.nosc #ctrl.compact #helpRow{bottom:calc(var(--panel-offset,0px) + max(6px,env(safe-area-inset-bottom)) + 30px)}

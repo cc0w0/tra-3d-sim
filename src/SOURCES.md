@@ -755,3 +755,32 @@ python3 -B src/test/measure217.py
 
 - E1006、EMU3000、EMU900、E215 參考玩家提供的四張車頭照。另以 EM545、EMU600、EMC707、ED837、TED1013、TED2001／2017／2020 的正面或斜前方照片核對停放側。機構比例和運動行程推定。照片未作為遊戲貼圖。
 - `H/ref/rain-drops.mp3` 與 `H/ref/rain-surface.mp3` 為 Sound 生成的雨打玻璃音效分層剪輯。車速和雨勢混音為模擬。見[逐車參考、未確認事項與測試](verification/0101/wipers.md)。
+
+## EMU500、600 前窗與 EMU900 操作台（2027-01-01）
+
+- [各車照片、檢驗報告及遊戲取樣](verification/0101/cab-handles.md)。EMU500 依左側操作台照，EMU600 依 EM605 照，單片窗比例沿用既有車頭玻璃。EMU500 機電改與未改的差異待查。
+- EMU900 以玩家照片判讀速度刻度、模式旋鈕、台緣與司軔閥。臺鐵 C11200651 出廠測試的 0 至 130 km/h 與照片末端 140 km/h 分列，常用七段。尺寸和運動角度推定。
+
+## 縱貫線北段、山線、海線與成追線（2027-01-01）
+
+逐站畫面時間、隧道雙向判讀、月台圖資編號、道口交點、推定岔區與限制見[站場查核](verification/west/README.md)。壓縮軌心、環境圖磚、站場表與遮雨掃描的步驟見[資料重建](M/west/README.md)。
+
+- [Geofabrik 臺灣 PBF](https://download.geofabrik.de/asia/taiwan.html)，2026-12-31 21:24:20 UTC，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。TDX 2026-12-30 車站座標作站名與初始區間對照。地形採[內政部 2026 年 20 m 網格](https://data.gov.tw/dataset/178729)。軌頂縱坡為地形、圖資橋隧和站場條件的平滑推定值。沿線地形與站場設備仍有省略。
+- [鐵道局基隆工程紀錄](https://www.rb.gov.tw/public/upimgs/A00/10707020402.pdf#page=130)及 1137 次開場，採半地下二島四股。三坑至八堵[國家文化記憶庫](https://tcmb.culture.tw/zh-tw/detail?id=502322&indexCode=Culture_Place)記第三代 555.6 m、往基隆下坡 1‰、無道碴。另見[臺鐵文獻](https://www.railway.gov.tw/tra-tip-web/tip/file/f941ae3d-d26b-4085-92dc-9c78e8be37ee#page=196)。歷代竹仔嶺的坡度與啟用年份不可混用。
+- 新舊桃園段按[鳳鳴](https://www.rb.gov.tw/zh-TW/main_28/main_28/20250505_152338/20251104_135345/20250505_155247/)、[中壢臨時站](https://www.rb.gov.tw/zh-TW/main/main_188/news/main_347/artsinfo_4541/)、[內壢換線](https://www.motc.gov.tw/ch/app/news_list/view?id=14&module=news&serno=1c435548-c3fc-47cf-99d7-dd708da695b7)和[平鎮啟用](https://www.rb.gov.tw/zh-TW/main/main_188/news/main_347/20261003_125446/)資料校對。內壢採 2026-04-26 後共用一座島式月台。511 次 6 月後景中的平鎮仍在施工，另以 10 月 3 日開站實景補核。
+- [新舊山線](https://tcmb.culture.tw/zh-tw/detail?id=332813&indexCode=Culture_Place)、[臺中高架工程](https://www.rb.gov.tw/zh-TW/CREO/CREO_55/CREO_58/20250507_111403/)、[隧道表](https://www.travel-taiwan-rail.idv.tw/subject/datapage/TRA_railtunnel.htm)並對照 127、110、5802 次。三義至豐原四座洞口分開。高架工程界線不當作實測坡折點。
+- [海線雙軌化工程範圍](https://www.rb.gov.tw/zh-TW/%5Bsite%5D/main_28/20250505_152320/20251104_133924/20251119_125916/)配合 159、2543 次影像看站端。單線佔用依目前兩股是否實際合流，保留沙鹿、龍井、大肚等交會站。
+- 110 次順行 1:37:05、1:37:11 和 1:37:12 可辨豐原附近的預、切、復。以 OSM 513933390 臺鐵豐原變電站與沿線併桿相對位置推定，絕緣器長度沿用[臺鐵電車線設備](https://www.railway.gov.tw/tra-tip-web/tip/file/4dc252c7-9e50-4b9c-b694-6064ac6dfe01#page=53) 5.162 m。大肚附近 159 次 1:19:12.7 的紅框菱形標可辨 ATS，沒有當作分相標。
+- [高雄鐵路地下化設計資料](https://www.ceci.org.tw/Upload/Download/DC864F9A-6F51-4521-BC16-C7E9EDA92322.pdf#page=3)確認美術館二島四股設快慢車待避。[現場記錄](https://jp-shitman.blogspot.com/2018/11/blog-post_22.html)與既有 2:11:56 至 2:12:02 逆行影像互核。兩正線 1B／2A、兩外股 1A／2B。鳴笛修改僅涉及操作事件和斷音，保留原合成方式。
+
+## 2027-01-01 逐股限速、進路與電分相
+
+- [雙向複核表和重跑方式](verification/limits/README.md)。217 次逆行牌面可見，作用範圍依模型曲線及鄰牌推定。松山往臺北 2:16:38 左 105、右 120／95，遊戲按使用者指定取右牌。2:17:15.15 兩面 115／90。新竹至三姓橋逆行 1137 次 2:24:19 和 127 次 1:16:59.15 均為 120／95。圖資補足汐止無牌和順行的行車股差異，使用 [OpenStreetMap](https://www.openstreetmap.org/copyright) 及 [Geofabrik Taiwan](https://download.geofabrik.de/asia/taiwan.html)。主動傾斜確切範圍待查。
+- [鐵道局 16620 章 4.3.2](https://www.rb.gov.tw/public/files/artsinfo/1627289376-m0.pdf#page=15)支持雙黃中速 60 的號誌意義。板橋各進路一律採中速是遊戲指定。217 次 2:27:44.77、2:31:15.85 兩處均為單綠。
+- [臺鐵表 2.2-2](https://tip.railway.gov.tw/tra-tip-web/tip/file/2c2fa469-21bc-4a6b-9c75-0dcdd96f5e10#page=103)列開關概略里程，位置依切、復、橋梁、平交道、既有衛星量測及影像內插。各自來源、原表異名及缺口列於[逐處核對表](verification/limits/sources.csv)。可複查 [1137 次](https://www.youtube.com/watch?v=ObH82JfrTgk)、[110 次](https://www.youtube.com/watch?v=yiW79_002Ks)、[127 次](https://www.youtube.com/watch?v=KP7GDsDFmI0)、[159 次](https://www.youtube.com/watch?v=EiM0UePLNvA)、[511 次](https://www.youtube.com/watch?v=xVszjj5BOyU)、[2418 次](https://www.youtube.com/watch?v=ncE77-5mfjM)和[員林往三義後景](https://www.youtube.com/watch?v=_AT8b-eSw4s)。2418 次拍於 2010 年 9 月，不能直接當作目前軌道配置。
+
+## 2027-01-01 車型汽笛、電笛與車載聲響
+
+- [22 款笛音](verification/sound/horns.csv)及[88 段公開影片的量測時窗](verification/sound/sources.csv)。採用 Web Audio 原創合成。除 EMU900 兩支氣笛外，其餘音高屬推定，頻率會受來車方向、車號和收音位置影響。高低管和電笛分開查核。詳見[辨認方式與來源差異](verification/sound/README.md)。
+- [臺鐵 520 輛專業訓練 C11200934 第 40 頁](https://report.ndc.gov.tw/ReportFront/PageSystem/reportFileDownload/C11200934/001#page=40)低音 370、高音 660 Hz。EMU3000 紅色開關依[運安會 229 次報告圖 1.5-2](https://www.ttsb.gov.tw/media/9242/1130621臺鐵第229次車新自強號新和仁隧道正線出軌事故調查報告.pdf#page=25)獨立鳴高音 3 秒。GE 共用駕駛台 E406、車頭 E207 的差異仍在，依使用者指定可獨立選擇 E200、E300、E400 笛音，預設 E400。EMU500 四輛及八輛選未改或機電改，預設未改。
+- [運安會 3231 次報告第 40 頁](https://www.ttsb.gov.tw/media/5131/0806臺鐵第3231與第129次車三塊厝站重大鐵道事故調查報告.pdf#page=40)對應原版超速告警及常用、緊急制動。聲音以 [ERA 015560 v4.0.0 第 14.3 節](https://www.era.europa.eu/system/files/2023-12/index006_-_ERA_ERTMS_015560_v400.zip)參考訊號另行合成，對應邏輯與音色用於遊戲，未能核實臺鐵各車型實際聲型。

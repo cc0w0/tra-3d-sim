@@ -121,7 +121,7 @@ function releaseTile(t){
   for(const [,board] of t.displays||[]){
     if(--board.uses)continue;
     const map=board.d?KHN:PIDM;
-    map.delete(board.n+(board.d?board.q:board.k));
+    map.delete(board.n+(board.d?board.q:board.k+(board.face||'')));
     panels.add(board.mat);
   }
   t.g.traverse(o=>{

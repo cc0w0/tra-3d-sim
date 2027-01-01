@@ -30,7 +30,7 @@ const glass=(()=>{
   }
   // 天氣步進和本幀 WebGL 共用膠條端點。只在換尺寸時重算投影。
   function projected(w,h,portrait,f,hz){
-    const k=f/-hole[1][0][0].z,x=w*.5,y=hz+eyeY(portrait)*k;
+    const k=f/-hole[1][0][0].z,x=w*.5-eyeX(style,w,f,portrait)*k,y=hz+eyeY(portrait)*k;
     return blades.map(b=>({
       pane:b.i,kind:b.kind,timing:b.timing,px:x+k*b.x,py:y-k*b.y,radius:.008*k*b.h,
       at(p,out){
@@ -44,7 +44,7 @@ const glass=(()=>{
   function layout(o){
     if(!links)mount(o.style);
     const z=hole[1][0][0].z,scale=-z/ff;
-    base.set(o.vw*.5*scale,0,0,0,
+    base.set(o.vw*.5*scale,0,0,cc._x,
       0,o.vh*.5*scale,0,cc._y+(o.hz-o.vh*.5)*scale,
       0,0,1,z, 0,0,0,1);
     width=o.vw;height=o.vh;vertical=o.portrait;

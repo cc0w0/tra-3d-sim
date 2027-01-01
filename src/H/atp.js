@@ -13,13 +13,13 @@ function superviseATP(kmh,lim){
     if(start||upgrade){
       const reason=reverse?'後退超過 15 km/h':'超速 '+kmh.toFixed(1)+' km/h（限 '+lim+'）';
       msg(G.atpEmergency?'ATP 緊急緊軔':'ATP 常用緊軔',reason+(start?'　−20':''),G.atpEmergency?'#ff5545':'#ffb74d',3.5);
-      sfx('atp');
     }
   }
   if(G.atp&&!service&&!reverse&&(G.v<0?kmh<12:kmh<lim-3)){
     G.atp=false;G.atpEmergency=false;
     msg('ATP 制動解除','已降至速限以下，可重新加速','#9be7a1',2.5);
   }
+  atpAudio.update(kmh,lim);
 }
 
 // 螢幕的黃底數字為目標值，當前允許速度紅線只讀實際制動判定的 G.lim。
