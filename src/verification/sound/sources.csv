@@ -1,0 +1,89 @@
+編號,車型,查核項目,公開日期,頻道,公開影片,時窗秒,最突出幀的窄峰Hz,備註
+n132,EMU500未改,低音,2024-03-15,Air & Rail TRAVEL,https://www.youtube.com/watch?v=iqj7otwxvsc&t=16s,17.184–17.52,354/1778/1065/2133/2490,標題明列未改裝，兩組列車進站
+n62,EMU500改造狀態待查,另列對照,2018-08-04,鐵道影像762910,https://www.youtube.com/watch?v=M1KfEIkYfbw&t=0s,0.48–0.78,372/1487/2226/2598/1855,影片未標改造狀態，只作旁證
+n224,EMU500未改,低音,2015-09-21,Taiwan Railways_小彥,https://www.youtube.com/watch?v=yYRASQ-83AI&t=6s,7.392–7.536,681/3071/341/1024/4095,2015 年上傳，改造狀態未標明，取低頻組作旁證
+n155,EMU500未改,低音、高音,2010-12-22,l5558,https://www.youtube.com/watch?v=ZEcC4ENY7Us&t=0s,1.584–1.92 / 2.976–3.456 / 7.728–8.16 / 7.728–8.208,2826/2529/3534/361/1804 | 1086/2830/1806/879/2122 | 713/362/1422/2843/2750 | 713/362/1422/2843/2750,2010 年上傳。討論稱含高音，低音二次諧波鄰近高音，歸屬推定
+n119,EMU500機電改,高音,2022-03-01,博,https://www.youtube.com/watch?v=VI_NpYL9RlE&t=0s,1.2–1.584,2074/4841/4148/3458/2762,觀測峰可能含環境聲及都卜勒偏移
+n127,EMU500機電改,高音,2025-01-30,Air & Rail TRAVEL,https://www.youtube.com/watch?v=D07jeXovdh0&t=1s,2.976–3.12,710/1197/1816/2130/2416,觀測峰可能含環境聲及都卜勒偏移
+n137,EMU500機電改,高音,2025-06-14,Air & Rail TRAVEL,https://www.youtube.com/watch?v=ZfKDW6RdOO0&t=5s,6.48–7.056,662/1979/2641/1321/3960,觀測峰可能含環境聲及都卜勒偏移
+n72,EMU500機電改,低音,2025-07-20,Air & Rail TRAVEL,https://www.youtube.com/watch?v=cPP_OX37FwM&t=5s,6.384–6.72,370/721/1111/2169/3608,海風號的配置及尺度與一般通勤車可能有差別
+n133,EMU500機電改,低音,2025-07-12,Air & Rail TRAVEL,https://www.youtube.com/watch?v=picSFTJpJ4A&t=8s,9.12–9.36,677/367/2670/982/2981,海風號，列為對照
+n136,EMU500機電改,低音,2025-10-12,Air & Rail TRAVEL,https://www.youtube.com/watch?v=L22-9VeI5OQ&t=5s,6.72–6.912,399/701/1197/2397/1598,約 400 和 700 Hz，兩頻組同段出現
+n160,EMU500機電改,低音,2024-06-16,Air & Rail TRAVEL,https://www.youtube.com/watch?v=5pP_8MIpXAo&t=3s,4.464–4.848,714/1192/394/1581/2144,約 400 和 714 Hz 同段出現，與 n136 對照
+n37,EMU600,低音、高音,2012-04-28,zien910208,https://www.youtube.com/watch?v=MXJgzh-GOMU&t=5s,6.384–6.624 / 6.384–6.768,359/721/2163/1328/1080 | 359/721/2163/1328/1080,觀測峰可能含環境聲及都卜勒偏移
+n112,EMU600,低音、高音,2022-11-18,捷運 & 鐵道攝影 (Metro & Railway Photography),https://www.youtube.com/watch?v=PqR_LHburuc&t=8s,9.84–9.984,358/1070/714/661/1981,觀測峰可能含環境聲及都卜勒偏移
+n2,EMU700,低音,2023-05-20,嗨起來,https://www.youtube.com/watch?v=tDrrDk7C6Oo&t=0s,0.384–2.016,323/1621/1289/966/2918,與 n81、n134 有明顯差距，保留 324 Hz 附近的另一組紀錄
+n81,EMU700,低音,2012-11-16,dampflok3706,https://www.youtube.com/watch?v=ZfYi2PDTTl8&t=5s,6.624–7.296 / 7.584–8.88,1151/382/767/1544/1916 | 376/768/1124/1538/2337,觀測峰可能含環境聲及都卜勒偏移
+n134,EMU700,低音、高音,2026-02-01,Air & Rail TRAVEL,https://www.youtube.com/watch?v=xzGDAjgMENc&t=7s,8.208–9.936 / 10.464–10.992,381/772/1544/1154/1922 | 1258/629/3138/362/2523,觀測峰可能含環境聲及都卜勒偏移
+n260,EMU700,另列對照,2012-01-11,阮糖,https://www.youtube.com/watch?v=vrIa3NwR_M8&t=13s,14.11–14.4,1871/1127/2622/4115/943,另有自強號通過，不把後段當成本車獨立樣本
+n4,EMU800,高音,2014-01-23,Vinson Chang,https://www.youtube.com/watch?v=GZgzfoQF_Z0&t=3s,4.56–5.04,1332/670/3330/2002/4664,站內測試，優先作高音基準
+n32,EMU800,高音,2022-08-12,捷運 & 鐵道攝影 (Metro & Railway Photography),https://www.youtube.com/watch?v=G56hRngjvTA&t=0s,1.344–1.824,1466/714/2150/3656/1292,觀測峰可能含環境聲及都卜勒偏移
+n125,EMU800,高音,2025-01-02,Super sonic TRA,https://www.youtube.com/watch?v=aIvik_PjHcE&t=0s,0.336–0.48,1333/668/3334/4670/2669,觀測峰可能含環境聲及都卜勒偏移
+n200,EMU800,低音,2018-10-27,鐵道影像762910,https://www.youtube.com/watch?v=Hee2ekN1ARI&t=44s,45.6–48.576,1133/755/1511/380/2646,樹林開車，優先作低音基準
+n259,EMU800,另列對照,2014-01-06,Taiwan Transportation Symphony,https://www.youtube.com/watch?v=QrO9Xi-Ff6M&t=35s,36.57–36.9,697/1223/1631/1396/2449,平交道持續約 697 Hz 的聲響不入笛聲表
+n56,EMU800,電笛,2024-09-14,花之玩鐵道攝影,https://www.youtube.com/watch?v=mV_JqOCANcg&t=4s,5.568–6.384,1430/2859/3573/1668/2141,短笛候選。強峰約 1430 Hz，可能與空笛倍頻混淆，另見 n89
+n89,EMU800,電笛,2026-05-01,Super sonic TRA,https://www.youtube.com/watch?v=_HX-DNOUedM&t=1s,2.736–2.832 / 3.36–3.456,1420/2127/2837/708/3544 | 1414/707/2828/4242/2112,短笛候選。最強約 1410 至 1420 Hz，未標笛種，按指定作電笛推定
+n128,EMU800,另列對照,2021-11-05,浣熊客運🦝,https://www.youtube.com/watch?v=DzT3d11SsbY&t=22s,23.8–26.3,293/917/797,兩班列車，單管來源不易區分
+n135,EMU800,另列對照,2025-11-01,Maurice Chen,https://www.youtube.com/watch?v=17Kh_mqws8Y&t=1s,2.7–3.0 / 5.7–5.95,718/969/1231 | 715/961/1204/478/3497,長時間持續背景聲，缺獨立笛種佐證
+n146,EMU800,低音,2022-08-10,承儒的鐵道與旅遊,https://www.youtube.com/watch?v=TASAWkaeV9Y&t=6s,7.008–7.632,1570/1177/392/1960/2355,進站，約 393 和 678 Hz 兩組
+n176,EMU800,另列對照,2025-10-22,白鐵 鐵道紀錄,https://www.youtube.com/watch?v=p8xuRhBptVs&t=8s,9.7–12.82,1406/1656/829/2108/704,持續 703、828 Hz 與其倍頻為道口干擾候選
+n186,EMU800,另列對照,2020-08-15,北北桃交通紀錄主頻道,https://www.youtube.com/watch?v=MKDxyma0yH0&t=31s,32.52–33.04,659/1318/1975/768/1537,約 385 及 659 Hz 同時出現，保留不同車組差異
+n20,EMU900,另列對照,2020-12-26,鐵道攝影,https://www.youtube.com/watch?v=9nbdZ8MzBpk&t=1s,2.2–3.7,310/619/3392/1548/2156,試車通過，短促峰與列車雜音未完全區分
+n82,EMU900,電笛,2023-08-07,東急不敗傳說,https://www.youtube.com/watch?v=hfwsbgNyi-I&t=11s,12.432–12.816,1491/3737/2239/2977/748,電笛約 746 Hz 的候選，與 n252 不同，不平均成另一音高
+n65,EMU900,低音,2022-11-23,XiaoYo攝影,https://www.youtube.com/watch?v=jRa8J2Mu4wg&t=0s,1.008–1.344,1658/1243/829/2486/3314,觀測峰可能含環境聲及都卜勒偏移
+n35,EMU900,電笛,2024-04-16,鐵路×遊戲,https://www.youtube.com/watch?v=99NzWnpzkEA&t=4s,5.184–6.0,1467/479/1021/2937,道岔及車輪雜訊另計
+n252,EMU900,電笛,2024-09-14,J的鐵道日記,https://www.youtube.com/watch?v=hIRNwi5kNPQ&t=11s,12.528–13.488,1336/2672/3342/2003/668,出站影片明列電笛，主要窄峰約 1336 Hz
+n96,EMU900,低音,2025-05-05,Air & Rail TRAVEL,https://www.youtube.com/watch?v=t98XBHY3QQE&t=2s,3.984–4.368,796/415/1198/2397/2797,觀測峰可能含環境聲及都卜勒偏移
+n196,EMU900,電笛,2023-12-25,Air & Rail TRAVEL,https://www.youtube.com/watch?v=OMcI6n7DuUc&t=21s,22.848–23.04,1394/701/2096/3493/358,板橋出站，短音和較低音兩個時窗分看
+n204,EMU900,低音,2026-07-06,Air & Rail TRAVEL,https://www.youtube.com/watch?v=SUS08U9bzJs&t=39s,40.992–41.376,771/406/1198/376/2657,觀測峰可能含環境聲及都卜勒偏移
+n0,EMU3000,電笛,2025-03-24,鐵道迷的拍車日常,https://www.youtube.com/watch?v=8rYV2ThAxO0&t=1s,2.064–2.736,1584/3171/231/388/1800,觀測峰可能含環境聲及都卜勒偏移
+n175,EMU3000,低音、電笛,2025-01-21,Air & Rail TRAVEL,https://www.youtube.com/watch?v=y1u19LOTMxM&t=4s,5.472–5.904 / 8.784–8.976,412/1636/1241/3305/2074 | 389/783/1164/1554/1951,多次鳴笛，獨立記錄兩個時窗，分類推定
+n181,EMU3000,電笛,2025-09-17,Air & Rail TRAVEL,https://www.youtube.com/watch?v=Nuewtqkq8Lo&t=24s,25.392–26.304,1597/3200/399/1199/2800,觀測峰可能含環境聲及都卜勒偏移
+n203,EMU3000,電笛,2025-07-12,Air & Rail TRAVEL,https://www.youtube.com/watch?v=hqG2nVCUb70&t=31s,32.256–32.688,1593/399/190/1065,排除後段加速掃頻
+n237,EMU3000,電笛,2026-02-07,Air & Rail TRAVEL,https://www.youtube.com/watch?v=7wcWRLt57Y8&t=15s,16.512–17.376,1593/398/3187/4782/3590,排除後段加速掃頻
+n250,EMU3000,電笛,2025-02-06,Air & Rail TRAVEL,https://www.youtube.com/watch?v=wRvRN5QN0Co&t=15s,16.752–17.376,1619/404/1216/3244/2846,排除後段加速掃頻
+n242,EMU3000,電笛,2024-11-28,鐵道時光 Railway Moments,https://www.youtube.com/watch?v=Ck_IK18ESkg&t=9s,10.56–11.136,1730/2160/3466/1587/1300,高速通過保留都卜勒差異
+n149,EMU3000,高音,2025-08-25,Air & Rail TRAVEL,https://www.youtube.com/watch?v=i9NDzFldha8&t=8s,9.936–10.32,673/1324/3327/520/2646,高音候選，排除煞車尖音
+n9,TEMU1000,低音,2022-09-18,超狂鐵道迷,https://www.youtube.com/watch?v=auEnQFF4G8A&t=0s,0.432–3.216 / 4.032–4.176,685/1710/1362/1016/2053 | 1144/1435/575/1792/291,同一片段內比較接近和遠離
+n13,TEMU1000,另列對照,2026-12-10,YSLIN,https://www.youtube.com/watch?v=TEfzoPLrmXg&t=3s,4.22–4.45,671/1358/2724,高頻峰可能為低音倍頻，不單獨定為高音
+n110,TEMU1000,低音,2023-12-03,威,https://www.youtube.com/watch?v=6KMkl9OMTE8&t=15s,16.272–16.56,1006/2350/675/332/2012,觀測峰可能含環境聲及都卜勒偏移
+n169,TEMU1000,高音,2014-03-24,Vinson Chang,https://www.youtube.com/watch?v=wxkYbXP8TNI&t=26s,27.168–27.456,1394/2797/340/3485/699,觀測峰可能含環境聲及都卜勒偏移
+n17,TEMU2000,高音,2026-06-21,鐵道紀事,https://www.youtube.com/watch?v=OdSQ03V2v7g&t=1s,2.064–3.456,1454/2181/2909/3631/702,觀測峰可能含環境聲及都卜勒偏移
+n23,TEMU2000,高音,2023-10-18,WFRPS-TR 鐵道拍攝小組,https://www.youtube.com/watch?v=dtWkYEiCZIw&t=0s,1.632–1.728 / 5.904–6.144,1433/2863/716/4296/3578 | 1248/2513/627/221/1086,同一片段內比較接近和遠離
+n68,TEMU2000,低音、高音,2025-09-21,Air & Rail TRAVEL,https://www.youtube.com/watch?v=7fuGSjaHvV0&t=1s,2.688–2.976 / 3.024–4.128,1244/4166/4583/280/1666 | 660/1322/3965/2644/4626,觀測峰可能含環境聲及都卜勒偏移
+n258,TEMU2000,電笛,2013-02-06,hsuhanyu,https://www.youtube.com/watch?v=m17Sx9pOMHA&t=20s,21.744–21.888 / 22.368–22.512 / 30.432–30.528,1370/2055/2735/3424/4795 | 1370/2741/3426/2055/685 | 1370/2741/2053/685/4793,2013 年畫面，2015 年討論指為緊急電笛，歸屬推定
+n15,E1000,低音、高音,2026-10-26,小祐頻道,https://www.youtube.com/watch?v=iMKxunyeEHk&t=0s,0.192–0.96 / 1.344–1.968,829/413/1244/1657/2067 | 729/1463/2186/2907/4387,觀測峰可能含環境聲及都卜勒偏移
+n50,E1000,高音,2024-10-18,兒少追火車KW Chen,https://www.youtube.com/watch?v=eK93NA-wV4w&t=0s,0.384–1.296,715/4286/2146/1426/3576,觀測峰可能含環境聲及都卜勒偏移
+n84,E1000,另列對照,2023-10-06,TC Nomads 楓葉大叔  嘎基嬸,https://www.youtube.com/watch?v=Be_lqtFT8aU&t=9s,10.03–10.61,376/729/1462/1094/2187,另錄得約 372 Hz，受行駛方向影響，不強行合併
+n261,E1000,低音、高音,2013-09-08,南臺南,https://www.youtube.com/watch?v=ndlsLyAmW30&t=0s,0.576–2.016 / 3.12–3.792,723/2891/3612/2165/4335 | 810/407/1221/1631/2445,推拉式車輛以討論串辨認，兩音分時出現
+n48,E500,低音,2024-12-19,錄台灣台鐵和日本火車和飛機的 JL railway,https://www.youtube.com/watch?v=1CwyRmCJMD8&t=0s,1.104–1.488,1260/421/842/1684/2112,觀測峰可能含環境聲及都卜勒偏移
+n184,E500,電笛,2024-08-15,Nozomi's Trains,https://www.youtube.com/watch?v=98FyTCMnkJc&t=3s,4.08–4.608,1395/2793/700/4193/2091,電笛候選，約 1394 Hz 為主峰，無法完全排除高音空笛
+n42,E500,高音,2026-09-07,Super sonic TRA,https://www.youtube.com/watch?v=9HlH8hXONzA&t=5s,6.096–6.288,1463/730/2195/4389/2923,觀測峰可能含環境聲及都卜勒偏移
+n76,E500,低音、高音,2026-03-08,Air & Rail TRAVEL,https://www.youtube.com/watch?v=EAznTeHTEFY&t=1s,2.928–3.12 / 3.36–3.648,1659/831/341/1246/2075 | 727/2184/1457/272/2913,觀測峰可能含環境聲及都卜勒偏移
+n107,E500,低音、高音,2025-07-03,鐵道影像紀錄,https://www.youtube.com/watch?v=ifrVEra1u0o&t=13s,14.256–14.544 / 14.784–15.264 / 16.896–17.328,833/1248/1662/416/2493 | 730/1453/832/1246/2181 | 828/414/1237/2484/2087,標題稱高低音，行駛時速沒有獨立校正
+n236,E500,電笛,2025-07-01,EMU3000 丨 沿線拾光 鐵道紀實 Railway Documentary,https://www.youtube.com/watch?v=CWvYyl7d_dM&t=8s,9.144–9.456,1453/2908/754/3635/3015,9.16–9.46 秒見獨立 1454、2181、2908、3635 Hz 組，704、754 Hz 道口鈴另計
+n131,E200,低音、高音,2013-01-28,zien910208,https://www.youtube.com/watch?v=gpIs_ZuApQ8&t=18s,19.584–20.736,972/487/835/1945/694,觀測峰可能含環境聲及都卜勒偏移
+n21,E300,低音,2022-09-20,滷味哥的啦啦隊拍攝日常及鐵道生活,https://www.youtube.com/watch?v=C7QmWtm9PO4&t=1s,2.592–3.024,1024/683/342/1364/2051,觀測峰可能含環境聲及都卜勒偏移
+n192,E300,低音,2019-05-31,Xizhi Xavier,https://www.youtube.com/watch?v=UftZXAtDuTg&t=34s,35.904–36.384,1728/346/1383/1036/692,觀測峰可能含環境聲及都卜勒偏移
+n262,E300,低音、高音,2019-03-10,高木光一  夢想鐵道追隨列車者,https://www.youtube.com/watch?v=MH00RpZgkqc&t=0s,1.776–1.872 / 1.872–2.496,332/665/474/807/1332 | 655/328/1313/467/981,E328 先出現高音組，再疊低音與和頻
+n263,E300,低音,2022-05-20,余承祐,https://www.youtube.com/watch?v=DQSQ7BCTIqE&t=26s,27.264–27.744,346/1375/1034/689/1717,本務 E326，以低音組為主
+n31,E400,低音、高音,2022-01-27,探索鐵道,https://www.youtube.com/watch?v=9iF09z9G1aI&t=0s,0.24–1.536,347/486/692/1730/1040,只取片頭 GE 候選，排除其他牽引車輛
+n43,E400,低音、高音,2025-08-01,Air & Rail TRAVEL,https://www.youtube.com/watch?v=AaKgGJRdWdo&t=4s,5.184–5.328 / 5.184–5.424,485/342/1944/1445/2414 | 485/342/1944/1445/2414,觀測峰可能含環境聲及都卜勒偏移
+n36,DR1000,低音、高音,2019-07-24,尼斯丹,https://www.youtube.com/watch?v=3C5Zja3OCus&t=14s,15.696–16.368 / 15.696–16.416,956/815/320/640/1628 | 956/815/320/640/1628,觀測峰可能含環境聲及都卜勒偏移
+n59,DR1000,低音、高音,2024-04-05,白鐵 鐵道紀錄,https://www.youtube.com/watch?v=5JW3l-RVjFc&t=0s,1.536–1.92 / 1.584–2.016 / 3.504–3.936 / 3.504–3.984,305/610/915/1557/779 | 305/610/915/1557/779 | 306/612/781/918/1224 | 306/612/781/918/1224,約 781 Hz 與接近 386、1156 Hz 等同系列，列為第二諧波候選
+n10,DR3100,低音,2023-07-27,航空.鐵道.公路.交通紀錄,https://www.youtube.com/watch?v=l8QQSGD6fNY&t=0s,0.576–1.584,671/1005/1675/2347/2684,觀測峰可能含環境聲及都卜勒偏移
+n46,DR3100,低音、高音,2025-11-09,かな ななこ,https://www.youtube.com/watch?v=YddRgzbn0DU&t=9s,10.752–11.808 / 10.896–11.856,809/656/1618/329/1213 | 809/656/1618/329/1213,柴聯雙頻組，保留速度引起的偏移
+n57,DR3000,低音、高音,2014-02-28,a21022007,https://www.youtube.com/watch?v=0vwmdtpKbCo&t=0s,0.912–2.736 / 1.104–2.736,325/1620/652/809/2024 | 325/1620/652/809/2024,觀測峰可能含環境聲及都卜勒偏移
+n86,DR3000,低音、高音,2022-06-19,錄台灣台鐵和日本火車和飛機的 JL railway,https://www.youtube.com/watch?v=0a7e37pk9gw&t=3s,4.464–4.944,1651/669/1240/1338/337,觀測峰可能含環境聲及都卜勒偏移
+n163,R20,低音,2018-05-07,林鼎鈞,https://www.youtube.com/watch?v=-vqdcaBXdPw&t=17s,18.624–19.584,665/334/1332/1997/946,觀測峰可能含環境聲及都卜勒偏移
+n211,R20,低音,2018-05-04,林鼎鈞,https://www.youtube.com/watch?v=RbijSs_rIRk&t=3s,4.656–4.896,1948/976/1625/325/651,觀測峰可能含環境聲及都卜勒偏移
+n80,R100,低音,2025-01-02,TR鐵道拍攝記錄,https://www.youtube.com/watch?v=0boMDsBVrTA&t=0s,0.432–1.2,329/653/1317/2633/2306,觀測峰可能含環境聲及都卜勒偏移
+n85,R100,低音,2022-12-07,Yen lin_Aviation,https://www.youtube.com/watch?v=_1807GeSa6g&t=16s,17.184–17.616,680/339/2382/1015/1702,觀測峰可能含環境聲及都卜勒偏移
+n168,R150,低音,2022-04-06,Daianko,https://www.youtube.com/watch?v=h3icnZm-8fI&t=0s,0.72–1.536,968/1289/1934/323/1613,觀測峰可能含環境聲及都卜勒偏移
+n198,R180,低音,2022-02-13,Ian的鐵路頻道 / Ian's Railway Channel,https://www.youtube.com/watch?v=9fXCJuHOUM0&t=1s,2.304–4.176,1836/611/2142/3366/2753,觀測峰可能含環境聲及都卜勒偏移
+n206,R180,低音,2023-05-20,Daianko,https://www.youtube.com/watch?v=0qDBkzURox8&t=17s,18.336–21.168,1248/935/623/1559/311,依本務機車辨認，不將後方被牽引車算作笛聲來源
+n33,R200,高音,2026-07-26,TRAED888  鐵道拍攝&捷運拍攝,https://www.youtube.com/watch?v=KlzJRDUcIts&t=3s,4.176–4.608,1392/2792/694/4189/3488,觀測峰可能含環境聲及都卜勒偏移
+n70,R200,高音,2023-10-27,Railways Taiwan,https://www.youtube.com/watch?v=2eKdiD0HzKM&t=0s,0.24–1.248 / 3.744–4.176,1349/676/2026/4729/4055 | 1348/671/2027/4728/3377,排除後半段的電子警鐘
+n19,R200,低音,2023-07-21,捷運 & 鐵道攝影 (Metro & Railway Photography),https://www.youtube.com/watch?v=rD8fPjtbbXE&t=2s,3.12–3.288,1283/854/1711/2139/428,R201 高速試車，低音約 429 Hz，未校正都卜勒
+n51,R200,高音,2025-08-19,鐵道印象幻影,https://www.youtube.com/watch?v=gG2o400vmUY&t=6s,7.008–7.296,1453/2182/729/3636/4365,R200 試車，車後另有 EMU3000，僅作比較
+n266,R200,高音,2023-07-10,YTK,https://www.youtube.com/watch?v=hayHBXcCTLg&t=13s,14.928–15.168,666/1334/2666/1544/3998,R202 轉盤附近，約 667 Hz 組與其後警鐘分開

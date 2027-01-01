@@ -2,6 +2,7 @@
 
 --rt 以極致光追實繪，--rt cinema 使用電影級，另檢查光追檔位和 WebGL 錯誤。
 --xike 改用七堵至汐科的固定觀測點，保留東西部換線與相同的回收檢查。
+--horns 在每次換線後按空笛和電笛，檢查每一個有發聲的節點收到 ended。
 --nanao 兩線都選大雨，重複載入南澳門架、電車線接縫與地下段。
 --arrays 另跑固定十趟，四次在同一里程記錄 V8 的 array 與 code 類別。
 快照解析較耗記憶體，只取類別大小，不存整份快照。此模式不替代 420 秒長測。
@@ -142,7 +143,35 @@ def heap_categories(cdp):
     return {key+'Bytes':totals[types.index(key)] for key in ('array','code')}
 
 
-def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False, nanao=False):
+# 只觀察按鍵事件內新建的音源。計數器不留節點引用，亦不替遊戲呼叫 stop。
+HORN_TEST="""()=>{
+ const c=soak.horns={started:0,ended:0,buttons:0,collect:false};
+ for(const name of ['createOscillator','createBufferSource']){
+   const proto=AudioContext.prototype,fn=proto[name];
+   proto[name]=function(...args){
+     const node=fn.apply(this,args);
+     if(c.collect){
+       c.started++;
+       node.addEventListener('ended',()=>c.ended++,{once:true});
+     }
+     return node;
+   };
+ }
+ soak.play=()=>{
+   const old=c.started;
+   c.collect=true;
+   try{
+     for(const id of ['bHorn','bHornE','bHorn']){
+       document.getElementById(id).click();
+       c.buttons++;
+     }
+   }finally{c.collect=false}
+   if(c.started===old)throw Error('按鈕沒有建立任何音源');
+ };
+}"""
+
+
+def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False, nanao=False, horns=False):
     page=browser.new_page(viewport={'width':568,'height':320},is_mobile=True,has_touch=True)
     page.set_default_timeout(100000)
     errors=[]
@@ -152,6 +181,7 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False, nanao=
     page.goto(url)
     page.wait_for_function("window.W3?.ok&&document.getElementById('selTo').options.length>0",polling=100)
     assert page.evaluate('!window.__fn&&!window.__g&&!window.__rl')
+    if horns:page.evaluate(HORN_TEST)
     if rt:
         rt='ultra' if rt is True else rt
         page.select_option('#menu .vRT',rt,force=True)
@@ -185,6 +215,9 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False, nanao=
     while True:
         route=trip%2==0
         no=page.evaluate(start_game,route)
+        if horns:
+            page.wait_for_function('soak.horns.started===soak.horns.ended',timeout=3500,polling=25)
+            page.evaluate('soak.play()')
         assert no==('217' if route else ''), no
         if start is None:
             start=time.monotonic()
@@ -195,6 +228,8 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False, nanao=
                 assert page.evaluate("q=>W3.rayTracing()===q&&soak.renderer.deref().getContext().getError()===0",rt),s
             r['gc']=s in checkpoints
             if r['gc']:
+                # 在發聲期間會有尚未移除的 ended 監聽器，等播放結束後再比較同一位置。
+                if horns:page.wait_for_function('soak.horns.started===soak.horns.ended',timeout=3500,polling=25)
                 cdp.send('HeapProfiler.collectGarbage')
             r.update(page.evaluate(MEM))
             heap=cdp.send('Runtime.getHeapUsage')
@@ -215,6 +250,12 @@ def run(browser, url, seconds, smoke, arrays=False, rt=False, xike=False, nanao=
         if (trip>=trips if trips is not None else time.monotonic()-start>=seconds):
             break
     elapsed=time.monotonic()-start
+    if horns:
+        page.evaluate("document.getElementById('bToMenu').click()")
+        page.wait_for_function('soak.horns.started===soak.horns.ended',timeout=3500,polling=25)
+        counts=page.evaluate('soak.horns')
+        assert counts['buttons']==trip*3 and counts['started']>0 and counts['started']==counts['ended']
+        print('換線笛音',counts,flush=True)
     page.close()
     print('實繪秒數',round(elapsed,2),'繪圖次數',len(results),'換線次數',trip-1,flush=True)
     if arrays:
@@ -243,6 +284,7 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--seconds',type=int,default=420)
     cli.add_argument('--rt',nargs='?',const='ultra',choices=['ultra','cinema'])
+    cli.add_argument('--horns',action='store_true')
     mode=cli.add_mutually_exclusive_group()
     mode.add_argument('--smoke',action='store_true')
     mode.add_argument('--arrays',action='store_true')
@@ -256,6 +298,6 @@ if __name__=='__main__':
             browser=pw.chromium.launch(executable_path=os.environ['CHROME'],
                 args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
             try:
-                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays,opt.rt,opt.xike,opt.nanao)
+                run(browser,f'http://127.0.0.1:{server.server_port}/index.html',opt.seconds,opt.smoke,opt.arrays,opt.rt,opt.xike,opt.nanao,opt.horns)
             finally:
                 browser.close()

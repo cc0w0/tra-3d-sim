@@ -45,6 +45,4 @@ function hmDraw(){const c=TCX.hm,A=117,B=67,H=(id,x,y,w,h,f)=>tcHitB(id,A+x,B+y,
     else{cl();const T=HM.pg==='4'?[['Return Air Temp',d.t.toFixed(1)],['Fresh Air Temp',S.out.toFixed(1)],['Supply Air Temp','--'],['Set point',d.s.toFixed(1)]]:HM.pg==='5'?(d.pw?[['No alarm','']]:[['3P-AC 440V','OFF']]):[['Operation mode',S.hm[c]||!S.ac[c]?d.m:'Auto'],['Target temp',d.s.toFixed(1)],['Smoke mode',S.smk?Math.ceil(S.smk)+' s':'OFF']];T.forEach(([a,b],i)=>{t(a,30,56+i*32,12,HMQ);if(b)hmBx(190,46+i*32,90,20,b);});}
     ctx.fillStyle='#000';ctx.fillRect(0,203,405,36);HMT.forEach(([p,s,x,w,m])=>{const on=HM.pg===p,g=ctx.createLinearGradient(0,on?226:203,0,on?239:219);if(on){g.addColorStop(0,'#000');g.addColorStop(1,'#d4d4d4');}else{g.addColorStop(0,'#f2f2dc');g.addColorStop(.35,'#a8a890');g.addColorStop(1,'#000');}ctx.fillStyle=g;ctx.fillRect(x,on?226:203,w,on?13:16);t(s,m,221,12,on?Y:HMW,'center');H('t'+p,x,196,w,43,()=>{if((p==='2'||p==='3')&&HM.lv<3){HM.go=p;HM.pw=0;}else HM.pg=p;});});}
   ctx.restore();}
-// ----- 空笛：按住就響，往上滑高音、往下滑低音、中間兩支一起，放開就停 -----
-const hornP=()=>cabKey()==='emu900'?[370,660]:[440,554];// EMU900 兩支汽笛 370、660 Hz（C11200934 第 40 頁）；其他車沿用原本的音
 //@@HORNS

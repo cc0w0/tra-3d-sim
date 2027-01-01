@@ -36,7 +36,10 @@ def check_offline(p,save=None):
             for interval in ([.12] if mode=='hold' else [.12,.055,.015]):
                 r=p.evaluate(PULSE,[k,mode,interval])
                 assert len(r['pulses'])==(1 if mode=='hold' else 3),r
-                assert r['count']==(3 if mode=='hold' else 12 if mode=='touch' and k=='H' else 9),r
+                # 217 次 H 用低音，空笛滑桿能切兩管。J 為雙音暫用聲。
+                # 每管一個主波和兩個微調振盪器。
+                pipes=1 if k=='H' and mode!='touch' else 2
+                assert r['count']==pipes*3*(1 if mode=='hold' else 3),r
                 assert r['rms'][-1]==0,r
                 if save and mode=='keyboard' and interval==.12:
                     import wave,array

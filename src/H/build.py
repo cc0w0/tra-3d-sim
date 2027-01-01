@@ -464,22 +464,20 @@ h=r(h,"    if(G.shiftQ){G.shiftQ=false;","    if(G.T.diesel&&G.cfg.manGear){cons
 h=r(h,"const on=G&&G.T.diesel&&G.cfg.manGear;r.style.display=on?'':'none';","const on=!!(G&&G.T.diesel&&G.cfg.manGear);r.style.display='none';{const g=$('bGear'),w=$('viewRow');if(g.parentNode!==w)w.appendChild(g);g.style.display=on?'':'none';}")
 h=r(h,"b.textContent=(G.gearReq?'換檔待收光…':'換檔')+'（'+(G.gear==='dir'?'直聯':'液聯')+'）';","b.textContent=G.gearReq?'待收光':G.gear==='dir'?'直聯':'液聯';")
 h=r(h,"主控制器收回 N（引擎回怠速）才能換檔","油門收回中立（引擎回怠速）才能換檔")
-# 3000 與其他車共用控制器，保留緊急開關的斷電與三秒汽笛。
-h=r(h,'function horn(){','function horn(seconds=1){')
-h=r(h,'//@@HORNS',Path(R3D,'H/horn.js').read_text())
-# 既有電子笛與鍵盤汽笛均有固定音長，包一層手動退音。緊急開關的三秒汽笛獨立。
-a=h.index('function horn(seconds=1){')
-b=h.index('function pickObs()',a)
-horns=h[a:b].replace('connect(AU.master)', 'connect(voice?.output||AU.master)')
-horns=r(horns,'const t=A.currentTime,L=1.0;', 'const L=seconds,voice=seconds===1?hornVoice(A,L):null,t=voice?.t??A.currentTime;')
-horns=r(horns,'const t=A.currentTime,L=0.75;', 'const L=.75,voice=hornVoice(A,L),t=voice.t;')
-horns,count=re.subn(r'\b(o|lfo|n)\.start\(t',r'keepHorn(voice,\1);\1.start(t',horns)
-assert count==4,'鳴笛音源數量已變更'
-h=h[:a]+horns+h[b:]
+# 手動、觸控與緊急開關共用音色。捨棄模板的固定雙音合成器，保留事件入口。
+a=h.index('function horn(){')
+b=h.index('// 平交道常見障礙',a)
+assert 'function hornE(){' in h[a:b]
+h=h[:a]+h[b:]
+horns=Path(R3D,'H/hornTone.js').read_text()
+bank=json.loads(Path(R3D,'H/ref/horn_bank.json').read_text())
+horns=r(horns,'/*@HORN_BANK@*/{}',json.dumps(bank,separators=(',',':')))
+h=r(h,'//@@HORNS',horns+Path(R3D,'H/horn.js').read_text())
+h=r(h,"startGame({train:(selSvc.value", "startGame({horn:chooseHorn(),train:(selSvc.value")
 h=r(h,"case 'KeyH':horn();xevHorn();break;","case 'KeyH':if(!e.repeat){horn();xevHorn();}break;")
 h=r(h,"case 'KeyJ':if(ehOK())hornE();else horn();xevHorn();break;","case 'KeyJ':if(!e.repeat){if(ehOK())hornE();else horn();xevHorn();}break;")
 h=r(h,"$('bHornE').addEventListener('click',()=>{if(ehOK())", "$('bHornE').addEventListener('click',()=>{if(!G||G.paused||G.resultShown)return;if(ehOK())")
-h=r(h,"soundOn=e.target.checked;", "soundOn=e.target.checked;if(!soundOn)resetHorns();")
+h=r(h,"soundOn=e.target.checked;", "soundOn=e.target.checked;if(!soundOn)resetCabSounds();")
 h=r(h,'if(G.boot)bootStep(h);','if(G.boot)bootStep(h);if(G.stop30)G.pwr=false;')
 # ---- 號誌站（號）、廢站（廢）＋主選單重排（使用者 2026-12-26） ----
 h=r(h,"R.sort((a,b)=>a.pos-b.pos);return R;}\nfunction drawTimetable","R.sort((a,b)=>a.pos-b.pos);return meetRows(spRows(R));}\nfunction drawTimetable")
@@ -562,11 +560,17 @@ import stability;h=stability.patch(h,r)
 # 3D 全車型共用 ATP 面盤和超速級距。各車保留本身的軔機模型。
 i=h.index('function drawATP(x,y,w,h,kmh,portrait){')
 j=h.index('function drawSpeedo(',i)
-h=h[:i]+Path(R3D,'H/atp.js').read_text()+'\n'+h[j:]
+h=h[:i]+Path(R3D,'H/atpAudio.js').read_text()+Path(R3D,'H/atp.js').read_text()+'\n'+h[j:]
 h=r(h,'G.atp=true;G.notch=-9;', 'G.atp=true;G.atpEmergency=true;G.notch=-9;')
 i=h.index('  if(!G.atp&&atpOverspeed(kmh,lim)){')
 j=h.index('  G.over=atpOverspeed(kmh,lim);',i)
 h=h[:i]+'  superviseATP(kmh,lim);\n'+h[j:]
+# 原型的重複超速方波由車載警示取代。只換聲源，原有連續扣分及煞車條件照舊。
+h=r(h,"G.beepAcc+=h;if(G.beepAcc>0.5){G.beepAcc=0;sfx('beep');}","")
+h=r(h,"else if(k==='atp'){tone(980,", "else if(k==='atp')atpAudio.signal();\n  else if(k==='rollback'){tone(980,")
+h=r(h,"'坡道起步：先加力再鬆軔　−10','#ff6b6b',3.5);sfx('atp');",
+      "'坡道起步：先加力再鬆軔　−10','#ff6b6b',3.5);sfx('rollback');")
+h=r(h,"if(G.resultShown)return;G.resultShown=true;","if(G.resultShown)return;resetCabSounds();G.resultShown=true;")
 h=r(h,'if(G.atp){tT=0;tB=1;eb=true;}','if(G.atp){tT=0;tB=1;eb=eb||!!G.atpEmergency;}')
 import driving;h=driving.patch(h,r)
 # Photo Mode 只在 3D 版裝入，以原本的遊戲時鐘暫停並共用 WebGL 畫布。
@@ -576,7 +580,7 @@ h=r(h,'<button class="btn" id="bRestart">','<button class="btn" id="bPhoto" titl
 h=r(h,"const lever=$('lever');",Path(R3D,'H/photo.js').read_text()+"const lever=$('lever');")
 h=r(h,"function render(){\n  const portrait=H>W*1.05;", "function render(){\n  const portrait=!PHOTO.current&&H>W*1.05;")
 h=r(h,'const HOLD=hold3D(dt);','PHOTO.tick(dt);const HOLD=hold3D(dt);')
-h=r(h,'function clearDrivePanels(){','function clearDrivePanels(){resetHorns();PHOTO.close(false);')
+h=r(h,'function clearDrivePanels(){','function clearDrivePanels(){resetCabSounds();PHOTO.close(false);')
 os.makedirs((R3D+'/H/site'),exist_ok=True);open((R3D+'/H/site/index.html'),'w',encoding='utf8').write(h)
 if '-t' in sys.argv or not os.path.exists((R3D+'/H/site/t')):subprocess.run(('rm -rf '+R3D+'/H/site/t;cp -r '+R3D+'/L/t '+R3D+'/H/site/t'),shell=True)
 # 新路線縮圖只使用本遊戲的 WebGL 截圖。影片與查核用的照片不進成品。

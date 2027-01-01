@@ -34,7 +34,7 @@ def patch(h, replace):
     edit("body:has(#pause:not(.hide)) :is(#bootP,#bOvr)", "body.paused #bootP,body.paused #bOvr")
     edit("function clearDrivePanels(){", "function clearDrivePanels(){document.body.classList.remove('paused');")
     edit("if(p)try{speechSynthesis.cancel();}catch(e){}G.paused=p;",
-         "G.paused=p;document.body.classList.toggle('paused',p);if(p){resetHorns();cancelAnnouncement();cancelLit()}else audioInit();")
+         "G.paused=p;document.body.classList.toggle('paused',p);if(p){resetCabSounds();cancelAnnouncement();cancelLit()}else audioInit();")
     edit("()=>{audioInit();setPause(false);}","()=>setPause(false)")
     edit("b.addEventListener('pointercancel',litUp);","b.addEventListener('pointercancel',cancelLit);")
     edit("addEventListener('keydown',e=>{\n  if(!G){",

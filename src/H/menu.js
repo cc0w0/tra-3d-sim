@@ -49,7 +49,7 @@ async function logK(d){const L=rlLoad();if(d.r){lgM=resume(d.r)||'';if(lgM)go('l
 function resume(id){const r=rlLoad().runs.find(x=>x.id===id);if(!r||!r.sv)return'這筆沒有可以接的進度';if(!(window.W3&&W3.ok))return'3D 還在載入，等一下再按';audioInit();try{if(annOn&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}
   const q=r.sv.ln.split('~');if(!LINES[q[0]])return'找不到這條路線';setLine(q[0],q[1]==='r'?'r':'f');const e=rlResume(id);if(!e){M.classList.add('hide');lgM=''}return e;}
 const segs=()=>{for(const d of M.querySelectorAll('[data-f]')){const s=$(d.dataset.f);d.innerHTML=[...s.options].map(o=>'<button type="button" data-v="'+o.value+'" aria-pressed="'+(o.value===s.value)+'"'+(s.disabled?' disabled':'')+'>'+o.textContent.replace('（週三）','')+'</button>').join('');}};
-function ready(){const sv=SVC.find(x=>x.no===selSvc.value),o=selTrain.selectedOptions[0],nm=o?o.textContent.split('｜')[0]:'';$('nHero').style.backgroundImage=im(selTrain.value);$('nHn').textContent=sv?sv.no+' 次':nm.split(' ').slice(1).join(' ')||nm;$('nHs').textContent=sv?sv.label.replace(/（.*/,'')+'　全程 '+sv.od:NM(LINES[CUR.id])+'　'+(CUR.rev?'順行':'逆行');$('nTr').style.display=sv?'':'none';$('nTod').style.display=sv?'none':'';segs();}
+function ready(){syncHornMenu();const sv=SVC.find(x=>x.no===selSvc.value),o=selTrain.selectedOptions[0],nm=o?o.textContent.split('｜')[0]:'';$('nHero').style.backgroundImage=im(selTrain.value);$('nHn').textContent=sv?sv.no+' 次':nm.split(' ').slice(1).join(' ')||nm;$('nHs').textContent=sv?sv.label.replace(/（.*/,'')+'　全程 '+sv.od:NM(LINES[CUR.id])+'　'+(CUR.rev?'順行':'逆行');$('nTr').style.display=sv?'':'none';$('nTod').style.display=sv?'none':'';segs();}
 $('nMain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.type==='submit')return;const d=b.dataset;
   if(d.r||d.x||d.k){if(b.id==='nCon'){const e=resume(d.r);if(e){lgM=e;go('log')}}else logK(d);return}if(d.m){mode=d.m;if(mode==='free'&&selSvc.value){selSvc.value='';svcApply();}go('line');}
   else if(d.g)go(d.g);else if(d.l){setLine(d.l,d.d);if(mode==='free'&&selSvc.value){selSvc.value='';svcApply();}go('train');}
@@ -93,6 +93,7 @@ function findService(){
 }
 form.onsubmit=e=>{e.preventDefault();findService()};
 selTrain.addEventListener('change',()=>{if(M.dataset.p==='go')ready();});
+for(const id of ['selFLoco','selLoco','selSvc'])$(id).addEventListener('change',syncHornMenu);
 const u0=updRouteInfo;updRouteInfo=function(){u0();const el=$('routeInfo'),h=el.innerHTML,i=h.search(/<br><span style="color: ?#8c9aab/);if(i>0){$('mMore').innerHTML=h.slice(i+4);el.innerHTML=h.slice(0,i);}else $('mMore').innerHTML='';};
 const pics=()=>{$('nBg').style.backgroundImage=im('home');go(M.dataset.p);};if(window.UIP)pics();else addEventListener('load',pics);
 {const m0=toMenu;toMenu=function(){rlSave();m0();RLG.id=null;go('home');}}

@@ -143,7 +143,7 @@ th{color:#8c9aab;font-weight:600}
 #mRng{display:flex;align-items:flex-end;gap:10px}#mRng>div{flex:1;min-width:0}#mRng i{font-style:normal;color:var(--or);height:46px;display:flex;align-items:center;font-size:20px}
 #mRng select{font-size:19px;font-weight:800;height:54px}#mRng i{height:54px}
 .nSeg{margin-top:12px}.nSeg>div{display:flex;flex-wrap:wrap;gap:6px}
-#nTr,#frtRow,#locoRow{margin-top:12px}#frtRow label+select+label{margin-top:10px}
+#nTr,#frtRow,#locoRow,#hornRowGE,#hornRow500{margin-top:12px}#frtRow label+select+label{margin-top:10px}
 #mMore{font-size:12.5px;line-height:1.7;color:var(--sub);margin-top:14px}#mMore span{color:inherit!important}
 #nFt{display:none;position:relative;flex:none;align-items:center;gap:14px;background:#fff;border-top:1px solid var(--ln);padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #menu[data-p=go] #nFt{display:flex}
@@ -386,6 +386,14 @@ body.photoMode > :not(#gl):not(#photoMode):not(#w3l){visibility:hidden!important
       <option value="chukuangge">莒光號 GE電鍋 牽引｜直流馬達・抽頭控制（復古）</option>
     </select></div>
       <div id="frtRow" style="display:none"><label>牽引機車</label><select id="selFLoco"><option value="r200">R200 柴電（Stadler 2,700 HP・新世代）</option><option value="e500">E500 電力（東芝・新世代）</option><option value="ge">GE 電鍋 E200～E400 電力（復古）</option><option value="r180">R180（EMD G22CU-2）</option><option value="r150">R150（EMD G22CU）</option><option value="r20">R20（EMD G12・元老）</option></select><label>列車種類</label><select id="selFKind"><option value="mil">軍列（平車＋軍用車輛）</option><option value="frt">貨物列車（篷車／水泥車）</option><option value="cont">貨櫃列車</option><option value="ess">儲能櫃專列（臺中港線現行）</option><option value="grain">穀斗列車（臺中港線・已停駛的小麥列車）</option></select></div><div id="locoRow" style="display:none"><label>莒光號牽引機車</label><select id="selLoco"><option value="e500">E500 新世代（IGBT・永磁同步馬達）</option><option value="ge">GE 電鍋 E200～E400（直流馬達・復古）</option></select></div>
+      <div id="hornRowGE" hidden>
+        <label for="selHornGE">GE 笛音（只改聲音）</label>
+        <select id="selHornGE"><option value="e400">E400（預設）</option><option value="e200">E200</option><option value="e300">E300</option></select>
+      </div>
+      <div id="hornRow500" hidden>
+        <label for="selHorn500">EMU500 笛音（只改聲音）</label>
+        <select id="selHorn500"><option value="emu500_unmod">未改（預設）</option><option value="emu500_retrofit">機電改</option></select>
+      </div>
       <div class="nSeg"><label>天氣</label><div data-f="selWx"></div></div><div class="nSeg" id="nTod"><label>時段</label><div data-f="selTod"></div></div><div class="nSeg" id="dayRow"><label>行車日</label><div data-f="selDay"></div></div>
       <div id="mMore"></div></div></section>
     <section data-s="set" class="nTxt"><h2>行車</h2><label class="chk"><input type="checkbox" id="chkThru" checked><span>跨線車一路開到底<small>到交界站自動接下一條路線</small></span></label><label class="chk"><input type="checkbox" id="chkObs" checked><span>隨機平交道障礙<small>梅花燈告警，要緊急停車</small></span></label><label class="chk"><input type="checkbox" id="chkDepot"><span>出庫模式<small>從機務段冷車啟動，整備後調車到起站</small></span></label><label class="chk"><input type="checkbox" id="chkGear" checked><span>柴聯車／柴客手動換檔<small>油門收回中立後按「液聯／直聯」鈕或 X 鍵，再重新投入</small></span></label><label class="chk"><input type="checkbox" id="chkShk" checked><span>駕駛室晃動<small>軌道震動、過轉轍器、走拐股會晃；會暈可以關</small></span></label><div id="e8Row"><label>EMU800 編組（車外、車內）</label><select id="selE8"><option value="">隨機（801～892 真的有的車號）</option><option value="a">只抽藍頭 801～874（長短途座椅）</option><option value="b">只抽黃頭 881～892（長條椅）</option></select></div><div id="depRow"><label>出庫／入庫（潮州車輛基地、新左營機九）</label><select id="selDep"><option value="a">照車輛運用表</option><option value="1">起訖站是潮州、新左營就一律跑</option><option value="0">不跑，只到車站</option></select><div id="depInf" style="font-size:12px;color:#f5b400;margin-top:3px"></div></div><div id="blkRow"><label>前方列車路塞（縱貫線北段・自動閉塞）</label>
@@ -402,9 +410,14 @@ body.photoMode > :not(#gl):not(#photoMode):not(#w3l){visibility:hidden!important
     </div></section>
     <section data-s="help" class="nTxt">
       <div>右側控制桿可點按或拖曳。速控以 km/h 設定目標，電聯車的 0 會減速停車，OFF 為惰行。E500 依序為 OFF、INCH 吋動、5～130 km/h，吋動結束後須先回 OFF 才能再次吋動。E500 牽引力模式向前行駛時，回 OFF 後點逆轉機或按 D 可切換電軔位。牽引力模式按行程輸出，百分比為遊戲顯示。柴油客車有 6 段，EMD 柴電機車有 8 段。柴油客車手動換檔時先回中立，再按液聯／直聯（X）。<br>
-      <kbd>Z</kbd> 增加速度、牽引力或油門，<kbd>A</kbd> 往惰行退一格，<kbd>S</kbd> 直接回 OFF 或中立。速控一擋 10 km/h，E500 牽引的車一次 5 km/h。按住 Shift 時牽引力每次調 1%，E500 調 1 km/h。<kbd>,</kbd> 緩解一段，<kbd>.</kbd> 加軔一段（力行中直接進 B1），<kbd>Q</kbd> 力行時先收電門，再按加軔。<kbd>↓</kbd> 往力行，<kbd>↑</kbd> 往制動，<kbd>1</kbd> 緊急制動。常用軔力依車型分 7 或 8 段，未確認車型的 8 段為模擬。<kbd>H</kbd> 空氣笛、<kbd>T</kbd> 倍速、<kbd>V</kbd> 時刻表、<kbd>W</kbd> 雨刷（關→間歇→低速→高速）、<kbd>L</kbd> 頭燈（按一下遠／近切換、長按 2 秒關閉）、<kbd>I</kbd> 切換視角（3D 路段）、<kbd>M</kbd> TCMS、<kbd>J</kbd> 電笛（新型電聯車／E500）、<kbd>G</kbd> 機車頭警鐘（GE／E500，開／關）、<kbd>C</kbd> 牽引力／速控切換、<kbd>X</kbd> 柴聯車換檔（手動換檔模式）、<kbd>E</kbd> DR3100 雙溪發車前選擇加掛補機、<kbd>R</kbd>／<kbd>F</kbd> 逆轉機往後／往前、<kbd>O</kbd> 過走時就地開門、出庫整備 <kbd>B</kbd> 蓄電池／<kbd>U</kbd> 升弓或引擎啟動／<kbd>K</kbd> VCB、<kbd>[</kbd><kbd>]</kbd>（或 <kbd>-</kbd><kbd>=</kbd>）調整設定速度或牽引力，每次 5 km/h 或 5%、<kbd>Esc</kbd> 暫停。<br>過走對標：停車時超過停車位置 12～100 m，可在停車、主控制器在 OFF、中立或制動位時把逆轉機切「後」，以 15 km/h 以下倒車對標（−15），或選「就地開門」（冒進 −40）；超過 100 m 即視為過站。時間持續計算。<br>速控只維持指定速度，降速限前請自行收電門或制動。C 切換速控與牽引力控制，切換時電門回 OFF。電門刻度未確認的車型沿用模擬刻度。<br>
+      <kbd>Z</kbd> 增加速度、牽引力或油門，<kbd>A</kbd> 往惰行退一格，<kbd>S</kbd> 直接回 OFF 或中立。速控一擋 10 km/h，E500 牽引的車一次 5 km/h。按住 Shift 時牽引力每次調 1%，E500 調 1 km/h。<kbd>,</kbd> 緩解一段，<kbd>.</kbd> 加軔一段（力行中直接進 B1），<kbd>Q</kbd> 力行時先收電門，再按加軔。<kbd>↓</kbd> 往力行，<kbd>↑</kbd> 往制動，<kbd>1</kbd> 緊急制動。常用軔力依車型分 7 或 8 段，未確認車型的 8 段為模擬。<kbd>H</kbd> 空氣笛、<kbd>T</kbd> 倍速、<kbd>V</kbd> 時刻表、<kbd>W</kbd> 雨刷（關→間歇→低速→高速）、<kbd>L</kbd> 頭燈（按一下遠／近切換、長按 2 秒關閉）、<kbd>I</kbd> 切換視角（3D 路段）、<kbd>M</kbd> TCMS、<kbd>J</kbd> 電笛（沒有按鈕時沿用汽笛）、<kbd>G</kbd> 機車頭警鐘（GE／E500，開／關）、<kbd>C</kbd> 牽引力／速控切換、<kbd>X</kbd> 柴聯車換檔（手動換檔模式）、<kbd>E</kbd> DR3100 雙溪發車前選擇加掛補機、<kbd>R</kbd>／<kbd>F</kbd> 逆轉機往後／往前、<kbd>O</kbd> 過走時就地開門、出庫整備 <kbd>B</kbd> 蓄電池／<kbd>U</kbd> 升弓或引擎啟動／<kbd>K</kbd> VCB、<kbd>[</kbd><kbd>]</kbd>（或 <kbd>-</kbd><kbd>=</kbd>）調整設定速度或牽引力，每次 5 km/h 或 5%、<kbd>Esc</kbd> 暫停。<br>過走對標：停車時超過停車位置 12～100 m，可在停車、主控制器在 OFF、中立或制動位時把逆轉機切「後」，以 15 km/h 以下倒車對標（−15），或選「就地開門」（冒進 −40）；超過 100 m 即視為過站。時間持續計算。<br>速控只維持指定速度，降速限前請自行收電門或制動。C 切換速控與牽引力控制，切換時電門回 OFF。電門刻度未確認的車型沿用模擬刻度。<br>
       目標：在停車位置標（藍色方牌）前方 ±0.25 m 內停妥並準點到站。停車前記得「鬆軔」（降到 B1〜B3），重軔停車會被扣分。全車型一般速限容許 +3 km/h，超過 +3 時 ATP 告警及常用制動，達 +5 時緊急制動。停站時時間自動快轉。<br>坡道：坡度依列車全長平均計算，上坡起步若太早鬆軔會後退。<br>中性區：「預」（橘紅框）到「切」（紅框）約 200 m，「切」到「復」（綠框）約 43 m。在「切」之前回 OFF 惰行，過「復」後再加速。真正沒電的是兩面牌中間那一小段絕緣器（約 5 m），位置照衛星圖上的併桿和軌道內亮點量；牌子照影片，兩者不一定剛好對齊。看不到的（鼓山地下、枋寮、菩安、大武、善化）仍是推估。</div>
-    </section>
+    <h3>鳴笛與 ATP</h3>
+    <p>H 鳴本車主音，J 鳴電笛，每按一次響一聲。觸控按住空笛可持續鳴笛，向上滑選高音、向下選低音，中間選兩音。
+    只有單管資料時，中間用主音，帶＊的一側暫用原音。未確認的電笛保留通用聲。</p>
+    <p>EMU500 和 GE 在出發準備可選笛音，牽引與制動不變。
+    ATP 短提示代表新降速目標，超過容許值時有常用制動告警，緊急介入時持續警示。
+    音色及提示時機為模擬。</p></section>
     <section data-s="log" class="nTxt"><div id="nLog"></div></section>
     <section data-s="src" class="nTxt"><p>站序與列車時刻取自臺鐵資料。遊戲以兩股各自的弧長行車，西部海線、南迴及花東單線區間以聯鎖安排交會。<br>軌道、月台、道路、建物、海岸及平交道 © OpenStreetMap contributors（ODbL）。地形採 Terrain Tiles 及內政部 20 公尺數值地形模型，材質採 Poly Haven、ambientCG（CC0）。坡度、曲線限速、部分股道用途、號誌位置、電分相與站房外觀含推定，僅供遊戲模擬。<br>時刻：臺鐵開放資料（2026/12/25 下載，2026/12/29 改點後；平日 2027/1/6、週六 1/9、週日 1/10，不含國定假日與加班車），依政府資料開放授權條款第 1 版使用。標「推算」的是沒有停靠的車站或貨車，不是臺鐵公布的時刻。</p></section>
   </main>
@@ -8036,7 +8049,8 @@ function sfx(k,arg){
 
   else if(k==='rel'){const A=AU.ctx,t=A.currentTime,amt=Math.min(1.3,arg||0.5);const src=A.createBufferSource();src.buffer=AU.buf;const f=A.createBiquadFilter();f.type='highpass';f.frequency.value=2000;const f2=A.createBiquadFilter();f2.type='lowpass';f2.frequency.value=7000;const g=A.createGain();
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.13*Math.min(1,amt+0.3),t+0.03);g.gain.exponentialRampToValueAtTime(0.001,t+0.5+amt*1.1);src.connect(f);f.connect(f2);f2.connect(g);g.connect(AU.master);src.start(t,Math.random(),2);}
-  else if(k==='atp'){tone(980,0.35,'square',0.07,0);tone(980,0.35,'square',0.07,0.45);}
+  else if(k==='atp')atpAudio.signal();
+  else if(k==='rollback'){tone(980,0.35,'square',0.07,0);tone(980,0.35,'square',0.07,0.45);}
   else if(k==='ok'){tone(880,0.3,'sine',0.1,0);tone(1320,0.5,'sine',0.1,0.15);}
   else if(k==='pass'){const A=AU.ctx,t=A.currentTime;const s=A.createBufferSource();s.buffer=AU.buf;const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=1200;const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.35,t+0.25);g.gain.linearRampToValueAtTime(0,t+2.4);s.connect(f);f.connect(g);g.connect(AU.master);s.start(t,Math.random(),2.5);}
 }
@@ -8044,27 +8058,6 @@ function tapClunk(on){const A=AU.ctx;if(!A||!soundOn||!AU.buf)return;const t=A.c
   const n=A.createBufferSource();n.buffer=AU.buf;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const g=A.createGain();g.gain.setValueAtTime(0.09,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);n.connect(lp);lp.connect(g);g.connect(AU.master);n.start(t,Math.random(),0.08);
   const o=A.createOscillator();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(55,t+0.07);const og=A.createGain();og.gain.setValueAtTime(0.08,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.09);o.connect(og);og.connect(AU.master);o.start(t);o.stop(t+0.1);}
 // 空氣笛（非常警笛）：雙音簧片喇叭，起音時氣壓建立造成的音高爬升與氣流噪音
-function horn(seconds=1){
-  audioInit();const A=AU.ctx;if(!A||!soundOn)return;const L=seconds,voice=seconds===1?hornVoice(A,L):null,t=voice?.t??A.currentTime;
-  const HF=typeof hornP==='function'?hornP():[440,554];
-  // 叭叭：較高的雙音（約 A4／C#5），快速起音，經削波產生銅管般的亮度
-  const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.3,t+0.025);g.gain.setValueAtTime(0.3,t+L-0.1);g.gain.linearRampToValueAtTime(0,t+L);g.connect(voice?.output||AU.master);
-  const ws=A.createWaveShaper();{const n=1024,c=new Float32Array(n);for(let k=0;k<n;k++){const x=k/(n-1)*2-1;c[k]=Math.tanh(x*3.2)/Math.tanh(3.2);}ws.curve=c;}
-  const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=0.8;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=1500;pk.Q.value=1;pk.gain.value=6;
-  const pre=A.createGain();pre.gain.value=0.55;pre.connect(ws);ws.connect(pk);pk.connect(lp);lp.connect(g);
-  [[HF[0],'sawtooth',1],[HF[1],'sawtooth',0.9],[HF[0],'square',0.25]].forEach(([fr,ty,k])=>{const o=A.createOscillator();o.type=ty;o.frequency.setValueAtTime(fr*0.95,t);o.frequency.exponentialRampToValueAtTime(fr,t+0.04);o.frequency.setValueAtTime(fr,t+L-0.08);o.frequency.exponentialRampToValueAtTime(fr*0.96,t+L);
-    const og=A.createGain();og.gain.value=k*0.5;o.connect(og);og.connect(pre);keepHorn(voice,o);o.start(t);o.stop(t+L+0.02);});
-  if(AU.buf){const n=A.createBufferSource();n.buffer=AU.buf;const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=0.8;const ng=A.createGain();ng.gain.setValueAtTime(0.06,t);ng.gain.linearRampToValueAtTime(0.012,t+0.08);ng.gain.setValueAtTime(0.012,t+L-0.1);ng.gain.linearRampToValueAtTime(0,t+L);n.connect(bp);bp.connect(ng);ng.connect(voice?.output||AU.master);keepHorn(voice,n);n.start(t,Math.random(),L+0.05);}
-}
-// 電子笛（新型電聯車／E500）：高音電子音，帶輕微顫音
-function hornE(){
-  audioInit();const A=AU.ctx;if(!A||!soundOn)return;const L=.75,voice=hornVoice(A,L),t=voice.t;
-  const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.11,t+0.015);g.gain.setValueAtTime(0.11,t+L-0.05);g.gain.linearRampToValueAtTime(0,t+L);g.connect(voice?.output||AU.master);
-  const lfo=A.createOscillator(),lg=A.createGain();lfo.frequency.value=6;lg.gain.value=4;lfo.connect(lg);
-  const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.Q.value=0.5;lp.connect(g);
-  [[784,'square',0.55],[988,'triangle',1]].forEach(([fr,ty,k])=>{const o=A.createOscillator();o.type=ty;o.frequency.value=fr;lg.connect(o.frequency);const og=A.createGain();og.gain.value=k;o.connect(og);og.connect(lp);keepHorn(voice,o);o.start(t);o.stop(t+L+0.02);});
-  keepHorn(voice,lfo);lfo.start(t);lfo.stop(t+L+0.02);
-}
 // 平交道常見障礙：轎車（白／銀／黑／紅／藍／灰）、計程車、休旅車、廂型車、小貨車、機車、腳踏車、鐵牛
 function pickObs(){const R=a=>a[(Math.random()*a.length)|0],r=Math.random(),CC=['#eef0f2','#c3c8cd','#1d2125','#b3262e','#2c4f86','#6b7178','#e8e2d6'];
   if(r<0.3)return {kind:'sedan',c:R(CC)};if(r<0.4)return {kind:'taxi',c:'#f2c200'};if(r<0.55)return {kind:'suv',c:R(CC)};if(r<0.63)return {kind:'van',c:R(['#eef0f2','#c3c8cd','#2c4f86'])};
@@ -9133,7 +9126,7 @@ function update(h){
   if(!G.shunt&&!depOn()){const sl=Math.min(sigUpdate(h,kmh),banqiaoApproach());if(sl<lim)lim=Math.max(0,Math.floor(sl));}G.lim=lim;
   superviseATP(kmh,lim);
   G.over=atpOverspeed(kmh,lim);
-  if(G.over){G.score-=4*h;G.overT+=h;G.beepAcc+=h;if(G.beepAcc>0.5){G.beepAcc=0;sfx('beep');}}
+  if(G.over){G.score-=4*h;G.overT+=h;}
   let tT=0,tB=0,eb=G.notch===-9,edb=0;
   const md9=typeof tcxMd==='function'?tcxMd():'';
   G.scAct=!!(G.scMode&&G.scOn&&G.notch>=0&&!G.doors&&!G.atp&&G.dir!==0&&!G.neut);
@@ -9230,7 +9223,7 @@ function update(h){
   if(Math.abs(v)>0.005){nv=v+(F-Math.sign(v)*Rs)*h;if(Math.sign(nv)!==Math.sign(v)&&Math.abs(F)<=Rs)nv=0;}
   else nv=Math.abs(F)>Rs?v+(F-Math.sign(F)*Rs)*h:0;
   if(v>0&&nv===0)G.stopBrake=G.br;
-  if(nv<0&&G.dir>=0){G.back+=-nv*h;if(G.back>0.8&&!G.rbWarn){G.rbWarn=true;G.score-=10;msg('列車後退！','坡道起步：先加力再鬆軔　−10','#ff6b6b',3.5);sfx('atp');}}
+  if(nv<0&&G.dir>=0){G.back+=-nv*h;if(G.back>0.8&&!G.rbWarn){G.rbWarn=true;G.score-=10;msg('列車後退！','坡道起步：先加力再鬆軔　−10','#ff6b6b',3.5);sfx('rollback');}}
   else if(nv>0.5){G.back=0;G.rbWarn=false;}
   // 會車要比較同步的前後車距，這一步可能是本車先越過對方。
   const prevPos=G.pos;
@@ -10985,11 +10978,154 @@ function hmDraw(){const c=TCX.hm,A=117,B=67,H=(id,x,y,w,h,f)=>tcHitB(id,A+x,B+y,
     else{cl();const T=HM.pg==='4'?[['Return Air Temp',d.t.toFixed(1)],['Fresh Air Temp',S.out.toFixed(1)],['Supply Air Temp','--'],['Set point',d.s.toFixed(1)]]:HM.pg==='5'?(d.pw?[['No alarm','']]:[['3P-AC 440V','OFF']]):[['Operation mode',S.hm[c]||!S.ac[c]?d.m:'Auto'],['Target temp',d.s.toFixed(1)],['Smoke mode',S.smk?Math.ceil(S.smk)+' s':'OFF']];T.forEach(([a,b],i)=>{t(a,30,56+i*32,12,HMQ);if(b)hmBx(190,46+i*32,90,20,b);});}
     ctx.fillStyle='#000';ctx.fillRect(0,203,405,36);HMT.forEach(([p,s,x,w,m])=>{const on=HM.pg===p,g=ctx.createLinearGradient(0,on?226:203,0,on?239:219);if(on){g.addColorStop(0,'#000');g.addColorStop(1,'#d4d4d4');}else{g.addColorStop(0,'#f2f2dc');g.addColorStop(.35,'#a8a890');g.addColorStop(1,'#000');}ctx.fillStyle=g;ctx.fillRect(x,on?226:203,w,on?13:16);t(s,m,221,12,on?Y:HMW,'center');H('t'+p,x,196,w,43,()=>{if((p==='2'||p==='3')&&HM.lv<3){HM.go=p;HM.pw=0;}else HM.pg=p;});});}
   ctx.restore();}
-// ----- 空笛：按住就響，往上滑高音、往下滑低音、中間兩支一起，放開就停 -----
-const hornP=()=>cabKey()==='emu900'?[370,660]:[440,554];// EMU900 兩支汽笛 370、660 Hz（C11200934 第 40 頁）；其他車沿用原本的音
-// 每次重新按下先結束上一聲，留下可以分辨的斷音。保留單按的原音色與時長、空笛滑動選音。
+// 笛聲只帶合成參數，第一次按鍵也不必等下載。來源和各型缺口見 verification/sound。
+const HORN_BANK={"emu500_unmod":{"main":"dual","lo":{"hz":355.0,"partials":[[1.0,-0.612],[0.0351,-0.715],[0.1089,-2.668],[0.0906,-1.472],[0.157,1.987],[0.1138,3.031],[0.0944,1.715],[0.046,2.845],[0.0141,1.186],[0.0124,2.455]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,0.87],[11,0.51],[19,0.25]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":704.5,"partials":[[1.0,-0.394],[0.4158,-1.875],[0.7656,2.721],[0.711,-1.722],[0.4321,-2.149],[0.0949,-0.487],[0.0132,-0.275],[0.0637,1.522],[0.0401,1.828],[0.0181,3.088],[0.012,2.465]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,1.23],[13,0.72],[21,0.37]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[0.755,1.0]},"emu500_retrofit":{"main":"dual","lo":{"hz":387.5,"partials":[[1.0,-0.659],[0.6442,0.921],[0.6673,-0.344],[0.3229,0.22],[0.348,2.114],[0.4253,0.015],[0.3862,0.61],[0.1982,-0.239],[0.0223,-2.392],[0.0228,-0.808],[0.0289,2.01],[0.0281,2.918],[0.0118,3.099],[0.0164,2.664],[0.0095,3.026],[0.0129,-0.002]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.76],[11,1.03],[19,0.51]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":659.5,"partials":[[1.0,-0.59],[0.4791,-2.93],[0.7502,1.215],[0.3878,1.167],[0.2885,0.613],[0.3672,0.987],[0.4504,-2.685],[0.0311,0.484],[0.0427,2.698],[0.0357,2.28],[0.0141,-0.543]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,1.14],[13,0.67],[21,0.35]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[0.6738,1.0]},"emu600":{"main":"dual","lo":{"hz":358.5,"partials":[[0.9166,-0.484],[1.0,-2.269],[0.4834,-2.897],[0.3361,1.464],[0.3934,0.33],[0.3473,2.682],[0.2878,-0.427],[0.2685,-1.027],[0.2305,2.85],[0.2063,-2.472],[0.0599,-2.273],[0.0385,3.101],[0.0522,1.681],[0.0246,1.545],[0.0141,-0.5],[0.0175,-0.248]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.21],[11,0.71],[19,0.35]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":657.0,"partials":[[1.0,-0.605],[0.5741,2.622],[0.2569,0.632],[0.1906,0.055],[0.0696,-0.131],[0.1869,0.759],[0.0265,2.08],[0.0349,0.458],[0.0173,-1.557]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.88],[13,0.52],[21,0.27]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[1.0,0.6464]},"emu700":{"main":"low","lo":{"hz":381.0,"partials":[[1.0,-0.439],[0.787,0.031],[0.6818,-2.119],[0.2503,2.205],[0.2152,2.85],[0.0953,0.116],[0.0683,-0.633],[0.0684,1.528],[0.0306,1.374],[0.0301,0.614],[0.0206,0.788]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.44],[11,0.84],[19,0.42]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":626.5,"partials":[[1.0,-0.597],[0.5847,-0.014],[0.1356,-0.493],[0.1717,-1.354],[0.2617,-0.913],[0.0979,-2.834],[0.0249,-0.958],[0.0193,-0.082]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,1.28],[13,0.76],[21,0.39]],"am":[[8,0.024],[15,0.015],[25,0.008]]}},"emu800":{"main":"dual","lo":{"hz":379.5,"partials":[[0.2472,-0.52],[0.9227,1.411],[1.0,-2.946],[0.649,-0.924],[0.8209,-2.041],[0.5069,-2.656],[0.494,-2.889],[0.4294,0.95],[0.3914,-0.387],[0.264,0.55],[0.0529,1.262],[0.0243,-0.516],[0.0301,0.236],[0.0473,-1.418],[0.0239,1.756],[0.0305,0.035],[0.0233,-1.294]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.77],[11,1.04],[19,0.51]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":666.5,"partials":[[0.4259,-0.55],[1.0,-1.213],[0.1907,1.449],[0.3085,-0.749],[0.1927,-1.164],[0.118,2.005],[0.1355,-2.874],[0.0338,-1.047],[0.0144,1.274],[0.0133,0.774]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.63],[13,0.37],[21,0.19]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"el":{"hz":709.5,"partials":[[0.1787,-0.502],[1.0,-1.104],[0.3045,-1.507],[0.3707,-1.123],[0.2692,-1.879],[0.1561,-1.668],[0.0113,1.909],[0.024,-1.797],[0.04,-2.054],[0.0356,-2.099],[0.0275,-2.274]],"rise":0.013,"start":-3.5,"overshoot":1.2,"settle":0.026,"accent":1.135,"decay":0.034,"fall":-4.0,"brightness":1.7272,"fm":[[6,0.16],[16,0.1],[28,0.05]],"am":[[10,0.012],[24,0.008],[46,0.005]]},"mix":[0.2793,1.0]},"emu900":{"main":"dual","lo":{"hz":370.0,"partials":[[0.651,-0.559],[1.0,2.845],[0.6513,1.551],[0.2991,-2.759],[0.1807,1.052],[0.205,-2.533],[0.1671,1.096],[0.0795,-0.768],[0.0713,0.835],[0.0093,0.614],[0.0319,-2.776],[0.0241,1.483],[0.0096,-2.191],[0.0135,1.294]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.49],[11,0.87],[19,0.43]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":660.0,"partials":[[1.0,-0.398],[0.8468,-0.333],[0.7525,0.448],[0.905,1.028],[0.6374,-1.19],[0.3858,0.528],[0.2327,1.28],[0.147,-0.606],[0.0301,-1.143],[0.0841,1.419],[0.0317,2.806],[0.0216,2.339]],"rise":0.042,"start":-19.0,"overshoot":7.0,"settle":0.11,"accent":1.2589,"decay":0.1,"fall":-25.0,"brightness":3.8066,"fm":[[7,1.8],[13,1.2],[21,0.6]],"am":[[8,0.025],[15,0.016],[25,0.009]]},"el":{"hz":668.0,"partials":[[0.0222,-0.61],[1.0,-1.071],[0.0517,-1.586],[0.0689,-1.698],[0.002,-1.927],[0.0387,-1.423]],"rise":0.013,"start":-3.5,"overshoot":1.2,"settle":0.026,"accent":1.135,"decay":0.034,"fall":-4.0,"brightness":1.7272,"fm":[[6,0.16],[16,0.1],[28,0.05]],"am":[[10,0.012],[24,0.008],[46,0.005]]},"mix":[0.865,1.0]},"emu3000":{"main":"low","lo":{"hz":390.5,"partials":[[1.0,-0.504],[0.7562,-1.609],[0.4661,-2.468],[0.2235,-2.555],[0.1207,-2.935],[0.0358,-2.462],[0.0529,2.94],[0.0504,-1.036],[0.0397,2.218],[0.0193,1.678]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.45],[11,0.85],[19,0.42]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":675.0,"partials":[[1.0,-0.778],[0.7027,0.953],[0.223,-0.709],[0.4191,-1.013],[0.1294,-2.759],[0.116,-1.028],[0.0137,0.78],[0.0173,-1.479]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,1.23],[13,0.72],[21,0.37]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"el":{"hz":399.5,"partials":[[0.3009,-0.478],[0.0055,-0.702],[0.0612,-1.262],[1.0,-1.149],[0.0138,2.183],[0.0076,-1.395],[0.0346,2.219],[0.1106,-1.749],[0.0326,-1.121],[0.002,-1.487],[0.004,0.398],[0.0326,-0.928]],"rise":0.013,"start":-3.5,"overshoot":1.2,"settle":0.026,"accent":1.135,"decay":0.034,"fall":-4.0,"brightness":1.7272,"fm":[[6,0.16],[16,0.1],[28,0.05]],"am":[[10,0.012],[24,0.008],[46,0.005]]}},"temu1000":{"main":"low","lo":{"hz":313.0,"partials":[[0.8333,-0.529],[1.0,2.707],[0.8995,-1.446],[0.8733,-0.526],[0.8015,-2.854],[0.6815,-1.425],[0.5219,-0.914],[0.6887,1.458],[0.4832,-1.968],[0.4898,-1.79],[0.6734,-1.617],[0.6878,-2.105],[0.5591,-3.125],[0.7561,1.567],[0.0744,2.073],[0.0308,-3.133],[0.0255,-1.262],[0.0689,1.509]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,0.87],[11,0.51],[19,0.25]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":695.5,"partials":[[0.925,-0.465],[1.0,-0.643],[0.6714,-3.078],[0.7756,1.559],[0.289,-2.748],[0.0865,1.822],[0.2435,2.537],[0.0145,-2.325],[0.0162,-1.249],[0.0139,-2.376]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.63],[13,0.37],[21,0.19]],"am":[[8,0.024],[15,0.015],[25,0.008]]}},"temu2000":{"main":"dual","lo":{"hz":417.0,"partials":[[0.0138,2.285],[1.0,2.453],[0.4249,-0.163],[0.3382,-0.292],[0.2991,-2.416],[0.0558,-1.274],[0.1636,-2.397],[0.0725,1.837],[0.1015,-2.204],[0.2722,-0.172],[0.2131,-2.933],[0.0148,1.166],[0.0286,-1.396],[0.0229,0.692],[0.0394,-1.952],[0.0174,2.4],[0.0139,1.788],[0.0136,-0.001]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,0.87],[11,0.51],[19,0.25]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":664.0,"partials":[[1.0,-0.622],[0.856,-2.527],[0.1513,-3.012],[0.4381,-1.811],[0.254,0.104],[0.2432,-1.317],[0.3216,0.911],[0.0432,-3.132],[0.0292,-2.687],[0.0143,-1.589],[0.0279,-1.589]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.63],[13,0.37],[21,0.19]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"el":{"hz":685.0,"partials":[[0.0939,-0.655],[1.0,-1.038],[0.3178,-1.606],[0.437,-1.237],[0.212,-1.445],[0.0742,-2.093],[0.0822,-1.956],[0.03,-1.518],[0.0352,-1.822],[0.0303,-1.944],[0.0253,-2.036],[0.0153,-2.267]],"rise":0.013,"start":-3.5,"overshoot":1.2,"settle":0.026,"accent":1.135,"decay":0.034,"fall":-4.0,"brightness":1.7272,"fm":[[6,0.16],[16,0.1],[28,0.05]],"am":[[10,0.012],[24,0.008],[46,0.005]]},"mix":[0.3443,1.0]},"e1000":{"main":"low","lo":{"hz":414.0,"partials":[[1.0,-0.65],[0.9526,0.503],[0.8216,1.81],[0.3644,-0.367],[0.2473,-1.525],[0.0779,-2.044],[0.1296,-0.462],[0.1824,-0.333],[0.0884,-2.641],[0.2764,3.009],[0.0995,0.319],[0.0552,-3.047],[0.0298,-0.629],[0.0271,-0.302],[0.0131,2.893]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.01],[11,0.59],[19,0.29]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":722.0,"partials":[[1.0,-0.62],[0.6036,0.317],[0.5213,-3.119],[0.1937,-0.265],[0.1877,2.869],[0.2406,0.552],[0.0406,-0.079],[0.0145,2.642],[0.0198,0.735],[0.0148,-2.678]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.63],[13,0.37],[21,0.19]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[0.9571,1.0]},"e500":{"main":"dual","lo":{"hz":416.5,"partials":[[0.6092,-0.628],[1.0,2.957],[0.8134,1.788],[0.4651,-2.662],[0.1972,-0.122],[0.1464,-0.248],[0.0689,-1.846],[0.0898,0.793],[0.0633,2.89],[0.0069,2.315],[0.0179,-0.143]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,0.95],[11,0.56],[19,0.27]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":729.0,"partials":[[1.0,-0.899],[0.8192,1.013],[0.6405,1.094],[0.2373,-2.838],[0.1649,-1.873],[0.2682,-1.555],[0.0946,-2.467],[0.0728,-1.335],[0.0434,0.242],[0.0181,1.252],[0.0127,2.669]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,1.04],[13,0.62],[21,0.32]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"el":{"hz":697.0,"partials":[[0.1883,-0.632],[1.0,-0.708],[0.1491,-1.505],[0.4345,-1.522],[0.0226,1.295],[0.0404,-0.947],[0.0283,-1.293],[0.0403,-1.269],[0.0167,-1.845],[0.0193,-1.75]],"rise":0.013,"start":-3.5,"overshoot":1.2,"settle":0.026,"accent":1.135,"decay":0.034,"fall":-4.0,"brightness":1.7272,"fm":[[6,0.24],[16,0.15],[28,0.08]],"am":[[10,0.012],[24,0.008],[46,0.005]]},"mix":[0.531,1.0]},"e200":{"main":"dual","lo":{"hz":347.0,"partials":[[1.0,-0.785],[0.6852,-2.677],[0.1073,-2.82],[0.0268,0.821],[0.3999,-0.261],[0.7889,2.382],[0.6412,-0.602],[0.2718,1.785],[0.0486,0.951],[0.0609,-1.301],[0.0685,2.238],[0.049,-1.166],[0.0414,1.02],[0.051,-2.777],[0.0362,0.339],[0.0196,-2.858],[0.0132,0.76],[0.0138,-2.448]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,0.87],[11,0.51],[19,0.25]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":486.0,"partials":[[1.0,-0.447],[0.8092,0.432],[0.3287,-1.399],[0.409,0.386],[0.1008,-0.736],[0.1641,-2.769],[0.1329,2.387],[0.0314,0.856],[0.0174,2.016]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.99],[13,0.58],[21,0.3]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[0.3092,1.0]},"e300":{"main":"low","lo":{"hz":343.5,"partials":[[1.0,-0.536],[0.9272,-1.373],[0.973,0.538],[0.7709,-1.463],[0.444,-0.93],[0.4163,2.735],[0.3336,-0.264],[0.2035,2.923],[0.1139,-0.98],[0.1915,-0.682],[0.0433,2.697],[0.0395,-0.085],[0.0386,-2.206],[0.0231,0.77],[0.0064,2.937],[0.0214,-0.623]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.77],[11,1.04],[19,0.51]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":471.5,"partials":[[1.0,-0.677],[0.636,0.121],[0.6686,-2.752],[0.0582,0.764],[0.0451,-2.783],[0.0441,-2.058],[0.0252,1.616]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.95],[13,0.56],[21,0.29]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[1.0,0.4202]},"e400":{"main":"dual","lo":{"hz":344.5,"partials":[[1.0,-0.588],[0.9106,-1.026],[0.3952,-2.229],[0.2517,1.536],[0.2526,3.12],[0.2602,-3.037],[0.1438,0.33],[0.0902,0.923],[0.0553,-3.132],[0.013,0.814],[0.0389,0.606],[0.0235,0.752]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.21],[11,0.71],[19,0.35]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":486.5,"partials":[[1.0,-0.462],[0.354,-2.19],[0.1031,0.329],[0.1315,-2.826],[0.0338,-0.789],[0.0388,2.902]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.88],[13,0.52],[21,0.27]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[1.0,0.6339]},"dr1000":{"main":"dual","lo":{"hz":304.5,"partials":[[1.0,-0.43],[0.3011,-1.84],[0.381,-0.866],[0.2601,-2.549],[0.2282,-1.898],[0.0508,2.025],[0.0139,-1.758],[0.0247,-2.239],[0.0136,-1.532],[0.0209,-3.034]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.21],[11,0.71],[19,0.35]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":386.0,"partials":[[0.5393,-0.436],[1.0,2.224],[0.7879,-1.457],[0.6983,-2.906],[0.2899,-0.235],[0.2158,0.617],[0.0601,-0.81],[0.0729,2.634],[0.0538,-0.082],[0.0372,-2.664],[0.0227,0.94]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.88],[13,0.52],[21,0.27]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[1.0,0.4689]},"dr3100":{"main":"dual","lo":{"hz":329.5,"partials":[[1.0,-0.617],[0.9657,2.765],[0.5522,0.04],[0.1663,0.066],[0.2339,-1.535],[0.1472,-0.927],[0.247,-2.699],[0.1265,-1.733],[0.1032,-2.948],[0.0227,1.593],[0.0304,-2.45],[0.0206,0.627],[0.019,-2.914]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.21],[11,0.71],[19,0.35]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":405.5,"partials":[[0.535,-0.743],[1.0,-2.301],[0.8412,-2.883],[0.755,1.647],[0.4957,-0.482],[0.3325,-1.1],[0.3805,1.204],[0.3122,-1.584],[0.0718,-2.094],[0.0425,2.957],[0.0439,2.111],[0.0261,0.229],[0.0042,0.063],[0.0022,1.402],[0.0148,-0.354],[0.012,-1.98]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.88],[13,0.52],[21,0.27]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[0.8399,1.0]},"dr3000":{"main":"dual","lo":{"hz":325.0,"partials":[[1.0,-0.434],[0.4286,-0.613],[0.2331,-0.63],[0.3388,3.05],[0.3644,0.721],[0.0954,-0.027],[0.0102,-2.961],[0.0414,1.349],[0.0401,0.863],[0.0258,-0.536]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.21],[11,0.71],[19,0.35]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":405.0,"partials":[[0.3403,-0.803],[1.0,1.534],[0.8598,1.279],[0.7736,-0.187],[0.7579,1.846],[0.61,3.131],[0.4825,-1.872],[0.51,-1.539],[0.3594,-0.2],[0.0569,3.079],[0.0472,-1.999],[0.0521,-0.965],[0.0293,0.814],[0.0372,1.998],[0.0404,3.135],[0.0329,-2.212],[0.0191,-1.209],[0.018,-0.666]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.88],[13,0.52],[21,0.27]],"am":[[8,0.024],[15,0.015],[25,0.008]]},"mix":[1.0,0.7107]},"r20":{"main":"low","lo":{"hz":325.0,"partials":[[0.9618,-0.536],[1.0,-0.419],[0.8549,-2.736],[0.3425,-1.782],[0.721,1.002],[0.9379,1.95],[0.6199,0.498],[0.4415,2.141],[0.5205,-2.04],[0.1516,1.444],[0.093,0.48],[0.0262,0.012],[0.0605,-2.597],[0.0997,-2.602],[0.0348,-1.801],[0.0282,1.695],[0.0162,-1.223],[0.0387,0.332]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,0.87],[11,0.51],[19,0.25]],"am":[[6,0.024],[13,0.015],[23,0.008]]}},"r100":{"main":"low","lo":{"hz":342.0,"partials":[[1.0,-0.726],[0.8703,-3.141],[0.5399,2.292],[0.3675,0.286],[0.3312,0.062],[0.2121,-0.595],[0.7261,-0.74],[0.3664,-2.42],[0.1231,-2.107],[0.212,1.365],[0.0331,2.731],[0.046,0.651],[0.0553,-1.623],[0.0187,-1.803],[0.0047,2.447],[0.0421,-2.075],[0.0343,2.549],[0.0355,1.675]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.19],[11,0.7],[19,0.34]],"am":[[6,0.024],[13,0.015],[23,0.008]]}},"r150":{"main":"low","lo":{"hz":321.5,"partials":[[0.7156,-0.342],[1.0,-1.167],[0.9899,0.311],[0.8284,-2.534],[0.6944,-2.676],[0.9301,2.36],[0.1937,-1.413],[0.3725,-1.584],[0.3055,1.691],[0.2526,0.326],[0.0356,-2.637],[0.0892,0.06],[0.0386,1.763],[0.0819,2.034],[0.0422,0.608],[0.0302,-1.847],[0.0168,-1.99],[0.0217,0.444]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.07],[11,0.63],[19,0.31]],"am":[[6,0.024],[13,0.015],[23,0.008]]}},"r180":{"main":"low","lo":{"hz":309.0,"partials":[[0.8971,-0.477],[0.9918,0.861],[0.5976,-0.942],[1.0,-3.002],[0.5732,-0.606],[0.8222,2.148],[0.6243,-2.052],[0.3576,0.052],[0.4748,-2.109],[0.4196,2.455],[0.7771,0.731],[0.2795,1.382],[0.0527,-0.264],[0.1042,1.711],[0.0512,-1.78],[0.0185,-1.619],[0.0436,1.542],[0.026,2.566]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,1.28],[11,0.75],[19,0.37]],"am":[[6,0.024],[13,0.015],[23,0.008]]}},"r200":{"main":"high","lo":{"hz":428.5,"partials":[[0.9703,-0.403],[1.0,-0.524],[0.9379,-1.431],[0.5219,1.531],[0.7274,-1.713],[0.4355,-3.077],[0.2018,2.324],[0.0442,-0.657],[0.0663,-2.009],[0.0576,-2.189],[0.0588,-2.621],[0.0186,2.409],[0.0155,-3.092],[0.019,1.984]],"rise":0.054,"start":-25.0,"overshoot":5.5,"settle":0.13,"accent":1.2023,"decay":0.115,"fall":-30.0,"brightness":2.7976,"fm":[[5,0.87],[11,0.51],[19,0.25]],"am":[[6,0.024],[13,0.015],[23,0.008]]},"hi":{"hz":670.5,"partials":[[0.8322,-0.595],[1.0,0.162],[0.305,-1.681],[0.3392,0.694],[0.2103,-2.816],[0.2658,-0.482],[0.1762,-0.255],[0.0544,-2.104],[0.0211,0.084],[0.0152,-0.203],[0.0221,1.217]],"rise":0.042,"start":-19.0,"overshoot":6.5,"settle":0.11,"accent":1.2303,"decay":0.098,"fall":-24.0,"brightness":3.2274,"fm":[[7,0.63],[13,0.37],[21,0.19]],"am":[[8,0.024],[15,0.015],[25,0.008]]}}};
+const HORN_MODELS={
+  local:'emu800',semi:'emu900',express:'emu3000',taroko:'temu1000',puyuma:'temu2000',
+  pp:'e1000',pp500:'e500',chukuang:'e500',lanpi:'r100',emu600s:'emu600'
+};
+function hornModel(t,c={}){
+  if(!t)return '';
+  if(t.ge||(t.freight&&c.floco==='ge'))return ['e200','e300','e400'].includes(c.horn)?c.horn:'e400';
+  if(t.freight)return c.floco||'r180';
+  const id=t.comp||t.id;
+  if(id==='emu500'||id==='emu500s')return c.horn==='emu500_retrofit'?c.horn:'emu500_unmod';
+  return HORN_MODELS[id]||id;
+}
+function hornMenuKind(){
+  const id=$('selTrain').value;
+  if(id==='emu500'||id==='emu500s')return '500';
+  if(id==='chukuangge'||(id==='chukuang'&&$('selSvc').value&&$('selLoco').value==='ge')||
+     (id==='freight'&&$('selFLoco').value==='ge'))return 'GE';
+  return '';
+}
+function chooseHorn(){
+  const group=hornMenuKind();
+  return group?$('selHorn'+group).value:'';
+}
+function syncHornMenu(){
+  const group=hornMenuKind();
+  for(const option of ['500','GE'])$('hornRow'+option).hidden=group!==option;
+}
+
+// 缺管時主按鍵只響辨識到的那一管。手動滑到未取證的一側，才用原遊戲暫用音。
+const oldFlute=(hz,el=false)=>({
+  hz,partials:el?[[1,0],[.09,0],[.04,0]]:[[1,0],[.71,.4],[.5,.85],[.28,1.1],[.21,1.3],[.14,1.4]],
+  rise:el ? .015 : .034,settle:el ? .028 : .095,start:el?0:-31,overshoot:el?0:5,
+  accent:1.07,decay:el ? .036 : .09,fall:el?0:-20,brightness:el?1:2,
+  fm:[[el?12:8,el?2.4:1.5]],am:[[14,.015]]
+});
+const HORNS_OLD={lo:oldFlute(440),hi:oldFlute(554),el:[oldFlute(784,true),oldFlute(988,true)]};
+function hornBank(){return HORN_BANK[hornModel(G?.T,G?.cfg)]||{}}
+
+// 一管一個週期波。用穩態頻譜的振幅及相位建立表，瞬態和顫動依各管獨立控制。
+// 只留目前音訊環境與車型的表。切車、退回選單或測試更換環境時解除引用。
+function pipeWave(a,v){
+  if(HN.audio!==a){HN.audio=a;HN.waves.clear()}
+  if(HN.waves.has(v))return HN.waves.get(v);
+  const re=new Float32Array(v.partials.length+1),im=re.slice();
+  let energy=0;
+  v.partials.forEach(([weight,phase],i)=>{
+    re[i+1]=weight*Math.cos(phase);
+    im[i+1]=-weight*Math.sin(phase);
+    energy+=weight*weight;
+  });
+  const norm=Math.sqrt(energy*.5)||1;
+  for(let i=1;i<im.length;i++){re[i]/=norm;im[i]/=norm}
+  // 音高和振幅分別使用兩秒週期內的多組微調，不複製兩秒長的錄音。
+  function motion(rows){
+    const real=new Float32Array(Math.max(...rows.map(r=>r[0]))+1),imag=real.slice();
+    for(const [n,depth]of rows){
+      real[n]=depth*Math.sin(n);
+      imag[n]=depth*Math.cos(n);
+    }
+    return a.createPeriodicWave(real,imag,{disableNormalization:true});
+  }
+  const wave={core:a.createPeriodicWave(re,im,{disableNormalization:true}),fm:motion(v.fm),am:motion(v.am)};
+  HN.waves.set(v,wave);
+  return wave;
+}
+function hornPipe(v,p,output,amplitude,delay){
+  const A=v.A,t=v.t+delay;
+  const wave=pipeWave(A,p),main=A.createOscillator(),swell=A.createGain();
+  const timbre=A.createBiquadFilter(),intensity=A.createGain();
+  main.setPeriodicWave(wave.core);
+  main.frequency.value=p.hz;
+  main.detune.setValueAtTime(p.start,t);
+  main.detune.linearRampToValueAtTime(p.overshoot,t+p.rise);
+  main.detune.linearRampToValueAtTime(0,t+Math.max(p.settle,p.rise+.005));
+  // 低頻調變接 detune（單位為音分），不要當成以 Hz 計的偏差。
+  function modulate(curve,param){
+    const mod=A.createOscillator();
+    mod.frequency.value=.5;
+    mod.setPeriodicWave(curve);
+    mod.connect(param);keepHorn(v,mod);mod.start(t);
+  }
+  timbre.type='highshelf';timbre.frequency.value=2100;
+  timbre.gain.setValueAtTime(p.brightness,t);
+  timbre.gain.setTargetAtTime(0,t,p.rise*1.1);
+  swell.gain.setValueAtTime(0,t);
+  swell.gain.linearRampToValueAtTime(amplitude*p.accent,t+p.rise);
+  swell.gain.setTargetAtTime(amplitude,t+p.rise,p.decay*.42);
+  main.connect(timbre);timbre.connect(intensity);intensity.connect(swell);swell.connect(output);
+  v.pipes.push([main,p,timbre]);
+  keepHorn(v,main);main.start(t);
+  modulate(wave.fm,main.detune);
+  modulate(wave.am,intensity.gain);
+}
+function airHiss(v){
+  if(!AU.buf)return;
+  const A=v.A,t=v.t,jet=A.createBufferSource(),bp=A.createBiquadFilter(),ng=A.createGain();
+  jet.buffer=AU.buf;jet.loop=true;bp.type='bandpass';bp.frequency.value=2000;bp.Q.value=.85;
+  ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.043,t+.017);
+  ng.gain.setTargetAtTime(.006,t+.017,.044);
+  jet.connect(bp);bp.connect(ng);ng.connect(v.output);keepHorn(v,jet);
+  v.jet=ng.gain;
+  jet.start(t,(t%1)*Math.min(.95,AU.buf.duration));
+}
+function selectPipes(v,z,at){
+  const weights=z>0?[0,1]:z<0?[1,0]:v.mix;
+  const scale=Math.hypot(...weights)||1;
+  v.vg.forEach((g,i)=>{
+    const value=weights[i]/scale;
+    if(at!=null)g.gain.setValueAtTime(value,at);
+    else g.gain.setTargetAtTime(value,Math.max(v.t,v.A.currentTime),.012);
+  });
+}
+function playHorn(kind,seconds,automatic=false){
+  if(!G||G.done||G.paused||G.resultShown||away()||!soundOn)return;
+  audioInit();
+  const A=AU.ctx;
+  if(!A||!AU.master)return;
+  const bank=hornBank(),el=kind==='electric',held=seconds==null;
+  const v=hornVoice(A,automatic);
+  if(el){
+    const pipes=bank.el?[bank.el]:HORNS_OLD.el;
+    pipes.forEach(p=>hornPipe(v,p,v.output,.052/Math.sqrt(pipes.length),0));
+  }else{
+    // H 取該車的主音。滑動控制保留中間兩管同響，單管車中間只用已辨識的管。
+    const both=bank.mix||[1,1];
+    const primary=bank.main==='high'?[0,1]:bank.main==='low'?[1,0]:both;
+    v.mix=held&&bank.lo&&bank.hi?both:primary;
+    v.vg=[A.createGain(),A.createGain()];
+    for(const out of v.vg)out.connect(v.output);
+    selectPipes(v,automatic?1:0,v.t);
+    // 緊急停車開關獨立鳴高音，不會被手動 H、J 連按截短。
+    if(held||(!automatic&&v.mix[0]))hornPipe(v,bank.lo||HORNS_OLD.lo,v.vg[0],.095,0);
+    if(held||automatic||v.mix[1])hornPipe(v,bank.hi||HORNS_OLD.hi,v.vg[1],.095,automatic?0:.004);
+    airHiss(v);
+  }
+  if(held){HN.v=v;HN.z=0}
+  else{
+    const tail=el ? .065 : .15;
+    fadeHorn(v,v.t+seconds-tail,tail);
+  }
+}
+function horn(seconds=1){playHorn('air',seconds,seconds===3)}
+function hornE(){playHorn('electric',.75)}
+// 每次重新按下先結束上一聲，留下可以分辨的斷音。單按保留原音長，觸控按住可滑動選管。
 // 計時使用 Web Audio 的時間軸。畫面暫停、倍速或兩次操作落在同一幀都不改變節奏。
-const HN={v:null,last:null,active:new Set(),z:0,el:null,end:null};
+const HN={v:null,last:null,active:new Set(),waves:new Map(),audio:null,z:0,el:null,end:null};
 function fadeHorn(v,at,seconds){
   const until=at+seconds;
   if(v.until<=until)return;
@@ -11000,20 +11136,29 @@ function fadeHorn(v,at,seconds){
   gain.setValueAtTime(initial,at);
   gain.linearRampToValueAtTime(0,until);
   v.fadeAt=at;v.until=until;
+  if(seconds>.03){
+    // 空壓消退時高次諧波先弱下來。快速連按的 12 ms 斷音不疊加洩氣。
+    for(const [node,p,filter]of v.pipes){
+      node.detune.setTargetAtTime(p.fall,at,seconds*.52);
+      filter.gain.setTargetAtTime(-6,at,seconds*.45);
+    }
+    v.jet?.setTargetAtTime(.026,at,.024);
+  }
   for(const node of v.os)node.stop(until+.004);
 }
-function hornVoice(A,duration=Infinity){
+function hornVoice(A,automatic=false){
   const old=HN.last,now=A.currentTime;
   let t=now;
-  if(old&&old.A===A&&old.until>now){
+  if(!automatic&&old&&old.A===A&&old.until>now){
     // 連點至少保留 56 ms 起音，12 ms 退音，稍停再響。沒有丟棄第二次按鍵的冷卻時間。
     fadeHorn(old,Math.max(now,old.t+.056),.012);
     t=old.until+.024;
   }
   const output=A.createGain();
   output.connect(AU.master);
-  const v={A,output,t,os:[],until:t+duration};
-  HN.last=v;HN.active.add(v);
+  const v={A,output,t,os:[],pipes:[],until:Infinity};
+  if(!automatic)HN.last=v;
+  HN.active.add(v);
   return v;
 }
 function keepHorn(v,node){
@@ -11030,26 +11175,32 @@ function hornOff(){
   const v=HN.v;HN.v=null;
   fadeHorn(v,Math.max(v.A.currentTime,v.t+.22),.09);
 }
-function resetHorns(){
+function resetCabSounds(){
+  atpAudio.reset();
   HN.end?.();
   for(const v of HN.active)fadeHorn(v,v.A.currentTime,.012);
-  HN.last=HN.v=null;
+  HN.last=HN.v=HN.audio=null;
+  HN.waves.clear();
 }
-function hornOn(){audioInit();const A=AU.ctx;if(!A||!soundOn)return;hornOff();const V=hornVoice(A),t=V.t,g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.025);g.connect(V.output);
-  const ws=A.createWaveShaper(),c=new Float32Array(1024);for(let k=0;k<1024;k++)c[k]=Math.tanh((k/1023*2-1)*3.2)/Math.tanh(3.2);ws.curve=c;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.8;const pk=A.createBiquadFilter();pk.type='peaking';pk.frequency.value=1500;pk.Q.value=1;pk.gain.value=6;const pre=A.createGain();pre.gain.value=.55;pre.connect(ws);ws.connect(pk);pk.connect(lp);lp.connect(g);
-  const vg=hornP().map(fr=>{const v=A.createGain();v.gain.value=1;v.connect(pre);for(const[ty,k]of[['sawtooth',.5],['square',.12]]){const o=A.createOscillator(),og=A.createGain();o.type=ty;o.frequency.setValueAtTime(fr*.95,t);o.frequency.exponentialRampToValueAtTime(fr,t+.04);og.gain.value=k;o.connect(og);og.connect(v);o.start(t);keepHorn(V,o);}return v;});
-  if(AU.buf){const n=A.createBufferSource(),bp=A.createBiquadFilter(),ng=A.createGain();n.buffer=AU.buf;n.loop=true;bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.8;ng.gain.setValueAtTime(.06,t);ng.gain.linearRampToValueAtTime(.012,t+.08);n.connect(bp);bp.connect(ng);ng.connect(g);n.start(t,Math.random());keepHorn(V,n);}
-  V.vg=vg;HN.v=V;HN.z=0;}
-function hornZ(z){if(HN.z===z)return;HN.z=z;const V=HN.v;if(V){const t=AU.ctx.currentTime;V.vg[0].gain.setTargetAtTime(z>0?0:1,t,.02);V.vg[1].gain.setTargetAtTime(z<0?0:1,t,.02);}hornBar();}
+function hornOn(){hornOff();playHorn('air')}
+function hornZ(z){
+  if(HN.z===z)return;
+  HN.z=z;
+  if(HN.v)selectPipes(HN.v,z);
+  hornBar();
+}
 function hornBar(){if(HN.el)[...HN.el.children].forEach((e,i)=>{const on=HN.z===1-i;e.style.background=on?'#ffb300':'transparent';e.style.color=on?'#111':'#e8edf3';});}
 function hornInit(){const b=$('bHorn');b.style.touchAction='none';let y0=null,id=null;const end=HN.end=()=>{if(y0==null)return;y0=null;hornOff();HN.el.style.display='none';b.classList.remove('on');};
   b.addEventListener('pointerdown',e=>{if(!G||G.paused||G.resultShown||y0!=null||e.button>0)return;e.preventDefault();y0=e.clientY;id=e.pointerId;try{b.setPointerCapture(id);}catch(_){}
     if(!HN.el){const d=document.createElement('div');d.id='hnS';d.style.cssText='position:fixed;z-index:9;width:62px;height:150px;display:none;flex-direction:column;background:#10151ce8;border:1px solid #54616f;border-radius:12px;overflow:hidden;pointer-events:none;font:700 14px system-ui,sans-serif';d.innerHTML=['高音','兩音','低音'].map(s=>'<div style="flex:1;display:flex;align-items:center;justify-content:center">'+s+'</div>').join('');document.body.appendChild(d);HN.el=d;}
+    const bank=hornBank(),paired=bank.lo&&bank.hi;
+    const modes=[bank.hi?'高音':'高＊',paired?'兩音':'主音',bank.lo?'低音':'低＊'];
+    modes.forEach((label,i)=>HN.el.children[i].textContent=label);
     const r=b.getBoundingClientRect(),s=HN.el.style;s.display='flex';s.left=Math.max(6,r.left-72)+'px';s.top=clamp(e.clientY-75,6,innerHeight-156)+'px';hornOn();HN.z=0;hornBar();b.classList.add('on');xevHorn();});
   b.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==id)return;const d=y0-e.clientY;hornZ(d>25?1:d<-25?-1:0);});
-  for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(e.pointerId===id)end();});addEventListener('blur',resetHorns);
-  addEventListener('pagehide',resetHorns);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetHorns()});
+  for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(e.pointerId===id)end();});addEventListener('blur',resetCabSounds);
+  addEventListener('pagehide',resetCabSounds);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetCabSounds()});
   // Enter 長按焦點中的按鈕會轉成多次 click，保留鍵盤和輔助操作的單次啟用。
   for(const button of [b,$('bHornE')]){
     button.style.touchAction='none';
@@ -11317,6 +11468,97 @@ function scrRadio(P,T){
    for(let i=0;i<12;i++){const X=x+w*(0.035+(i%3)*0.135),Y=y+h*(0.42+Math.floor(i/3)*0.12);ctx.fillStyle=i===9?'#d9574c':'#f0f6fb';ctx.fillRect(X,Y,w*0.12,h*0.095);T('123456789*0#'[i],X+w*0.06,Y+h*0.052,h*0.07,'center',i===9?'#fff':'#1b3a58');}
    for(let i=0;i<5;i++){ctx.fillStyle=i===1?'#8b3a63':'#24508c';ctx.fillRect(x+w*0.88,y+h*(0.03+i*0.15),w*0.1,h*0.12);}ctx.fillStyle='#2b62ad';ctx.fillRect(x+w*0.46,y+h*0.68,w*0.38,h*0.1);ctx.fillStyle='#cfe2f4';ctx.fillRect(x+w*0.46,y+h*0.82,w*0.38,h*0.12);}}
 const EYE={local:2.68,semi:2.7,express:2.78,taroko:2.7,puyuma:2.8,pp:2.68,pp500:3.15,dr3100:2.53,dr1000:2.5,emu500:2.5,emu500s:2.5,emu600:2.5,emu600s:2.5,emu700:2.56,chukuang:3.15};function eyeH(){if(!G)return 2.68;const T=G.T,c=G.cfg||{};if(T.freight)return {r200:3.1,e500:3.15,ge:3.08}[c.floco]||3.0;if(T.ge)return 3.08;if(T.comp==='lanpi')return 3.0;return EYE[T.comp||T.id]||2.7;}
+// 3231 次報告（PDF 第 40 頁）可確認告警與介入條件，沒有臺鐵實機音高。
+// 參照 ERA_ERTMS_015560 v4 第 14 章的三種用途和參考訊號量測，自行合成。
+// 資訊、常用、緊急的聲音對應屬遊戲推定。只讀面盤目標及 ATP 狀態。
+const atpAudio=(()=>{
+  const sounds=new WeakMap();
+  let active=null,level=0;
+  function waveform(A,kind){
+    let bank=sounds.get(A);
+    if(!bank)sounds.set(A,bank={});
+    if(bank[kind])return bank[kind];
+    const rate=24000,info=kind==='info',urgent=kind==='urgent';
+    const length=info ? .38 : urgent ? .46 : 1.52;
+    const buffer=A.createBuffer(1,Math.round(rate*length),rate),x=buffer.getChannelData(0);
+    const pulse=(start,end,hz,amp,third=0)=>{
+      const a=Math.round(rate*start),n=Math.round(rate*(end-start));
+      const step=2*Math.PI*hz/rate;
+      for(let i=0;i<n;i++){
+        // 端點皆回零，播放、放開和緊急警示迴圈都沒有直流跳變。
+        const volume=Math.min(1,i/(rate*.008),(n-1-i)/(rate*.028));
+        x[a+i]+=volume*amp*(Math.sin(i*step)+third*Math.sin(3*i*step));
+      }
+    };
+    if(info){
+      for(const t of [0,.19])pulse(t,t+.166,940,.063,.026);
+    }else if(urgent){
+      pulse(0,.192,524,.113,.092);
+      pulse(.158,.46,786,.081,.15);
+    }else{
+      for(const t of [0,.76]){
+        pulse(t,t+.29,524,.086,.09);
+        pulse(t+.224,t+.696,786,.064,.16);
+      }
+    }
+    return bank[kind]=buffer;
+  }
+  function stop(){
+    if(!active)return;
+    const {A,source,gain}=active;
+    active=null;
+    const t=A.currentTime;
+    gain.gain.setValueAtTime(1,t);
+    gain.gain.linearRampToValueAtTime(0,t+.012);
+    source.stop(t+.014);
+  }
+  function audible(){
+    return G&&!G.paused&&!G.resultShown&&!G.done&&soundOn&&AU.ctx&&AU.master&&!away();
+  }
+  function play(kind,repeat=false){
+    if(!audible())return;
+    stop();
+    const A=AU.ctx,source=A.createBufferSource(),gain=A.createGain();
+    source.buffer=waveform(A,kind);
+    source.loop=repeat;
+    source.connect(gain);
+    gain.connect(AU.master);
+    active={A,source,gain,kind};
+    source.onended=()=>{
+      if(active?.source===source)active=null;
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start(A.currentTime);
+  }
+  function reset(){stop();level=0}
+  function update(kmh,lim){
+    if(!audible()){if(active||level)reset();return}
+    const demand=G.atp?(G.atpEmergency?2:1):0;
+    if(demand!==level){
+      level=demand;
+      if(level===2)play('urgent',true);
+      else if(level===1)play('service');
+      else stop();
+      return;
+    }
+    // 只在有新的低速目標，且列車需要減速時提醒一次。停車站與險阻各有自己的提示。
+    // 同一地點在多個物理步及不同倍速下只會觸發一次，不預先動到司軔閥。
+    if(level||G.doors||G.v<=0||G.dir<=0||G.shunt||G.ebOn||G.stop30||G.sg?.wait)return;
+    const cell=segOfZ(G.pos);
+    if(cell===G.toneCell)return;
+    G.toneCell=cell;
+    const target=atpTarget();
+    if(!target||target.v<=0||target.v>=lim||kmh<=target.v)return;
+    const key=Math.round((G.pos+target.d)/SEG);
+    if(key===G.toneTarget||active?.kind==='signal')return;
+    G.toneTarget=key;
+    play('info');
+  }
+  // 冒進的單次保護有自己的觸發點，不能打斷已在作用的緊急警示。
+  function signal(){if(!level&&active?.kind!=='signal')play('signal')}
+  return {update,signal,reset};
+})();
 // 全車型一般速限監控。依使用者指定，共用 3231 次報告 PDF 頁 40 的 EMU800 規則。
 // 同一次作動由常用升為緊急不重複扣分。解除沿用模擬器原有回差。
 function superviseATP(kmh,lim){
@@ -11332,13 +11574,13 @@ function superviseATP(kmh,lim){
     if(start||upgrade){
       const reason=reverse?'後退超過 15 km/h':'超速 '+kmh.toFixed(1)+' km/h（限 '+lim+'）';
       msg(G.atpEmergency?'ATP 緊急緊軔':'ATP 常用緊軔',reason+(start?'　−20':''),G.atpEmergency?'#ff5545':'#ffb74d',3.5);
-      sfx('atp');
     }
   }
   if(G.atp&&!service&&!reverse&&(G.v<0?kmh<12:kmh<lim-3)){
     G.atp=false;G.atpEmergency=false;
     msg('ATP 制動解除','已降至速限以下，可重新加速','#9be7a1',2.5);
   }
+  atpAudio.update(kmh,lim);
 }
 
 // 螢幕的黃底數字為目標值，當前允許速度紅線只讀實際制動判定的 G.lim。
@@ -12198,12 +12440,12 @@ function tcRender(){
 }
 function updMultBtn(){$('bMult').textContent='×'+(G?G.mult:1);}
 $('bMult').addEventListener('click',()=>{if(!G)return;G.mult=G.mult===1?2:G.mult===2?4:1;updMultBtn();});
-function clearDrivePanels(){resetHorns();PHOTO.close(false);document.body.classList.remove('paused');
+function clearDrivePanels(){resetCabSounds();PHOTO.close(false);document.body.classList.remove('paused');
   TCon=false;
   tcEl.style.display=$('bootP').style.display=$('bOvr').style.display='none';
   clearTimeout(LIT.t);LIT.t=null;
 }
-function setPause(p){if(!G)return;G.paused=p;document.body.classList.toggle('paused',p);if(p){resetHorns();cancelAnnouncement();cancelLit()}else audioInit();$('pause').classList.toggle('hide',!p);}
+function setPause(p){if(!G)return;G.paused=p;document.body.classList.toggle('paused',p);if(p){resetCabSounds();cancelAnnouncement();cancelLit()}else audioInit();$('pause').classList.toggle('hide',!p);}
 $('bPause').addEventListener('click',()=>setPause(true));
 $('bResume').addEventListener('click',()=>setPause(false));
 $('bRestart').addEventListener('click',()=>{const cfg=G.cfg.cfg0||G.cfg;$('pause').classList.add('hide');startGame(cfg);});
@@ -12300,9 +12542,9 @@ function updRouteInfo(){
 }
 function sights(a,b){const L=CUR.sights||[];const r=L.filter(x=>x[0]>=a-0.5&&x[0]<=b+0.5).map(x=>x[1]);return r.length?r.slice(0,5).join('、'):'田園風光';}
 selTrain.addEventListener('change',()=>{if(LINES[selLine.value].freightOnly&&selTrain.value!=='freight'){fportChk();fillFrom();return;}if(selSvc.value){$('locoRow').style.display=selTrain.value==='chukuang'?'':'none';if(selTrain.value==='freight'){const sv=SVC.find(x=>x.no===selSvc.value);selTrain.value=sv.train;}updRouteInfo();}else fillFrom();});selFrom.addEventListener('change',()=>{if(selSvc.value){svcFillTo();updRouteInfo();}else fillTo(+selTo.value);});selTo.addEventListener('change',updRouteInfo);selTod.addEventListener('change',updRouteInfo);
-$('chkSound').addEventListener('change',e=>{soundOn=e.target.checked;if(!soundOn)resetHorns();});
+$('chkSound').addEventListener('change',e=>{soundOn=e.target.checked;if(!soundOn)resetCabSounds();});
 $('chkAnn').addEventListener('change',e=>{annOn=e.target.checked;});$('chkThru').addEventListener('change',updRouteInfo);
-$('btnStart').addEventListener('click',()=>{if(!(window.W3&&W3.ok))return;audioInit();try{if(annOn&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}$('menu').classList.add('hide');startGame({train:(selSvc.value&&selTrain.value==='chukuang'&&$('selLoco').value==='ge')?'chukuangge':selTrain.value,from:+selFrom.value,to:+selTo.value,tod:selTod.value,svc:selSvc.value||null,ln:CUR.id,svRng:selSvc.value?svcRng():null,xobs:$('chkObs').checked,wx:$('selWx').value,depot:$('chkDepot').checked,dep:$('selDep').value,manGear:$('chkGear').checked,blk:+$('selBlk').value,thru:$('chkThru').checked,floco:$('selFLoco').value,fkind:$('selFKind').value});});
+$('btnStart').addEventListener('click',()=>{if(!(window.W3&&W3.ok))return;audioInit();try{if(annOn&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}$('menu').classList.add('hide');startGame({horn:chooseHorn(),train:(selSvc.value&&selTrain.value==='chukuang'&&$('selLoco').value==='ge')?'chukuangge':selTrain.value,from:+selFrom.value,to:+selTo.value,tod:selTod.value,svc:selSvc.value||null,ln:CUR.id,svRng:selSvc.value?svcRng():null,xobs:$('chkObs').checked,wx:$('selWx').value,depot:$('chkDepot').checked,dep:$('selDep').value,manGear:$('chkGear').checked,blk:+$('selBlk').value,thru:$('chkThru').checked,floco:$('selFLoco').value,fkind:$('selFKind').value});});
 fillSvc();fillFrom();syncVol();
 // ===== 運轉紀錄：開過哪、開到哪，存在這台裝置；沒開完的可以接著開 =====
 const RL_K='r3d_runs',RLG={L:null,id:null,t:0,ds:null,km:0,sec:0};
@@ -12638,7 +12880,7 @@ async function logK(d){const L=rlLoad();if(d.r){lgM=resume(d.r)||'';if(lgM)go('l
 function resume(id){const r=rlLoad().runs.find(x=>x.id===id);if(!r||!r.sv)return'這筆沒有可以接的進度';if(!(window.W3&&W3.ok))return'3D 還在載入，等一下再按';audioInit();try{if(annOn&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}
   const q=r.sv.ln.split('~');if(!LINES[q[0]])return'找不到這條路線';setLine(q[0],q[1]==='r'?'r':'f');const e=rlResume(id);if(!e){M.classList.add('hide');lgM=''}return e;}
 const segs=()=>{for(const d of M.querySelectorAll('[data-f]')){const s=$(d.dataset.f);d.innerHTML=[...s.options].map(o=>'<button type="button" data-v="'+o.value+'" aria-pressed="'+(o.value===s.value)+'"'+(s.disabled?' disabled':'')+'>'+o.textContent.replace('（週三）','')+'</button>').join('');}};
-function ready(){const sv=SVC.find(x=>x.no===selSvc.value),o=selTrain.selectedOptions[0],nm=o?o.textContent.split('｜')[0]:'';$('nHero').style.backgroundImage=im(selTrain.value);$('nHn').textContent=sv?sv.no+' 次':nm.split(' ').slice(1).join(' ')||nm;$('nHs').textContent=sv?sv.label.replace(/（.*/,'')+'　全程 '+sv.od:NM(LINES[CUR.id])+'　'+(CUR.rev?'順行':'逆行');$('nTr').style.display=sv?'':'none';$('nTod').style.display=sv?'none':'';segs();}
+function ready(){syncHornMenu();const sv=SVC.find(x=>x.no===selSvc.value),o=selTrain.selectedOptions[0],nm=o?o.textContent.split('｜')[0]:'';$('nHero').style.backgroundImage=im(selTrain.value);$('nHn').textContent=sv?sv.no+' 次':nm.split(' ').slice(1).join(' ')||nm;$('nHs').textContent=sv?sv.label.replace(/（.*/,'')+'　全程 '+sv.od:NM(LINES[CUR.id])+'　'+(CUR.rev?'順行':'逆行');$('nTr').style.display=sv?'':'none';$('nTod').style.display=sv?'none':'';segs();}
 $('nMain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.type==='submit')return;const d=b.dataset;
   if(d.r||d.x||d.k){if(b.id==='nCon'){const e=resume(d.r);if(e){lgM=e;go('log')}}else logK(d);return}if(d.m){mode=d.m;if(mode==='free'&&selSvc.value){selSvc.value='';svcApply();}go('line');}
   else if(d.g)go(d.g);else if(d.l){setLine(d.l,d.d);if(mode==='free'&&selSvc.value){selSvc.value='';svcApply();}go('train');}
@@ -12682,6 +12924,7 @@ function findService(){
 }
 form.onsubmit=e=>{e.preventDefault();findService()};
 selTrain.addEventListener('change',()=>{if(M.dataset.p==='go')ready();});
+for(const id of ['selFLoco','selLoco','selSvc'])$(id).addEventListener('change',syncHornMenu);
 const u0=updRouteInfo;updRouteInfo=function(){u0();const el=$('routeInfo'),h=el.innerHTML,i=h.search(/<br><span style="color: ?#8c9aab/);if(i>0){$('mMore').innerHTML=h.slice(i+4);el.innerHTML=h.slice(0,i);}else $('mMore').innerHTML='';};
 const pics=()=>{$('nBg').style.backgroundImage=im('home');go(M.dataset.p);};if(window.UIP)pics();else addEventListener('load',pics);
 {const m0=toMenu;toMenu=function(){rlSave();m0();RLG.id=null;go('home');}}
@@ -12692,7 +12935,7 @@ if(form.dataset.pending!==undefined){
   if(query.value===pending)findService();
 }
 // 有新版：正式版的編號在 release.sh 填進來，跟網站上的 version.json 比。只在主選單首頁出現，不打斷開車。沒網路就安靜略過
-{const V='2a3babb35040',b=$('nUpd'),say=t=>{b.textContent=t;b.style.display='';};let nv='',at=-1e9;
+{const V='3cd6d9c6ca2d',b=$('nUpd'),say=t=>{b.textContent=t;b.style.display='';};let nv='',at=-1e9;
 const look=async()=>{if(location.protocol==='file:'||V[0]==='@'||nv||document.hidden||performance.now()-at<6e4)return;at=performance.now();
  try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(typeof v==='string'&&v&&v!==V){nv=v;say('有新版，點這裡更新');}}catch(e){}};
 b.addEventListener('click',async()=>{b.disabled=true;say('更新中…');
@@ -12718,7 +12961,7 @@ function thruNext(){const c=G.cfg,i=c.thruI+1;const last=G.sched[G.sched.length-
   loadLine(c.segs[i]);const sv=SVC.find(x=>x.no===c.svc);const st=svcStops(sv);carry.contig=!!(st&&st[0].st.n===last);
   startGame(Object.assign({},c,{thruI:i,carry,depot:false,svRng:null,serviceDay:G.serviceDay}));}
 function showResult(){
-  if(G.resultShown)return;G.resultShown=true;$('ctrl').style.display='none';
+  if(G.resultShown)return;resetCabSounds();G.resultShown=true;$('ctrl').style.display='none';
   clearDrivePanels();G.msgs.length=0;G.panel=null;
   const {stops,max,r,rank}=rlGrade();rlSave(true);
   const sc=Math.round(G.score);

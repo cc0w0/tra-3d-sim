@@ -28,6 +28,13 @@ def remenu(h):
             d+=1 if m.group(0)!='</div>' else -1
             if d==0:return C[s:s+m.end()]
     det=re.search(r'<details>\s*<summary>操作說明</summary>(.*?)</details>',C,re.S).group(1);note=re.search(r'<p class="note">(.*?)</p>',C,re.S).group(1)
+    det=det.replace('電笛（新型電聯車／E500）','電笛（沒有按鈕時沿用汽笛）')
+    det+='''<h3>鳴笛與 ATP</h3>
+    <p>H 鳴本車主音，J 鳴電笛，每按一次響一聲。觸控按住空笛可持續鳴笛，向上滑選高音、向下選低音，中間選兩音。
+    只有單管資料時，中間用主音，帶＊的一側暫用原音。未確認的電笛保留通用聲。</p>
+    <p>EMU500 和 GE 在出發準備可選笛音，牽引與制動不變。
+    ATP 短提示代表新降速目標，超過容許值時有常用制動告警，緊急介入時持續警示。
+    音色及提示時機為模擬。</p>'''
     q=re.search(r'<input id="svcQ".*?>',C).group(0);q=re.sub(r' style="[^"]*"','',q).replace('輸入車次，例：111、304、3006、3178','輸入車次，例如 421')
     vol=''.join(re.findall(r'<div class="vol">.*?</div>',C,re.S))
     chk=lambda i,on,t,s='':'<label class="chk"><input type="checkbox" id="%s"%s><span>%s%s</span></label>'%(i,' checked' if on else '',t,'<small>%s</small>'%s if s else '')
@@ -61,6 +68,14 @@ def remenu(h):
       <div id="mRng"><div><label for="selFrom">起站</label>'''+sel('selFrom')+'''</div><i aria-hidden="true">▶</i><div><label for="selTo">迄站</label>'''+sel('selTo')+'''</div></div>
       <div id="nTr"><label for="selTrain">換一台車開</label>'''+sel('selTrain')+'''</div>
       '''+div('frtRow')+div('locoRow')+'''
+      <div id="hornRowGE" hidden>
+        <label for="selHornGE">GE 笛音（只改聲音）</label>
+        <select id="selHornGE"><option value="e400">E400（預設）</option><option value="e200">E200</option><option value="e300">E300</option></select>
+      </div>
+      <div id="hornRow500" hidden>
+        <label for="selHorn500">EMU500 笛音（只改聲音）</label>
+        <select id="selHorn500"><option value="emu500_unmod">未改（預設）</option><option value="emu500_retrofit">機電改</option></select>
+      </div>
       <div class="nSeg"><label>天氣</label><div data-f="selWx"></div></div><div class="nSeg" id="nTod"><label>時段</label><div data-f="selTod"></div></div><div class="nSeg" id="dayRow"><label>行車日</label><div data-f="selDay"></div></div>
       <div id="mMore"></div></div></section>
     <section data-s="set" class="nTxt"><h2>行車</h2>'''+chk('chkThru',1,'跨線車一路開到底','到交界站自動接下一條路線')+chk('chkObs',1,'隨機平交道障礙','梅花燈告警，要緊急停車')+chk('chkDepot',0,'出庫模式','從機務段冷車啟動，整備後調車到起站')+chk('chkGear',1,'柴聯車／柴客手動換檔','油門收回中立後按「液聯／直聯」鈕或 X 鍵，再重新投入')+chk('chkShk',1,'駕駛室晃動','軌道震動、過轉轍器、走拐股會晃；會暈可以關')+div('e8Row')+div('depRow')+div('blkRow')+'''<h2>聲音</h2>'''+chk('chkSound',1,'音效','馬達聲、軌道聲、汽笛')+chk('chkAnn',1,'車內廣播','用裝置的語音合成')+vol+'''<h2>畫面</h2>'''+QUAL+'''</section>
